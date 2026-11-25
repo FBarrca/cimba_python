@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from . import analysis, optimize
     from .optimize import Optimization
 
-__version__ = "0.9.6"
+__version__ = "0.10.0"
 
 __all__ = [
     "Model", "Param", "Output", "Input", "Series", "Ref", "Array",

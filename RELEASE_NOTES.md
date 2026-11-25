@@ -1,4 +1,6 @@
-# Unreleased
+# Cimba Python 0.10.0
+
+Released 2026-11-25.
 
 - SciPy and statsmodels are now optional. `pip install cimba` installs only
   Numba and typing_extensions (NumPy comes with Numba), which is enough to
