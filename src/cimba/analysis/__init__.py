@@ -8,8 +8,13 @@ from typing import Any, cast, overload
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy import stats
-from statsmodels.tsa.stattools import acf, pacf
+
+from cimba.features import missing
+
+try:
+    from scipy import stats
+except ImportError as error:
+    raise missing("analysis", error) from error
 
 from cimba.inputs.sources import DistributionSource, RowSource, TraceSource, trace_rng
 from cimba.inputs.bootstrap import JointMembers
@@ -214,6 +219,12 @@ def check_input(source: RowSource | TraceSource | DistributionSource | JointMemb
     nlags = min(lags, len(history) - 1, len(generated) - 1)
     pacf_lags = min(nlags, max(0, len(history) // 2 - 1),
                     max(0, len(generated) // 2 - 1))
+    # statsmodels is only needed here, so cimba.optimize (which uses
+    # summary/compare) runs with scipy alone.
+    try:
+        from statsmodels.tsa.stattools import acf, pacf
+    except ImportError as error:
+        raise missing("analysis", error) from error
     ks = cast(Any, stats.ks_2samp(history, generated))
     return InputCheck(
         float(history.mean()), float(generated.mean()),

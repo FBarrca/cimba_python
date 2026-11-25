@@ -46,6 +46,7 @@ windows_module_defs = files('src/cimba/native/cimba.def')[0]
 
 py.install_sources(
     'src/cimba/__init__.py',
+    'src/cimba/features.py',
     'src/cimba/sim.py',
     'src/cimba/py.typed',
     subdir: 'cimba',

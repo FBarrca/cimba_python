@@ -76,8 +76,10 @@ the input-modeling pillar:
   fingerprints of the reference data.
 
 Sources subclass ``modeling.Input``/``Series`` so that assigning one to a
-field type-checks. Otherwise the package is pure NumPy, SciPy and
-statsmodels, with no JIT and no native code. The compiler never imports it,
+field type-checks. Otherwise the package is pure NumPy, with no JIT and no
+native code. ``fit`` and the AR/seasonal ``fitted`` sources import SciPy and
+statsmodels inside the functions that use them (the ``analysis`` extra), so
+the core install never loads them. The compiler never imports it,
 so compiled code can't depend on sources.
 
 .. _arch-pkg-schema:
@@ -238,7 +240,8 @@ made read-only, and no native pointer is reachable from a result.
 
 ``summary``, paired ``compare``, and ``check_input`` for validating sources
 against data. It depends only on ``inputs`` and ``results`` (and SciPy and
-statsmodels).
+statsmodels, from the ``analysis`` extra). ``cimba`` loads it on first access
+to ``cb.analysis``, so the core install doesn't need either library.
 
 .. _arch-pkg-random:
 
@@ -272,7 +275,8 @@ The dependency graph
 
 .. code-block:: text
 
-   cimba (facade) ──► modeling, experiments, results, analysis, inputs, random, optimize
+   cimba (facade) ──► modeling, experiments, results, inputs, random
+                  ··► analysis, optimize                     (lazy: loaded on first access)
 
    optimize    ──► experiments, results, analysis, schema, modeling, inputs, scipy
    experiments ──► compiler, layout, schema, inputs, modeling, results, engine
@@ -299,3 +303,7 @@ Rules enforced by the test suite (``tests/test_architecture.py``):
 * ``optimize`` imports no ``numba``, ``llvmlite``, ``ctypes``,
   ``multiprocessing`` or ``subprocess``. Other packages do not import
   ``optimize``, except for the facade that exposes its public names.
+* SciPy and statsmodels are imported at module level only in ``analysis``
+  and ``optimize``. Everywhere else they are imported inside the function
+  that needs them, so the core install (Numba and typing_extensions) runs
+  models without them.

@@ -1,6 +1,8 @@
 """Object-addressed discrete-event models and source-agnostic inputs."""
 
-from . import analysis, inputs, optimize, random
+from typing import TYPE_CHECKING
+
+from . import inputs, random
 from .modeling import (
     Array, Condition, Container, Dataset, acquire_any, Decision, FractionalContainer, Input, Model, Output, Param,
     PriorityStore, Process, Ref, Resource, Scheduled, Series, Store, end_trial, event,
@@ -9,7 +11,10 @@ from .modeling import (
 )
 from .experiments import Experiment, Window
 from .results import Results, Samples, Signal
-from .optimize import Optimization
+
+if TYPE_CHECKING:
+    from . import analysis, optimize
+    from .optimize import Optimization
 
 __version__ = "0.9.6"
 
@@ -19,10 +24,31 @@ __all__ = [
     "Dataset", "Process", "Scheduled", "process", "on_start", "on_end",
     "predicate", "event", "function", "acquire_any", "hold", "now", "suspend", "spawn", "release",
     "is_dynamic", "schedule", "this_process", "log", "end_trial", "sweep", "sweeps", "options",
-    "Experiment", "Window", "Optimization", "Decision", "decision", "optimize", "Results", "Samples", "Signal", "inputs",
-    "random", "analysis", "engine_version", "set_engine_log_level",
+    "Experiment", "Window", "Decision", "decision", "Results", "Samples", "Signal", "inputs",
+    "random", "engine_version", "set_engine_log_level",
     "cache_info", "clear_cache", "__version__",
 ]
+
+
+# Feature subpackages load on first access so the core install needs neither
+# scipy nor statsmodels: ``pip install "cimba[analysis]"`` / ``"cimba[optimize]"``.
+_FEATURES = {"analysis": "analysis", "optimize": "optimize", "Optimization": "optimize"}
+
+
+def __getattr__(name: str):
+    feature = _FEATURES.get(name)
+    if feature is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    import importlib
+
+    module = importlib.import_module(f".{feature}", __name__)
+    value = module if name == feature else getattr(module, name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(_FEATURES))
 
 
 def engine_version() -> str:

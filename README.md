@@ -5,8 +5,14 @@ PyCimba is an object-oriented discrete-event simulation library for python. It a
 Python 3.11 or newer is required. Linux x86_64 and aarch64, Windows AMD64, and macOS arm64 wheels include the native engine.
 
 ```bash
-pip install cimba
+pip install cimba                       # core: models, experiments, inputs
+pip install "cimba[analysis,optimize]"  # + statistics, input fitting, optimization
 ```
+
+The core depends only on Numba and typing_extensions. The `analysis` extra
+(SciPy, statsmodels) adds `cimba.analysis`, `inputs.fit` and the AR/seasonal
+fitted sources. The `optimize` extra (SciPy) adds `cimba.Optimization`. Use
+`cimba[all]` to get everything, including matplotlib for plotting.
 
 ## A queue model
 

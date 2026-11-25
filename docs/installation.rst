@@ -39,13 +39,37 @@ Each wheel embeds the native Cimba engine and the Cimba Python runtime as one
 C library that doesn't link against Python, so one wheel serves every supported
 CPython version on that platform.
 
-Runtime dependencies are installed automatically: NumPy, Numba (and
-llvmlite), SciPy and statsmodels. The optional ``plot`` extra adds matplotlib
-for the plotting examples:
+The core install depends only on Numba (which brings llvmlite and NumPy) and
+typing_extensions. That covers modeling, experiments, results and every input
+source except the fitted ones. Optional features come as extras:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Extra
+     - Adds
+     - Enables
+   * - ``analysis``
+     - SciPy, statsmodels
+     - ``cimba.analysis`` (``summary``, ``compare``, ``check_input``),
+       ``inputs.fit``, ``inputs.fitted.sieve`` and fitted sources with a
+       seasonal ``period``
+   * - ``optimize``
+     - SciPy
+     - ``cimba.Optimization`` and ``cimba.optimize``
+   * - ``plot``
+     - matplotlib
+     - the plotting examples
+   * - ``all``
+     - all of the above
+     -
 
 .. code-block:: bash
 
-   pip install "cimba[plot]"
+   pip install "cimba[analysis,optimize]"
+
+Using a feature without its extra raises ``ModuleNotFoundError`` naming the
+extra to install.
 
 Verify the installation:
 

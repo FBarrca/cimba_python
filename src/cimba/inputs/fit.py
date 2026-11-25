@@ -8,7 +8,8 @@ from typing import Callable
 
 import numpy as np
 from numpy.typing import ArrayLike
-from scipy import stats
+
+from cimba.features import missing
 
 from . import dist
 from .sources import DistributionSource, InputError, reference
@@ -27,6 +28,10 @@ def fit(
     candidates: Sequence[Callable[..., DistributionSource]] | None = None,
 ) -> tuple[FitResult, ...]:
     """Return supported maximum-likelihood fits ordered by AIC."""
+    try:
+        from scipy import stats
+    except ImportError as error:
+        raise missing("analysis", error) from error
     values, _ = reference(data, "fit")
     candidates = candidates or (dist.exponential, dist.gamma,
                                 dist.lognormal, dist.normal, dist.weibull)

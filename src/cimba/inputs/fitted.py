@@ -6,8 +6,8 @@ from functools import lru_cache
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from statsmodels.regression.linear_model import yule_walker
-from statsmodels.tsa.ar_model import ar_select_order
+
+from cimba.features import missing
 
 from .bootstrap import stationary_indices
 from .decompose import _decompose
@@ -78,6 +78,11 @@ def wild(data: ArrayLike, *, trend=1, period=None,
 def sieve(data: ArrayLike, *, order: int | None = None, trend=None,
           period=None, start: int = 0, nonnegative: bool = False,
           robust: bool = False) -> GeneratedRows:
+    try:
+        from statsmodels.regression.linear_model import yule_walker
+        from statsmodels.tsa.ar_model import ar_select_order
+    except ImportError as error:
+        raise missing("analysis", error) from error
     values, _ = reference(data, "sieve")
     n = len(values)
     if n < 8:

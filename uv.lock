@@ -1,14 +1,14 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'ios' and sys_platform != 'win32'",
+    "python_full_version >= '3.14' and sys_platform == 'ios'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'ios' and sys_platform != 'win32'",
-    "python_full_version >= '3.14' and sys_platform == 'ios'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'ios'",
     "python_full_version < '3.12' and sys_platform == 'win32'",
     "python_full_version < '3.12' and sys_platform == 'emscripten'",
@@ -20,16 +20,28 @@ resolution-markers = [
 name = "cimba"
 version = "0.9.6"
 source = { editable = "." }
+default-groups = ["build", "dev"]
 dependencies = [
     { name = "numba" },
-    { name = "numpy" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "statsmodels" },
     { name = "typing-extensions" },
 ]
 
 [package.optional-dependencies]
+all = [
+    { name = "matplotlib" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "statsmodels" },
+]
+analysis = [
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "statsmodels" },
+]
+optimize = [
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
 plot = [
     { name = "matplotlib" },
 ]
@@ -43,18 +55,22 @@ build = [
 dev = [
     { name = "pyright" },
     { name = "pytest" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "statsmodels" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "cimba", extras = ["analysis", "optimize", "plot"], marker = "extra == 'all'" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.8" },
     { name = "numba", specifier = ">=0.57" },
-    { name = "numpy", specifier = ">=1.20" },
-    { name = "scipy", specifier = ">=1.15" },
-    { name = "statsmodels", specifier = ">=0.14" },
+    { name = "scipy", marker = "extra == 'analysis'", specifier = ">=1.15" },
+    { name = "scipy", marker = "extra == 'optimize'", specifier = ">=1.15" },
+    { name = "statsmodels", marker = "extra == 'analysis'", specifier = ">=0.14" },
     { name = "typing-extensions", specifier = ">=4.6" },
 ]
-provides-extras = ["plot"]
+provides-extras = ["analysis", "optimize", "plot", "all"]
 
 [package.metadata.requires-dev]
 build = [
@@ -65,6 +81,8 @@ build = [
 dev = [
     { name = "pyright", specifier = ">=1.1" },
     { name = "pytest", specifier = ">=8" },
+    { name = "scipy", specifier = ">=1.15" },
+    { name = "statsmodels", specifier = ">=0.14" },
 ]
 
 [[package]]
@@ -848,7 +866,7 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform == 'ios'",
 ]
 dependencies = [
-    { name = "numpy", marker = "python_full_version < '3.12'" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz", hash = "sha256:95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0", size = 30573822, upload-time = "2026-02-23T00:26:24.851Z" }
 wheels = [
@@ -922,14 +940,14 @@ resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'ios' and sys_platform != 'win32'",
+    "python_full_version >= '3.14' and sys_platform == 'ios'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'ios' and sys_platform != 'win32'",
-    "python_full_version >= '3.14' and sys_platform == 'ios'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'ios'",
 ]
 dependencies = [
-    { name = "numpy", marker = "python_full_version >= '3.12'" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a7/25/c2700dfaf6442b4effaa91af24ebce5dc9d31bb4a69706313aae70d72cd0/scipy-1.18.0.tar.gz", hash = "sha256:67b2ad2ad54c72ca6d04975a9b2df8c3638c34ddd5b28738e94fc2b57929d378", size = 30774447, upload-time = "2026-06-19T15:01:43.456Z" }
 wheels = [

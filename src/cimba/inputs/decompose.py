@@ -1,7 +1,8 @@
 """Deterministic structure fitting for model-based bootstraps."""
 
 import numpy as np
-from statsmodels.tsa.seasonal import STL
+
+from cimba.features import missing
 
 
 def _select_trend_degree(arr: np.ndarray) -> int:
@@ -77,6 +78,10 @@ def _decompose(arr: np.ndarray, length: int, trend, period, robust: bool,
         if not 2 <= period <= n // 2:
             raise ValueError(f"{name}: period must be in [2, {n // 2}] "
                              "(need at least two full cycles)")
+        try:
+            from statsmodels.tsa.seasonal import STL
+        except ImportError as error:
+            raise missing("analysis", error) from error
         fit = STL(arr, period=period, robust=robust).fit()
         trend_c = np.asarray(fit.trend, dtype=np.float64)
         seasonal = np.asarray(fit.seasonal, dtype=np.float64)

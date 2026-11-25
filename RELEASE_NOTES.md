@@ -1,3 +1,18 @@
+# Unreleased
+
+- SciPy and statsmodels are now optional. `pip install cimba` installs only
+  Numba and typing_extensions (NumPy comes with Numba), which is enough to
+  build models, run experiments and use every distribution, trace and
+  bootstrap source. Statistics and fitting need the `analysis` extra
+  (`pip install "cimba[analysis]"`: `cimba.analysis`, `inputs.fit`,
+  `inputs.fitted.sieve` and fitted sources with a `period`), and
+  optimization needs the `optimize` extra (`cimba.Optimization`,
+  `cimba.optimize`). `cimba[all]` installs everything. Without its extra, a
+  feature raises `ModuleNotFoundError` naming the extra to install.
+  `cb.analysis`, `cb.optimize` and `cb.Optimization` now load on first
+  access, and they are no longer in `cimba.__all__`, so
+  `from cimba import *` doesn't bind them.
+
 # Cimba Python 0.9.6
 
 Released 2026-11-06.

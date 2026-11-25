@@ -26,16 +26,19 @@ classifiers = [
     "Topic :: Scientific/Engineering",
     "Typing :: Typed",
 ]
+# NumPy is used directly but comes with Numba, which pins compatible versions.
 dependencies = [
-    "numpy>=1.20",
     "numba>=0.57",
-    "scipy>=1.15",
-    "statsmodels>=0.14",
     "typing_extensions>=4.6",
 ]
 
 [project.optional-dependencies]
+# cimba.analysis, inputs.fit and the AR/seasonal parts of inputs.fitted.
+analysis = ["scipy>=1.15", "statsmodels>=0.14"]
+# cimba.optimize / cimba.Optimization.
+optimize = ["scipy>=1.15"]
 plot = ["matplotlib>=3.8"]
+all = ["cimba[analysis,optimize,plot]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"
@@ -44,7 +47,8 @@ Issues = "https://github.com/FBarrca/cimba_python/issues"
 "Upstream C library" = "https://github.com/ambonvik/cimba"
 
 [dependency-groups]
-dev = ["pytest>=8", "pyright>=1.1"]
+# The test suite covers every feature, so the dev group installs the extras.
+dev = ["pytest>=8", "pyright>=1.1", "scipy>=1.15", "statsmodels>=0.14"]
 # Build tools in the project venv for the no-build-isolation editable install
 # below. (build-system.requires covers isolated wheel builds.)
 build = ["meson-python>=0.16", "meson>=1.1", "ninja"]
@@ -84,7 +88,7 @@ limited-api = true
 build = "cp311-*"
 # Numba/llvmlite publish manylinux wheels but not musllinux wheels.
 skip = "*-musllinux*"
-test-requires = "pytest>=8"
+test-requires = "pytest>=8 scipy>=1.15 statsmodels>=0.14"
 test-command = "pytest {project}/tests"
 
 [tool.cibuildwheel.linux]

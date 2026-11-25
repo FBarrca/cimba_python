@@ -8,8 +8,13 @@ from numbers import Integral, Real
 from typing import Any, cast
 
 import numpy as np
-from scipy.optimize import differential_evolution
-from scipy.stats import qmc
+from cimba.features import missing
+
+try:
+    from scipy.optimize import differential_evolution
+    from scipy.stats import qmc
+except ImportError as error:
+    raise missing("optimize", error) from error
 
 
 class SearchStopped(Exception):

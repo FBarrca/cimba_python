@@ -6,6 +6,8 @@ cimba.analysis
 
 .. module:: cimba.analysis
 
+Needs the ``analysis`` extra: ``pip install "cimba[analysis]"``.
+
 .. function:: summary(samples, *, confidence=0.95)
 
    Per design point statistics of a ``(points, replications)`` array (or

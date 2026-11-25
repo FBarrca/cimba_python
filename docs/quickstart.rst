@@ -14,7 +14,10 @@ compile.
 
 .. code-block:: bash
 
-   pip install cimba          # or: uv add cimba
+   pip install "cimba[analysis]"    # or: uv add "cimba[analysis]"
+
+The ``analysis`` extra adds the confidence intervals used at the end of this
+page. ``pip install cimba`` alone is enough to build and run models.
 
 Check that the engine loads:
 

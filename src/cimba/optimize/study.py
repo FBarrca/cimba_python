@@ -10,7 +10,12 @@ from types import MappingProxyType
 from typing import Any, cast
 
 import numpy as np
-import scipy
+from cimba.features import missing
+
+try:
+    import scipy
+except ImportError as error:
+    raise missing("optimize", error) from error
 
 from cimba.analysis import compare, summary
 from cimba.experiments import Experiment, ExperimentConfigError, Snapshot, TrialsFailed, Window, trial_seed
