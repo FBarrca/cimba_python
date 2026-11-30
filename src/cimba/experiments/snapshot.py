@@ -380,7 +380,7 @@ class Batch:
                                          "native_batches": tuple(batch for chunk in chunks
                                                                  for batch in chunk.meta.native_batches),
                                          **{name: sum(chunk.meta[name] for chunk in chunks)
-                                            for name in ('native_wall_time', 'native_cpu_time', 'native_calls', 'host_wall_time')},
+                                            for name in ('native_wall_time', 'native_cpu_time', 'native_calls', 'host_wall_time', 'capture_wall_time')},
                                          "wall_time": sum(chunk.meta["wall_time"]
                                                           for chunk in chunks),
                                          "compile": MappingProxyType({
@@ -646,7 +646,9 @@ class Batch:
         failed = statuses != 2
         reasons = (headers["error"].reshape(points, reps).astype(str)
                    if failed.any() else np.full((points, reps), '', dtype='<U1'))
+        capture_started = monotonic()
         captured_rows = read_captures(headers, len(tables[0])) if tables[0]['reserved'].any() else None
+        capture_wall_time = monotonic() - capture_started
         if on_failure == "raise" and failed.any():
             raise TrialsFailed(f"{int(failed.sum())} trials failed: {reasons[failed][0]}")
         entity_positions = {}
@@ -728,6 +730,7 @@ class Batch:
                                          "compile": MappingProxyType({
                                              "misses": compile_misses,
                                              "wall_time": compile_wall_time}),
+                                         "capture_wall_time": capture_wall_time,
                                          "native_wall_time": native_wall,
                                          "native_cpu_time": native_cpu,
                                          "native_calls": native_calls,

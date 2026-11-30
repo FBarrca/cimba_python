@@ -63,3 +63,45 @@ Many structural variants
 Because compiled code depends only on classes, building 50 differently wired
 networks from the same classes compiles nothing new after the first. Loop
 over variants freely.
+
+Bulk captures and repeated evaluations
+--------------------------------------
+
+``Dataset.record_many(values)`` appends a numeric tuple or a contiguous 1-D
+float64 NumPy array in one native call. ``Dataset.reserve(n)`` reserves room
+for at least ``n`` samples without changing the count. Both retain the scalar
+``record`` ordering and min/max behavior, including NaNs. Tuple writes use
+stack storage; they do not allocate a temporary NumPy array for each event.
+
+Capture arrays are read-only views with an owner that releases the native
+capture allocation after its last surviving view is collected. A slice can
+outlive its ``Results`` object. Retaining one slice keeps that trial's captures
+alive; copy a small slice if you need to release the rest. The engine still
+copies entity datasets once at trial teardown; the second NumPy copy is removed.
+
+An existing experiment accepts per-run scalar, input and same-length array
+bindings, without changing its saved design or previous results::
+
+    result = experiment.run(
+        seed=43,
+        bindings={(model, "service_time"): 2.0},
+    )
+
+Structural fields and array length changes require a new experiment. Overrides
+currently require a fixed model structure. ``meta.capture_wall_time`` reports
+the NumPy handoff separately from native execution.
+
+Working calendars
+-----------------
+
+``cimba.calendars.WorkingCalendar.from_intervals(intervals, period=604800.0)``
+constructs a deterministic repeating calendar from disjoint ``(start, end)``
+intervals. Its compiled methods are ``next_available(time)``,
+``add_work(time, duration)`` and ``work_between(start, end)``. Prefix totals skip
+whole periods and locate the finishing interval with binary search. Negative
+finite times are supported; a positive duration ending exactly at a shift end
+returns that end, while zero duration at a shift end advances to the next shift.
+
+Intervals are elapsed seconds in a caller-defined coordinate system. Time zones,
+holidays, staffing capacity and probabilistic availability belong in adapters;
+the calendar primitive does not sample random numbers or change resources.

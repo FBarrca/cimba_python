@@ -438,6 +438,14 @@ class Dataset(Entity):
     def record(self, value: float) -> None:
         raise NotInCompiledCode("Dataset.record() requires compiled model code")
 
+    def record_many(self, values) -> None:
+        """Append a numeric tuple or contiguous float64 vector in one native call."""
+        raise NotInCompiledCode("Dataset.record_many() requires compiled model code")
+
+    def reserve(self, capacity: int) -> None:
+        """Reserve sample capacity without changing the count or statistics."""
+        raise NotInCompiledCode("Dataset.reserve() requires compiled model code")
+
     def sample_mean(self) -> float:
         raise NotInCompiledCode("Dataset.sample_mean() requires compiled model code")
 

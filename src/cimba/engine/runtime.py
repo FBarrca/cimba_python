@@ -42,8 +42,20 @@ def seed_inputs(slots: np.ndarray, seeds: np.ndarray) -> None:
                             seeds.ctypes.data, len(slots))
 
 
+class _CaptureOwner:
+    """Keep the native allocation alive as long as any NumPy view survives."""
+
+    def __init__(self, address, entity_count, release):
+        self.address = address
+        self.entity_count = entity_count
+        self.release = release
+
+    def __del__(self):
+        self.release(self.address, self.entity_count)
+
+
 def read_captures(headers: np.ndarray, entity_count: int):
-    """Detach captured native arrays before their owning trial blocks leave scope."""
+    """Transfer capture ownership to read-only NumPy views (no second copy)."""
     library = load()
     library.cpy_capture_release.argtypes = (ctypes.c_void_p, ctypes.c_uint64)
     library.cpy_capture_release.restype = None
@@ -53,24 +65,24 @@ def read_captures(headers: np.ndarray, entity_count: int):
         if not address:
             captures.append(None)
             continue
-        try:
-            native = (ctypes.c_uint8 * (entity_count * CAPTURE_SERIES.itemsize))
-            descriptors = np.ndarray((entity_count,), dtype=CAPTURE_SERIES,
-                                     buffer=native.from_address(address))
-            trial = []
-            for descriptor in descriptors:
-                count = int(descriptor["count"])
-                def copied(pointer):
-                    if not pointer or not count:
-                        return np.empty(0, dtype=np.float64)
-                    return np.ctypeslib.as_array(
-                        (ctypes.c_double * count).from_address(int(pointer))).copy()
-                trial.append((copied(descriptor["time"]),
-                              copied(descriptor["value"])))
-            captures.append(tuple(trial))
-        finally:
-            library.cpy_capture_release(address, entity_count)
-            header["capture"] = 0
+        owner = _CaptureOwner(address, entity_count, library.cpy_capture_release)
+        header["capture"] = 0
+        native = (ctypes.c_uint8 * (entity_count * CAPTURE_SERIES.itemsize))
+        descriptors = np.ndarray((entity_count,), dtype=CAPTURE_SERIES,
+                                 buffer=native.from_address(address))
+        trial = []
+        for descriptor in descriptors:
+            count = int(descriptor["count"])
+            def owned(pointer):
+                if not pointer or not count:
+                    return np.empty(0, dtype=np.float64)
+                buffer = (ctypes.c_double * count).from_address(int(pointer))
+                buffer._capture_owner = owner
+                array = np.ndarray((count,), dtype=np.float64, buffer=buffer)
+                array.flags.writeable = False
+                return array
+            trial.append((owned(descriptor["time"]), owned(descriptor["value"])))
+        captures.append(tuple(trial))
     return tuple(captures)
 
 

@@ -145,8 +145,39 @@ class Experiment:
                                  input_memory=input_memory)
 
     def run(self, *, workers: int | None = None,
-            on_failure: str = "record", input_memory: int = 1 << 30) -> Results:
-        """Run every trial; returns immutable :class:`Results`."""
+            on_failure: str = "record", input_memory: int = 1 << 30,
+            bindings=None, seed: int | None = None) -> Results:
+        """Run every trial; returns immutable :class:`Results`.
+
+        ``bindings={(model, field): value}`` overrides scalar fields, inputs,
+        or same-length arrays for this run only, reusing compiled descriptors.
+        ``seed`` overrides the experiment seed without mutating it. Structural
+        changes require a new experiment.
+        """
+        if bindings is not None or seed is not None:
+            if self._swept_structure:
+                raise ExperimentConfigError("run overrides require a fixed model structure")
+            from cimba.modeling import Array
+            overrides = dict(bindings or {})
+            fields = {(i.model, f.name): f for i in self.assembly.instances for f in i.schema.fields}
+            for key, value in overrides.items():
+                field = fields.get(key)
+                if field is None or field.kind not in {"field", "param", "input", "series", "array"}:
+                    raise ExperimentConfigError(f"cannot rebind structural or unknown field {key}")
+                if field.kind in {"field", "param"}:
+                    from cimba.schema import scalar_value
+                    scalar_value(field, value, field.name)
+                if field.kind == "array":
+                    original = self.design.points[0].bindings[key]
+                    if not isinstance(value, Array) or value.length != original.length:
+                        raise ExperimentConfigError("array overrides must preserve length")
+            points = tuple(DesignPoint(p.index, p.levels,
+                            MappingProxyType(dict(p.bindings) | overrides)) for p in self.design.points)
+            seeds = np.asarray([[self._seed(p.index, r) if seed is None else
+                                trial_seed(seed, r, p.index, seeding=self.seeding)
+                                for r in range(self.replications)] for p in points], dtype=np.uint64)
+            return self.snapshot.run(Design(self.design.axes, points), seeds, workers=workers,
+                                     on_failure=on_failure, input_memory=input_memory)
         if input_memory < 1:
             raise ExperimentConfigError("input_memory must be positive")
         if self._swept_structure:
@@ -255,6 +286,7 @@ class Experiment:
             outcomes[model] = InstanceResults(fields)
         meta = {
             "workers": workers,
+            "capture_wall_time": sum(part.meta["capture_wall_time"] for part in parts),
             "wall_time": sum(part.meta["wall_time"] for part in parts),
             "compile": MappingProxyType({
                 "misses": sum(part.meta["compile"]["misses"] for part in parts),

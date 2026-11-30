@@ -198,6 +198,8 @@ EXPORTS
     cmb_dataset_terminate
     cmb_dataset_destroy
     cmb_dataset_add
+    cmb_dataset_add_many
+    cmb_dataset_reserve
     cmb_dataset_reset
     cpy_dataset_mean
     cpy_dataset_count

@@ -36,7 +36,7 @@ for _name in ("cpy_process_hold", "cmb_time", "cpy_buffer_put",
               "cpy_resourcepool_available",
               "cpy_resourcepool_mean_in_use", "cpy_resourcepool_mean_capacity",
               "cpy_resourcepool_utilization", "cpy_resourcepool_capacity",
-              "cpy_resource_set_capacity", "cmb_dataset_add",
+              "cpy_resource_set_capacity", "cmb_dataset_add", "cmb_dataset_add_many", "cmb_dataset_reserve",
               "cpy_dataset_mean", "cpy_dataset_count", "cpy_dataset_max",
               "cpy_store_put_int", "cpy_store_get_int",
               "cpy_store_put_float", "cpy_store_get_float",
@@ -1000,6 +1000,37 @@ def resource_set_capacity(record, capacity, mode="finish"):
     return implementation
 
 
+@intrinsic
+def _dataset_record_many(typingctx, handle, values):
+    if not isinstance(values, types.BaseTuple) or not all(
+        isinstance(t, (types.Integer, types.Float)) for t in values):
+        return
+    sig = types.void(handle, values)
+    def codegen(context, builder, signature, args):
+        n = len(values)
+        storage = cgutils.alloca_once(builder, ir.ArrayType(ir.DoubleType(), max(1, n)))
+        zero = ir.Constant(ir.IntType(32), 0)
+        for i, dtype in enumerate(values):
+            value = builder.extract_value(args[1], i)
+            value = context.cast(builder, value, dtype, types.float64)
+            ptr = builder.gep(storage, [zero, ir.Constant(ir.IntType(32), i)])
+            builder.store(value, ptr)
+        fnty = ir.FunctionType(ir.IntType(64), [ir.IntType(8).as_pointer(),
+                                              ir.DoubleType().as_pointer(), ir.IntType(64)])
+        fn = cgutils.get_or_insert_function(builder.module, fnty, "cmb_dataset_add_many")
+        builder.call(fn, [builder.inttoptr(args[0], ir.IntType(8).as_pointer()),
+                         builder.bitcast(storage, ir.DoubleType().as_pointer()),
+                         ir.Constant(ir.IntType(64), n)])
+        return context.get_dummy_value()
+    return sig, codegen
+
+
+_native_dataset_reserve = types.ExternalFunction(
+    "cmb_dataset_reserve", types.void(types.intp, types.uint64))
+_native_dataset_add_many = types.ExternalFunction(
+    "cmb_dataset_add_many", types.uint64(types.intp, types.intp, types.uint64))
+
+
 def _dataset_handle(record) -> bool:
     return isinstance(record, types.Record) and "dataset_handle" in record.fields
 
@@ -1009,6 +1040,28 @@ def dataset_record(record, value):
     if _dataset_handle(record):
         def implementation(record, value):
             _native_dataset_add(record.dataset_handle, float(value))
+        return implementation
+
+
+@_record_method("record_many", _dataset_handle)
+def dataset_record_many(record, values):
+    if isinstance(values, types.BaseTuple):
+        def implementation(record, values):
+            _dataset_record_many(record.dataset_handle, values)
+        return implementation
+    if isinstance(values, types.Array) and values.ndim == 1 and values.layout == "C" and values.dtype == types.float64:
+        def implementation(record, values):
+            _native_dataset_add_many(record.dataset_handle, values.ctypes.data, len(values))
+        return implementation
+
+
+@_record_method("reserve", _dataset_handle)
+def dataset_reserve(record, capacity):
+    if isinstance(capacity, types.Integer):
+        def implementation(record, capacity):
+            if capacity < 0:
+                raise ValueError("capacity must be nonnegative")
+            _native_dataset_reserve(record.dataset_handle, capacity)
         return implementation
 
 
