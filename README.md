@@ -16,6 +16,8 @@ fitted sources. The `optimize` extra (SciPy) adds `cimba.Optimization`. Use
 
 ## A queue model
 
+Install the `analysis` extra with `pip install "cimba[analysis]"` to run this example.
+
 ```python
 import cimba as cb
 from cimba import inputs
