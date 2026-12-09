@@ -1,3 +1,11 @@
+# Cimba Python 0.10.1
+
+- Adds Python 3.10 support, including model references declared with forward
+  annotations. Stable-ABI wheels now start at CPython 3.10 for Linux x86_64,
+  Linux aarch64, Windows AMD64, and macOS arm64.
+- The queue quickstart now shows how to install the `analysis` extra before
+  calling `cimba.analysis.summary`.
+
 # Cimba Python 0.10.0
 
 Released 2026-11-25.
