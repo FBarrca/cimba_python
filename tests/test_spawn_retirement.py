@@ -1,7 +1,10 @@
 """Retiring finished spawned processes costs the same however many are alive
 (#27), and keeps the engine's exit semantics in the cases it can't skip."""
 
+import os
 import time
+
+import pytest
 
 import cimba as cb
 
@@ -47,6 +50,9 @@ def per_process(size):
     return best / size
 
 
+@pytest.mark.benchmark
+@pytest.mark.skipif(os.environ.get("CIMBA_BENCHMARK") != "1",
+                    reason="opt-in benchmark requires capacity for 40,000 guarded stacks")
 def test_exit_cost_does_not_grow_with_the_live_processes():
     # Each exit used to sweep the event queue, which holds an event per live
     # process: 20 times the processes made each exit ~20 times dearer.

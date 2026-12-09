@@ -15,8 +15,14 @@ concurrency:
 
 jobs:
   test-linux:
-    name: Test Linux
+    name: Test Linux (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
 
     steps:
       - name: Check out repository
@@ -28,7 +34,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version-file: .python-version
+          python-version: ${{ matrix.python }}
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v8.1.0
@@ -45,6 +51,7 @@ jobs:
         run: uv run pytest
 
       - name: Check shipped native runtime with AddressSanitizer
+        if: matrix.python == '3.11'
         run: |
           uv run meson setup build/asan --buildtype=debug -Db_sanitize=address
           uv run ninja -C build/asan cimba_ext

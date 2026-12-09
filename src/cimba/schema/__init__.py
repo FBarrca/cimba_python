@@ -8,10 +8,10 @@ from enum import Enum, IntEnum
 from functools import lru_cache
 from math import isfinite
 from numbers import Integral, Real
-from types import UnionType
-from types import MappingProxyType
+import sys
+from types import GenericAlias, MappingProxyType, UnionType
 from collections.abc import Mapping
-from typing import Any, TypeGuard, Union, cast, get_args, get_origin, get_type_hints
+from typing import Any, ForwardRef, TypeGuard, Union, cast, get_args, get_origin, get_type_hints
 
 from cimba.inputs.sources import EmptySource, Source
 from cimba.modeling import (
@@ -115,6 +115,25 @@ def entity_name(annotation) -> str:
         return getattr(annotation, "__name__", str(annotation))
     arguments = ", ".join(getattr(a, "__name__", str(a)) for a in get_args(annotation))
     return f"{origin.__name__}[{arguments}]"
+
+
+def _resolve_ref_argument(target, declaring_class: type):
+    """Resolve strings left inside generic aliases by Python 3.10."""
+    if isinstance(target, (str, ForwardRef)):
+        def hint():
+            pass
+
+        hint.__annotations__ = {"return": target}
+        target = get_type_hints(
+            hint, vars(sys.modules[declaring_class.__module__]), dict(vars(declaring_class)),
+            include_extras=True,
+        )["return"]
+    if isinstance(target, GenericAlias):
+        args = get_args(target)
+        resolved = tuple(_resolve_ref_argument(arg, declaring_class) for arg in args)
+        if resolved != args:
+            return GenericAlias(get_origin(target), resolved)
+    return target
 
 
 def reference_target(field: "Field"):
@@ -297,6 +316,21 @@ class ClassSchema:
                 initial_origin = default.origin if type(default) is Series else 0.0
                 value_type = annotation if kind == "entity" else (
                     args[0] if args else annotation)
+                if sys.version_info < (3, 11) and (
+                    kind == "ref" or (kind == "collection" and get_origin(value_type) is Ref)
+                ):
+                    declaring_class = next(cls for cls in base.__mro__
+                                           if name in vars(cls).get("__annotations__", {}))
+                    try:
+                        if kind == "ref":
+                            value_type = _resolve_ref_argument(value_type, declaring_class)
+                        else:
+                            target, = get_args(value_type)
+                            value_type = Ref[_resolve_ref_argument(target, declaring_class)]
+                    except (NameError, AttributeError) as exc:
+                        raise ModelDefinitionError(
+                            f"cannot resolve annotations of {declaring_class.__name__}: {exc}"
+                        ) from exc
                 fields[name] = Field(name, kind, value_type,
                                      default, step, initial_origin, optional)
                 if kind == "array" and default is not None:

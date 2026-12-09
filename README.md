@@ -2,7 +2,7 @@
 
 PyCimba is an object-oriented discrete-event simulation library for python. It allows the user to use Python tooling whilst avoiding the JIT overhead of Python, achieving more that one level of magnitude faster speed than alternatives like Simpy.  A model declares its variability as inputs. The same compiled model can use distributions, recorded traces, bootstrap resamples, or fitted sources.
 
-Python 3.11 or newer is required. Linux x86_64 and aarch64, Windows AMD64, and macOS arm64 wheels include the native engine.
+Python 3.10 or newer is required. Linux x86_64 and aarch64, Windows AMD64, and macOS arm64 wheels include the native engine.
 
 ```bash
 pip install cimba                       # core: models, experiments, inputs
