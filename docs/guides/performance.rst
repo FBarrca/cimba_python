@@ -13,12 +13,18 @@ machine. Results don't depend on ``workers``, so pick whatever is convenient.
 Compile once
 ------------
 
-The first ``run()`` of a class compiles it, typically about a second per
-class. After that, the class is cached for the life of the Python process,
-whatever you change about the configuration. In a notebook, keep the kernel
-alive between experiments. In scripts, run several experiments in one process
-rather than one process per experiment. ``results.meta.compile`` shows the
-compile time of each run.
+The first ``run()`` compiles the model classes it needs. Keep your notebook
+kernel alive between experiments or run several experiments in one Python
+process. Define each class once. Creating a fresh class inside a loop gives
+every iteration a new compilation key. Use parameters or sweeps to vary
+values between instances.
+
+For a large model, time the first result and repeated runs separately.
+``results.meta.compile.wall_time`` covers preparation of the selected trees,
+including compilation, in seconds. ``results.meta.compile.misses`` counts
+newly compiled classes. A class with many independent methods can take
+longer to compile than several classes that inherit the same methods.
+``only(trials=[…])`` prepares just the trees those trials select.
 
 Keep the hot loop lean
 ----------------------
@@ -39,23 +45,32 @@ then pick the replication count for the precision you need. For steady-state
 questions, a long window with fewer replications is often cheaper than many
 short ones, but you need a warmup long enough to forget the empty start.
 
-Common random numbers are free precision: compare designs *within* one
-experiment, or across experiments with the same seed, and use
-:func:`~cimba.analysis.compare`.
+Common random numbers can improve precision when the paired outcomes are
+positively correlated. Compare designs within one experiment or across
+experiments with the same seed, and use :func:`~cimba.analysis.compare`.
+
+After a full run, the experiment keeps the derived seeds for reuse.
+Common seeding takes eight bytes per replication. Independent seeding
+takes eight bytes per trial. Each result owns its own seed grid.
 
 Memory for data-driven inputs
 -----------------------------
 
-Rows for resampled and fitted inputs are generated per replication and shared
-across design points. If all replications' rows won't fit in
-``input_memory`` (1 GiB by default), replications are processed in chunks
-automatically, with identical results. Lower the limit to reduce peak memory:
+``input_memory`` (1 GiB by default) limits the initial generated rows per
+chunk. For example, two independent points that each need one row of 32
+float64 values require ``2 × 32 × 8 = 512`` bytes per replication. Points
+that share the same source, stream and seed can use the same row.
+Lowering the limit splits replications into smaller chunks.
 
 .. code-block:: python
 
    experiment.run(input_memory=256 * 2**20)   # 256 MiB of input rows at a time
 
-``results.meta.chunks`` reports how many chunks were used.
+The row cache shares one budget across all trees. Temporary arrays inside
+generators, longer rows during retries, trial blocks and results can raise
+peak memory above this limit. A single-tree run split into multiple chunks
+reports their count in ``results.meta.chunks``. Structural sweeps report
+the number of trees in ``results.meta.variants``.
 
 Many structural variants
 ------------------------

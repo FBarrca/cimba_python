@@ -258,3 +258,20 @@ def test_mermaid_quotes_edge_labels_with_parentheses():
 
 def test_mermaid_quotes_list_item_edge_labels():
     assert '-->|"stations[1]"|' in structure(Line()).to_mermaid()
+
+
+def test_syntax_is_reused_per_graph_and_references_resolve_per_instance(monkeypatch):
+    from unittest.mock import Mock, call
+    from cimba.diagrams import processes
+
+    parse = Mock(wraps=processes._function_ast)
+    monkeypatch.setattr(processes, "_function_ast", parse)
+    line = Line()
+    first = process_graph(line)
+    assert parse.call_args_list.count(call(Station.work)) == 1
+    line.stations[2].upstream = line.stations[1]
+    second = process_graph(line)
+    assert parse.call_args_list.count(call(Station.work)) == 2
+    new_edge = ("line.stations[2].work", "put", "line.stations[1].buffer")
+    assert new_edge not in {(e.source, e.label, e.target) for e in first.edges}
+    assert new_edge in {(e.source, e.label, e.target) for e in second.edges}

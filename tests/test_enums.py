@@ -312,8 +312,8 @@ class WritesOtherEnum(cb.Model):
 @pytest.mark.parametrize("model", [WritesInt, WritesOtherEnum])
 def test_compiled_writes_require_members(model):
     with pytest.raises(ModelCompileError,
-                       match=rf"{model.__name__}.run: cannot store .* as NodeKind: "
-                             "assign a NodeKind member"):
+                       match=rf"test_enums\.py:\d+: {model.__name__}\.run: "
+                             r"cannot store .* as NodeKind: assign a NodeKind member"):
         run(model())
 
 
@@ -404,7 +404,8 @@ def test_plain_enum_members_compare_but_are_not_numbers():
     model = PlainEquality()
     assert run(model)[model].same[0, 0] == 1.0
     with pytest.raises(ModelCompileError,
-                       match=r"test_enums.py:\d+: PlainNumber.run: .*Color is not an enum.IntEnum"):
+                       match=r"test_enums\.py:\d+: PlainNumber\.run: "
+                             r".*Color is not an enum\.IntEnum"):
         run(PlainNumber())
 
 

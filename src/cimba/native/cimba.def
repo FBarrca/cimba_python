@@ -128,6 +128,7 @@ EXPORTS
     cpy_buffer_space
     cpy_fractional_put
     cpy_fractional_get
+    cpy_fractional_round
     cpy_fractional_level
     cpy_fractional_mean_level
     cpy_fractional_max_level
@@ -239,6 +240,7 @@ EXPORTS
     cpy_input_seed
     cpy_inputs_seed
     cpy_input_next
+    cpy_distribution_fill
     cpy_series_at
     cpy_series_now
     cpy_input_release

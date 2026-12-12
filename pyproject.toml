@@ -4,7 +4,7 @@ build-backend = "mesonpy"
 
 [project]
 name = "cimba"
-version = "0.10.1"
+version = "0.11.0"
 description = "Compiled Python models for the Cimba discrete-event simulation engine"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,7 +29,7 @@ classifiers = [
 ]
 # NumPy is used directly but comes with Numba, which pins compatible versions.
 dependencies = [
-    "numba>=0.57",
+    "numba>=0.68",
     "typing_extensions>=4.6",
 ]
 
@@ -104,5 +104,5 @@ environment = { CC = "clang-cl" }
 
 [tool.cibuildwheel.macos]
 archs = ["native"]
-# Keep the wheel tag at macosx_11_0 whatever the runner image
-environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
+# Match the deployment target of the Numba 0.68 and llvmlite wheels.
+environment = { MACOSX_DEPLOYMENT_TARGET = "12.0" }

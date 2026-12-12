@@ -42,7 +42,7 @@ The class path
       │ …                                             │
       │ on_hand             float64                   │  plain field
       │ service_level       float64                   │  Output
-      │ orders              → store handle            │  entity (filled by trial.c)
+      │ orders              → store handle            │  entity (filled by entities.c)
       │ demand              InputSlot (fixed size)    │  Series
       └───────────────────────────────────────────────┘
 
@@ -53,24 +53,33 @@ The class path
    as a *view*: attribute access compiles to a load or store at a fixed
    offset. Child and reference fields compile to typed pointer loads, with a
    null check that abandons the trial. Optional references become Numba
-   optionals. Lists become bounds-checked (pointer, length) views. Entity
-   and input fields get methods (``put``, ``get``, ``next``, ``now`` …)
-   through Numba overloads, each lowering to one call into the native
-   library. Because these are real types, misuse is a compile-time error.
+   optionals. Lists become bounds-checked (pointer, length) views. A NumPy
+   dtype title tags each single-pointer entity handle without taking space
+   in the record. Input methods require one of the three input slot types.
+   This lets Numba resolve ``put``, ``get``, ``next`` and ``now`` without
+   claiming methods on models or arrays with similarly named fields.
 
-4. **Compile.** ``compiler.ensure(schema)`` compiles each process, hook,
-   predicate, event and function once with ``numba.njit`` for the record
-   type. One native module per class then adapts each method to the entry
-   point the engine calls, and the class's dispatch table holds those
-   entries. Table slots follow ``ClassSchema.slots``: a subclass keeps its
-   bases' slots in the same positions and appends its own. A call
-   ``view.f(x)`` compiles to "load the table pointer from the record, load
-   slot *k*, call". The *record's* class picks the implementation, which is
-   how overrides reach callers that only know the base class. The result,
-   a ``CompiledClass``, is cached for the life of the process. Errors are
-   rethrown as ``ModelCompileError`` with ``file:line``.
+4. **Compile.** ``compiler.ensure(schema)`` uses Numba's nopython pipeline
+   for processes, hooks, predicates, events and functions. It checks each
+   method separately and emits the new code and its native entry points
+   together in one LLVM library for the class. Classes with no new code
+   need no library. The compiler lock covers the cache lookup through
+   publication of a complete ``CompiledClass``. A ``ModelCompileError``
+   identifies the failing method, file and line.
 
-Nothing in this path looks at the model *objects*: the key is the class.
+5. **Dispatch.** A subclass keeps the inherited positions in
+   ``ClassSchema.slots`` and appends any new slots. A call to ``view.f(x)``
+   loads the actual record's table and calls the entry in the slot for
+   ``f``. This lets a caller typed against a base class use an override.
+   The compiler can reuse an inherited caller across selected alternatives
+   when it can prove that every access uses compatible types, offsets,
+   slots and default arguments.
+
+Prepared experiments keep their compiled classes alive across
+``clear_cache()``. A callback that can spawn a model needs that model's
+tables too. The compiler ties those dependencies to the Numba library
+that embeds each address and marks it as process-local. Numeric array
+defaults are constants in the compiled module.
 
 The instance path
 -----------------
@@ -109,8 +118,9 @@ The instance path
 3. **Design.** ``Design.of(assembly)`` finds every sweep, including sweeps
    inside distribution parameters, sweeps of sources and structural sweeps
    (of child models, references and lists), and expands them into design
-   points. Each point binds every (instance, field) to a concrete value,
-   source, model or list.
+   points. Fixed bindings live in one ordered mapping. A column per varied
+   field supplies its value at each point. The read-only ``point.bindings``
+   view combines them. The optimizer uses the same representation.
 
 4. **Structural options.** When a child model, a reference or a list is
    swept, the full assembly lists every option (labelled ``store.policy#0``,
@@ -121,26 +131,31 @@ The instance path
    ``Assembly.of(root, picks=...)``, where the option is simply
    ``store.policy``. References are resolved against that tree, so a
    dangling one fails before any trial runs, naming its design point.
-   ``run()`` runs each group with its original seeds and merges the parts
-   into one ``Results``.
+   Each group keeps its destination rows in the result. A focused selection
+   like ``only(trials=[5, 0, 5])`` has three destinations, even when two
+   rows come from the same trial.
 
-Where the paths meet: inside ``run()``
---------------------------------------
+5. **Preparation.** A ``TrialPlan`` holds the layout, input requirements,
+   observations and locations of varying fields. On first use, the selected
+   tree compiles its classes and takes entity settings, including the capture
+   mask. The ``PreparedTree`` owns the compiled code, read-only descriptor
+   tables and an initial image of the header and records. References to
+   other records and array elements are still offsets within a block.
+
+Inside ``run()``
+----------------
 
 .. code-block:: text
 
    main thread (Python)                                   worker threads (C)
    ────────────────────                                   ──────────────────
-   ensure CompiledClass for each class in the tree
-   build descriptor tables (entities, processes with callback
-     addresses, hooks bottom-up, inputs)
-   plan chunks of replications within input_memory
-   for each chunk:
-     derive trial seeds  (SeedSequence([seed, r]) or [seed, r, point])
-     generate rows for every row source, once per replication,
-       vectorized; shared by all design points
-     allocate trial blocks; fill headers, params,
-       initial values, references, list tables, input slots
+   select original trial coordinates and resolve seeds
+   allocate final result columns
+   for each tree and replication chunk within input_memory
+     prepare the tree on first use
+     fetch initial rows by source, stream, seed and length
+     allocate blocks and broadcast the initial image
+     bind values, references, lists and inputs at final addresses
      cpy_run(blocks, n, size, workers) via ctypes, GIL released ──►  per trial:
                                                                       create entities
                                                                       on_start hooks
@@ -149,15 +164,16 @@ Where the paths meet: inside ``run()``
                                                                       event loop ⇄ model code
                                                                            ⇄ verbs / inputs.c
                                                                       on_end hooks
-                                                                      copy captures
+                                                                      transfer histories
                                                                       tear down, status = OK
                                                                     on engine error:
                                                                       abandon, record reason,
                                                                       reclaim everything
-     trials with an exhausted extendable input:
-       regenerate that row 2× longer, reset the block, rerun (≤ 6×)
-     copy outputs, cursors, captures, statuses out of the blocks
-   assemble immutable Results (joined across chunks)
+     while any trials need longer rows
+       double each exhausted row and verify its prefix
+       reset and rerun contiguous ranges of affected blocks
+     detach captures and write completed cells to final columns
+   mask failures and freeze Results
 
 The same flow as a sequence diagram:
 
@@ -170,18 +186,22 @@ The same flow as a sequence diagram:
      participant I as cimba.inputs
      participant N as libcimba_py
      U->>E: Experiment(model, ...).run()
-     E->>C: ensure(ClassSchema) per class
-     C-->>E: CompiledClass (cached)
-     loop each chunk of replications
-       E->>I: generate(rngs, length) per row source
-       I-->>E: rows, one per replication
+     E->>E: select seeds and allocate result columns
+     loop each selected tree and replication chunk
+       opt first preparation of this tree
+         E->>C: ensure(ClassSchema) per class
+         C-->>E: CompiledClass (cached)
+       end
+       E->>I: generate missing rows
+       I-->>E: rows for requested streams and seeds
        E->>E: allocate and bind trial blocks
        E->>N: cpy_run(blocks, workers), GIL released
        N-->>E: statuses, outputs, cursors, captures
-       opt a trial exhausted an extendable input
+       loop while trials need longer rows
          E->>I: generate(rngs, 2 × length)
-         E->>N: rerun that trial
+         E->>N: reset and rerun affected ranges
        end
+       E->>E: detach captures and write destination cells
      end
      E-->>U: Results
 
@@ -189,12 +209,15 @@ A few properties fall out of this design:
 
 * **Workers never touch Python.** Everything a trial needs is in its block
   or in shared read-only tables. Trials run in any order on any thread.
-* **Results don't depend on execution strategy.** Seeds depend only on
-  (seed, replication[, point]); rows only on (trial seed, tag); extension
-  reproduces prefixes exactly. So worker count, chunk size and extension
-  don't change any number.
-* **One host call per chunk.** Python calls the native runner once and
-  gets control back when every trial of the chunk has finished.
+* **Stable coordinates.** Explicit seeds take precedence. Common seeding
+  derives one ``SeedSequence([seed, replication])`` per replication.
+  Independent seeding appends the original point index. Reordering the
+  work leaves these seeds intact.
+* **Retries preserve successful trials.** Each chunk starts with one host
+  call. A retry touches only exhausted blocks, restoring all previously
+  extended slots. Each contiguous range adds one native call. A batch
+  owner releases outstanding captures even if row generation or copying
+  raises an exception.
 
 One generation, one batch
 -------------------------
@@ -202,6 +225,9 @@ One generation, one batch
 ``Optimization`` creates a reusable snapshot of the configured model. The
 snapshot keeps its assembly, layout and prepared descriptors, so later
 generations only need new candidate bindings and trial blocks.
+``Optimization.experiment(values)`` substitutes candidate scalars in the
+saved assembly. The caller's model stays untouched. ``Optimum.apply()``
+is the explicit operation that writes the chosen values to the model.
 
 SciPy receives a vectorized objective and uses deferred population updates:
 all proposals in a generation are evaluated together. The decision space
@@ -224,10 +250,12 @@ in the batch report.
 Back to Python: results
 -----------------------
 
-After the native call, ``experiments`` reads each instance's output columns
-out of the blocks (masking failed trials with ``nan``), each input slot's
-cursor, the extension counts and the detached capture arrays. It then builds
-a ``Results`` keyed by the model objects themselves. An instance index maps
-each object to its record offset, so ``results[dc]`` needs no string
-parsing. Input rows are *not* copied into the results; ``rows(p, r)``
-regenerates them from the seed and source when asked.
+The collector writes outputs, input cursors, extension counts, failure
+details and detached signals to their final positions. Failed or absent
+outputs read as ``nan``. Absent models have empty signals, zero input counts
+and no source at that point. Calling ``rows(p, r)`` there raises ``KeyError``.
+
+``Results`` is keyed by the original model objects. Each input's replay
+callable retains its resolved source choices and the final seed and
+consumption arrays. Dropping an experiment can release its compiled tree
+and generated row cache while the caller continues to replay rows.

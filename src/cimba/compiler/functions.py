@@ -27,7 +27,6 @@ from cimba.modeling import Model
 from cimba.schema import ClassSchema, FunctionSignature, is_int_enum
 from . import views
 from .enums import member_type
-from .handles import _record_model_class
 from .numba_compat import AbstractTemplate, cpu_target, lower_builtin, signature
 
 
@@ -127,7 +126,7 @@ def _check_arguments(owner: type[Model], name: str, signature: FunctionSignature
             if not isinstance(actual, (types.Number, types.Boolean, types.IntEnumMember)):
                 raise TypeError(f"{where}: {parameter} expects {kind.__name__}, got {actual}")
         else:
-            model = _record_model_class(actual)
+            model = views.model_class_of(actual)
             if model is None or not issubclass(model, kind):
                 raise TypeError(f"{where}: {parameter} expects a {kind.__name__} model, got {actual}")
 
@@ -150,11 +149,11 @@ def _register_lowering(name: str) -> None:
     @lower_builtin(_call_key(name), types.Record, types.VarArg(types.Any))
     def lower_call(context, builder, sig, arguments):
         record_type = sig.args[0]
-        owner = _record_model_class(record_type)
+        owner = views.model_class_of(record_type)
         assert owner is not None
         schema = ClassSchema.of(owner)
         return _emit_call(context, builder, arguments[0], list(arguments[1:]),
-                          list(sig.args[1:]), schema.slots.index(name),
+                          list(sig.args[1:]), schema.slot_indices[name],
                           schema.signature(name), sig.return_type)
 
     getattr(cpu_target.target_context, "refresh")()
@@ -162,11 +161,11 @@ def _register_lowering(name: str) -> None:
 
 def resolve_function(context, record, name: str):
     """Type ``record.name`` as a bound call when ``name`` is a ``@function``."""
-    owner = _record_model_class(record)
+    owner = views.model_class_of(record)
     if owner is None:
         return None
     schema = ClassSchema.of(owner)
-    if name not in schema.functions:
+    if name not in schema.signatures_by_name:
         method = getattr(owner, name, None)
         if inspect.isfunction(method) and not name.startswith("__"):
             role = getattr(method, "cimba_role", None)

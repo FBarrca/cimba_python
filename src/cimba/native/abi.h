@@ -65,9 +65,12 @@ typedef struct cpy_entity_descriptor {
     uint64_t record_offset;
     uint64_t field_offset;
     uint32_t kind;
-    uint32_t reserved;
+    uint32_t reserved;         /* Capture requested for this entity */
     uint64_t capacity;
-    uint64_t initial;          /* initial level; quanta for a FractionalContainer */
+    union {
+        uint64_t initial;      /* initial level in whole units or fractional quanta */
+        uint64_t history_reserve; /* optional sample count for a captured queue */
+    };
     double scale;              /* quanta per unit of a FractionalContainer */
     char name[32];
 } cpy_entity_descriptor;
@@ -133,6 +136,8 @@ CPY_EXPORT void cpy_input_seed(cpy_input_slot *slot, uint64_t seed);
 CPY_EXPORT void cpy_inputs_seed(void *slots, size_t stride,
                                 const uint64_t *seeds, uint64_t count);
 CPY_EXPORT double cpy_input_next(cpy_input_slot *slot);
+CPY_EXPORT uint32_t cpy_distribution_fill(cpy_input_slot *slot, double *values,
+                                           uint64_t count);
 CPY_EXPORT double cpy_series_at(cpy_input_slot *slot, double time);
 CPY_EXPORT double cpy_series_now(cpy_input_slot *slot);
 CPY_EXPORT void cpy_input_release(cpy_input_slot *slot);

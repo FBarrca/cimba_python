@@ -1,3 +1,39 @@
+# Cimba Python 0.11.0
+
+Released 2026-12-12.
+
+This release reduces the time to the first result for large compiled
+models. The 98-class fulfillment benchmark took 2.86 seconds to produce
+its first result, down from 24.50 seconds in 0.10.1. Peak memory fell from
+725 to 190 MiB. Both builds used Numba 0.68.1 on the same Linux x86_64
+machine. See the [benchmark report](OVERHAUL.md) for all measurements,
+including the effect of run order on captured queues.
+
+- Large models compile their methods and entry points together per class.
+  Compatible inherited methods and generated callbacks can share code.
+  Focused runs compile only the trees they need. The public modeling and
+  experiment APIs and the native ABI version stay the same.
+- The compiler now distinguishes native handles and input slots from
+  ordinary models and NumPy records with similarly named fields. Code
+  that tries to call an entity operation on an ordinary field fails during
+  compilation.
+- Experiments reuse prepared layouts, fixed settings and derived seeds.
+  The first execution of a tree fixes its entity settings and capture
+  requests. Create a new experiment to change them afterward.
+- `input_memory` counts the distinct initial rows a chunk actually uses.
+  Some sweeps now fit a smaller budget or use fewer chunks. Temporary
+  generator arrays, extensions, trial blocks and results use additional
+  memory. An invalid custom row shape now fails before native execution.
+- Joint bootstrap columns share sampled indices. Distribution replay fills
+  a whole array in one native call. Uncaptured stores skip history recording.
+  Capture buffers are released even if another trial fails during retry or
+  copying the result raises an exception.
+- The package now requires Numba 0.68 or newer. Development builds use
+  Numba 0.68.1 and llvmlite 0.50.0. Their binary wheels require macOS 12
+  or newer on Apple Silicon and glibc 2.27 or newer on Linux.
+- Fixed `cimba.__version__` to match the package metadata. Added
+  [cold compilation, fulfillment and execution benchmarks](benchmark/README.md).
+
 # Cimba Python 0.10.1
 
 - Adds Python 3.10 support, including model references declared with forward

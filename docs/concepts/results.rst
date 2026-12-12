@@ -93,7 +93,8 @@ Run metadata
    * - ``meta.wall_time``
      - Seconds for the whole run.
    * - ``meta.compile.misses``, ``meta.compile.wall_time``
-     - Classes compiled during this run and the time spent.
+     - Number of classes compiled during this run and seconds spent
+       preparing the selected trees, including compilation.
    * - ``meta.extensions``
      - Total input extensions (reruns).
    * - ``meta.workers``

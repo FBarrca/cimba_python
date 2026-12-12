@@ -15,11 +15,14 @@ independent **trials** and runs them in parallel.
    )
    results = experiment.run(workers=None)   # None = every core
 
-Creating an ``Experiment`` takes a **snapshot** of the model tree and its
-configuration: instances, values, sources, sweeps and captures. It validates
-everything (missing parameters or sources, dangling references, series too
-short for the window) and reports problems with the instance path. Nothing is
-compiled until ``run()``.
+Creating an ``Experiment`` takes a **snapshot** of the tree, values, sources
+and sweeps. It checks for missing parameters or sources, dangling references
+and traces that are too short for the window. Errors name the instance path.
+
+On its first run, each selected tree compiles its classes and reads entity
+settings such as capacity and capture requests. Configure entities before
+running the experiment. To change those settings after the first run,
+create a new experiment.
 
 Trials, replications and design points
 --------------------------------------
@@ -197,24 +200,16 @@ Running
        input_memory=1 << 30,   # bytes of host-generated input rows per chunk
    )
 
-What happens inside ``run()``:
+The experiment resolves seeds for the selected trials, groups points by
+model tree and splits replications into chunks that fit the input budget.
+It reuses compiled classes and generated rows where possible. Each trial
+gets its own block of initial values, references and input slots.
 
-1. Each model class is compiled with Numba, **once per Python process**. A
-   later run of the same class (with any structure, values or sources) reuses
-   the compiled code. ``cb.cache_info()`` and ``cb.clear_cache()`` inspect
-   and reset that cache.
-2. Sweeps are expanded into design points and trial seeds are derived.
-3. Rows for resampled and fitted inputs are generated per replication,
-   in chunks that fit in ``input_memory``.
-4. One memory block per trial is laid out and filled: parameters, the
-   starting values of plain fields and outputs, references, input slots.
-5. The native runner executes all trials on worker threads, with the GIL
-   released.
-6. Trials that exhausted an extendable input are rerun with longer rows.
-7. Outputs, input records and captures are copied into an immutable
-   :class:`~cimba.Results`.
-
-Results are identical for any ``workers`` and ``input_memory``.
+The native runner executes each chunk on worker threads with the GIL
+released. Trials that exhaust an extendable input run again with longer
+rows and their original seeds. Completed outputs, input records and captures
+go directly to their positions in :class:`~cimba.Results`. Worker count
+and chunk size leave simulation values unchanged.
 
 Reproducing a single trial
 --------------------------
@@ -223,7 +218,9 @@ Reproducing a single trial
 original seeds and configuration. Trial indices are flattened:
 ``i = point * replications + replication``. That's the tool for debugging a
 trial that failed or produced an odd value, especially combined with
-``workers=1`` and logging.
+``workers=1`` and logging. Selections preserve order and duplicates. With
+three replications, ``only(trials=[5, 0, 5])`` returns a ``(3, 1)`` result
+for original coordinates ``(1, 2)``, ``(0, 0)`` and ``(1, 2)``.
 
 .. code-block:: python
 

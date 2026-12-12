@@ -138,21 +138,11 @@ def check_input(source: RowSource | TraceSource | DistributionSource | JointMemb
             raise ValueError("joint reference must have finite rows and one column per member")
         if n < 2 or lags < 0:
             raise ValueError("n must be >= 2 and lags nonnegative")
-        generated_columns = []
-        members = []
-        for column, key in enumerate(keys):
-            member = source[key]
-            length = min(n, member.max_length) if member.max_length is not None else n
-            generated_columns.append(member.generate(
-                [trace_rng(seed, member.tag or source.tag)], length)[0])
-            members.append(check_input(
-                member, reference=history_matrix[:, column],
-                n=n, seed=seed, lags=lags))
-        if len({len(column) for column in generated_columns}) != 1:
-            raise ValueError("joint members generated unequal row lengths")
-        generated_matrix = np.column_stack(generated_columns)
+        generated_matrix = source._sample(seed, n)
+        members = tuple(_check_values(history_matrix[:, i], generated_matrix[:, i], lags)
+                        for i in range(len(keys)))
         return JointInputCheck(
-            keys, tuple(members),
+            keys, members,
             np.atleast_2d(np.corrcoef(history_matrix, rowvar=False)),
             np.atleast_2d(np.corrcoef(generated_matrix, rowvar=False)))
     history = np.asarray(reference, dtype=np.float64)
@@ -167,54 +157,78 @@ def check_input(source: RowSource | TraceSource | DistributionSource | JointMemb
         generated = source.generate([trace_rng(seed, source.tag or "check_input")],
                                     length)[0]
     else:
-        # This diagnostic runs before an experiment; a host RNG is appropriate
-        # here and does not affect the native trial stream.
-        rng = trace_rng(seed, "check_input")
-        params = dict(source.parameters)
-        match source.method:
-            case "exponential": generated = rng.exponential(params["mean"], n)
-            case "normal": generated = rng.normal(params["mean"], params["sd"], n)
-            case "gamma": generated = rng.gamma(params["shape"], params["scale"], n)
-            case "lognormal": generated = rng.lognormal(params["mean"], params["sigma"], n)
-            case "weibull": generated = params["scale"] * rng.weibull(params["shape"], n)
-            case "poisson": generated = rng.poisson(params["mean"], n)
-            case "triangular": generated = rng.triangular(params["low"], params["mode"], params["high"], n)
-            case "pert":
-                width = params["high"] - params["low"]
-                alpha = 1 + 4 * (params["mode"] - params["low"]) / width
-                beta = 1 + 4 * (params["high"] - params["mode"]) / width
-                generated = params["low"] + width * rng.beta(alpha, beta, n)
-            case "categorical": generated = rng.choice(params["values"], n, p=params["probabilities"])
-            case "uniform": generated = rng.uniform(params["low"], params["high"], n)
-            case "logistic": generated = rng.logistic(params["mean"], params["scale"], n)
-            case "cauchy": generated = params["mode"] + params["scale"] * rng.standard_cauchy(n)
-            case "erlang": generated = rng.gamma(params["k"], params["mean"] / params["k"], n)
-            case "beta": generated = (params["low"] + (params["high"] - params["low"]) *
-                                      rng.beta(params["a"], params["b"], n))
-            case "pert_mod":
-                width = params["high"] - params["low"]
-                alpha = 1 + params["weight"] * (params["mode"] - params["low"]) / width
-                beta = 1 + params["weight"] * (params["high"] - params["mode"]) / width
-                generated = params["low"] + width * rng.beta(alpha, beta, n)
-            case "rayleigh": generated = rng.rayleigh(params["scale"], n)
-            case "bernoulli": generated = rng.binomial(1, params["p"], n)
-            case "geometric": generated = rng.geometric(params["p"], n)
-            case "binomial": generated = rng.binomial(params["n"], params["p"], n)
-            case "negative_binomial":
-                generated = rng.negative_binomial(params["successes"], params["p"], n)
-            case "pareto": generated = params["mode"] * (rng.pareto(params["shape"], n) + 1)
-            case "chi_squared": generated = rng.chisquare(params["df"], n)
-            case "f_dist": generated = rng.f(params["df1"], params["df2"], n)
-            case "student_t":
-                generated = params["mean"] + params["scale"] * rng.standard_t(params["df"], n)
-            case "dice": generated = rng.integers(params["low"], params["high"] + 1, n)
-            case "hypoexponential":
-                generated = sum(rng.exponential(mean, n) for mean in params["means"])
-            case "hyperexponential":
-                choice = rng.choice(len(params["means"]), n, p=params["probabilities"])
-                generated = rng.exponential(np.asarray(params["means"])[choice])
-            case _: raise ValueError(f"check_input does not support {source.method}")
-    generated = np.asarray(generated, dtype=np.float64)
+        generated = _draw_distribution(source, seed, n)
+    return _check_values(history, np.asarray(generated, dtype=np.float64), lags)
+
+
+def _draw_distribution(source: DistributionSource, seed: int, n: int):
+    """Sample diagnostics on the host without advancing the native trial stream."""
+    rng = trace_rng(seed, "check_input")
+    params = dict(source.parameters)
+    match source.method:
+        case "exponential":
+            return rng.exponential(params["mean"], n)
+        case "normal":
+            return rng.normal(params["mean"], params["sd"], n)
+        case "gamma":
+            return rng.gamma(params["shape"], params["scale"], n)
+        case "lognormal":
+            return rng.lognormal(params["mean"], params["sigma"], n)
+        case "weibull":
+            return params["scale"] * rng.weibull(params["shape"], n)
+        case "poisson":
+            return rng.poisson(params["mean"], n)
+        case "triangular":
+            return rng.triangular(params["low"], params["mode"], params["high"], n)
+        case "pert" | "pert_mod":
+            weight = 4 if source.method == "pert" else params["weight"]
+            width = params["high"] - params["low"]
+            alpha = 1 + weight * (params["mode"] - params["low"]) / width
+            beta = 1 + weight * (params["high"] - params["mode"]) / width
+            return params["low"] + width * rng.beta(alpha, beta, n)
+        case "categorical":
+            return rng.choice(params["values"], n, p=params["probabilities"])
+        case "uniform":
+            return rng.uniform(params["low"], params["high"], n)
+        case "logistic":
+            return rng.logistic(params["mean"], params["scale"], n)
+        case "cauchy":
+            return params["mode"] + params["scale"] * rng.standard_cauchy(n)
+        case "erlang":
+            return rng.gamma(params["k"], params["mean"] / params["k"], n)
+        case "beta":
+            width = params["high"] - params["low"]
+            return params["low"] + width * rng.beta(params["a"], params["b"], n)
+        case "rayleigh":
+            return rng.rayleigh(params["scale"], n)
+        case "bernoulli":
+            return rng.binomial(1, params["p"], n)
+        case "geometric":
+            return rng.geometric(params["p"], n)
+        case "binomial":
+            return rng.binomial(params["n"], params["p"], n)
+        case "negative_binomial":
+            return rng.negative_binomial(params["successes"], params["p"], n)
+        case "pareto":
+            return params["mode"] * (rng.pareto(params["shape"], n) + 1)
+        case "chi_squared":
+            return rng.chisquare(params["df"], n)
+        case "f_dist":
+            return rng.f(params["df1"], params["df2"], n)
+        case "student_t":
+            return params["mean"] + params["scale"] * rng.standard_t(params["df"], n)
+        case "dice":
+            return rng.integers(params["low"], params["high"] + 1, n)
+        case "hypoexponential":
+            return sum(rng.exponential(mean, n) for mean in params["means"])
+        case "hyperexponential":
+            choice = rng.choice(len(params["means"]), n, p=params["probabilities"])
+            return rng.exponential(np.asarray(params["means"])[choice])
+        case _:
+            raise ValueError(f"check_input does not support {source.method}")
+
+
+def _check_values(history: np.ndarray, generated: np.ndarray, lags: int) -> InputCheck:
     quantiles = [0.05, 0.25, 0.5, 0.75, 0.95]
     nlags = min(lags, len(history) - 1, len(generated) - 1)
     pacf_lags = min(nlags, max(0, len(history) // 2 - 1),

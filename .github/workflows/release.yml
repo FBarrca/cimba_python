@@ -42,6 +42,7 @@ jobs:
         id: version
         run: |
           python - <<'PY'
+          import ast
           import json
           import os
           import pathlib
@@ -62,6 +63,15 @@ jobs:
                   f"Version mismatch: pyproject.toml has {pyproject_version}, "
                   f"meson.build has {meson_version}"
               )
+
+          facade = ast.parse((root / "src/cimba/__init__.py").read_text())
+          versions = [
+              ast.literal_eval(node.value) for node in facade.body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets)
+          ]
+          if versions != [pyproject_version]:
+              sys.exit(f"cimba.__version__ must be {pyproject_version!r}, found {versions}")
 
           publish = False
           if os.environ.get("GITHUB_REF_TYPE") == "tag":

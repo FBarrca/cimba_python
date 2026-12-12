@@ -1,6 +1,7 @@
 """Package boundaries and public/native API contracts."""
 
 import ast
+from importlib.util import resolve_name
 from pathlib import Path
 
 from cimba.engine.library import load
@@ -23,8 +24,11 @@ def test_package_layers_and_module_names():
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 imports.extend(alias.name for alias in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                imports.append(node.module)
+            elif isinstance(node, ast.ImportFrom):
+                parent = ".".join(path.parent.relative_to(PACKAGE.parent).parts)
+                module = resolve_name("." * node.level + (node.module or ""), parent)
+                imports.append(module)
+                imports.extend(f"{module}.{alias.name}" for alias in node.names)
         if package in pure:
             assert not any(name.split(".")[0] in forbidden_pure
                            for name in imports), path
@@ -42,7 +46,8 @@ def test_package_layers_and_module_names():
             forbidden = {"numba", "llvmlite", "ctypes", "multiprocessing", "subprocess"}
             assert not any(name.split(".")[0] in forbidden for name in imports), path
         elif path != PACKAGE / "__init__.py":
-            assert not any(name == "cimba.optimize" or name.startswith("cimba.optimize.")
+            assert not any(name in {"cimba.optimize", "cimba.Optimization"}
+                           or name.startswith("cimba.optimize.")
                            for name in imports), path
 
 
@@ -53,3 +58,34 @@ def test_windows_export_list_names_exist_in_native_library():
     for name in exports[1:]:
         if name.strip():
             assert hasattr(library, name.strip()), name
+
+
+def test_all_required_symbols_have_one_signature_and_a_windows_export():
+    from cimba.engine.signatures import SIGNATURES
+    from cimba.engine.symbols import external, llvm_signature
+
+    exports = (PACKAGE / "native" / "cimba.def").read_text().split()[1:]
+    assert len(set(exports)) == len(exports)
+    assert set(SIGNATURES) <= set(exports)
+    library = load()
+    for name, (result, *arguments) in SIGNATURES.items():
+        native = getattr(library, name)
+        assert native.restype == result, name
+        assert tuple(native.argtypes) == tuple(arguments), name
+        assert len(llvm_signature(name).args) == len(arguments), name
+        assert len(external(name).sig.args) == len(arguments), name
+
+
+def test_installed_version_and_shipped_modules():
+    from importlib.metadata import version
+    from importlib.resources import files
+    from importlib.util import find_spec
+    import cimba as cb
+
+    assert cb.__version__ == version("cimba")
+    assert (files(cb) / "py.typed").is_file()
+    assert (files(cb) / "random" / "__init__.pyi").is_file()
+    for path in PACKAGE.rglob("*.py"):
+        parts = path.relative_to(PACKAGE.parent).with_suffix("").parts
+        module = ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+        assert find_spec(module) is not None, module

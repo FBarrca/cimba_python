@@ -8,10 +8,9 @@ from types import MappingProxyType
 
 import numpy as np
 
-from cimba.experiments import Design, DesignPoint
-from cimba.inputs.sources import DistributionSource
-from cimba.modeling import Decision, Sweep
-from cimba.schema import Assembly, ModelDefinitionError, is_int_enum, scalar_value
+from cimba.experiments.design import DesignTemplate
+from cimba.modeling import Decision
+from cimba.schema import Assembly, ModelDefinitionError, is_int_enum
 
 
 @dataclass(frozen=True)
@@ -86,15 +85,7 @@ class Space:
         self.assembly = assembly
         self.bindings = assembly.decisions()
         groups = {}
-        for instance in assembly.instances:
-            for field in instance.schema.fields:
-                value = instance.values[field.name]
-                path = f"{instance.label}.{field.name}"
-                if isinstance(value, Sweep) or (isinstance(value, DistributionSource) and
-                        any(isinstance(x, Sweep) for _, x in value.parameters)):
-                    raise ModelDefinitionError(f"{path}: sweeps are not supported in Optimization")
-                if field.kind in {"param", "field"} and not isinstance(value, Decision):
-                    scalar_value(field, value, path)
+        self._template = DesignTemplate(assembly, decisions=True)
         for instance, field, decision in self.bindings:
             groups.setdefault(decision.root, []).append((instance, field, decision))
         if not groups:
@@ -137,17 +128,5 @@ class Space:
         return MappingProxyType(base)
 
     def design(self, candidates):
-        points = []
-        for index, candidate in enumerate(candidates):
-            levels = dict(zip(self.decisions, candidate))
-            bindings = {}
-            for instance in self.assembly.instances:
-                for field in instance.schema.fields:
-                    value = instance.values[field.name]
-                    if isinstance(value, Decision):
-                        value = value.value(levels[value.root])
-                    if field.kind in {"param", "field"}:
-                        value = scalar_value(field, value, f"{instance.label}.{field.name}")
-                    bindings[instance.model, field.name] = value
-            points.append(DesignPoint(index, MappingProxyType(levels), MappingProxyType(bindings)))
-        return Design(MappingProxyType(dict.fromkeys(self.decisions)), tuple(points))
+        levels = [dict(zip(self.decisions, candidate)) for candidate in candidates]
+        return self._template.expand(dict.fromkeys(self.decisions), levels)

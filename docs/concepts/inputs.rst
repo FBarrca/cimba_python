@@ -248,22 +248,20 @@ Where rows are generated
 ------------------------
 
 Distribution sources draw inside the trial, in C, one value per ``next()``.
-Resample and fitted sources are generated **on the host, once per
-replication**, vectorized, and shared by every design point that uses the same
-source. They are replayed in the trial from read-only memory, which keeps
-Python out of the hot loop and memory proportional to replications, not
-trials. If the rows for all replications would exceed ``input_memory``
-(default 1 GiB, an argument of ``run()``), replications are processed in
-chunks. Results are identical either way.
+Resampled and fitted rows are generated on the host. Trials can share a
+read-only row when the source object, stream, seed and requested length
+match. Common seeding often needs only one row per replication for a given
+input. Independent seeding usually needs a separate row per trial. If the
+initial rows exceed ``input_memory`` (default 1 GiB), the experiment splits
+replications into chunks. The simulation values stay identical.
 
 Spawned models and inputs
 -------------------------
 
 A dynamic model with an input field is spawned with an existing input of the
 spawner: ``cb.spawn(Order, lead_time=self.lead_time)``. The new model gets its
-own cursor and its own stream, derived from the trial seed and the spawn
-order. Two spawned orders don't share values, and runs stay reproducible
-regardless of worker count.
+own cursor. A distribution gets a separate stream derived from the trial
+seed and spawn order. A row source replays the same row from the start.
 
 After the run: provenance, consumption, replay
 ----------------------------------------------

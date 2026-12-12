@@ -6,7 +6,7 @@ Installation
 From PyPI
 ---------
 
-Cimba Python requires **Python 3.10 or newer**.
+Cimba Python requires **Python 3.10 or newer** and **Numba 0.68 or newer**.
 
 .. code-block:: bash
 
@@ -24,16 +24,16 @@ Pre-built wheels are published for:
      - Notes
    * - Linux (manylinux)
      - x86_64
-     -
+     - Numba 0.68 wheels require glibc 2.27 or newer
    * - Linux (manylinux)
      - aarch64
-     -
+     - Numba 0.68 wheels require glibc 2.27 or newer
    * - Windows
      - AMD64
      - built with clang-cl
    * - macOS
      - arm64 (Apple Silicon)
-     -
+     - macOS 12 or newer
 
 Each wheel embeds the native Cimba engine and the Cimba Python runtime as one
 C library that doesn't link against Python, so one wheel serves every supported

@@ -6,8 +6,6 @@ from math import isfinite
 from numbers import Integral
 from os import cpu_count
 from time import monotonic
-from types import MappingProxyType
-from typing import Any, cast
 
 import numpy as np
 from cimba.features import missing
@@ -18,9 +16,10 @@ except ImportError as error:
     raise missing("optimize", error) from error
 
 from cimba.analysis import compare, summary
-from cimba.experiments import Experiment, ExperimentConfigError, Snapshot, TrialsFailed, Window, trial_seed
+from cimba.experiments import Experiment, ExperimentConfigError, Snapshot, TrialsFailed, Window
+from cimba.experiments.design import seed_grid
 from cimba.inputs.sources import trace_rng
-from cimba.modeling import Decision, Model
+from cimba.modeling import Decision
 from cimba.results import RunMeta
 from cimba.schema import Assembly
 
@@ -65,7 +64,7 @@ class Optimization:
 
     @staticmethod
     def _trial_seeds(seed, replications):
-        return np.asarray([trial_seed(seed, r) for r in range(replications)], dtype=np.uint64)
+        return seed_grid(seed, replications)[0]
 
     def describe(self):
         rows = []
@@ -83,22 +82,9 @@ class Optimization:
         """Return a plain Experiment at these values without editing the model."""
         candidate = self.space.candidate(values)
         design = self.space.design([candidate])
-        # Bind the entire saved configuration while Experiment takes its own
-        # snapshot, including fields edited or applied since study creation.
-        saved = [(cast(Model, instance.model), dict(instance.model.__dict__))
-                 for instance in self.assembly.instances]
-        try:
-            for instance in self.assembly.instances:
-                for field in instance.schema.fields:
-                    object.__setattr__(instance.model, field.name,
-                                       design.points[0].bindings[instance.model, field.name])
-            return Experiment(self.model, replications=self.replications,
-                              window=self.window, seed=self.seed)
-        finally:
-            for model, state in saved:
-                namespace = cast(dict[str, Any], model.__dict__)
-                namespace.clear()
-                namespace.update(state)
+        assembly = self.assembly.with_scalars(design.points[0].bindings)
+        return Experiment._from_assembly(assembly, replications=self.replications,
+                                         window=self.window, seed=self.seed)
 
     @staticmethod
     def _options(workers, input_memory, on_failure):
@@ -112,7 +98,7 @@ class Optimization:
                workers, input_memory, on_failure):
         started = monotonic()
         design = self.space.design(candidates)
-        trial_seeds = np.broadcast_to(seeds, (len(candidates), len(seeds))).copy()
+        trial_seeds = np.broadcast_to(seeds, (len(candidates), len(seeds)))
         results = self.snapshot.run(design, trial_seeds, workers=workers,
                                     input_memory=input_memory, captures=phase != 'search')
         context = f"{phase}, generation {generation}"

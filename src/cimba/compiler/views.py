@@ -10,41 +10,39 @@ from functools import lru_cache
 import operator
 from typing import get_args, get_origin
 
-import numpy as np
 from llvmlite import ir
 from numba import from_dtype, types
-from numba.extending import (
-    intrinsic, make_attribute_wrapper, overload,
-)
+from numba.extending import make_attribute_wrapper
 
 from cimba.layout import HANDLE_ENTITIES, MODEL_RECORD_CLASSES, RecordLayout, entity_handle
 from cimba.modeling import Model, Ref
 from cimba.schema import ClassSchema, is_entity_reference, is_int_enum
-from cimba.engine.symbols import register
 from .arrays import ArrayViewType, array_view
 from .enums import member_type
+from .handles import handle_field
 from .numba_compat import (
-    AttributeTemplate, NumbaTypeError, cgutils, cpu_target, infer_getattr, lower_cast, lower_getattr,
+    AbstractTemplate, AttributeTemplate, NumbaTypeError, cgutils, cpu_target, infer_getattr,
+    infer_global, lower_builtin, lower_cast, lower_getattr, native_function,
     lower_setattr, models, register_model,
 )
 
-register("cimba_trial_abandon")
-register("cpy_reference_fail")
 
 _ARRAY_ELEMENTS = {int: types.int64, float: types.float64, bool: types.boolean}
 
 
-def _model_class(record):
+def model_class_of(record):
     if not isinstance(record, types.Record):
         return None
     descriptor = record.fields.get("class_descriptor")
-    return MODEL_RECORD_CLASSES.get(descriptor.title) if descriptor else None
+    if descriptor is None or descriptor.title is None:
+        return None
+    return MODEL_RECORD_CLASSES.get(descriptor.title)
 
 
 def _entity_kind(record) -> str | None:
     """``Resource`` for a resource's handle record, and so on; else None."""
-    names = list(record.fields) if isinstance(record, types.Record) else []
-    return HANDLE_ENTITIES.get(names[0]) if len(names) == 1 else None
+    name = handle_field(record)
+    return HANDLE_ENTITIES[name] if name is not None else None
 
 
 # A model handle is a record pointer. Assigning or passing a subclass's handle
@@ -52,7 +50,7 @@ def _entity_kind(record) -> str | None:
 # base's fields at the same offsets and call through the record's own table.
 @lower_cast(types.Record, types.Record)
 def _upcast_model(context, builder, fromty, toty, value):
-    actual, expected = _model_class(fromty), _model_class(toty)
+    actual, expected = model_class_of(fromty), model_class_of(toty)
     if _entity_kind(toty) is not None:
         raise NumbaTypeError(f"cannot use a {_entity_kind(fromty) or fromty} where a "
                              f"{_entity_kind(toty)} is expected")
@@ -66,12 +64,10 @@ def _upcast_model(context, builder, fromty, toty, value):
 def _present_model(context, builder, fromty, toty, value):
     """An optional reference used as a model: a None fails the trial."""
     optional = context.make_helper(builder, fromty, value=value)
-    expected = _model_class(toty)
+    expected = model_class_of(toty)
     with builder.if_then(builder.not_(cgutils.as_bool_bit(builder, optional.valid)),
                          likely=False):
-        fail = cgutils.get_or_insert_function(
-            builder.module, ir.FunctionType(ir.VoidType(), [ir.IntType(8).as_pointer()]),
-            "cpy_reference_fail")
+        fail = native_function(builder, "cpy_reference_fail")
         builder.call(fail, [context.insert_const_string(
             builder.module, expected.__name__ if expected else str(toty))])
     return context.cast(builder, optional.data, fromty.type, toty)
@@ -79,7 +75,7 @@ def _present_model(context, builder, fromty, toty, value):
 
 @lower_cast(types.NoneType, types.Record)
 def _none_model(context, builder, fromty, toty, value):
-    expected = _model_class(toty)
+    expected = model_class_of(toty)
     name = expected.__name__ if expected else str(toty)
     raise NumbaTypeError(f"None is not a {name} model; declare the reference "
                     f"cb.Ref[{name}] | None to allow None")
@@ -115,9 +111,7 @@ def _register_structure_assignment(record_type, name, message):
 
 def _abandon_if(context, builder, condition):
     with builder.if_then(condition):
-        function = cgutils.get_or_insert_function(
-            builder.module, ir.FunctionType(ir.VoidType(), []),
-            "cimba_trial_abandon")
+        function = native_function(builder, "cimba_trial_abandon")
         builder.call(function, [])
 
 
@@ -141,43 +135,37 @@ class CollectionViewModel(models.StructModel):
 make_attribute_wrapper(CollectionViewType, "length", "length")
 
 
-@intrinsic
-def collection_item(typing_context, collection, index):
-    if not isinstance(collection, CollectionViewType) or not isinstance(
-            index, (types.Integer, types.IntEnumMember)):
-        return None
-
-    def codegen(context, builder, signature, arguments):
-        view = cgutils.create_struct_proxy(collection)(context, builder,
-                                                        value=arguments[0])
-        position = context.cast(builder, arguments[1], index, types.uintp)
-        _abandon_if(context, builder,
-                    builder.icmp_unsigned(">=", position, view.length))
-        address = builder.inttoptr(
-            view.data, context.get_value_type(types.intp).as_pointer())
-        pointer = builder.load(builder.gep(address, [position]))
-        return builder.inttoptr(
-            pointer, context.get_value_type(collection.element))
-
-    return collection.element(collection, index), codegen
+@infer_global(operator.getitem)
+class CollectionGet(AbstractTemplate):
+    def generic(self, args, kws):
+        if (len(args) == 2 and isinstance(args[0], CollectionViewType) and
+                isinstance(args[1], (types.Integer, types.IntEnumMember))):
+            return args[0].element(*args)
 
 
-@overload(operator.getitem)
-def collection_getitem(collection, index):
-    if isinstance(collection, CollectionViewType) and isinstance(
-            index, (types.Integer, types.IntEnumMember)):
-        def implementation(collection, index):
-            return collection_item(collection, index)  # pyright: ignore[reportCallIssue]
-        return implementation
+@lower_builtin(operator.getitem, CollectionViewType, types.Any)
+def collection_item(context, builder, sig, args):
+    collection, index = sig.args
+    view = cgutils.create_struct_proxy(collection)(context, builder, value=args[0])
+    position = context.cast(builder, args[1], index, types.uintp)
+    _abandon_if(context, builder, builder.icmp_unsigned(">=", position, view.length))
+    address = builder.inttoptr(view.data, context.get_value_type(types.intp).as_pointer())
+    pointer = builder.load(builder.gep(address, [position]))
+    return builder.inttoptr(pointer, context.get_value_type(collection.element))
 
 
-@overload(len)
-def collection_length(collection):
-    if isinstance(collection, CollectionViewType):
-        def implementation(collection):
-            # Keep the storage ABI unsigned, but match Python's signed len().
-            return np.intp(collection.length)
-        return implementation
+@infer_global(len)
+class CollectionLength(AbstractTemplate):
+    def generic(self, args, kws):
+        if len(args) == 1 and isinstance(args[0], CollectionViewType):
+            return types.intp(args[0])
+
+
+@lower_builtin(len, CollectionViewType)
+def collection_length(context, builder, sig, args):
+    # The ABI stores an unsigned pointer-sized length. len() is signed.
+    view = cgutils.create_struct_proxy(sig.args[0])(context, builder, value=args[0])
+    return context.cast(builder, view.length, types.uintp, types.intp)
 
 
 _view_fields: dict[tuple[types.Record, str], tuple[types.Type, int, int | None]] = {}
@@ -251,13 +239,12 @@ class ModelViewAttributes(AttributeTemplate):
         entry = _view_fields.get((record, attr))
         if entry is not None:
             return entry[0]
-        descriptor = record.fields.get("class_descriptor")
-        owner = MODEL_RECORD_CLASSES.get(descriptor.title) if descriptor else None
+        owner = model_class_of(record)
         if owner is not None:
             schema = ClassSchema.of(owner)
-            if (attr in schema.events + schema.predicates or
-                    any(field.name == attr and field.kind in
-                        {"child", "ref", "collection", "array"} for field in schema.fields)):
+            field = schema.fields_by_name.get(attr)
+            if ((attr in schema.slot_indices and attr not in schema.signatures_by_name) or
+                    (field is not None and field.kind in {"child", "ref", "collection", "array"})):
                 raise TypeError(f"no view registered for {owner.__name__}.{attr}")
         # ``@function`` methods: resolved here because this template runs
         # before Numba's own record-field lookup (see compiler.functions).
@@ -422,10 +409,10 @@ def register_views(schema: ClassSchema) -> None:
                 f"{label} is a {'child model' if field.kind == 'child' else 'list'} field, "
                 "part of the model structure, and cannot be reassigned in model code; "
                 "declare a cb.Ref field to point at a model at run time")
-    for name in schema.events + schema.predicates:
-        index = schema.slots.index(name)
-        view_type = (EVENT_HANDLE if name in schema.events
-                     else PREDICATE_HANDLE)
+    callbacks = {name: EVENT_HANDLE for name in schema.events}
+    callbacks.update({name: PREDICATE_HANDLE for name in schema.predicates})
+    for name, view_type in callbacks.items():
+        index = schema.slot_indices[name]
         key = (parent_type, name)
         entry = (view_type, index, None)
         previous = _view_fields.get(key)

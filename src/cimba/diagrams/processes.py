@@ -77,6 +77,13 @@ class _Analysis:
         self.groups: dict[Any, Group] = {}
         self.spawned: dict[type, _Spawned] = {}
         self.bindings: dict[tuple[_Spawned, str], set[_Ref]] = {}
+        self._trees: dict[FunctionType, ast.FunctionDef | None] = {}
+
+    def tree(self, function: FunctionType) -> ast.FunctionDef | None:
+        """Share syntax within this graph only. Bindings stay with each visitor."""
+        if function not in self._trees:
+            self._trees[function] = _function_ast(function)
+        return self._trees[function]
 
     # ---------------------------------------------------------------- owners
     def schema(self, owner) -> ClassSchema:
@@ -211,7 +218,7 @@ class _Visitor(ast.NodeVisitor):
         function = getattr(function, "py_func", function)
         if not isinstance(function, FunctionType) or function in self.active:
             return
-        tree = _function_ast(function)
+        tree = self.analysis.tree(function)
         if tree is None:
             return
         self.active.add(function)

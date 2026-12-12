@@ -18,16 +18,15 @@ Public and internal
 
    * - Public (stable)
      - ``cimba`` (the facade), ``cimba.inputs``, ``cimba.analysis``,
-       ``cimba.random``, and the small ``cimba.diagrams``.
+       ``cimba.optimize``, ``cimba.random`` and ``cimba.diagrams``.
    * - Internal
      - ``cimba.modeling``, ``cimba.schema``, ``cimba.layout``,
        ``cimba.compiler``, ``cimba.engine``, ``cimba.experiments``,
        ``cimba.results``. Their names say what they do; their contents may
        change between releases.
    * - Native
-     - ``libcimba_py``: the Cimba C engine plus ``trial.c``, ``inputs.c``,
-       ``verbs.c`` and ``nbshim.c``, as one shared library with no Python
-       linkage.
+     - ``libcimba_py`` links the Cimba C engine and the sources under
+       ``cimba/native`` into one shared library with no Python linkage.
 
 There are no underscore-prefixed modules: the test suite rejects them. Every
 module lives in a package whose name states its role.
@@ -55,6 +54,9 @@ declarations and configuration only. Entity objects carry configuration
 (``capacity``, ``captured``), decorators tag methods with a role, and verb
 stubs raise ``NotInCompiledCode``. ``Model.__setattr__`` validates
 assignments at the line where they happen, and ``Sweep`` values live here.
+``declarations.py`` resolves inherited annotations for assignment and schema
+construction. It caches successful resolutions. A forward reference can
+therefore resolve after its target class is defined.
 
 It imports no JIT and no native code. Its meaning inside a trial is given by
 the compiler.
@@ -140,11 +142,10 @@ Compiles each model **class** once and never looks at instances or sources.
 * **Arrays** (``arrays.py``): ``cb.Array`` fields as views of their record
   words, with checked ``getitem``, ``setitem``, ``len`` and iteration (see
   :ref:`arch-native-arrays`).
-* **Handles** (``handles.py``): Numba overloads that give records their
-  methods, such as ``Container.put``, ``Store[T].get``, ``Input.next``,
-  ``Series.now`` and ``Resource.acquire``, and implement the verbs. Each maps
-  to one external C call. Misuse (a ``Store[Part]`` given a ``Ship``) is a
-  typing error at compile time.
+* **Handles.** ``handles.py`` registers methods on records. The overloads
+  live in ``queues.py``, ``resources.py``, ``inputs.py``, ``observations.py``
+  and ``processes.py``. Numba checks the model's types before emitting a
+  native call. Putting a ``Ship`` into a ``Store[Part]`` is a typing error.
 * **Functions** (``functions.py``): ``@function`` support. It derives each
   function's signature from its annotations (its entry point puts every
   class's implementation behind the same C calling convention), and lowers ``view.f(args)`` to an indirect call through
@@ -153,54 +154,61 @@ Compiles each model **class** once and never looks at instances or sources.
 * **Spawning** (``spawning.py``): typing and lowering for
   ``cb.spawn(ModelClass, ...)``, which checks keyword fields against the
   schema at compile time.
-* **Classes** (``classes.py``): ``ensure(schema)`` compiles every process,
-  hook, predicate, event and function once with ``numba.njit`` over the
-  class's record type, builds the class dispatch table, and caches the result
-  for the process lifetime.
-* **Entries** (``entries.py``): the native entry points the engine calls.
-  Numba already emits a C wrapper beside each compiled method; one LLVM
-  module per class adapts those wrappers to the engine's calling conventions
-  and is emitted once, so no method is compiled twice.
-
-Only ``numba_compat.py`` imports ``numba.core`` internals, which contains
-Numba version churn in one file.
+* **Classes.** ``classes.py`` caches complete classes by their Python model
+  type. Each class owns its dispatch table and the libraries behind its
+  entries. A helper that embeds a spawned class's address retains that
+  class through the helper's Numba library.
+* **Entries.** ``entries.py`` emits the engine's entry points alongside
+  the nopython methods. They call the typed implementations directly.
+  ``numba_compat.py`` manages code generation, environments and exception
+  reporting. It is the only module that imports ``numba.core``.
+* **Shared code.** ``inheritance.py`` checks inherited methods against
+  the fields and dispatch slots that they actually use. Passing ``self``
+  to a helper or reading an array with a class-specific error message
+  requires separate code. ``closures.py`` can lower a family of generated
+  callbacks once when captured scalars are used only as checked indices
+  or scalar arguments to known calls. Each entry supplies its own values.
+  Literal-dependent operations and control flow keep separate specializations.
+* **Native calls.** ``calls.py`` checks public argument names, defaults and
+  types before emitting a native call. ``draws.py`` registers the random
+  functions, including overloads for sequence arguments.
 
 .. _arch-pkg-engine:
 
 ``cimba.engine``: the native boundary (Python side)
 ---------------------------------------------------
 
-The one place that loads the native library and touches addresses:
-
 * ``library.py`` loads ``libcimba_py`` with ``ctypes`` and checks the ABI
-  version and ``InputSlot`` size at import;
-* ``abi.py`` holds NumPy dtypes mirroring the C structs in ``abi.h``;
-* ``symbols.py`` registers native symbols with llvmlite so compiled code can
-  call them directly;
-* ``runtime.py`` provides the host calls: run blocks (with the GIL
-  released), seed input slots, detach captures and regenerate distribution
-  rows.
+  version and the sizes of the input slot and trial header.
+* ``abi.py`` holds NumPy dtypes and numeric tags mirroring ``abi.h``.
+* ``signatures.py`` gives the loader, Numba and LLVM a common set of
+  function types. ``symbols.py`` registers the addresses with llvmlite.
+* ``runtime.py`` runs blocks with the GIL released, seeds input slots,
+  owns pending captures and replays packed distributions in bulk.
 
 .. _arch-pkg-experiments:
 
 ``cimba.experiments``: design, binding, running
 -----------------------------------------------
 
-The orchestrator, and the only package that sees everything:
+Ordinary runs, focused selections, structural sweeps and optimizer batches
+use a common execution path.
 
-* ``design.py`` expands sweeps (in ``Param`` fields, distribution
-  parameters, sources and child models) into design points, and derives
-  trial seeds with ``SeedSequence``;
-* ``run.py`` holds ``Experiment`` and ``Window`` and delegates execution to
-  a reusable snapshot. When child models are swept, it runs each selected
-  model tree separately and merges the results.
-* ``snapshot.py`` keeps the assembly and trial layout, prepares compiled
-  callbacks and descriptor tables on first use, and reuses them across batches.
-  It validates input sources, divides trials into memory-sized chunks, binds
-  trial blocks, calls the native runner, and builds ``Results``. Generated
-  input rows are cached within the memory limit; exhausted extendable inputs
-  are regenerated and their trials rerun. Ordinary experiments, focused
-  reruns and optimization all use this execution path.
+* ``run.py`` defines ``Experiment``, selects original trial coordinates,
+  derives seeds and groups points by tree. ``settings.py`` holds ``Window``
+  and the shared exceptions.
+* ``design.py`` expands sweep axes or candidate decisions into columns and
+  exposes read-only point bindings.
+* ``snapshot.py`` owns the assembly, plan, prepared code and row cache.
+  ``plan.py`` builds the initial record image and relative references.
+  ``descriptors.py`` validates observations and constructs native tables.
+* ``inputs.py`` resolves sources, stream names and lengths. ``rows.py``
+  schedules chunks and caches rows by bytes across the experiment.
+* ``execution.py`` coordinates preparation, native calls and timing.
+  ``bindings.py`` initializes blocks at their final addresses.
+  ``retries.py`` extends exhausted slots and reruns contiguous ranges.
+* ``collect.py`` writes outputs to their destination cells, detaches
+  replay information and constructs immutable results.
 
 ``cimba.optimize``: simulation optimization
 -------------------------------------------

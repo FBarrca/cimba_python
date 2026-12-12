@@ -8,13 +8,14 @@ from enum import Enum, IntEnum
 from itertools import count
 from math import copysign, inf, isclose, isfinite, isnan
 from numbers import Integral, Real
-from types import UnionType
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import (
-    Any, Generic, Literal, TypeVar, Union, cast, get_args, get_origin, get_type_hints,
+    Any, Generic, Literal, TypeVar, cast, get_args, get_origin,
 )
 
 from typing_extensions import TypeAliasType
+
+from .declarations import assignment
 
 T = TypeVar("T")
 M = TypeVar("M", bound="Model | Entity")
@@ -603,7 +604,8 @@ class ModelMeta(type):
     """
 
     def __call__(cls, *args, **kwargs):
-        model = cls.__new__(cls, *args, **kwargs)
+        allocate = cast("Callable[..., Model]", cls.__new__)
+        model = allocate(cls, *args, **kwargs)
         defaults: dict[str, Entity] = {}
         for klass in reversed(cls.__mro__):
             for name, value in vars(klass).items():
@@ -644,22 +646,7 @@ class Model(metaclass=ModelMeta):
     def __setattr__(self, name: str, value: Any) -> None:
         from cimba.inputs.sources import Source
 
-        annotations = {}
-        for cls in reversed(type(self).__mro__):
-            if cls is Model or not issubclass(cls, Model):
-                continue
-            try:
-                annotations.update(get_type_hints(cls))
-            except (NameError, AttributeError):
-                annotations.update(getattr(cls, "__annotations__", {}))
-        declaration = annotations.get(name)
-        optional = False
-        if get_origin(declaration) in (UnionType, Union):
-            members = [member for member in get_args(declaration)
-                       if member is not type(None)]
-            if len(members) == 1:
-                optional = len(members) != len(get_args(declaration))
-                declaration = members[0]
+        declaration, optional = assignment(type(self), name)
         origin = get_origin(declaration) or declaration
         if isinstance(value, Decision) and origin is not Param:
             raise TypeError(f"{type(self).__name__}.{name}: a decision requires a Param field")

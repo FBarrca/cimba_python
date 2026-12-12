@@ -58,6 +58,8 @@ Experiment
 .. class:: Experiment(model, *, replications=1, window=None, seed=0, seeding="common", seeds=None)
 
    Snapshot and validate a configured model for running.
+   The first execution of a selected tree fixes its entity settings and
+   capture requests for later runs of that tree.
 
    :param model: The root :class:`Model` instance.
    :param replications: Trials per design point (≥ 1).
@@ -77,14 +79,17 @@ Experiment
       :param workers: Worker threads; ``None`` uses all cores.
       :param on_failure: ``"record"``, or ``"raise"`` to raise
          ``TrialsFailed`` if any trial fails.
-      :param input_memory: Byte budget for host-generated input rows;
-         replications are chunked to fit.
+      :param input_memory: Byte budget for distinct initial generated rows
+         per chunk and for the experiment's row cache. At least one
+         replication must fit. Temporary generator arrays, extensions,
+         trial blocks and results require additional memory.
 
    .. method:: only(*, trials, workers=1, on_failure="record", input_memory=1 << 30)
 
       Rerun selected trials with their original seeds. ``trials`` holds
       flattened indices ``point * replications + replication``. Returns a
-      :class:`Results` with one design point per selected trial.
+      :class:`Results` with one design point per selected trial, in order
+      and including any duplicates.
 
    .. method:: describe()
 
@@ -133,10 +138,16 @@ Results
 
    .. attribute:: meta
 
-      Read-only mapping: ``wall_time``, ``workers``,
-      ``compile`` (``misses``, ``wall_time``), ``extensions``,
-      ``native_failed``, ``chunks`` when replications were chunked, and
-      ``variants`` (model trees run) when a child model is swept.
+      A read-only mapping with attribute access. Times are in seconds.
+      Every run reports ``wall_time``, ``workers``, ``compile`` (``misses``,
+      ``wall_time``), ``extensions`` and ``native_failed``. Native failures
+      include exhausted attempts that were later retried successfully.
+
+      Structural sweeps report ``variants``, the number of selected trees.
+      Other runs report ``native_calls``, ``native_wall_time``,
+      ``native_cpu_time``, ``host_wall_time`` and ``native_batches``, plus
+      ``chunks`` when replications were split. Each batch describes one
+      physical call, including calls to retry adjacent exhausted trials.
 
    .. method:: levels(sweep)
 
@@ -186,7 +197,9 @@ Results
 
    .. method:: rows(point, replication)
 
-      Regenerate the exact values the trial consumed (read-only array).
+      Return a read-only array. Distributions and generated inputs replay
+      the consumed prefix. Traces return the entire reference array.
+      An input absent from this design point raises ``KeyError``.
 
 Errors
 ------

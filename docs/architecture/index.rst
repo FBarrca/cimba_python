@@ -43,42 +43,44 @@ turns each class into native callbacks with Numba, ``experiments`` binds
 configured objects to trial memory and runs them, and ``engine`` is the single
 ``ctypes`` boundary.
 
-**The native runtime** is one C library, ``libcimba_py``. It contains the
-Cimba engine (stackful coroutines, event queue, entities), a descriptor-driven
-trial runner (``trial.c``), the input runtime (``inputs.c``) and the verbs
-that compiled model code calls (``verbs.c``, ``nbshim.c``).
+**The native runtime** is one C library, ``libcimba_py``. The trial runner
+in ``trial.c`` coordinates the Cimba engine, the input runtime and the
+modules that own entities, spawned models, subscriptions and captures.
+Compiled methods call the native operations listed in ``engine.signatures``.
 
-Two paths that meet in ``experiments``
---------------------------------------
+.. _two-paths-that-meet-in-experiments:
 
-The second view follows the data. A model **class** and a configured
-**object** take different routes through the packages. Classes go
-``schema → compiler`` and are compiled once. Configured objects go
-``schema → layout`` and are laid out per experiment. Observed data enters
-through ``cimba.inputs``. All three converge in ``experiments``:
+How experiments combine code and data
+-------------------------------------
+
+The compiler reads the schema of each **model class**. Each configured
+**object** has a place in the experiment's trial layout. Input sources
+enter through ``cimba.inputs``. The experiment brings these three paths
+together when it prepares and binds the selected trials.
 
 .. raw:: html
    :file: ../static/diagrams/pipeline.svg.html
 
-That separation is the core architectural decision: **compiled code depends
-only on classes**. Structure, parameter values and input sources are data,
-bound at run time. :doc:`pipeline` walks through it.
+**Compiled code depends only on classes**. The host binds structure,
+parameter values and input sources at run time. :doc:`pipeline` walks
+through each step.
 
-Zooming into the input pillar
------------------------------
+.. _zooming-into-the-input-pillar:
 
-The third view zooms into the input-modeling pillar. Any of four sources can
-feed the same model field without changing the model code:
+How sources feed an input
+-------------------------
+
+The same model field accepts four kinds of sources.
 
 .. raw:: html
    :file: ../static/diagrams/input_pillar.svg.html
 
-Distribution sources are drawn inside the trial. Recorded traces are replayed
-as they are. Bootstrap and fitted-model rows are generated in Python once per
-replication and shared by every design point. Whichever source you bind,
-``inputs.c`` gives the input its own random stream and applies its exhaustion
-policy. So you can swap sources, or sweep them against each other, without
-touching the model or recompiling. :doc:`inputs` has the details.
+The trial draws from distributions and replays recorded traces directly.
+Python generates bootstrap and fitted-model rows. Trials that request the
+same source, stream, seed and length share a row. The native runtime in
+``inputs.c`` maintains each input's stream and applies its exhaustion
+policy. You can compare sources without changing or recompiling the
+model. :doc:`inputs` has the details.
 
 Reading order
 -------------

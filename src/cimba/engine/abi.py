@@ -2,12 +2,56 @@
 
 from __future__ import annotations
 
-import numpy as np
+from enum import IntEnum
 from typing import Any
 
+import numpy as np
+
 ABI_VERSION = 5
-INPUT_EMPTY = 3
 POINTER = np.uintp
+
+INPUT_DISTRIBUTION = 1
+INPUT_ROWS = 2
+INPUT_EMPTY = 3
+
+DISTRIBUTIONS = {
+    "exponential": 1, "normal": 2, "gamma": 3, "lognormal": 4,
+    "weibull": 5, "poisson": 6, "triangular": 7, "pert": 8,
+    "categorical": 9, "uniform": 10, "logistic": 11,
+    "cauchy": 12, "erlang": 13, "beta": 14, "pert_mod": 15,
+    "rayleigh": 16, "bernoulli": 17, "geometric": 18, "binomial": 19,
+    "negative_binomial": 20, "pareto": 21, "chi_squared": 22,
+    "f_dist": 23, "student_t": 24, "dice": 25,
+    "hyperexponential": 26, "hypoexponential": 27,
+}
+POLICIES = {"fail": 1, "wrap": 2, "end_trial": 3, "extend": 4}
+
+
+class InputStatus(IntEnum):
+    OK = 0
+    FAILED = 1
+    ENDED = 2
+    EXHAUSTED = 3
+
+
+class TrialStatus(IntEnum):
+    PENDING = 0
+    RUNNING = 1
+    OK = 2
+    FAILED = 3
+    EXHAUSTED = 4
+    ENDED = 5
+
+
+class EntityKind(IntEnum):
+    CONTAINER = 1
+    RESOURCE = 2
+    DATASET = 3
+    STORE = 4
+    PRIORITY_STORE = 5
+    CONDITION = 6
+    FRACTIONAL = 7
+
 
 INPUT_SLOT = np.dtype([
     ("kind", np.uint32), ("policy", np.uint32),
@@ -47,7 +91,7 @@ TRIAL_HEADER = np.dtype([
 ENTITY_DESCRIPTOR = np.dtype([
     ("record_offset", np.uint64), ("field_offset", np.uint64),
     ("kind", np.uint32), ("reserved", np.uint32),
-    ("capacity", np.uint64), ("initial", np.uint64),
+    ("capacity", np.uint64), (("history_reserve", "initial"), np.uint64),
     ("scale", np.float64), ("name", "S32"),
 ], align=True)
 

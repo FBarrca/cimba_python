@@ -13,25 +13,16 @@ import numpy as np
 from llvmlite import ir
 from numba import from_dtype, types
 
-from cimba.engine.symbols import register
 from cimba.engine.abi import INPUT_EMPTY, INPUT_SLOT, INPUT_SLOT_BOOL, INPUT_SLOT_INT
-from cimba.layout import MODEL_RECORD_CLASSES, RecordLayout, array_dtype, entity_handle
+from cimba.layout import RecordLayout, array_dtype, entity_handle
 from cimba.modeling import ModelMeta, Sweep, spawn
 from cimba.schema import ClassSchema, entity_class, entity_name, is_int_enum
 from .numba_compat import (
-    AbstractTemplate, cgutils, infer_global, lower_builtin, lower_constant,
+    native_function, AbstractTemplate, cgutils, dynamic_address, infer_global, lower_builtin, lower_constant,
     models, register_model, signature, typeof_impl,
 )
 from .enums import member_type
-from .views import register_reachable_views
-
-register("cpy_model_allocate")
-register("cpy_model_start")
-register("cpy_model_input_bind")
-register("cpy_model_array")
-
-# Initial elements of class-default arrays, kept alive for compiled spawns.
-_array_defaults: dict[tuple[type, str], np.ndarray] = {}
+from .views import model_class_of, register_reachable_views
 
 
 class ModelClassType(types.Type):
@@ -73,7 +64,7 @@ class SpawnTemplate(AbstractTemplate):
         if len(args) != 1 or not isinstance(args[0], ModelClassType):
             return None
         schema = ClassSchema.of(args[0].model_class)
-        fields = {field.name: field for field in schema.fields}
+        fields = schema.fields_by_name
         unsupported = [field.name for field in schema.fields
                        if field.kind not in {"param", "field", "output",
                                              "ref", "input", "series", "array"}]
@@ -143,9 +134,7 @@ class SpawnTemplate(AbstractTemplate):
                 else:
                     # An optional for a required reference is checked when
                     # spawning: Numba keeps a narrowed optional's type.
-                    actual = next((model_class for marker, model_class
-                                   in MODEL_RECORD_CLASSES.items()
-                                   if marker in record.fields), None)
+                    actual = model_class_of(record)
                     if actual is None or not issubclass(actual, field.value_type):
                         raise TypeError(f"{where}: incompatible model reference")
         parameters = [inspect.Parameter(
@@ -164,11 +153,6 @@ def _field_pointer(context, builder, record, offset, value_type):
     return builder.bitcast(address, context.get_value_type(value_type).as_pointer())
 
 
-def _constant_pointer(builder, address):
-    return builder.inttoptr(ir.Constant(ir.IntType(64), address),
-                            ir.IntType(8).as_pointer())
-
-
 def _spawn_array(context, builder, schema, layout, field, record, argument):
     """Allocate the element buffer of one array field of a new spawned model.
 
@@ -185,16 +169,11 @@ def _spawn_array(context, builder, schema, layout, field, record, argument):
         default = field.default
         length = ir.Constant(i64, default.length)
         if default.values is not None and default.length:
-            key = (schema.cls, field.name)
-            if key not in _array_defaults:
-                values = np.asarray(default.values, dtype=element)
-                values.flags.writeable = False
-                _array_defaults[key] = values
-            initial = _constant_pointer(builder, _array_defaults[key].ctypes.data)
-    allocate = cgutils.get_or_insert_function(
-        builder.module,
-        ir.FunctionType(ir.VoidType(), [pointer, i64, i64, i64, pointer, pointer]),
-        "cpy_model_array")
+            # These bytes belong to the compiled module. The runtime memcpy
+            # gives every spawned model a private, writable array.
+            values = np.asarray(default.values, dtype=element)
+            initial = context.insert_const_bytes(builder.module, values.tobytes())
+    allocate = native_function(builder, "cpy_model_array")
     builder.call(allocate, [
         record, ir.Constant(i64, layout.offset(field.name)), length,
         ir.Constant(i64, element.itemsize), initial,
@@ -211,12 +190,10 @@ def lower_spawn(context, builder, sig, arguments):
     compiled = ensure(schema)
     uintptr = context.get_value_type(types.intp)
     pointer = ir.IntType(8).as_pointer()
-    allocate_type = ir.FunctionType(pointer, [uintptr, pointer])
-    allocate = cgutils.get_or_insert_function(builder.module, allocate_type,
-                                              "cpy_model_allocate")
+    allocate = native_function(builder, "cpy_model_allocate")
     record = builder.call(allocate, [
         ir.Constant(uintptr, layout.dtype.itemsize),
-        _constant_pointer(builder, compiled.dispatch.ctypes.data),
+        dynamic_address(context, builder, compiled, compiled.dispatch),
     ])
     supplied = dict(zip(tuple(sig.pysig.parameters)[1:],
                         zip(sig.args[1:], arguments[1:])))
@@ -235,9 +212,7 @@ def lower_spawn(context, builder, sig, arguments):
                                       layout.offset(field.name), target_type)
             cgutils.raw_memcpy(builder, location, value,
                                ir.Constant(uintptr, 1), INPUT_SLOT.itemsize)
-            bind_type = ir.FunctionType(ir.VoidType(), [pointer])
-            bind = cgutils.get_or_insert_function(builder.module, bind_type,
-                                                 "cpy_model_input_bind")
+            bind = native_function(builder, "cpy_model_input_bind")
             builder.call(bind, [builder.bitcast(location, pointer)])
             continue
         if field.kind == "array":
@@ -283,19 +258,15 @@ def lower_spawn(context, builder, sig, arguments):
                     target_type, int(default) if target_type == types.int64 else default)
         builder.store(value, _field_pointer(
             context, builder, record, layout.offset(field.name), target_type))
-    start_type = ir.FunctionType(ir.VoidType(), [pointer, pointer, uintptr,
-                                                  pointer, uintptr, pointer,
-                                                  uintptr, pointer, uintptr])
-    start = cgutils.get_or_insert_function(builder.module, start_type,
-                                           "cpy_model_start")
+    start = native_function(builder, "cpy_model_start")
     builder.call(start, [record,
-        _constant_pointer(builder, compiled.dynamic_processes.ctypes.data),
+        dynamic_address(context, builder, compiled, compiled.dynamic_processes),
         ir.Constant(uintptr, len(compiled.dynamic_processes)),
-        _constant_pointer(builder, compiled.dynamic_starts.ctypes.data),
+        dynamic_address(context, builder, compiled, compiled.dynamic_starts),
         ir.Constant(uintptr, len(compiled.dynamic_starts)),
-        _constant_pointer(builder, compiled.dynamic_ends.ctypes.data),
+        dynamic_address(context, builder, compiled, compiled.dynamic_ends),
         ir.Constant(uintptr, len(compiled.dynamic_ends)),
-        _constant_pointer(builder, compiled.dynamic_inputs.ctypes.data),
+        dynamic_address(context, builder, compiled, compiled.dynamic_inputs),
         ir.Constant(uintptr, len(compiled.dynamic_inputs)),
     ])
     return builder.bitcast(record, context.get_value_type(sig.return_type))

@@ -4,10 +4,11 @@
  */
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "cimba.h"
-#include "abi.h"
+#include "inputs.h"
 
 uint32_t cpy_abi_version(void) { return CPY_ABI_VERSION; }
 size_t cpy_input_slot_sizeof(void) { return sizeof(cpy_input_slot); }
@@ -275,6 +276,19 @@ double cpy_input_next(cpy_input_slot *slot)
     return NAN;
 }
 
+/* Replay uses the trial sampler and advances exactly the same stream. */
+uint32_t cpy_distribution_fill(cpy_input_slot *slot, double *values, uint64_t count)
+{
+    if (slot == NULL || slot->kind != CPY_INPUT_DISTRIBUTION ||
+        (count != 0 && values == NULL))
+        return CPY_INPUT_FAILED;
+    for (uint64_t i = 0; i < count; ++i) {
+        values[i] = cpy_input_next(slot);
+        if (slot->status != CPY_INPUT_OK) break;
+    }
+    return slot->status;
+}
+
 double cpy_series_at(cpy_input_slot *slot, double time)
 {
     if (slot->status != CPY_INPUT_OK || slot->step <= 0 || !isfinite(time)) {
@@ -344,4 +358,41 @@ void cpy_input_release(cpy_input_slot *slot)
     free(slot->history);
     slot->history = NULL;
     slot->history_capacity = 0;
+}
+
+static cpy_input_slot *input_at(void *base, const cpy_input_descriptor *item)
+{
+    return (cpy_input_slot *)((char *)base + item->record_offset + item->field_offset);
+}
+
+/* Static and spawned records report exhaustion and unbound inputs identically. */
+bool cpy_inputs_check(cpy_trial_header *header, void *base,
+                      const cpy_input_descriptor *inputs, uint64_t count)
+{
+    for (uint64_t i = 0; i < count; ++i) {
+        const cpy_input_descriptor *item = &inputs[i];
+        const cpy_input_slot *slot = input_at(base, item);
+        if (slot->status == CPY_INPUT_OK) continue;
+        if (slot->status == CPY_INPUT_EXHAUSTED)
+            header->status = CPY_TRIAL_EXHAUSTED;
+        else if (slot->status == CPY_INPUT_ENDED)
+            header->status = CPY_TRIAL_ENDED;
+        else
+            header->status = CPY_TRIAL_FAILED;
+        if (slot->kind == CPY_INPUT_EMPTY)
+            snprintf(header->error, sizeof(header->error),
+                     "%s: optional input is unbound", item->name);
+        else
+            snprintf(header->error, sizeof(header->error),
+                     "%s exhausted after %llu values", item->name,
+                     (unsigned long long)slot->cursor);
+        return true;
+    }
+    return false;
+}
+
+void cpy_inputs_clear(void *base, const cpy_input_descriptor *inputs, uint64_t count)
+{
+    for (uint64_t i = 0; i < count; ++i)
+        cpy_input_release(input_at(base, &inputs[i]));
 }

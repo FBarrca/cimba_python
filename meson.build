@@ -2,7 +2,7 @@
 project(
     'cimba',
     'c',
-    version: '0.10.1',
+    version: '0.11.0',
     meson_version: '>=1.1.0',
     # Fast wheels by default. Use -Dbuildtype=debugoptimized for native INFO logs.
     default_options: ['buildtype=release'],
@@ -75,30 +75,52 @@ py.install_sources(
     subdir: 'cimba/inputs',
 )
 
-py.install_sources('src/cimba/modeling/__init__.py', subdir: 'cimba/modeling')
+py.install_sources('src/cimba/modeling/__init__.py',
+                   'src/cimba/modeling/declarations.py', subdir: 'cimba/modeling')
 py.install_sources('src/cimba/schema/__init__.py', subdir: 'cimba/schema')
 py.install_sources('src/cimba/layout/__init__.py', subdir: 'cimba/layout')
-py.install_sources('src/cimba/engine/__init__.py', 'src/cimba/engine/abi.py',
-                   subdir: 'cimba/engine')
 py.install_sources('src/cimba/experiments/__init__.py',
+                   'src/cimba/experiments/bindings.py',
+                   'src/cimba/experiments/collect.py',
+                   'src/cimba/experiments/descriptors.py',
                    'src/cimba/experiments/design.py',
+                   'src/cimba/experiments/execution.py',
+                   'src/cimba/experiments/inputs.py',
+                   'src/cimba/experiments/plan.py',
+                   'src/cimba/experiments/retries.py',
+                   'src/cimba/experiments/rows.py',
                    'src/cimba/experiments/run.py',
+                   'src/cimba/experiments/settings.py',
                    'src/cimba/experiments/snapshot.py',
                    subdir: 'cimba/experiments')
-py.install_sources('src/cimba/engine/library.py', 'src/cimba/engine/symbols.py',
-                   'src/cimba/engine/runtime.py',
+py.install_sources('src/cimba/engine/__init__.py',
+                   'src/cimba/engine/abi.py',
+                   'src/cimba/engine/library.py',
                    'src/cimba/engine/random_symbols.py',
+                   'src/cimba/engine/runtime.py',
+                   'src/cimba/engine/signatures.py',
+                   'src/cimba/engine/symbols.py',
                    subdir: 'cimba/engine')
 py.install_sources('src/cimba/compiler/__init__.py',
-                   'src/cimba/compiler/handles.py',
                    'src/cimba/compiler/arrays.py',
+                   'src/cimba/compiler/calls.py',
                    'src/cimba/compiler/classes.py',
+                   'src/cimba/compiler/closures.py',
+                   'src/cimba/compiler/draws.py',
                    'src/cimba/compiler/entries.py',
                    'src/cimba/compiler/enums.py',
+                   'src/cimba/compiler/functions.py',
+                   'src/cimba/compiler/handles.py',
+                   'src/cimba/compiler/inheritance.py',
+                   'src/cimba/compiler/inputs.py',
                    'src/cimba/compiler/numba_compat.py',
-                   'src/cimba/compiler/views.py',
+                   'src/cimba/compiler/observations.py',
+                   'src/cimba/compiler/processes.py',
+                   'src/cimba/compiler/queues.py',
+                   'src/cimba/compiler/resources.py',
                    'src/cimba/compiler/spawning.py',
-                   'src/cimba/compiler/functions.py', subdir: 'cimba/compiler')
+                   'src/cimba/compiler/views.py',
+                   subdir: 'cimba/compiler')
 py.install_sources('src/cimba/results/__init__.py', subdir: 'cimba/results')
 py.install_sources('src/cimba/analysis/__init__.py', subdir: 'cimba/analysis')
 py.install_sources('src/cimba/optimize/__init__.py',
@@ -113,18 +135,31 @@ py.install_sources('src/cimba/diagrams/__init__.py',
 
 # INFO logging follows the engine's own build: compiled out of release builds.
 native_c_args = get_option('buildtype') == 'release' ? ['-DNLOGINFO'] : []
+# Match the engine's release build so GCC can also inline across the boundary
+# between our runtime and the static engine. The subproject probes LTO support
+# and disables it for toolchains where the resulting library cannot be used.
+native_options = cimba_proj.get_variable('cimba_lto', [])
+if native_options.contains('b_lto=true') and cc.get_id() == 'gcc'
+    native_c_args += cc.get_supported_arguments('-fno-semantic-interposition')
+endif
 
 # The only native artifact has no Python headers or interpreter linkage.
 cimba_native_lib = shared_library(
     'cimba_py',
-    'src/cimba/native/nbshim.c',
+    'src/cimba/native/capture.c',
+    'src/cimba/native/entities.c',
     'src/cimba/native/fractional.c',
     'src/cimba/native/inputs.c',
+    'src/cimba/native/nbshim.c',
+    'src/cimba/native/observers.c',
     'src/cimba/native/resource.c',
+    'src/cimba/native/retirement.c',
+    'src/cimba/native/spawn.c',
     'src/cimba/native/trial.c',
     'src/cimba/native/verbs.c',
     include_directories: [inc_api, inc_int, 'src/cimba/native'],
     c_args: native_c_args,
+    override_options: native_options,
     dependencies: native_dependencies,
     link_whole: cimba_lib,
     vs_module_defs: windows_module_defs,

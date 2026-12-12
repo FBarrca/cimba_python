@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from inspect import signature
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from cimba.features import missing
 
-from .bootstrap import stationary_indices
+from .bootstrap import intermittent as intermittent, stationary_indices
 from .decompose import _decompose
 from .sources import GeneratedRows, InputError, reference, row_source
 
@@ -97,8 +98,13 @@ def sieve(data: ArrayLike, *, order: int | None = None, trend=None,
         if not 0 <= p <= n // 2:
             raise InputError(f"sieve order must be in [0, {n // 2}]")
     if p:
-        phi = np.asarray(yule_walker(errors, order=p, method="mle")[0],
-                         dtype=np.float64)
+        # statsmodels 0.15 introduced a named result. Both forms put the
+        # coefficients first, and 0.14 has no result_object argument.
+        options = {}
+        if "result_object" in signature(yule_walker).parameters:
+            options["result_object"] = True
+        fit = yule_walker(errors, order=p, method="mle", **options)
+        phi = np.asarray(fit[0], dtype=np.float64)
         lagged = np.column_stack([errors[p - j - 1:n - j - 1]
                                   for j in range(p)])
         innovations = errors[p:] - lagged @ phi
@@ -129,6 +135,3 @@ def sieve(data: ArrayLike, *, order: int | None = None, trend=None,
                                   "period": period, "start": start,
                                   "nonnegative": nonnegative,
                                   "robust": robust})
-
-
-from .bootstrap import intermittent  # same fitted occurrence model, public here

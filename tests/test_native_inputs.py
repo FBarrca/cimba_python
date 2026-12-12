@@ -44,6 +44,24 @@ def test_abi_and_stream_independence():
     assert second == library.cpy_input_next(again.ctypes.data)
 
 
+def test_bulk_replay_advances_the_same_stream_and_rejects_rows():
+    library = _library()
+    slot = np.zeros(1, dtype=INPUT_SLOT)
+    slot["kind"] = 1
+    slot["distribution"] = 3
+    slot["parameters"][0, :2] = 2., 1.
+    library.cpy_input_seed(slot.ctypes.data, 42)
+    reference = slot.copy()
+    values = np.empty(4096, dtype=np.float64)
+    assert library.cpy_distribution_fill(slot.ctypes.data, None, 0) == 0
+    assert library.cpy_distribution_fill(slot.ctypes.data, values.ctypes.data, len(values)) == 0
+    expected = np.array([library.cpy_input_next(reference.ctypes.data) for _ in values])
+    assert expected.tobytes() == values.tobytes()
+    assert reference.tobytes() == slot.tobytes()
+    slot["kind"] = 2
+    assert library.cpy_distribution_fill(slot.ctypes.data, values.ctypes.data, 1) != 0
+
+
 def test_rows_series_and_exhaustion():
     library = _library()
     row = np.asarray([4.0, 5.0, 6.0], dtype=np.float64)

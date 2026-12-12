@@ -15,14 +15,12 @@ import operator
 
 from llvmlite import ir
 from numba import types
-from numba.extending import intrinsic, overload
 
-from cimba.engine.symbols import register
 from .numba_compat import (
-    RefType, cgutils, iternext_impl, lower_builtin, models, register_model,
+    AbstractTemplate, RefType, cgutils, infer_global, iternext_impl,
+    lower_builtin, models, native_function, register_model,
 )
 
-register("cpy_array_index_fail")
 
 _I64 = ir.IntType(64)
 
@@ -90,28 +88,13 @@ def _checked_element(context, builder, view_type, view_value, index_value, index
     outside = builder.or_(builder.icmp_signed("<", index, ir.Constant(_I64, 0)),
                           builder.icmp_signed(">=", index, length))
     with builder.if_then(outside, likely=False):
-        fail = cgutils.get_or_insert_function(
-            builder.module,
-            ir.FunctionType(ir.VoidType(), [ir.IntType(8).as_pointer(), _I64, _I64]),
-            "cpy_array_index_fail")
+        fail = native_function(builder, "cpy_array_index_fail")
         builder.call(fail, [context.insert_const_string(builder.module, view_type.label),
                             index, length])
     return _element(context, builder, view_type, data, index)
 
 
 _INDEX = (types.Integer, types.IntEnumMember)
-
-
-@intrinsic
-def _array_get(typing_context, view, index):
-    if not isinstance(view, ArrayViewType) or not isinstance(index, _INDEX):
-        return None
-
-    def codegen(context, builder, signature, arguments):
-        pointer = _checked_element(context, builder, view, arguments[0], arguments[1], index)
-        return context.unpack_value(builder, view.element, pointer)
-
-    return view.element(view, index), codegen
 
 
 def _check_value(view: ArrayViewType, value) -> None:
@@ -125,60 +108,60 @@ def _check_value(view: ArrayViewType, value) -> None:
                         + ("; convert with int()" if name == "int" else ""))
 
 
-@intrinsic
-def _array_set(typing_context, view, index, value):
-    if not isinstance(view, ArrayViewType) or not isinstance(index, _INDEX):
-        return None
-    _check_value(view, value)
-
-    def codegen(context, builder, signature, arguments):
-        pointer = _checked_element(context, builder, view, arguments[0], arguments[1], index)
-        stored = context.cast(builder, arguments[2], value, view.element)
-        context.pack_value(builder, view.element, stored, pointer)
-        return context.get_dummy_value()
-
-    return types.none(view, index, value), codegen
+def _check_index(view, index):
+    if not isinstance(index, _INDEX):
+        raise TypeError(f"{view.label}: index with an int, got {index}")
 
 
-@intrinsic
-def _array_length(typing_context, view):
-    if not isinstance(view, ArrayViewType):
-        return None
-
-    def codegen(context, builder, signature, arguments):
-        proxy = cgutils.create_struct_proxy(view)(context, builder, value=arguments[0])
-        _, length = _words(builder, proxy.slot)
-        # A released model's length is -1: it has no elements.
-        negative = builder.icmp_signed("<", length, ir.Constant(_I64, 0))
-        return builder.select(negative, ir.Constant(_I64, 0), length)
-
-    return types.intp(view), codegen
+@infer_global(operator.getitem)
+class ArrayGet(AbstractTemplate):
+    def generic(self, args, kws):
+        if len(args) == 2 and isinstance(args[0], ArrayViewType):
+            view, index = args
+            _check_index(view, index)
+            return view.element(view, index)
 
 
-@overload(operator.getitem)
-def array_getitem(view, index):
-    if isinstance(view, ArrayViewType):
-        if not isinstance(index, _INDEX):
-            raise TypeError(f"{view.label}: index with an int, got {index}")
-        return lambda view, index: _array_get(view, index)  # pyright: ignore[reportCallIssue]
+@lower_builtin(operator.getitem, ArrayViewType, types.Any)
+def array_get(context, builder, sig, args):
+    view, index = sig.args
+    pointer = _checked_element(context, builder, view, args[0], args[1], index)
+    return context.unpack_value(builder, view.element, pointer)
 
 
-@overload(operator.setitem)
-def array_setitem(view, index, value):
-    if isinstance(view, ArrayViewType):
-        if not isinstance(index, _INDEX):
-            raise TypeError(f"{view.label}: index with an int, got {index}")
-        _check_value(view, value)
-
-        def implementation(view, index, value):
-            _array_set(view, index, value)  # pyright: ignore[reportCallIssue]
-        return implementation
+@infer_global(operator.setitem)
+class ArraySet(AbstractTemplate):
+    def generic(self, args, kws):
+        if len(args) == 3 and isinstance(args[0], ArrayViewType):
+            view, index, value = args
+            _check_index(view, index)
+            _check_value(view, value)
+            return types.none(view, index, value)
 
 
-@overload(len)
-def array_len(view):
-    if isinstance(view, ArrayViewType):
-        return lambda view: _array_length(view)  # pyright: ignore[reportCallIssue]
+@lower_builtin(operator.setitem, ArrayViewType, types.Any, types.Any)
+def array_set(context, builder, sig, args):
+    view, index, value = sig.args
+    pointer = _checked_element(context, builder, view, args[0], args[1], index)
+    stored = context.cast(builder, args[2], value, view.element)
+    context.pack_value(builder, view.element, stored, pointer)
+    return context.get_dummy_value()
+
+
+@infer_global(len)
+class ArrayLength(AbstractTemplate):
+    def generic(self, args, kws):
+        if len(args) == 1 and isinstance(args[0], ArrayViewType):
+            return types.intp(args[0])
+
+
+@lower_builtin(len, ArrayViewType)
+def array_length(context, builder, sig, args):
+    proxy = cgutils.create_struct_proxy(sig.args[0])(context, builder, value=args[0])
+    _, length = _words(builder, proxy.slot)
+    # A released model has length -1 and no accessible elements.
+    negative = builder.icmp_signed("<", length, ir.Constant(_I64, 0))
+    return builder.select(negative, ir.Constant(_I64, 0), length)
 
 
 @lower_builtin("getiter", ArrayViewType)

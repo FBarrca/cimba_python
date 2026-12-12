@@ -594,6 +594,8 @@ Engine utilities (host)
               clear_cache()
 
    Inspect or clear the in-process cache of compiled classes.
+   Prepared experiments and compiled helpers keep the callbacks they use.
+   Clearing the cache leaves those experiments runnable.
 
 .. data:: __version__
 

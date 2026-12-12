@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-import numpy as np
-
 import cimba as cb
 from cimba import inputs
 from cimba.diagrams import process_graph, structure

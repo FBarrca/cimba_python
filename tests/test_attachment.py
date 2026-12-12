@@ -114,3 +114,50 @@ def test_invalid_child_assignment_does_not_invoke_hooks():
     assert child.attachments == []
     with pytest.raises(TypeError, match="expects a Policy child"):
         owner.method = 3
+
+
+def test_owned_list_default_is_per_owner_and_attached_only_once():
+    template = [Policy(), OtherPolicy()]
+
+    class Owner(Planner):
+        method: Policy | None = None
+        children: list[Policy] = template
+
+    first, second = Owner(), Owner()
+    for owner in first, second:
+        for _ in range(2):
+            result = cb.Experiment(owner).run(workers=1, on_failure="raise")
+            assert result[owner].total.values.item() == 4
+        for child in owner.children:
+            assert child.attachments == [(owner, "children")]
+    assert first.children is not second.children
+    assert first.children[0] is not second.children[0]
+    assert all(not child.attachments for child in template)
+
+
+def test_assignment_retries_unresolved_declarations_then_shares_with_schema(monkeypatch):
+    from unittest.mock import Mock
+
+    from cimba.modeling import declarations
+    from cimba.schema import ClassSchema
+
+    class Pending(cb.Model):
+        child: "LaterChild"
+
+    resolve = Mock(wraps=declarations.get_type_hints)
+    monkeypatch.setattr(declarations, "get_type_hints", resolve)
+    pending = Pending()
+    pending.extra = 1
+
+    class LaterChild(Policy):
+        pass
+
+    monkeypatch.setitem(globals(), "LaterChild", LaterChild)
+    pending.child = LaterChild()
+    calls = resolve.call_count
+    for _ in range(50):
+        pending.extra = 2
+    with pytest.raises(TypeError, match="expects a LaterChild child"):
+        pending.child = object()
+    assert ClassSchema.of(Pending).fields[0].value_type is LaterChild
+    assert resolve.call_count == calls

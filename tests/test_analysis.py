@@ -52,3 +52,19 @@ def test_check_joint_input_preserves_cross_correlation():
     np.testing.assert_allclose(report.reference_correlation[0, 1], 1.0)
     np.testing.assert_allclose(report.generated_correlation[0, 1], 1.0)
     assert not report.generated_correlation.flags.writeable
+
+
+def test_joint_diagnostics_share_one_resample_for_all_statistics(monkeypatch):
+    from unittest.mock import Mock
+    from cimba import analysis, inputs
+
+    panel = np.arange(120, dtype=np.float64).reshape(40, 3)
+    members = inputs.bootstrap.joint(panel.T, mean_block=4)
+    reference = [analysis.check_input(members[i], reference=panel[:, i], n=80, seed=3)
+                 for i in range(3)]
+    indices = Mock(wraps=inputs.bootstrap.stationary_indices)
+    monkeypatch.setattr(inputs.bootstrap, "stationary_indices", indices)
+    diagnostic = analysis.check_input(members, reference=panel, n=80, seed=3)
+    assert indices.call_count == 1
+    assert diagnostic.members == tuple(reference)
+    np.testing.assert_allclose(diagnostic.generated_correlation, np.ones((3, 3)))

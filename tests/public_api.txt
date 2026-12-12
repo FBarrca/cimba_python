@@ -1,0 +1,255 @@
+cimba.Array(contents: 'int | list | tuple' = 0)
+cimba.Array.__getitem__(self, index: 'int') -> 'T'
+cimba.Array.__setitem__(self, index: 'int', value: 'T') -> 'None'
+cimba.Condition(*, observe: 'Entity | tuple[Entity, ...] | list[Entity]' = ())
+cimba.Condition.observe(self, *entities: 'Entity') -> 'Condition'
+cimba.Condition.signal(self) -> 'None'
+cimba.Condition.wait_until(self, predicate, timeout: 'float' = inf) -> 'bool'
+cimba.Container(initial: 'int' = 0)
+cimba.Container.get(self, amount: 'int') -> 'None'
+cimba.Container.level(self) -> 'int'
+cimba.Container.max_level(self) -> 'float'
+cimba.Container.mean_level(self) -> 'float'
+cimba.Container.put(self, amount: 'int') -> 'None'
+cimba.Dataset
+cimba.Dataset.record(self, value: 'float') -> 'None'
+cimba.Dataset.sample_count(self) -> 'int'
+cimba.Dataset.sample_max(self) -> 'float'
+cimba.Dataset.sample_mean(self) -> 'float'
+cimba.Decision(low: 'float', high: 'float', step: 'float | None' = None, log: 'bool' = False, parent: 'Decision | None' = None, transform: 'Any' = None) -> None
+cimba.Decision.describe(self) -> 'str'
+cimba.Decision.map(self, function) -> 'Decision'
+cimba.Decision.root
+cimba.Decision.value(self, base)
+cimba.Experiment(model: 'Model', *, replications: 'int' = 1, window: 'Window | None' = None, seed: 'int' = 0, seeding: 'str' = 'common', seeds: 'np.ndarray | None' = None)
+cimba.Experiment.describe(self) -> 'list[dict[str, Any]]'
+cimba.Experiment.only(self, *, trials, workers: 'int | None' = 1, on_failure: 'str' = 'record', input_memory: 'int' = 1073741824) -> 'Results'
+cimba.Experiment.run(self, *, workers: 'int | None' = None, on_failure: 'str' = 'record', input_memory: 'int' = 1073741824) -> 'Results'
+cimba.FractionalContainer(initial: 'float' = 0.0, *, capacity: 'float' = inf, decimals: 'int' = 6)
+cimba.FractionalContainer.get(self, amount: 'float') -> 'float'
+cimba.FractionalContainer.level(self) -> 'float'
+cimba.FractionalContainer.max_level(self) -> 'float'
+cimba.FractionalContainer.mean_level(self) -> 'float'
+cimba.FractionalContainer.put(self, amount: 'float') -> 'float'
+cimba.FractionalContainer.round(self, amount: 'float') -> 'float'
+cimba.Input
+cimba.Input.next(self) -> 'T'
+cimba.Input.remaining(self) -> 'int'
+cimba.Model
+cimba.Model.attached(self, owner: 'Model', field: 'str') -> 'None'
+cimba.Model.describe(self)
+cimba.Output
+cimba.Param
+cimba.PriorityStore
+cimba.PriorityStore.cancel(self, handle: 'int') -> 'bool'
+cimba.PriorityStore.enqueue(self, value: 'T', priority: 'int' = 0) -> 'int'
+cimba.PriorityStore.position(self, handle: 'int') -> 'int'
+cimba.PriorityStore.put(self, value: 'T', priority: 'int' = 0) -> 'None'
+cimba.Process(pointer: 'int')
+cimba.Process.interrupt(self, signal: 'int' = -1, priority: 'int' = 0) -> 'None'
+cimba.Process.priority_set(self, priority: 'int') -> 'None'
+cimba.Process.resume(self, signal: 'int' = 0) -> 'None'
+cimba.Process.status(self) -> 'int'
+cimba.Process.timer_set(self, delay: 'float', signal: 'int') -> 'int'
+cimba.Process.timers_clear(self) -> 'None'
+cimba.Ref
+cimba.Resource(*, capacity: 'int' = 1)
+cimba.Resource.acquire(self, amount: 'int' = 1, priority: 'int | None' = None) -> 'int'
+cimba.Resource.available(self) -> 'int'
+cimba.Resource.capacity(self) -> 'int'
+cimba.Resource.held(self, process: "'Process'") -> 'int'
+cimba.Resource.mean_capacity(self) -> 'float'
+cimba.Resource.mean_in_use(self) -> 'float'
+cimba.Resource.preempt(self, amount: 'int' = 1, priority: 'int | None' = None) -> 'int'
+cimba.Resource.release(self, amount: 'int' = 1) -> 'None'
+cimba.Resource.set_capacity(self, capacity: 'int', *, mode: "Literal['finish', 'preempt']" = 'finish') -> 'None'
+cimba.Resource.utilization(self) -> 'float'
+cimba.Results(by_object: 'MappingProxyType', failed: 'np.ndarray', failure_reasons: 'np.ndarray', seeds: 'np.ndarray', meta: 'RunMeta', design: 'Any') -> None
+cimba.Results.__getitem__(self, model)
+cimba.Results.levels(self, sweep)
+cimba.Results.to_table(self)
+cimba.Samples(values: 'np.ndarray') -> None
+cimba.Samples.__array__(self, dtype=None, copy=None)
+cimba.Samples.__array_ufunc__(self, ufunc, method, *inputs, **kwargs)
+cimba.Samples.__getitem__(self, index)
+cimba.Samples.shape
+cimba.Scheduled
+cimba.Scheduled.cancel(self) -> 'bool'
+cimba.Scheduled.pending(self) -> 'bool'
+cimba.Series(*, step: 'float', origin: 'float' = 0.0)
+cimba.Series.at(self, time: 'float') -> 'T'
+cimba.Series.now(self) -> 'T'
+cimba.Signal(trials: 'tuple[tuple[tuple[np.ndarray, np.ndarray], ...], ...]') -> None
+cimba.Signal.join(chunks: "tuple['Signal', ...]") -> "'Signal'"
+cimba.Signal.trial(self, point: 'int', replication: 'int')
+cimba.Store(*, capacity: 'int' = 1000000000)
+cimba.Store.get(self) -> 'T'
+cimba.Store.length(self) -> 'int'
+cimba.Store.put(self, value: 'T') -> 'None'
+cimba.Window(warmup: 'float' = 0.0, duration: 'float' = inf, cooldown: 'float' = 0.0) -> None
+cimba.Window.until_idle() -> "'Window'"
+cimba.__version__
+cimba.acquire_any(resources: 'tuple[Resource, ...] | list[Resource]', priority: 'int | None' = None) -> 'int'
+cimba.cache_info()
+cimba.clear_cache() -> None
+cimba.decision(low, high, *, step=None, log=False) -> 'Decision'
+cimba.end_trial() -> 'None'
+cimba.engine_version() -> str
+cimba.event(method)
+cimba.function(method)
+cimba.hold(duration: 'float') -> 'int'
+cimba.inputs
+cimba.is_dynamic(model: 'Model') -> 'bool'
+cimba.log(flags: 'int', message: 'str', value: 'float | None' = None) -> 'None'
+cimba.now() -> 'float'
+cimba.on_end(method)
+cimba.on_start(method)
+cimba.options(value: 'T | Sweep[T]') -> 'tuple[T, ...]'
+cimba.predicate(method)
+cimba.process(function=None, *, copies: 'int' = 1, priority: 'int' = 0)
+cimba.random
+cimba.release(model: 'Model') -> 'None'
+cimba.schedule(event: 'Any', delay: 'float', priority: 'int' = 0) -> 'Scheduled'
+cimba.set_engine_log_level(flags: int) -> None
+cimba.spawn(model_class: 'type[M]', /, **fields: 'Any') -> 'M'
+cimba.suspend() -> 'int'
+cimba.sweep(*values: 'T') -> 'Sweep[T]'
+cimba.sweeps(*columns)
+cimba.this_process() -> 'Process'
+cimba.inputs.DistributionSource(method: 'str', parameters: 'tuple[tuple[str, Any], ...]', on_exhausted: 'str' = 'fail', tag: 'str | None' = None) -> None
+cimba.inputs.DistributionSource.describe(self) -> 'dict[str, Any]'
+cimba.inputs.FitResult(source: 'DistributionSource', aic: 'float', ks: 'float', log_likelihood: 'float') -> None
+cimba.inputs.GeneratedRows(method: 'str', data: 'NDArray[np.float64]', fingerprint: 'str', parameters: 'tuple[tuple[str, Any], ...]', draw: 'Callable[[np.random.Generator, int], NDArray[np.float64]]', tag: 'str | None' = None, prefix_stable: 'bool' = True, max_length: 'int | None' = None, length_hint: 'int | None' = None, on_exhausted: 'str' = 'extend') -> None
+cimba.inputs.GeneratedRows.describe(self) -> 'dict[str, Any]'
+cimba.inputs.GeneratedRows.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
+cimba.inputs.InputError
+cimba.inputs.RowSource
+cimba.inputs.RowSource.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
+cimba.inputs.RowSource.length_hint
+cimba.inputs.RowSource.max_length
+cimba.inputs.RowSource.prefix_stable
+cimba.inputs.RowSource.tag
+cimba.inputs.Source
+cimba.inputs.Source.describe(self) -> 'dict[str, Any]'
+cimba.inputs.Source.on_exhausted
+cimba.inputs.TraceSource(values: 'NDArray[np.float64]', fingerprint: 'str', on_exhausted: 'str' = 'fail') -> None
+cimba.inputs.TraceSource.describe(self) -> 'dict[str, Any]'
+cimba.inputs.TraceSource.verify(self) -> 'None'
+cimba.inputs.bootstrap
+cimba.inputs.dist
+cimba.inputs.fit(data: 'ArrayLike', candidates: 'Sequence[Callable[..., DistributionSource]] | None' = None) -> 'tuple[FitResult, ...]'
+cimba.inputs.fitted
+cimba.inputs.row_source(method: 'str', data: 'ArrayLike', draw: 'Callable[[np.random.Generator, int], NDArray[np.float64]]', *, parameters: 'dict[str, Any] | None' = None, tag: 'str | None' = None, prefix_stable: 'bool' = True, max_length: 'int | None' = None, length_hint: 'int | None' = None, on_exhausted: 'str' = 'extend') -> 'GeneratedRows'
+cimba.inputs.trace(data: 'ArrayLike', *, on_exhausted: 'str' = 'fail') -> 'TraceSource'
+cimba.inputs.trace_rng(seed: 'int', tag: 'str') -> 'np.random.Generator'
+cimba.inputs.dist.bernoulli(*, p: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.beta(*, a: 'object', b: 'object', low: 'object' = 0.0, high: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.binomial(*, n: 'object', p: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.categorical(values: 'Iterable[int | float]', probabilities: 'Iterable[int | float]', *, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.cauchy(*, mode: 'object' = 0.0, scale: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.chi_squared(*, df: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.dice(*, low: 'object', high: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.erlang(*, k: 'object', mean: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.exponential(*, mean: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.f_dist(*, df1: 'object', df2: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.gamma(*, shape: 'object', scale: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.geometric(*, p: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.hyperexponential(means: 'Iterable[int | float]', probabilities: 'Iterable[int | float]', *, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.hypoexponential(means: 'Iterable[int | float]', *, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.logistic(*, mean: 'object' = 0.0, scale: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.lognormal(*, mean: 'object' = 0.0, sigma: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.negative_binomial(*, successes: 'object', p: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.normal(*, mean: 'object' = 0.0, sd: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.pareto(*, shape: 'object', mode: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.pert(*, low: 'object', mode: 'object', high: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.pert_mod(*, low: 'object', mode: 'object', high: 'object', weight: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.poisson(*, mean: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.rayleigh(*, scale: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.student_t(*, df: 'object', mean: 'object' = 0.0, scale: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.triangular(*, low: 'object', mode: 'object', high: 'object', tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.uniform(*, low: 'object' = 0.0, high: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.dist.weibull(*, shape: 'object', scale: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
+cimba.inputs.bootstrap.JointMembers(panel: 'Mapping[Any, ArrayLike] | Sequence[ArrayLike]', mean_block: 'float', tag: 'str | None')
+cimba.inputs.bootstrap.JointMembers.__getitem__(self, key: 'Any') -> 'GeneratedRows'
+cimba.inputs.bootstrap.circular_block(data: 'ArrayLike', *, block: 'int') -> 'GeneratedRows'
+cimba.inputs.bootstrap.iid(data: 'ArrayLike') -> 'GeneratedRows'
+cimba.inputs.bootstrap.intermittent(data: 'ArrayLike', *, jitter: 'bool' = False) -> 'GeneratedRows'
+cimba.inputs.bootstrap.joint(panel: 'Mapping[Any, ArrayLike] | Sequence[ArrayLike]', *, mean_block: 'float', tag: 'str | None' = None) -> 'JointMembers'
+cimba.inputs.bootstrap.moving_block(data: 'ArrayLike', *, block: 'int') -> 'GeneratedRows'
+cimba.inputs.bootstrap.stationary(data: 'ArrayLike', *, mean_block: 'float') -> 'GeneratedRows'
+cimba.inputs.bootstrap.stationary_indices(rng: 'np.random.Generator', size: 'int', length: 'int', mean_block: 'float') -> 'NDArray[np.intp]'
+cimba.inputs.fitted.residual(data: 'ArrayLike', *, trend=1, period=None, mean_block: 'float | None' = None, start: 'int' = 0, nonnegative: 'bool' = False, robust: 'bool' = False) -> 'GeneratedRows'
+cimba.inputs.fitted.sieve(data: 'ArrayLike', *, order: 'int | None' = None, trend=None, period=None, start: 'int' = 0, nonnegative: 'bool' = False, robust: 'bool' = False) -> 'GeneratedRows'
+cimba.inputs.fitted.wild(data: 'ArrayLike', *, trend=1, period=None, weights: 'str' = 'rademacher', start: 'int' = 0, nonnegative: 'bool' = False, robust: 'bool' = False) -> 'GeneratedRows'
+cimba.random.bernoulli(p: float) -> bool
+cimba.random.beta(a: float, b: float, min: float = 0.0, max: float = 1.0) -> float
+cimba.random.binomial(n: int, p: float) -> int
+cimba.random.categorical(probabilities: collections.abc.Iterable[float]) -> int
+cimba.random.cauchy(mode: float, scale: float) -> float
+cimba.random.chi_squared(k: float) -> float
+cimba.random.dice(min: int, max: int) -> int
+cimba.random.erlang(k: int, mean: float) -> float
+cimba.random.exponential(mean: float = 1.0) -> float
+cimba.random.f_dist(a: float, b: float) -> float
+cimba.random.gamma(shape: float, scale: float = 1.0) -> float
+cimba.random.geometric(p: float) -> int
+cimba.random.hyperexponential(means: collections.abc.Iterable[float], probabilities: collections.abc.Iterable[float]) -> float
+cimba.random.hypoexponential(means: collections.abc.Iterable[float]) -> float
+cimba.random.logistic(m: float, s: float) -> float
+cimba.random.lognormal(m: float, s: float) -> float
+cimba.random.negative_binomial(m: int, p: float) -> int
+cimba.random.normal(mu: float = 0.0, sigma: float = 1.0) -> float
+cimba.random.pareto(shape: float, mode: float) -> float
+cimba.random.pert(min: float, mode: float, max: float) -> float
+cimba.random.pert_mod(min: float, mode: float, max: float, lambda_: float) -> float
+cimba.random.poisson(r: float) -> int
+cimba.random.rayleigh(s: float) -> float
+cimba.random.student_t(v: float, m: float = 0.0, s: float = 1.0) -> float
+cimba.random.triangular(min: float, mode: float, max: float) -> float
+cimba.random.uniform(min: float = 0.0, max: float = 1.0) -> float
+cimba.random.weibull(shape: float, scale: float) -> float
+cimba.diagrams.Edge(source: 'str', target: 'str', label: 'str | None' = None, style: 'str' = 'solid') -> None
+cimba.diagrams.Graph(nodes: 'tuple[Node, ...]', edges: 'tuple[Edge, ...]', groups: 'tuple[Group, ...]' = ()) -> None
+cimba.diagrams.Graph.node(self, key: 'str') -> 'Node'
+cimba.diagrams.Graph.to_dot(self, rankdir: 'str' = 'TB') -> 'str'
+cimba.diagrams.Graph.to_mermaid(self, direction: 'str' = 'TD') -> 'str'
+cimba.diagrams.Graph.topological_order(self) -> 'tuple[str, ...]'
+cimba.diagrams.Group(key: 'str', label: 'str', kind: 'str' = 'model') -> None
+cimba.diagrams.Node(key: 'str', label: 'str', kind: 'str', group: 'str | None' = None) -> None
+cimba.diagrams.mermaid(model: 'Model') -> 'str'
+cimba.diagrams.process_graph(model: 'Model', *, fields: 'bool' = False, hooks: 'bool' = False) -> 'Graph'
+cimba.diagrams.structure(model: 'Model') -> 'Graph'
+cimba.optimize.DifferentialEvolution(*, popsize: 'int | str' = 15, mutation: 'float | tuple[float, float]' = (0.5, 1.0), recombination: 'float' = 0.7, strategy: 'str' = 'best1bin', tol: 'float' = 0.01, atol: 'float' = 0.0, maxiter: 'int' = 1000, init: 'str' = 'latinhypercube') -> None
+cimba.optimize.DifferentialEvolution.population(self, space, rng, settings, initial)
+cimba.optimize.DifferentialEvolution.population_size(self, dimensions, popsize)
+cimba.optimize.DifferentialEvolution.resolved(self, dimensions, replications, workers)
+cimba.optimize.DifferentialEvolution.search(self, space, evaluate, rng, *, settings, initial=None, callback=None)
+cimba.optimize.Estimate(n: 'int', mean: 'float', std: 'float', lower: 'float', upper: 'float') -> None
+cimba.optimize.Estimate.from_summary(summary, index=0)
+cimba.optimize.Evaluation(values: 'MappingProxyType', samples: 'np.ndarray', failed: 'np.ndarray', reasons: 'tuple[str, ...]', estimate: 'Estimate') -> None
+cimba.optimize.Evaluation.energy(self, direction, on_failure)
+cimba.optimize.Finalist(values: 'MappingProxyType', search_mean: 'float', selection: 'Estimate', difference: 'Comparison', rejected: 'bool') -> None
+cimba.optimize.Finalist.indistinguishable
+cimba.optimize.Finalist.selection_mean
+cimba.optimize.Optimization(model, *, minimize=None, maximize=None, replications=32, window=None, seed=0)
+cimba.optimize.Optimization.describe(self)
+cimba.optimize.Optimization.evaluate(self, candidates, *, workers=None, input_memory=1073741824, on_failure='reject')
+cimba.optimize.Optimization.experiment(self, values)
+cimba.optimize.Optimization.run(self, *, evaluations=None, optimizer=None, initial=None, finalists=5, validation=None, workers=None, input_memory=1073741824, on_failure='reject', progress=None)
+cimba.optimize.OptimizationError
+cimba.optimize.Optimum(values: 'MappingProxyType', estimate: 'Estimate', finalists: 'tuple[Finalist, ...]', results: 'Results', history: 'Table', batches: 'Table', meta: 'RunMeta', bindings: 'tuple') -> None
+cimba.optimize.Optimum.__getitem__(self, decision: 'Decision')
+cimba.optimize.Optimum.apply(self)
+cimba.optimize.Progress(generation: 'int', evaluations: 'int', best: 'Evaluation') -> None
+cimba.analysis.Comparison(a: 'int', b: 'int', n: 'int', difference: 'float', lower: 'float', upper: 'float') -> None
+cimba.analysis.InputCheck(reference_mean: 'float', generated_mean: 'float', reference_variance: 'float', generated_variance: 'float', reference_quantiles: 'tuple[float, ...]', generated_quantiles: 'tuple[float, ...]', reference_acf: 'tuple[float, ...]', generated_acf: 'tuple[float, ...]', reference_pacf: 'tuple[float, ...]', generated_pacf: 'tuple[float, ...]', ks_statistic: 'float', ks_pvalue: 'float') -> None
+cimba.analysis.JointInputCheck(keys: 'tuple', members: 'tuple[InputCheck, ...]', reference_correlation: 'np.ndarray', generated_correlation: 'np.ndarray') -> None
+cimba.analysis.Summary(n: 'np.ndarray', mean: 'np.ndarray', std: 'np.ndarray', lower: 'np.ndarray', upper: 'np.ndarray') -> None
+cimba.analysis.check_input(source: 'RowSource | TraceSource | DistributionSource | JointMembers', *, reference: 'ArrayLike | Mapping', n: 'int' = 4096, seed: 'int' = 0, lags: 'int' = 10) -> 'InputCheck | JointInputCheck'
+cimba.analysis.compare(samples: 'Samples | ArrayLike', *, a: 'int', b: 'int', confidence: 'float' = 0.95) -> 'Comparison'
+cimba.analysis.summary(samples: 'Samples | ArrayLike', *, confidence: 'float' = 0.95) -> 'Summary'
+cimba.results.InputRecord(source: 'tuple[MappingProxyType, ...]', consumed: 'np.ndarray', extended: 'np.ndarray', rows_by_trial: 'Any') -> None
+cimba.results.InputRecord.rows(self, point: 'int', replication: 'int') -> 'np.ndarray'
+cimba.results.RunMeta(values: 'Mapping')
+cimba.results.RunMeta.__getitem__(self, name) -> 'Any'
+cimba.Resource.capture(self) -> 'None'

@@ -3,21 +3,22 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum, IntEnum
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from math import isfinite
 from numbers import Integral, Real
 import sys
-from types import GenericAlias, MappingProxyType, UnionType
+from types import GenericAlias, MappingProxyType
 from collections.abc import Mapping
-from typing import Any, ForwardRef, TypeGuard, Union, cast, get_args, get_origin, get_type_hints
+from typing import Any, ForwardRef, TypeGuard, cast, get_args, get_origin, get_type_hints
 
 from cimba.inputs.sources import EmptySource, Source
 from cimba.modeling import (
     Array, Condition, Container, Dataset, Decision, Entity, FractionalContainer, Input, Model, Output,
     Param, PriorityStore, Ref, Resource, Series, Store, Sweep,
 )
+from cimba.modeling.declarations import declarations
 
 
 class ModelDefinitionError(ValueError):
@@ -230,8 +231,9 @@ def _function_signature(cls, name: str, method) -> FunctionSignature:
     return FunctionSignature(tuple(typed), tuple(defaults), returns)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class ClassSchema:
+    """Layout and compilation keys depend only on the declaring model class."""
     cls: type[Model]
     fields: tuple[Field, ...]
     processes: tuple[tuple[str, int, int], ...]
@@ -246,8 +248,28 @@ class ClassSchema:
     slots: tuple[str, ...] = ()
     signatures: tuple[tuple[str, FunctionSignature], ...] = ()
 
+    def __hash__(self) -> int:
+        return hash(self.cls)
+
+    def __eq__(self, other: object) -> bool:
+        # A schema may be re-read after eviction while compiled code still
+        # owns the original. Field defaults can include mutable, owned lists.
+        return isinstance(other, ClassSchema) and self.cls is other.cls
+
+    @cached_property
+    def fields_by_name(self) -> Mapping[str, Field]:
+        return MappingProxyType({field.name: field for field in self.fields})
+
+    @cached_property
+    def slot_indices(self) -> Mapping[str, int]:
+        return MappingProxyType({name: i for i, name in enumerate(self.slots)})
+
+    @cached_property
+    def signatures_by_name(self) -> Mapping[str, FunctionSignature]:
+        return MappingProxyType(dict(self.signatures))
+
     def signature(self, name: str) -> FunctionSignature:
-        return dict(self.signatures)[name]
+        return self.signatures_by_name[name]
 
     @classmethod
     @lru_cache(maxsize=512)
@@ -259,18 +281,11 @@ class ClassSchema:
             if not issubclass(base, Model) or base is Model:
                 continue
             try:
-                annotations = get_type_hints(base, include_extras=True)
+                annotations = declarations(base)
             except (NameError, AttributeError) as exc:
                 raise ModelDefinitionError(
                     f"cannot resolve annotations of {base.__name__}: {exc}") from exc
-            for name, annotation in annotations.items():
-                optional = False
-                if get_origin(annotation) in (UnionType, Union):
-                    members = [member for member in get_args(annotation)
-                               if member is not type(None)]
-                    if len(members) == 1:
-                        optional = len(members) != len(get_args(annotation))
-                        annotation = members[0]
+            for name, (annotation, optional) in annotations.items():
                 origin = get_origin(annotation) or annotation
                 args = get_args(annotation)
                 default = getattr(model_class, name, None)
@@ -335,8 +350,8 @@ class ClassSchema:
                                      default, step, initial_origin, optional)
                 if kind == "array" and default is not None:
                     check_array(fields[name], default, f"{model_class.__name__}.{name}")
-        roles: dict[str, list[tuple[str, Any]]] = {
-            "process": [], "on_start": [], "on_end": [],
+        roles: dict[str, dict[str, Any]] = {
+            "process": {}, "on_start": {}, "on_end": {},
         }
         slotted: dict[str, str] = {}      # name -> event | predicate | function
         for base in reversed(model_class.__mro__):
@@ -347,8 +362,10 @@ class ClassSchema:
                         f"{base.__name__}.{name} overrides a @{slotted[name]} "
                         f"and must also be decorated with @{slotted[name]}")
                 if role in roles:
-                    roles[role] = [(n, f) for n, f in roles[role] if n != name]
-                    roles[role].append((name, method))
+                    # A process or hook override takes its new declaration
+                    # position. Virtual overrides retain the inherited slot.
+                    roles[role].pop(name, None)
+                    roles[role][name] = method
                 elif role in {"event", "predicate", "function"}:
                     slotted.setdefault(name, role)   # overrides keep their slot
         for name in slotted:
@@ -362,9 +379,12 @@ class ClassSchema:
         for name, role in slotted.items():
             if role != "function":
                 continue
-            signature = _function_signature(model_class, name, getattr(model_class, name))
+            method = getattr(model_class, name)
+            signature = _function_signature(model_class, name, method)
             for base in model_class.__mro__[1:]:
                 declared = getattr(base, "__dict__", {}).get(name)
+                if declared is method:
+                    break  # Inherited unchanged.
                 if getattr(declared, "cimba_role", None) == "function":
                     inherited = _function_signature(base, name, declared)
                     if (inherited.types, inherited.returns) != (signature.types, signature.returns):
@@ -376,9 +396,9 @@ class ClassSchema:
         schema = cls(
             model_class, tuple(fields.values()),
             tuple((name, method.cimba_copies, method.cimba_priority)
-                  for name, method in roles["process"]),
-            tuple(name for name, _ in roles["on_start"]),
-            tuple(name for name, _ in roles["on_end"]),
+                  for name, method in roles["process"].items()),
+            tuple(roles["on_start"]),
+            tuple(roles["on_end"]),
             tuple(name for name, role in slotted.items() if role == "predicate"),
             tuple(name for name, role in slotted.items() if role == "event"),
             tuple(name for name, role in slotted.items() if role == "function"),
@@ -417,6 +437,18 @@ class Assembly:
         return tuple((instance, field, instance.values[field.name])
                      for instance in self.instances for field in instance.schema.fields
                      if isinstance(instance.values[field.name], Decision))
+
+    def with_scalars(self, bindings: Mapping[tuple[Model, str], Any]) -> Assembly:
+        """Substitute candidate values while preserving the validated object graph."""
+        instances = []
+        for instance in self.instances:
+            values = dict(instance.values)
+            for field in instance.schema.fields:
+                if field.kind in {"param", "field"}:
+                    values[field.name] = bindings[instance.model, field.name]
+            instances.append(replace(instance, values=MappingProxyType(values)))
+        return replace(self, instances=tuple(instances),
+                       by_object=MappingProxyType({i.model: i for i in instances}))
 
     @classmethod
     def of(cls, root: Model, *, strict: bool = True,

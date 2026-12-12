@@ -13,10 +13,10 @@ from .experiments import Experiment, Window
 from .results import Results, Samples, Signal
 
 if TYPE_CHECKING:
-    from . import analysis, optimize
-    from .optimize import Optimization
+    from . import analysis as analysis, optimize as optimize
+    from .optimize import Optimization as Optimization
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 
 __all__ = [
     "Model", "Param", "Output", "Input", "Series", "Ref", "Array",
@@ -53,24 +53,18 @@ def __dir__():
 
 def engine_version() -> str:
     """Version of the bundled Cimba engine."""
-    import ctypes
     from .engine.library import load
 
-    library = load()
-    library.cimba_version.restype = ctypes.c_char_p
-    return library.cimba_version().decode("utf-8")
+    return load().cimba_version().decode("utf-8")
 
 
 def set_engine_log_level(flags: int) -> None:
     """Set the native engine's category bitmask for subsequent runs."""
-    import ctypes
     from .engine.library import load
 
     if not 0 <= flags <= 0xFFFFFFFF:
         raise ValueError("log flags must fit a 32-bit unsigned integer")
     library = load()
-    library.cpy_logger_flags_off.argtypes = (ctypes.c_uint32,)
-    library.cpy_logger_flags_on.argtypes = (ctypes.c_uint32,)
     library.cpy_logger_flags_off(0xFFFFFFFF)
     if flags:
         library.cpy_logger_flags_on(flags)
@@ -78,13 +72,13 @@ def set_engine_log_level(flags: int) -> None:
 
 def cache_info():
     """Report in-memory class compilation cache usage."""
-    from .compiler.classes import ensure
+    from .compiler import classes
 
-    return ensure.cache_info()
+    return classes.cache_info()
 
 
 def clear_cache() -> None:
-    """Discard compiled class callbacks after current runs have finished."""
-    from .compiler.classes import ensure
+    """Clear compilation lookups. Live experiments keep their callbacks."""
+    from .compiler import classes
 
-    ensure.cache_clear()
+    classes.clear_cache()

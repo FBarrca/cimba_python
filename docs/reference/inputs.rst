@@ -96,9 +96,9 @@ Recorded data
 Bootstrap resampling: ``inputs.bootstrap``
 ------------------------------------------
 
-Generated on the host once per replication from a stream derived from the
-replication seed and the input's identity. All are prefix-stable and extend
-transparently.
+Generated on the host from the trial seed and input stream. Points with the
+same source, stream, seed and requested length can share the generated row.
+All are prefix-stable and extend transparently.
 
 .. function:: bootstrap.iid(data)
 

@@ -73,12 +73,12 @@ def layers():
             ("results", ["immutable outcomes"], "packages.html#arch-pkg-results", False),
         ]),
         ("Compile & run", "Numba · ctypes", "", [
-            ("compiler", ["views · handles · per-class njit"], "packages.html#arch-pkg-compiler", False),
+            ("compiler", ["views · lowering · LLVM"], "packages.html#arch-pkg-compiler", False),
             ("experiments", ["design · rows · bind · run"], "packages.html#arch-pkg-experiments", False),
             ("engine", ["ctypes · ABI · symbols"], "packages.html#arch-pkg-engine", False),
         ]),
         ("Native runtime", "libcimba_py (C)", "native", [
-            ("trial.c", ["lifecycle · spawn · capture"], "native.html#arch-native-trial", False),
+            ("trial.c", ["lifecycle · window · cleanup"], "native.html#arch-native-trial", False),
             ("inputs.c", ["streams · series · exhaustion"], "native.html#arch-native-inputs", False),
             ("verbs.c · nbshim.c", ["entity & process verbs"], "native.html#arch-native-verbs", False),
             ("Cimba C engine", ["coroutines · events · entities"], "native.html#arch-native-engine", False),
@@ -111,24 +111,29 @@ def pipeline():
     out = []
     out.append('<text class="band-label" x="15" y="22">Class path — compiled once per class</text>')
     out.append('<text class="band-label" x="15" y="172">Instance path — laid out per experiment</text>')
-    out.append('<text class="band-label" x="15" y="322">Input path — rows per replication</text>')
-    B = lambda c, r, t, s, cls="", href=None, plain=False: box(xs[c], ys[r], w, h, t, s, cls, href, plain)
+    out.append('<text class="band-label" x="15" y="322">Input path — rows per source and stream</text>')
+
+    def stage(column, row, title, lines, cls="", href=None, plain=False):
+        return box(xs[column], ys[row], w, h, title, lines, cls, href, plain)
+
+    def mid(row):
+        return ys[row] + h / 2
+
     out += [
-        B(0, 0, "Model classes", ["class Shop(cb.Model)"], "user", "../concepts/models.html", True),
-        B(1, 0, "schema", ["ClassSchema.of(cls)"], "", "packages.html#arch-pkg-schema"),
-        B(2, 0, "compiler", ["views · handles · njit"], "", "packages.html#arch-pkg-compiler"),
-        B(3, 0, "CompiledClass", ["callbacks + dispatch table"], "", "pipeline.html#compile-classes-bind-instances"),
-        B(0, 1, "Configured objects", ["shop = Shop(); shop.x = …"], "user", "../concepts/models.html#where-values-come-from", True),
-        B(1, 1, "schema", ["Assembly.of(root)"], "", "packages.html#arch-pkg-schema"),
-        B(2, 1, "layout", ["TrialImageLayout"], "", "packages.html#arch-pkg-layout"),
-        B(3, 1, "experiments", ["design · seeds · bind · run"], "", "packages.html#arch-pkg-experiments"),
-        B(4, 1, "libcimba_py", ["trial blocks · all cores"], "native", "native.html"),
-        B(0, 2, "Observed data", ["arrays · panels"], "user", "inputs.html", True),
-        B(1, 2, "cimba.inputs", ["sources: dist · trace · …"], "pillar", "inputs.html"),
-        B(2, 2, "row generation", ["vectorized, per replication"], "pillar-soft", "inputs.html#where-values-come-from"),
-        B(4, 2, "results → analysis", ["read through objects"], "", "../concepts/results.html"),
+        stage(0, 0, "Model classes", ["class Shop(cb.Model)"], "user", "../concepts/models.html", True),
+        stage(1, 0, "schema", ["ClassSchema.of(cls)"], "", "packages.html#arch-pkg-schema"),
+        stage(2, 0, "compiler", ["Numba · LLVM"], "", "packages.html#arch-pkg-compiler"),
+        stage(3, 0, "CompiledClass", ["callbacks + dispatch table"], "", "pipeline.html#compile-classes-bind-instances"),
+        stage(0, 1, "Configured objects", ["shop = Shop()"], "user", "../concepts/models.html#where-values-come-from", True),
+        stage(1, 1, "schema", ["Assembly.of(root)"], "", "packages.html#arch-pkg-schema"),
+        stage(2, 1, "layout", ["TrialImageLayout"], "", "packages.html#arch-pkg-layout"),
+        stage(3, 1, "experiments", ["plan · bind · run · collect"], "", "packages.html#arch-pkg-experiments"),
+        stage(4, 1, "libcimba_py", ["trial blocks · workers"], "native", "native.html"),
+        stage(0, 2, "Observed data", ["arrays · panels"], "user", "inputs.html", True),
+        stage(1, 2, "cimba.inputs", ["distributions · traces · …"], "pillar", "inputs.html"),
+        stage(2, 2, "row generation", ["cache by seed and stream"], "pillar-soft", "inputs.html#where-values-come-from"),
+        stage(4, 2, "results → analysis", ["read through objects"], "", "../concepts/results.html"),
     ]
-    mid = lambda r: ys[r] + h / 2
     out += [
         arrow([(xs[0] + w, mid(0)), (xs[1] - 2, mid(0))]),
         arrow([(xs[1] + w, mid(0)), (xs[2] - 2, mid(0))]),
@@ -138,17 +143,18 @@ def pipeline():
         arrow([(xs[2] + w, mid(1)), (xs[3] - 2, mid(1))]),
         arrow([(xs[3] + w, mid(1)), (xs[4] - 2, mid(1))]),
         arrow([(xs[3] + w / 2, ys[0] + h), (xs[3] + w / 2, ys[1] - 2)], label="callback addresses", lx=xs[3] + w / 2 + 8, ly=(ys[0] + h + ys[1]) / 2 + 4, anchor="start"),
-        arrow([(xs[1] + w / 2, ys[0] + h), (xs[2] + 30, ys[1] - 2)], "dashed", label="RecordLayout", lx=xs[1] + w / 2 + 52, ly=(ys[0] + h + ys[1]) / 2 - 2, anchor="start"),
+        arrow([(xs[1] + w / 2, ys[0] + h), (xs[2] + 30, ys[1] - 2)], "dashed",
+              label="RecordLayout", lx=xs[1] + w, ly=(ys[0] + h + ys[1]) / 2, anchor="start"),
         arrow([(xs[0] + w, mid(2)), (xs[1] - 2, mid(2))], "pillar"),
         arrow([(xs[1] + w, mid(2)), (xs[2] - 2, mid(2))], "pillar"),
-        arrow([(xs[2] + w, mid(2)), (xs[3] + 40, ys[1] + h + 2)], "pillar", label="rows (shared by all points)", lx=xs[3] + 48, ly=ys[2] + 22, anchor="start"),
+        arrow([(xs[2] + w, mid(2)), (xs[3] + 40, ys[1] + h + 2)], "pillar",
+              label="read-only rows", lx=xs[3] + 32, ly=ys[2] - 16, anchor="start"),
         arrow([(xs[4] + w / 2, ys[1] + h), (xs[4] + w / 2, ys[2] - 2)], label="outputs · captures · cursors", lx=xs[4] + w / 2 - 6, ly=(ys[1] + h + ys[2]) / 2 + 4, anchor="end"),
     ]
-    out.append(f'<text class="band-note" x="{W - 15}" y="{H - 8}" text-anchor="end">Compiled code never sees instances or sources; structure and data never trigger recompilation.</text>')
+    out.append(f'<text class="band-note" x="{W - 15}" y="{H - 8}" text-anchor="end">Experiments reuse compiled classes across instances, parameters and input sources.</text>')
     return svg(W, H, "\n".join(out), ("pipeline", "From classes and objects to trials"),
-               "Three paths converge in experiments: model classes are compiled via schema and compiler; "
-               "configured objects are laid out via schema and layout; observed data becomes sources whose rows "
-               "are generated per replication.")
+               "The compiler emits code for model classes. The experiment binds instances and input "
+               "rows to trial blocks. Native workers run the trials and the host collects outcomes.")
 
 
 # ---------------------------------------------------------------- input pillar
@@ -157,10 +163,10 @@ def pillar():
     out = []
     sx, sw, sh = 15, 250, 76
     sources = [
-        ("inputs.dist.*", ["distribution: drawn inside the trial,", "in C, on the input's own stream"], "../reference/inputs.html#distributions-inputs-dist"),
-        ("inputs.trace(data)", ["recorded: replayed exactly as recorded,", "shared read-only by all trials"], "../reference/inputs.html#recorded-data"),
-        ("inputs.bootstrap.*", ["resample: rows generated in Python", "once per replication"], "../reference/inputs.html#bootstrap-resampling-inputs-bootstrap"),
-        ("inputs.fitted.*", ["fitted model: rows generated in Python", "once per replication"], "../reference/inputs.html#fitted-time-series-models-inputs-fitted"),
+        ("inputs.dist.*", ["C draws each value during the trial", "on the input's own stream"], "../reference/inputs.html#distributions-inputs-dist"),
+        ("inputs.trace(data)", ["Trials replay the recorded values", "from one read-only array"], "../reference/inputs.html#recorded-data"),
+        ("inputs.bootstrap.*", ["Python resamples data and shares", "indices across joint columns"], "../reference/inputs.html#bootstrap-resampling-inputs-bootstrap"),
+        ("inputs.fitted.*", ["Python generates rows from", "the fitted model"], "../reference/inputs.html#fitted-time-series-models-inputs-fitted"),
     ]
     ys = [40, 135, 230, 325]
     out.append('<text class="band-label" x="15" y="24">Four interchangeable sources</text>')
@@ -168,7 +174,10 @@ def pillar():
         out.append(box(sx, y, sw, sh, t, s, "pillar-soft", href))
     # row buffer
     rx, ry, rw, rh = 305, 135, 190, 266
-    out.append(box(rx, ry, rw, rh, "row buffers", ["read-only memory", "", "one row per", "(replication, source)", "", "shared by every", "design point (CRN)", "", "regenerated 2× longer", "on exhaustion"], "", "inputs.html#where-values-come-from"))
+    out.append(box(rx, ry, rw, rh, "row buffers", [
+        "read-only memory", "", "generated rows keyed by", "source, stream, seed", "and length", "",
+        "shared across trials", "with matching keys", "", "extend doubles the length",
+    ], "", "inputs.html#where-values-come-from"))
     # slot
     px, py, pw, ph = 540, 110, 190, 210
     out.append(box(px, py, pw, ph, "inputs.c", ["one InputSlot per input field", "in the trial record", "", "kind · policy · parameters", "stream state · data · cursor", "series step · origin · history", "", "own random stream", "exhaustion policy"], "pillar", "native.html#arch-native-inputs"))
@@ -187,9 +196,8 @@ def pillar():
     out.append(f'<text class="band-note" x="{W - 12}" y="{H - 10}" text-anchor="end">Swap or sweep sources without touching the model or recompiling. Click a box for details.</text>')
     return svg(W, H, "\n".join(out), ("pillar", "The input-modeling pillar"),
                "Distribution, trace, bootstrap and fitted sources all feed the same input field. Distributions "
-               "are drawn in the trial; traces are replayed; bootstrap and fitted rows are generated once per "
-               "replication and shared by every design point. inputs.c gives each input its own random stream "
-               "and applies its exhaustion policy.")
+               "are drawn in the trial. Traces are replayed. Trials with the same source, stream, seed and "
+               "length share generated rows. inputs.c maintains each stream and applies its exhaustion policy.")
 
 
 # ---------------------------------------------------------------- timeline

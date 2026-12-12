@@ -139,9 +139,12 @@ numbers on the host, before or after a run, use
 Compilation cost
 ----------------
 
-Each class is compiled the first time a run needs it, typically in a second
-or so per class, and cached for the rest of the Python process. The cache key
-is the class alone: rewiring the tree, resizing a list, changing parameters,
-sweeping, or binding a different input source never recompiles.
-``results.meta.compile`` reports what a run compiled; ``cb.cache_info()``
-and ``cb.clear_cache()`` manage the cache.
+The first run that needs a class compiles it. Compilation time depends on
+the number and complexity of its methods. The cache key is the class
+alone. Rewiring the tree, resizing a list, changing parameters, sweeping or
+binding a different input source all reuse the same compiled class.
+
+``results.meta.compile`` reports the number of classes compiled in this
+run and the time spent preparing the selected trees. ``cb.cache_info()``
+describes the process-wide cache. ``cb.clear_cache()`` clears that lookup
+table. Experiments that already hold compiled code can keep using it.

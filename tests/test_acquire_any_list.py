@@ -520,5 +520,5 @@ def test_process_graph_draws_acquire_any_from_every_referenced_member():
     for i in range(3):
         assert (f"root.roles[{i}].res", "acquire any", "root.task") in edges
         assert (f"root.roles[{i}].res", "release", "root.task") not in edges
-    assert ("root.task", "release", f"root.roles[0].res") in edges
+    assert ("root.task", "release", "root.roles[0].res") in edges
     assert not any(source == "root.roles[3].res" for source, _, _ in edges)

@@ -1,13 +1,8 @@
-"""Native entry points: the C functions the engine calls for one model class.
+"""Emit native entry points for the engine alongside their implementations.
 
-``njit`` already emits, next to every compiled method, a C-callable wrapper
-that takes the record pointer and reports errors the way ``@cfunc`` does. The
-engine's calling conventions differ only in small ways: a process also receives
-its process pointer, a predicate returns ``uint8``, and a ``@function`` passes
-booleans as bytes and models as addresses. One LLVM module of thin adapters per
-class bridges those differences and is optimized and emitted once. A ``@cfunc``
-per method would instead run a second full Numba pipeline that relinks and
-re-emits the method it wraps.
+Each adapter calls the method's nopython implementation directly in the
+same LLVM library. This permits inlining and avoids per-method Python and C
+wrappers. Only the finalized library must outlive the resulting addresses.
 
 Entry ABI, by role (``self`` is the record address):
 
@@ -26,7 +21,9 @@ from typing import Any
 from llvmlite import ir
 from numba import types
 
-from .numba_compat import cpu_target, global_compiler_lock
+from cimba.schema import ClassSchema
+from .closures import CallbackBodies
+from .numba_compat import ClassLibrary, call_method, cpu_target
 
 _I64 = ir.IntType(64)
 _U8 = ir.IntType(8)
@@ -61,33 +58,21 @@ def _to_abi(builder, value, value_type):
 
 
 class EntryModule:
-    """Collects one class's adapters; ``finalize`` emits them all at once."""
+    """Temporary builder for all of a class's native entry points."""
 
-    def __init__(self, owner: str):
+    def __init__(self, schema: ClassSchema):
         # Numba types target_context as its cached-property descriptor.
         self._context: Any = cpu_target.target_context
-        self._name = f"cimba.entries.{next(_serial)}.{owner}"
+        self._name = f"cimba.entries.{next(_serial)}.{schema.cls.__qualname__}"
         self._module = self._context.create_module(self._name)
         self._symbols: dict[str, str] = {}
-        # Methods own the machine code the adapters call; keep them alive.
-        self._methods: list[Any] = []
-        self._library = None
+        self.library = ClassLibrary(self._context, self._name)
+        self._bodies = CallbackBodies(schema)
 
-    def add(self, name: str, method, *, process: bool = False) -> None:
-        """Adapt ``method``, an ``njit`` dispatcher with one signature."""
-        (result,) = method.overloads.values()
-        descriptor = result.fndesc
+    def add(self, name: str, method, signature, *, process: bool = False) -> None:
         context = self._context
-        target_type = ir.FunctionType(
-            context.get_value_type(descriptor.restype),
-            [context.get_value_type(t) for t in descriptor.argtypes])
-        target = result.library.get_pointer_to_function(
-            descriptor.llvm_cfunc_wrapper_name)
-        if not target:
-            raise RuntimeError(f"{name}: Numba emitted no C wrapper")
-        self._methods.append(method)
-
-        record, *arguments = descriptor.argtypes
+        descriptor, constants = self._bodies.lower(self.library, context, method, signature)
+        record, *arguments = signature.args
         returns = types.intp if process else descriptor.restype
         parameters = [_I64] * (2 if process else 1)
         parameters += [_abi_type(context, t) for t in arguments]
@@ -100,8 +85,10 @@ class EntryModule:
         native = [builder.inttoptr(values[0], context.get_value_type(record))]
         native += [_to_native(context, builder, value, value_type)
                    for value, value_type in zip(values[1:], arguments)]
-        callee = builder.inttoptr(ir.Constant(_I64, target), target_type.as_pointer())
-        value = builder.call(callee, native)
+        captures = descriptor.argtypes[len(signature.args):]
+        native += [context.get_constant(kind, value)
+                   for kind, value in zip(captures, constants, strict=True)]
+        value = call_method(context, builder, descriptor, native)
         if process:
             builder.ret(ir.Constant(_I64, 0))
         elif returns is types.none:
@@ -111,14 +98,16 @@ class EntryModule:
         self._symbols[name] = symbol
 
     def finalize(self) -> dict[str, int]:
-        """Emit machine code for every adapter; return name -> address."""
-        with global_compiler_lock:
-            library = self._context.codegen().create_library(self._name)
-            library.add_ir_module(self._module)
-            library.finalize()
-            self._library = library
-            return {name: library.get_pointer_to_function(symbol)
-                    for name, symbol in self._symbols.items()}
+        """Publish entry addresses only after the entire class has compiled."""
+        self.library.add_ir_module(self._module)
+        self.library.finalize()
+        entries = {}
+        for name, symbol in self._symbols.items():
+            address = self.library.get_pointer_to_function(symbol)
+            if not address:
+                raise RuntimeError(f"{name}: missing compiled entry point")
+            entries[name] = address
+        return entries
 
 
 __all__ = ["EntryModule"]

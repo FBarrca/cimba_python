@@ -16,7 +16,7 @@ class Draw(cb.Model):
         self.sample = self.value.next()
 
 
-@pytest.mark.parametrize("tag", [None, "catalogue:draw"])
+@pytest.mark.parametrize("tag", [None, "", "catalogue:draw"])
 def test_distribution_catalogue_uses_one_model_class(tag):
     dist = inputs.dist
     sources = [
@@ -47,6 +47,10 @@ def test_distribution_catalogue_uses_one_model_class(tag):
         assert np.isfinite(result[model].sample.values).all(), source.method
         assert result[model].value.source[0]["method"] == f"dist.{source.method}"
         assert result[model].value.source[0]["tag"] == tag
+        for r in range(8):
+            replay = result[model].value.rows(0, r)
+            assert replay.tobytes() == result[model].sample.values[0, r:r + 1].tobytes()
+            assert not replay.flags.writeable
         assert result.meta.compile.misses in (0, 1)
 
 

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from hashlib import sha256
 from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from .sources import GeneratedRows, InputError, reference, row_source
+from .sources import GeneratedRows, InputError, reference, row_source, trace_rng
 
 
 def _block_size(block: int, size: int) -> int:
@@ -116,6 +117,47 @@ def intermittent(data: ArrayLike, *, jitter: bool = False) -> GeneratedRows:
                       parameters={"jitter": jitter})
 
 
+@dataclass(frozen=True, eq=False)
+class _Panel:
+    """One stationary resample per stream, regardless of the requested columns."""
+
+    size: int
+    mean_block: float
+
+    def generate(self, missing: Mapping[GeneratedRows, Sequence[int]], tag: str,
+                 length: int):
+        requests: dict[int, list[tuple[GeneratedRows, int]]] = {}
+        for source, seeds in missing.items():
+            source._validate_request(length)
+            for i, seed in enumerate(seeds):
+                requests.setdefault(seed, []).append((source, i))
+        for seed, columns in requests.items():
+            indices = stationary_indices(trace_rng(seed, tag), self.size, length,
+                                         self.mean_block)
+            for source, index in columns:
+                draw = source.draw
+                assert isinstance(draw, _JointColumn) and draw.panel is self
+                yield source, seed, source._checked_row(draw.values[indices], length, index)
+
+
+@dataclass(frozen=True, eq=False)
+class _JointColumn:
+    panel: _Panel
+    values: NDArray[np.float64]
+
+    def __call__(self, rng: np.random.Generator, length: int) -> NDArray[np.float64]:
+        return self.values[stationary_indices(rng, self.panel.size, length,
+                                              self.panel.mean_block)]
+
+
+def _joint_panel(source: GeneratedRows) -> _Panel | None:
+    # Custom generators, including overrides of generate(), retain their own
+    # batching and validation behavior.
+    if type(source) is GeneratedRows and isinstance(source.draw, _JointColumn):
+        return source.draw.panel
+    return None
+
+
 class JointMembers:
     """Members of a panel resample, indexed like the supplied panel."""
 
@@ -129,23 +171,30 @@ class JointMembers:
             self._mapping = False
         if not items:
             raise InputError("joint panel must be nonempty")
-        arrays = [reference(value, f"joint[{key}]")[0] for key, value in items]
-        if len({len(x) for x in arrays}) != 1:
+        columns = [reference(value, f"joint[{key}]") for key, value in items]
+        if len({len(x) for x, _ in columns}) != 1:
             raise InputError("joint panel columns must have equal length")
-        fingerprint = sha256(b"".join(x.tobytes() for x in arrays)).hexdigest()
+        digest = sha256()
+        for values, _ in columns:
+            digest.update(values.data)
+        fingerprint = digest.hexdigest()
         self.tag = tag or f"joint:{fingerprint}"
+        self._panel = _Panel(len(columns[0][0]), mean_block)
         self._members: dict[Any, GeneratedRows] = {}
-        for (key, _), values in zip(items, arrays):
-            def draw(rng: np.random.Generator, length: int,
-                     column: NDArray[np.float64] = values) -> NDArray[np.float64]:
-                return column[stationary_indices(rng, len(column), length,
-                                                 mean_block)]
+        for (key, _), (values, checksum) in zip(items, columns):
+            parameters = (("mean_block", mean_block), ("member", str(key)),
+                          ("panel_sha256", fingerprint))
+            self._members[key] = GeneratedRows(
+                "bootstrap.joint", values, checksum, parameters,
+                _JointColumn(self._panel, values), tag=self.tag)
 
-            self._members[key] = row_source(
-                "bootstrap.joint", values, draw,
-                parameters={"mean_block": mean_block, "member": str(key),
-                            "panel_sha256": fingerprint}, tag=self.tag,
-            )
+    def _sample(self, seed: int, n: int) -> NDArray[np.float64]:
+        requests = {member: [seed] for member in self._members.values()}
+        lengths = {min(n, m.max_length) if m.max_length is not None else n for m in requests}
+        if len(lengths) != 1:
+            raise ValueError("joint members generated unequal row lengths")
+        columns = self._panel.generate(requests, self.tag, lengths.pop())
+        return np.column_stack([row for _, _, row in columns])
 
     def __getitem__(self, key: Any) -> GeneratedRows:
         return self._members[key]

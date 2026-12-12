@@ -30,15 +30,24 @@ def _scalar_dtype(annotation: Any) -> Any:
     raise TypeError(f"native records support scalar float, int, bool and IntEnum, got {annotation!r}")
 
 
-CONTAINER_HANDLE = np.dtype([("container_handle", POINTER)], align=True)
-FRACTIONAL_HANDLE = np.dtype([("fractional_handle", POINTER)], align=True)
-RESOURCE_HANDLE = np.dtype([("resource_handle", POINTER)], align=True)
-DATASET_HANDLE = np.dtype([("dataset_handle", POINTER)], align=True)
-CONDITION_HANDLE = np.dtype([("condition_handle", POINTER)], align=True)
-STORE_INT_HANDLE = np.dtype([("store_int_handle", POINTER)], align=True)
-STORE_FLOAT_HANDLE = np.dtype([("store_float_handle", POINTER)], align=True)
-PRIORITY_INT_HANDLE = np.dtype([("priority_int_handle", POINTER)], align=True)
-PRIORITY_FLOAT_HANDLE = np.dtype([("priority_float_handle", POINTER)], align=True)
+# A dtype title identifies an entity even when an unrelated NumPy record
+# has a single pointer-sized field with exactly the same name.
+HANDLE_TITLE = "__cimba_entity"
+
+
+def _handle(name: str, title: str = HANDLE_TITLE) -> np.dtype:
+    return np.dtype([((title, name), POINTER)], align=True)
+
+
+CONTAINER_HANDLE = _handle("container_handle")
+FRACTIONAL_HANDLE = _handle("fractional_handle")
+RESOURCE_HANDLE = _handle("resource_handle")
+DATASET_HANDLE = _handle("dataset_handle")
+CONDITION_HANDLE = _handle("condition_handle")
+STORE_INT_HANDLE = _handle("store_int_handle")
+STORE_FLOAT_HANDLE = _handle("store_float_handle")
+PRIORITY_INT_HANDLE = _handle("priority_int_handle")
+PRIORITY_FLOAT_HANDLE = _handle("priority_float_handle")
 # Entity kind of each handle member, for compile errors about entity references
 HANDLE_ENTITIES = {
     "container_handle": "Container", "fractional_handle": "FractionalContainer",
@@ -56,7 +65,7 @@ def _model_store_handle(model_class: type[Model], priority: bool) -> np.dtype:
     marker = f"__cimba_store_target_{id(model_class):x}"
     STORE_MODEL_TARGETS[marker] = model_class
     name = "priority_model_handle" if priority else "store_model_handle"
-    return np.dtype([((marker, name), POINTER)], align=True)
+    return _handle(name, marker)
 
 
 def entity_handle(annotation: Any, where: str) -> Any:

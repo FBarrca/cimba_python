@@ -132,18 +132,24 @@ class GeneratedRows(Input[Any], Series[Any]):
     def generate(
         self, rngs: Sequence[np.random.Generator], length: int
     ) -> NDArray[np.float64]:
+        self._validate_request(length)
+        rows = np.empty((len(rngs), length), dtype=np.float64)
+        for i, rng in enumerate(rngs):
+            rows[i] = self._checked_row(self.draw(rng, length), length, i)
+        rows.flags.writeable = False
+        return rows
+
+    def _validate_request(self, length: int) -> None:
         if length < 1 or (self.max_length is not None and length > self.max_length):
             raise InputError(f"{self.method}: invalid row length {length}")
         if sha256(self.data.tobytes()).hexdigest() != self.fingerprint:
             raise InputError(f"{self.method}: reference data changed after construction")
-        rows = np.empty((len(rngs), length), dtype=np.float64)
-        for i, rng in enumerate(rngs):
-            row = np.asarray(self.draw(rng, length), dtype=np.float64)
-            if row.shape != (length,) or not np.isfinite(row).all():
-                raise InputError(f"{self.method}: generator returned invalid row {i}")
-            rows[i] = row
-        rows.flags.writeable = False
-        return rows
+
+    def _checked_row(self, values, length: int, index: int) -> NDArray[np.float64]:
+        row = np.asarray(values, dtype=np.float64)
+        if row.shape != (length,) or not np.isfinite(row).all():
+            raise InputError(f"{self.method}: generator returned invalid row {index}")
+        return row
 
     def describe(self) -> dict[str, Any]:
         return {

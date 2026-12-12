@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import ctypes
+from collections.abc import Iterator
+from dataclasses import dataclass
 
 import numpy as np
 
-from .abi import CAPTURE_SERIES, INPUT_SLOT
+from .abi import CAPTURE_SERIES, INPUT_DISTRIBUTION, INPUT_SLOT, InputStatus
 from .library import load
+
+SamplePair = tuple[np.ndarray, np.ndarray]
+Captured = dict[int, list[SamplePair | None]]
 
 
 def run_blocks(blocks: np.ndarray, *, workers: int | None = None) -> int:
@@ -15,18 +20,12 @@ def run_blocks(blocks: np.ndarray, *, workers: int | None = None) -> int:
         raise ValueError("trial blocks must be contiguous")
     if workers is not None and workers < 1:
         raise ValueError("workers must be positive")
-    library = load()
-    library.cpy_run.argtypes = (ctypes.c_void_p, ctypes.c_uint64,
-                                ctypes.c_size_t, ctypes.c_uint32)
-    library.cpy_run.restype = ctypes.c_uint64
-    return int(library.cpy_run(blocks.ctypes.data, len(blocks),
-                               blocks.dtype.itemsize, workers or 0))
+    return int(load().cpy_run(blocks.ctypes.data, len(blocks),
+                              blocks.dtype.itemsize, workers or 0))
 
 
 def seed_input(address: int, seed: int) -> None:
-    library = load()
-    library.cpy_input_seed.argtypes = (ctypes.c_void_p, ctypes.c_uint64)
-    library.cpy_input_seed(address, seed)
+    load().cpy_input_seed(address, seed)
 
 
 def seed_inputs(slots: np.ndarray, seeds: np.ndarray) -> None:
@@ -34,68 +33,95 @@ def seed_inputs(slots: np.ndarray, seeds: np.ndarray) -> None:
     seeds = np.ascontiguousarray(seeds, dtype=np.uint64)
     if slots.ndim != 1 or seeds.shape != slots.shape:
         raise ValueError("input slots and seeds must be matching vectors")
-    library = load()
-    library.cpy_inputs_seed.argtypes = (ctypes.c_void_p, ctypes.c_size_t,
-                                      ctypes.c_void_p, ctypes.c_uint64)
-    library.cpy_inputs_seed.restype = None
-    library.cpy_inputs_seed(slots.ctypes.data, slots.strides[0],
-                            seeds.ctypes.data, len(slots))
+    load().cpy_inputs_seed(slots.ctypes.data, slots.strides[0],
+                           seeds.ctypes.data, len(slots))
 
 
-def read_captures(headers: np.ndarray, entity_count: int):
-    """Detach captured native arrays before their owning trial blocks leave scope."""
-    library = load()
-    library.cpy_capture_release.argtypes = (ctypes.c_void_p, ctypes.c_uint64)
-    library.cpy_capture_release.restype = None
-    captures = []
-    for header in headers:
-        address = int(header["capture"])
-        if not address:
-            captures.append(None)
-            continue
-        try:
-            native = (ctypes.c_uint8 * (entity_count * CAPTURE_SERIES.itemsize))
-            descriptors = np.ndarray((entity_count,), dtype=CAPTURE_SERIES,
-                                     buffer=native.from_address(address))
-            trial = []
-            for descriptor in descriptors:
-                count = int(descriptor["count"])
-                def copied(pointer):
-                    if not pointer or not count:
-                        return np.empty(0, dtype=np.float64)
-                    return np.ctypeslib.as_array(
-                        (ctypes.c_double * count).from_address(int(pointer))).copy()
-                trial.append((copied(descriptor["time"]),
-                              copied(descriptor["value"])))
-            captures.append(tuple(trial))
-        finally:
-            library.cpy_capture_release(address, entity_count)
-            header["capture"] = 0
-    return tuple(captures)
+class CaptureBatch:
+    """Own the native captures of a chunk until every pointer has been released.
+
+    Successful trials can leave captures in their headers even when another
+    trial needs a retry. The scope begins before the first native call.
+    """
+
+    def __init__(self, headers: np.ndarray, entity_count: int, indices: tuple[int, ...]):
+        self._addresses = headers["capture"]
+        self._entity_count = entity_count
+        self._indices = indices
+        self._next = 0
+
+    def __enter__(self) -> CaptureBatch:
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
+        if self._indices:
+            while self._next < len(self._addresses):
+                self._release_current()
+
+    def _release_current(self) -> None:
+        address = int(self._addresses[self._next])
+        if address:
+            load().cpy_capture_release(address, self._entity_count)
+            self._addresses[self._next] = 0
+        self._next += 1
+
+    def detach(self) -> Captured | None:
+        """Transfer all successful captures, freeing each as soon as it is copied."""
+        if not self._indices:
+            return None
+        # Native descriptors use entity indices. Store only requested series
+        # and keep them in trial order for direct placement by the collector.
+        captured: Captured = {i: [None] * len(self._addresses) for i in self._indices}
+        while self._next < len(self._addresses):
+            address = int(self._addresses[self._next])
+            if address:
+                for index, pair in self._read_trial(address):
+                    captured[index][self._next] = pair
+            self._release_current()
+        return captured
+
+    def _read_trial(self, address: int) -> Iterator[tuple[int, SamplePair]]:
+        native = ctypes.c_uint8 * (self._entity_count * CAPTURE_SERIES.itemsize)
+        descriptors = np.frombuffer(memoryview(native.from_address(address)), dtype=CAPTURE_SERIES)
+        for index in self._indices:
+            item = descriptors[index]
+            count = int(item["count"])
+            yield index, (_copy_samples(item["time"], count), _copy_samples(item["value"], count))
 
 
-def distribution_rows(distribution: int, parameters: tuple[float, ...],
-                      seed: int, length: int,
-                      categorical: tuple[tuple[float, ...], tuple[float, ...]] | None = None
-                      ) -> np.ndarray:
-    if length < 0:
-        raise ValueError("length must be nonnegative")
-    slot = np.zeros(1, dtype=INPUT_SLOT)
-    slot["kind"] = 1
-    slot["distribution"] = distribution
-    keepalive = None
-    if categorical is None:
-        slot["parameters"][0, :len(parameters)] = parameters
-    else:
-        values, weights = categorical
-        keepalive = np.concatenate((values, weights)).astype(np.float64)
-        slot["data"] = keepalive.ctypes.data
-        slot["length"] = len(values)
-    seed_input(slot.ctypes.data, seed)
-    library = load()
-    library.cpy_input_next.argtypes = (ctypes.c_void_p,)
-    library.cpy_input_next.restype = ctypes.c_double
-    values = np.empty(length, dtype=np.float64)
-    for i in range(length):
-        values[i] = library.cpy_input_next(slot.ctypes.data)
-    return values
+def _copy_samples(pointer: int, count: int) -> np.ndarray:
+    if not pointer or not count:
+        return np.empty(0, dtype=np.float64)
+    native = (ctypes.c_double * count).from_address(int(pointer))
+    return np.ctypeslib.as_array(native).copy()
+
+
+@dataclass(frozen=True, eq=False)
+class PackedDistribution:
+    """Bind the same scalar or variable-length parameters for trials and replay."""
+
+    code: int
+    parameters: tuple[float, ...]
+    data: np.ndarray | None = None
+    count: int = 0
+
+    def bind(self, slots: np.ndarray) -> None:
+        slots["kind"] = INPUT_DISTRIBUTION
+        slots["distribution"] = self.code
+        if self.data is None:
+            slots["parameters"][:, :len(self.parameters)] = self.parameters
+        else:
+            slots["data"] = self.data.ctypes.data
+            slots["length"] = self.count
+
+    def rows(self, seed: int, length: int) -> np.ndarray:
+        if length < 0:
+            raise ValueError("length must be nonnegative")
+        slot = np.zeros(1, dtype=INPUT_SLOT)
+        self.bind(slot)
+        seed_input(slot.ctypes.data, seed)
+        values = np.empty(length, dtype=np.float64)
+        status = load().cpy_distribution_fill(slot.ctypes.data, values.ctypes.data, length)
+        if status != InputStatus.OK:
+            raise ValueError(f"failed to replay distribution {self.code}")
+        return values

@@ -62,8 +62,9 @@ Optimization
 
 .. class:: Optimization(model, *, minimize=None, maximize=None, replications=32, window=None, seed=0)
 
-   A search over the decisions in ``model``. Creating it snapshots and
-   validates the configuration; later changes to the model don't affect it.
+   A search over the decisions in ``model``. Creating it records and
+   validates the tree, parameter values, decisions and sources. Configure
+   entity settings and captures before the first evaluation or search.
    The model must contain at least one decision and no sweeps.
 
    :param minimize: Objective to minimize. Give exactly one of ``minimize``

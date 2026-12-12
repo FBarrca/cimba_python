@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.11"]
+        python: ["3.10", "3.11", "3.14"]
     env:
       UV_PYTHON: ${{ matrix.python }}
 
@@ -47,24 +47,60 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --locked
 
+      - name: Check binary wheels for the locked compiler and core dependencies
+        if: matrix.python == '3.11'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "12.0"
+        run: |
+          uv export --locked --no-default-groups --no-emit-project --no-hashes > build/core.txt
+          for platform in x86_64-manylinux_2_28 aarch64-manylinux_2_28 \
+                          x86_64-pc-windows-msvc aarch64-apple-darwin; do
+            for python in 3.10 3.11 3.12 3.13 3.14; do
+              uv pip install --dry-run --only-binary=:all: --target build/wheel-check \
+                --python-platform "$platform" --python-version "$python" -r build/core.txt
+            done
+          done
+
       - name: Run tests
-        run: uv run pytest
+        run: uv run --locked pytest
+
+      - name: Test the minimum supported Numba release
+        if: matrix.python == '3.10'
+        run: uv run --locked --with 'numba==0.68.0' python -m pytest
+
+      - name: Type-check the package and public model example
+        if: matrix.python == '3.11'
+        run: uv run --locked pyright
 
       - name: Check shipped native runtime with AddressSanitizer
         if: matrix.python == '3.11'
+        env:
+          ASAN_OPTIONS: detect_leaks=0:halt_on_error=1
         run: |
           uv run meson setup build/asan --buildtype=debug -Db_sanitize=address
           uv run ninja -C build/asan cimba_ext
+          uv run --locked --with pyelftools python tests/native/check_signatures.py build/asan/libcimba_py.so
+          # Isolate native leak detection from the interpreter and JIT caches.
+          cc -std=c11 -g -O1 -fsanitize=address -fno-omit-frame-pointer -no-pie \
+            -Isrc/cimba/native tests/native/ownership.c -Lbuild/asan \
+            -Wl,-rpath,"$PWD/build/asan" -lcimba_py -o build/asan/ownership
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 build/asan/ownership
+
           uv build --wheel --no-build-isolation --out-dir build/asan-wheel
           mkdir -p build/asan-wheel-unpacked
           uv run python -m zipfile -e build/asan-wheel/*.whl build/asan-wheel-unpacked
           cp build/asan/libcimba_py.so build/asan-wheel-unpacked/cimba/libcimba_py.so
           PY_MM="$(.venv/bin/python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-          ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 \
+          # The RSS limit assumes a normal allocator. The regular job covers it.
           LD_PRELOAD="$(gcc -print-file-name=libasan.so)" \
           PYTHONPATH="$PWD/build/asan-wheel-unpacked:$PWD/.venv/lib/python${PY_MM}/site-packages" \
           .venv/bin/python -S -m pytest -q \
-            tests/test_spawn_inputs.py tests/test_spawn.py \
+            tests/test_{capture,execution,compiled_lifetime,compiler_entries,fulfillment}.py \
+            tests/test_{condition_observe,arrays}.py \
+            tests/test_{spawn,spawn_inputs,spawn_retirement,static_release,stores}.py \
+            tests/test_{native_inputs,resource_native,resource_requests,resource_capacity}.py \
+            tests/test_{acquire_any,acquire_any_list,experiment,fractional_container}.py \
+            -k 'not test_abandoned_trials_free_spawned_arrays' \
             > build/asan-pytest.log 2>&1 || {
               tail -n 100 build/asan-pytest.log
               exit 1

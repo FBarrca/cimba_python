@@ -40,53 +40,46 @@ git submodule and linked statically. It provides:
 
 .. _arch-native-trial:
 
-``trial.c``: the trial runner
------------------------------
+Running a trial
+---------------
 
 ``cpy_run(blocks, count, block_size, workers)`` hands every trial block to
-``cimba_run``. For each block, ``run_trial``:
+``cimba_run``. The engine calls ``run_trial`` in ``trial.c`` for each block.
+The runner gets the model's layout and callback addresses from the shared
+tables in its trial descriptor.
 
-1. reads the **trial descriptor** (shared tables of entities, processes,
-   hooks and inputs, each with record offsets) from the block header;
-2. initializes the event queue and the engine's random stream from the
-   trial seed;
-3. creates every entity (putting a container's ``initial`` units in) and
-   writes its handle into the owning record, then subscribes each observing
-   condition to the entities it observes (see :ref:`arch-native-observers`);
-4. runs the ``on_start`` hooks, then creates and starts every process copy
-   with its callback, record pointer and priority;
-5. schedules the window events: start recording at ``warmup``, stop
-   recording at ``warmup + duration``, stop every process, static and
-   spawned, after the cooldown
-   (or starts recording immediately for run-until-idle);
-6. executes the event loop until it is empty;
-7. runs the ``on_end`` hooks, of static models first, then of spawned
-   models still alive;
-8. copies the histories of captured entities into malloc'd arrays attached
-   to the header, for Python to detach;
-9. stops, terminates and destroys processes and spawned models,
-   unsubscribes the observing conditions, destroys the entities, releases
-   input histories, and sets status OK.
-
-The runner is **descriptor-driven**: it contains no model-specific code.
-Everything it knows about a model comes from the tables and the callback
-addresses the compiler produced.
+1. The runner reads the descriptor from the block header and registers
+   the cleanup callback.
+2. It initializes the event queue and seeds the random stream.
+3. It creates the entities, writes their handles into the owning records
+   and subscribes the :ref:`observing conditions <arch-native-observers>`.
+4. It runs the ``on_start`` hooks and starts each process copy with its
+   callback, record pointer and priority.
+5. Recording opens after warmup. With no warmup it opens immediately,
+   before the first process runs. A finite window schedules recording to
+   stop at ``warmup + duration`` and stops all processes after cooldown.
+6. The event loop runs until the queue is empty.
+7. The runner invokes ``on_end`` on static models first, then on spawned
+   models still alive.
+8. It transfers the sample buffers of captured entities to the trial header.
+9. It stops any remaining processes, frees model resources, unsubscribes
+   observers and destroys entities. It then releases input histories,
+   closes the random stream and event queue, and sets the status to OK.
 
 Abandonment and cleanup
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 Every trial registers ``abandoned_trial`` as its cleanup callback. If model
-code triggers an engine error (a null reference, a bad index, an input that
-fails or is exhausted, an invalid schedule), the engine unwinds and calls it.
-The callback:
+code triggers an engine error, such as a null reference, a bad index or
+an invalid schedule, the engine unwinds and calls it. The callback first
+checks the input slots of static and spawned models. An exhausted input
+with the ``extend`` policy requests a retry. Other errors mark the trial
+as failed and preserve the reason.
 
-* unsubscribes the observing conditions while the entities still exist
-  (the engine tears them down after the callback);
-* inspects the input slots to classify the outcome: *exhausted* (rerun with
-  a longer row) or *failed*, and writes a reason such as
-  ``"network.facilities[2].demand exhausted after 359 values"``;
-* frees spawned models, input histories, captures, process and entity
-  tables, and the random stream.
+The callback releases model resources, unsubscribes observers and frees
+any partially transferred captures. It also releases input histories,
+the process and entity tables and the random stream. The engine then
+tears down the registered entities and event queue.
 
 .. mermaid::
 
@@ -101,9 +94,31 @@ The callback:
      OK --> [*]
      FAILED --> [*]
 
-Every native object is created and destroyed exactly once per trial, even on
-abandonment, so a worker thread can run thousands of trials, some of them
-failing, without leaking.
+``trial.c`` holds the active trial on the heap until cleanup completes.
+``spawn.c`` tracks processes and model records. ``retirement.c`` defers
+destruction of finished processes. ``observers.c`` unsubscribes relays while
+the observed entities still exist. On success ``entities.c`` destroys the
+entities. On abandonment the engine registry owns their destruction.
+
+Recording and capture ownership
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``capture.c`` starts and stops histories for captured stores and priority
+stores. All queues keep live state and signal their observers. Resources
+and containers also need histories for summary statistics, and datasets
+reset when the measurement window opens.
+
+After callbacks finish, the host needs the values and, for time series,
+the timestamps. The runtime moves these buffers into the header's capture
+table and leaves the engine's datasets empty for teardown. The header owns
+the table from the first transfer. If the trial is abandoned, its cleanup
+releases the table. Otherwise ``CaptureBatch`` copies the requested series
+into NumPy and releases each table once, including on an exception.
+
+For repeated runs the host remembers the smallest observed sample count
+for each captured queue across the group. The next run can reserve that
+much space using the engine's usual growth increments. Longer histories
+still grow. A failed trial clears the hint. Only the counts persist.
 
 .. _arch-native-observers:
 
@@ -282,6 +297,8 @@ of members. Handles are written when the trial starts and destroyed when it
 ends, so they are valid for the whole call. A zero count fails the trial.
 
 * If a member has room, it takes a unit from the first such member at once.
+  Only a request that registered a wait needs to settle outstanding tags.
+  This includes a request that lost a grant before it woke up.
 * Otherwise it enqueues one entry into *every* member's guard, all with the
   same rank, entry time and key (a fresh key from the same sequence as
   ``acquire``, so ``acquire`` and ``acquire_any`` requests are ordered
@@ -310,21 +327,31 @@ ends, so they are valid for the whole call. A zero count fails the trial.
 The ABI
 -------
 
-``abi.h`` defines the structures shared by Python and C: the trial header,
-the input slot and the descriptor tables. ``cimba.engine.abi`` mirrors them
-as NumPy dtypes, and at import time Python checks the ABI version and the
-input slot size against the library. A mismatch refuses to load rather than
-corrupting memory.
+``abi.h`` defines the trial header, input slot and descriptor tables.
+``cimba.engine.abi`` mirrors them as NumPy dtypes. A compiled test checks
+sizes, alignments, offsets, field widths and numeric tags. The queue
+reservation uses the same word that stores a container's initial level.
+Both names refer to the same offset in ABI 5.
 
-On Windows, exported symbols are listed in ``cimba.def``. A test checks that
-every listed name exists in the built library.
+The loader checks the ABI version and input-slot and trial-header sizes
+before binding the functions in ``cimba.engine.signatures``. Tests verify
+that these functions are exported in ``cimba.def`` for Windows and that
+every listed name exists in the built library. Linux CI reads the debug
+information in the compiled library to check each return type and argument
+against the Python declarations, including integer widths and signedness.
 
 Building
 --------
 
 ``meson.build`` compiles the engine submodule as a static library and links
-it with ``trial.c``, ``inputs.c``, ``verbs.c``, ``nbshim.c``,
-``fractional.c`` and ``resource.c`` into
-``libcimba_py``. Wheels are built with ``cibuildwheel`` for Linux x86_64 and
+it with the runtime sources under ``src/cimba/native`` into
+``libcimba_py``. The runtime follows the engine's link-time optimization
+setting, including its toolchain checks. Wheels are built with
+``cibuildwheel`` for Linux x86_64 and
 aarch64, Windows AMD64 (clang-cl) and macOS arm64, with the library included in the
 package directory where ``cimba.engine.library`` finds it.
+
+The package requires Numba 0.68 or newer. The development lock uses
+Numba 0.68.1 and llvmlite 0.50.0. CI checks binary dependency resolution
+for Python 3.10 through 3.14 on all four targets, using glibc 2.28 on
+Linux and macOS 12 on Apple Silicon.

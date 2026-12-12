@@ -1,5 +1,7 @@
 {
   "pythonVersion": "3.10",
+  "venvPath": ".",
+  "venv": ".venv",
   "extraPaths": ["src"],
-  "include": ["tests/typecheck"]
+  "include": ["src/cimba", "tests/typecheck"]
 }

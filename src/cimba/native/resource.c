@@ -772,7 +772,9 @@ int64_t cpy_resource_acquire_any(void *const *const *handles, const uint64_t cou
         for (uint64_t i = 0u; i < count; i++) {
             if (room(member(members, i)) > 0u) {
                 take_one(member(members, i), caller, rq);
-                settle_tags(caller, members, count);
+                /* Only a queued request tagged the other members. A lost
+                 * grant can return here with the original wait still live. */
+                if (place.seq != 0u) settle_tags(caller, members, count);
                 return (int64_t)i;
             }
         }
