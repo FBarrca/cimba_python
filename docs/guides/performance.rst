@@ -47,11 +47,21 @@ short ones, but you need a warmup long enough to forget the empty start.
 
 Common random numbers can improve precision when the paired outcomes are
 positively correlated. Compare designs within one experiment or across
-experiments with the same seed, and use :func:`~cimba.analysis.compare`.
+experiments with the same seed, and use :meth:`~cimba.Samples.compare`.
 
 After a full run, the experiment keeps the derived seeds for reuse.
 Common seeding takes eight bytes per replication. Independent seeding
 takes eight bytes per trial. Each result owns its own seed grid.
+
+Summarizing a large design
+--------------------------
+
+Use ``cost.mean()`` when you only need point means. If you also need counts,
+standard deviations or standard errors, compute ``summary = cost.summary()``
+once and reuse it. Requesting ``summary.confidence_interval(.95)`` then uses
+the summary vectors without rereading the replication matrix. To obtain
+several percentiles together, use ``cost.quantile([.05, .5, .95])`` so each
+row is sorted once. ``cost.compare(a=0, b=1)`` only reads the selected rows.
 
 Memory for data-driven inputs
 -----------------------------
@@ -61,6 +71,15 @@ chunk. For example, two independent points that each need one row of 32
 float64 values require ``2 × 32 × 8 = 512`` bytes per replication. Points
 that share the same source, stream and seed can use the same row.
 Lowering the limit splits replications into smaller chunks.
+A generated joint panel counts once per distinct request and seed, at
+``length × columns × 8`` bytes, including any unused columns. A batch
+generator can share setup across all missing seeds in a chunk.
+
+Let a finite ``Series`` or ``IndexedInput`` supply the horizon where possible.
+For example, 1,024 eight-day bootstrap rows require 64 KiB. A sequential
+bootstrap starts at 1,024 positions per row and grows on demand.
+``record=True`` retains actual external rows for replay, increasing result
+memory independently of the cache.
 
 .. code-block:: python
 

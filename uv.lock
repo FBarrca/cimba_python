@@ -20,7 +20,7 @@ resolution-markers = [
 
 [[package]]
 name = "cimba"
-version = "0.11.0"
+version = "0.12.0.dev0"
 source = { editable = "." }
 default-groups = ["build", "dev"]
 dependencies = [
@@ -52,6 +52,11 @@ plot = [
     { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "matplotlib", version = "3.11.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
+stats = [
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
 
 [package.dev-dependencies]
 build = [
@@ -70,15 +75,16 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cimba", extras = ["analysis", "optimize", "plot"], marker = "extra == 'all'" },
+    { name = "cimba", extras = ["stats", "analysis", "optimize", "plot"], marker = "extra == 'all'" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.8" },
     { name = "numba", specifier = ">=0.68" },
     { name = "scipy", marker = "extra == 'analysis'", specifier = ">=1.15" },
     { name = "scipy", marker = "extra == 'optimize'", specifier = ">=1.15" },
+    { name = "scipy", marker = "extra == 'stats'", specifier = ">=1.15" },
     { name = "statsmodels", marker = "extra == 'analysis'", specifier = ">=0.14" },
     { name = "typing-extensions", specifier = ">=4.6" },
 ]
-provides-extras = ["analysis", "optimize", "plot", "all"]
+provides-extras = ["stats", "analysis", "optimize", "plot", "all"]
 
 [package.metadata.requires-dev]
 build = [

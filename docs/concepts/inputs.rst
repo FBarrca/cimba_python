@@ -29,11 +29,11 @@ Cimba splits the concern in two:
 
    * - **Input** (in the model)
      - *What* is consumed: "a sequence of inter-arrival times", "daily demand
-       for this store". Declared as a field, read with ``next()`` or
-       ``now()``.
+       for this store" or "work for this case". Read the next value,
+       look up a time bucket or use a case index.
    * - **Source** (in the configuration)
      - *How* values are produced: a distribution, a recording, a resample or
-       a fitted time-series model. Assigned to the input on the model
+       an externally generated scenario. Assigned to the input on the model
        object, or swept.
 
 Declaring inputs
@@ -47,6 +47,9 @@ Declaring inputs
 
        # A time series: one value per bucket of `step` time units.
        demand: cb.Series[float] = cb.Series(step=1.0, origin=0.0)
+
+       # Work belongs to each order, even when policies reorder the queue.
+       work: cb.IndexedInput[float] = cb.IndexedInput(size=100)
 
        # Integer and boolean inputs are converted when read.
        batch: cb.Input[int] = inputs.dist.poisson(mean=3)
@@ -72,6 +75,9 @@ Declaring inputs
    * -
      - ``x.at(t)``
      - The value of the bucket containing time ``t``.
+   * - ``IndexedInput[T]``
+     - ``x[case_id]``
+     - The value for that case, with ``0 <= case_id < size``.
 
 A ``Series`` maps time to a **bucket**, ``floor((t - origin) / step)``, and
 bucket *k* is the *k*-th value of the source. Reading the same bucket twice
@@ -83,6 +89,15 @@ error.
 The default after ``=`` is optional for ``Input`` (a class default source)
 and required for ``Series`` (its ``step``/``origin``). A ``Series`` declared
 with ``cb.Series(step=...)`` still needs a source bound before running.
+
+Use ``IndexedInput`` when a value belongs to a case. Suppose a FIFO policy
+handles cases 0, 1, 2 and a priority policy handles them in reverse order.
+With ``work.next()`` the first job gets the first draw under both policies.
+With ``work[case_id]`` case 0 gets the first draw under both policies.
+Repeated reads return the same value. Native distributions draw and cache
+positions in order up to the highest requested index. Map external IDs to
+dense integers in Python and bind a source on the instance. Negative
+indices, indices at or above ``size`` and slicing are unsupported.
 
 Declare ``values: cb.Input[float] | None`` to allow an unbound input.
 It behaves as an empty source: ``remaining()`` is zero and ``next()`` fails
@@ -109,20 +124,18 @@ The four kinds of source
      - the recorded array, replayed as-is
      - yes
    * - resample
-     - ``inputs.bootstrap.iid / moving_block / circular_block /
-       stationary / joint / intermittent``
+     - ``inputs.bootstrap.iid / stationary / joint``
      - rows generated on the host per replication
-     - regenerated as needed
-   * - fitted model
-     - ``inputs.fitted.residual / wild / sieve / intermittent``
-     - rows generated on the host per replication
-     - regenerated as needed (``wild``: up to its history length)
+     - extended up to the configured limit
+   * - external scenario
+     - ``inputs.generated(generator)``
+     - one or several related series, optionally in batches
+     - fixed by default, optionally extendable
 
-Every source is an immutable value with a ``describe()`` method that returns
-its provenance: method, parameters and, for data-based sources, a SHA-256
-fingerprint of the reference data. Reference arrays are copied when the
-source is built, so changing your array afterwards can't silently change a
-running study.
+A source's ``describe()`` supplies provenance. Cimba copies recorded data and
+fingerprints it with SHA-256. For an external generator, include identifying
+information such as the forecast origin or model version in ``metadata``.
+The generator remains your object. Keep its state fixed during the study.
 
 The full catalogue, with every parameter, is in
 :doc:`../reference/inputs`.
@@ -171,7 +184,10 @@ has two important consequences:
 
 Joint members share a tag, so the members of
 ``inputs.bootstrap.joint(panel, ...)`` draw the same blocks of rows.
-That's how cross-series structure is preserved.
+For external models bind related fields to members of one
+``inputs.generated(provider, columns=("north", "south"))`` group.
+Each path is drawn jointly. A tag selects a stream, while the generator
+controls the dependence between columns.
 
 .. note::
 
@@ -200,7 +216,7 @@ happens when model code asks for more is set per source with
      - Default for
      - Behavior
    * - ``"fail"``
-     - ``inputs.trace``, ``fitted.wild``
+     - ``inputs.trace``, ``inputs.generated``
      - The trial is abandoned and recorded as failed, with a reason such as
        ``"shop.gaps exhausted after 1000 values"``. Other trials continue.
    * - ``"wrap"``
@@ -212,43 +228,44 @@ happens when model code asks for more is set per source with
        the event loop stops, ``on_end`` hooks run and the trial succeeds.
        ``consumed`` tells you how far it got.
    * - ``"extend"``
-     - bootstrap and fitted sources
+     - empirical bootstraps
      - Transparently regenerate a longer row and rerun the trial (below).
        Only for prefix-stable sources.
 
-``inputs.trace(data, on_exhausted=...)`` accepts ``"fail"``, ``"wrap"`` and
-``"end_trial"``. The built-in resampling and fitted sources choose their own
-policy; custom row sources built with :func:`cimba.inputs.row_source` accept
-any of the four. A ``Series`` bound to a ``"fail"`` trace that is too short for
-the window is rejected as soon as you create the ``Experiment``.
+A ``Series`` bound to a normal ``"fail"`` trace that is too short for the
+window is rejected at experiment construction. A replayed realization can be
+shorter because the original run might have read only some positions.
 
 Transparent extension
 ~~~~~~~~~~~~~~~~~~~~~
 
-Resampling and fitted sources are **prefix-stable**: generating *2n* values
-from the same random stream yields the same first *n* values as generating
-*n*. Cimba uses this to make row length a non-issue:
+A generator is **prefix-stable** when drawing a longer row from the same
+random stream preserves every value in the shorter row. Empirical bootstraps
+have this property. External generators must explicitly request both
+``prefix_stable=True`` and ``on_exhausted="extend"``.
 
-1. Each replication's row starts at a length hint. For a ``Series`` that's
-   enough buckets to cover the whole window; otherwise it's the source's
-   ``length_hint``, or 1,024 values.
-2. If a trial reads past the end, it stops with an *exhausted* status.
-3. After the batch, Cimba regenerates that row at double the length and
-   reruns only that trial, up to six times.
-4. Because of prefix stability, the rerun sees exactly the values it saw
-   before, plus more. The result is identical to having generated enough rows
-   up front.
+1. For a finite ``Series`` the default initial length covers the window
+   including warm-up and cool-down. For ``IndexedInput`` it is the declared
+   size. For an unbounded series or a sequence, pass ``length`` to
+   ``inputs.generated``. Built-in bootstraps start those at 1,024 values.
+2. A read past the end stops the trial. Cimba identifies the exact binding,
+   even when the read occurred through a spawned copy.
+3. Cimba grows the row to twice its length or the required position,
+   whichever is larger, capped by ``max_length``. It checks the entire old
+   prefix and retries the affected trial with the original seed.
+4. Requests over the limit fail with the input name and requested length.
+   By default the ceiling is the larger of the initial length and
+   ``inputs.DEFAULT_MAX_LENGTH`` (1,048,576 positions per column).
 
-``results[model].x.extended`` counts extensions per trial;
-``results.meta.extensions`` gives the total. Sources with a hard limit
-(``fitted.wild`` can't go beyond its history) fail with a clear reason
-instead of extending past it.
+``results[model].x.extended`` counts extensions per trial.
+``results.meta.extensions`` gives the total. See :doc:`../guides/custom_sources`
+for a test of prefix stability.
 
 Where rows are generated
 ------------------------
 
 Distribution sources draw inside the trial, in C, one value per ``next()``.
-Resampled and fitted rows are generated on the host. Trials can share a
+Resampled and externally generated rows are generated on the host. Trials can share a
 read-only row when the source object, stream, seed and requested length
 match. Common seeding often needs only one row per replication for a given
 input. Independent seeding usually needs a separate row per trial. If the
@@ -260,39 +277,38 @@ Spawned models and inputs
 
 A dynamic model with an input field is spawned with an existing input of the
 spawner: ``cb.spawn(Order, lead_time=self.lead_time)``. The new model gets its
-own cursor. A distribution gets a separate stream derived from the trial
+own cursor and applies its declared time step, origin or index bound.
+A distribution gets a separate stream derived from the trial
 seed and spawn order. A row source replays the same row from the start.
+For shared job identity, pass a ``cb.Ref`` to the owner and read the owner's
+``work[case_id]``. The owner's record then reflects the reads.
 
 After the run: provenance, consumption, replay
 ----------------------------------------------
 
-Every input appears in the results as an :class:`InputRecord`:
+Every bound field on a static model has an
+:class:`cimba.results.InputRecord` in the results.
 
 .. code-block:: python
 
    record = results[store].lead_time
-   record.source       # tuple of describe() dicts, one per design point
-   record.consumed     # (points, replications): values read in each trial
-   record.extended     # (points, replications): extensions in each trial
-   record.rows(p, r)   # the exact values trial (p, r) consumed
+   record.source             # provenance per design point
+   record.consumed           # prefix length per trial
+   record.extended           # extensions per trial
+   a = record.prefix(0, 3)   # read-only raw values
+   store.lead_time = record.realization(0, 3)
+   replay = cb.Experiment(store, seed=99).run()
 
-``rows`` regenerates the values on demand. They are never stored, so keeping
-results around stays cheap.
+For a series or indexed field, reads of 5, 0, 5 give ``consumed == 6``.
+The prefix includes positions 0 through 5 in order, even when the trial
+skipped positions 1 through 4. A wrapping source repeats its values as
+needed. ``rows(p, r)`` keeps the older behavior of returning a trace's
+entire reference array. Use ``prefix`` for consistent behavior across sources.
 
-The input-modeling workflow
----------------------------
+Generated inputs normally replay from the same seed, stream and generation
+length. ``inputs.generated(..., record=True)`` retains the actual rows in
+the results. A ``realization`` freezes just the prefix as a reusable trace.
+It fails on a new position beyond that prefix. To reproduce a whole trial,
+preserve the rest of the configuration and the original seed as well.
 
-Putting it together, a data-driven study follows these steps:
-
-.. code-block:: text
-
-   look      at the data: continuous? discrete? trend? seasonality? several related series?
-   choose    candidate sources: inputs.fit(data) for distributions; bootstrap for shape;
-             fitted.* for trend/season; bootstrap.joint for panels
-   check     cb.analysis.check_input(source, reference=data): moments, quantiles, ACF, PACF, KS
-   bind      model.x = source   (or cb.sweep(source_a, source_b) to compare)
-   run       results = cb.Experiment(...).run()
-   inspect   results[model].x.source / consumed / extended / rows(p, r)
-   compare   cb.analysis.compare(results[model].output, a=0, b=1)
-
-:doc:`../guides/input_models` walks through it with code.
+:doc:`../guides/input_models` shows how to select, check and compare sources.

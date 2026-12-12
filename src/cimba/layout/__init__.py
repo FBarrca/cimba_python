@@ -9,14 +9,12 @@ from typing import Any, get_args, get_origin
 
 import numpy as np
 
-from cimba.engine.abi import (
-    INPUT_SLOT, INPUT_SLOT_BOOL, INPUT_SLOT_INT, POINTER, TRIAL_HEADER,
-)
+from cimba.engine.abi import INPUT_SLOT, POINTER, TRIAL_HEADER
 from cimba.modeling import (
     Condition, Container, Dataset, FractionalContainer, Model, PriorityStore, Resource, Store,
     options,
 )
-from cimba.schema import Assembly, ClassSchema, is_int_enum
+from cimba.schema import INPUT_KINDS, Assembly, ClassSchema, is_int_enum
 
 
 def _scalar_dtype(annotation: Any) -> Any:
@@ -121,13 +119,8 @@ class RecordLayout:
         for field in schema.fields:
             if field.kind in {"param", "field", "output"}:
                 members.append((field.name, _scalar_dtype(field.value_type)))
-            elif field.kind in {"input", "series"}:
-                handle = {float: INPUT_SLOT, int: INPUT_SLOT_INT,
-                          bool: INPUT_SLOT_BOOL}.get(field.value_type)
-                if handle is None:
-                    raise TypeError(f"{schema.cls.__name__}.{field.name}: "
-                                    "Input and Series require float, int or bool")
-                members.append((field.name, handle))
+            elif field.kind in INPUT_KINDS:
+                members.append((field.name, INPUT_SLOT))
             elif field.kind == "collection":
                 members.append((field.name, POINTER))
                 members.append((f"{field.name}_length", np.uint64))

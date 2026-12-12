@@ -3,7 +3,7 @@
 PyCimba runs discrete-event simulations written as Python classes. Numba
 compiles the model methods, and the native Cimba engine runs independent
 trials in parallel. You can reuse the same compiled classes with different
-parameters, distributions, recorded traces, bootstrap samples or fitted inputs.
+parameters, distributions, recorded traces, bootstrap samples or externally generated scenarios.
 
 PyCimba requires Python 3.10 or newer and Numba 0.68 or newer. Wheels for
 Linux x86_64 and aarch64, Windows AMD64, and macOS arm64 include the native
@@ -11,18 +11,17 @@ engine. Numba 0.68 wheels require glibc 2.27 or newer on Linux and macOS 12
 or newer on Apple Silicon.
 
 ```bash
-pip install cimba                       # core: models, experiments, inputs
-pip install "cimba[analysis,optimize]"  # + statistics, input fitting, optimization
+pip install cimba             # models, inputs, experiments and sample statistics
+pip install "cimba[stats]"    # optional Student's t intervals
+pip install "cimba[optimize]" # optimization and intervals
 ```
 
-The core depends only on Numba and typing_extensions. The `analysis` extra
-(SciPy, statsmodels) adds `cimba.analysis`, `inputs.fit` and the AR/seasonal
-fitted sources. The `optimize` extra (SciPy) adds `cimba.Optimization`. Use
-`cimba[all]` to get everything, including matplotlib for plotting.
+The core depends only on Numba and typing_extensions. Numba supplies NumPy.
+Both `stats` and `optimize` install SciPy. The legacy `analysis` extra also
+installs statsmodels through 0.12. See the [migration guide](MIGRATION.md)
+for the transition away from `cb.analysis`.
 
 ## A queue model
-
-Install the `analysis` extra with `pip install "cimba[analysis]"` to run this example.
 
 ```python
 import cimba as cb
@@ -57,16 +56,93 @@ results = cb.Experiment(
     model, replications=100,
     window=cb.Window(warmup=100, duration=1000), seed=123,
 ).run()
-print(cb.analysis.summary(results[model].mean_queue))
+queue = results[model].mean_queue
+print(queue.summary())
+print(queue.quantile(0.95))
 ```
 
-To replay observed arrival gaps, assign `model.interarrival = inputs.trace(gaps)`. To resample them, assign `inputs.bootstrap.stationary(gaps, mean_block=7)`. The process code and compiled class stay the same. Input sources are independent streams, and results record their provenance and consumption.
+## Statistics across replications
+
+Each output is a `Samples` matrix with a row per design point. Compare two
+arrival rates using the same seeds for corresponding replications.
+
+```python
+model.interarrival = cb.sweep(
+    inputs.dist.exponential(mean=1 / 0.75),
+    inputs.dist.exponential(mean=1 / 0.80),
+)
+results = cb.Experiment(
+    model, replications=100,
+    window=cb.Window(warmup=100, duration=1000), seed=123,
+).run()
+queue = results[model].mean_queue
+print(queue.mean(), queue.std(), queue.quantile(0.95))
+summary = queue.summary()
+print(summary.count, summary.mean, summary.std, summary.standard_error)
+change = queue.compare(a=0, b=1)
+print(change.count, change.difference, change.standard_error)
+```
+
+The methods omit failed and non-finite observations. `std()` uses the sample
+standard deviation. `compare` averages `b - a` over replications valid at both
+points. With SciPy installed, `summary.confidence_interval(0.95)` and
+`change.confidence_interval(0.95)` return lower and upper Student's t bounds.
+For raw array operations use `np.asarray(queue)` or NumPy functions directly.
+
+## Input sources in 0.12 (in development)
+
+To replay observed arrival gaps, assign `model.interarrival = inputs.trace(gaps)`.
+To resample them, assign `inputs.bootstrap.stationary(gaps, mean_block=7)`.
+The process code and compiled class stay the same. Results record input
+provenance and consumption.
+
+Use `cb.Input[T]` for a sequence, `cb.Series[T]` for a time bucket, and
+`cb.IndexedInput[T]` for a value that belongs to a case even if policies
+serve the cases in different orders. All three accept traces, native
+distributions, empirical resamples and external generators.
+
+```python
+import cimba as cb
+from cimba import inputs
+
+
+class Work:
+    def generate(self, rng, length):
+        return rng.gamma(shape=2.0, scale=1.5, size=length)
+
+
+class Jobs(cb.Model):
+    work: cb.IndexedInput[float] = cb.IndexedInput(size=100)
+    total: cb.Output[float] = 0.0
+
+    @cb.process
+    def run(self):
+        for case in range(100):
+            self.total += self.work[case]
+
+
+jobs = Jobs()
+jobs.work = inputs.generated(Work(), tag="jobs", record=True)
+out = cb.Experiment(jobs, replications=10, seed=7).run()[jobs]
+jobs.work = out.work.realization(0, 3)  # reuse the observed prefix as a trace
+```
+
+For known distributions, `inputs.dist.gamma(shape=2, scale=1.5)` draws directly
+in the native trial. The [scenario tutorial](tutorial/input_scenarios.py) shows
+how to generate related series together and batch across replications.
+Run `python -m tutorial.input_scenarios` with the core install. Add `--fitting`
+to try the external modeling examples with SciPy and statsmodels installed.
+
+Can two packers get every order on the 10:00 truck? The
+[forecasting tutorial](tutorial/forecasting.py) fits order counts in
+statsmodels, then uses `cb.inputs.generated(forecast)` to give two staffing
+plans the same orders. Run it with `uv run python -m tutorial.forecasting`.
 
 See the [documentation](https://fbarrca.github.io/cimba_python/),
 [standalone tutorials](https://github.com/FBarrca/cimba_python/blob/master/tutorial/README.md),
 [compilation and execution benchmarks](https://github.com/FBarrca/cimba_python/blob/master/benchmark/README.md),
 [release notes](https://github.com/FBarrca/cimba_python/blob/master/RELEASE_NOTES.md)
-and [0.6 to 0.7 migration guide](https://github.com/FBarrca/cimba_python/blob/master/MIGRATION.md).
+and [migration guide](https://github.com/FBarrca/cimba_python/blob/master/MIGRATION.md).
 
 ## Development
 

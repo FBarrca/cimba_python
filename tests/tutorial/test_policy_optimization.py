@@ -24,7 +24,7 @@ def test_integer_staffing_matches_exhaustive_search():
     exhaustive.staff = cb.sweep(*range(1, 21))
     results = cb.Experiment(exhaustive, replications=40,
                             window=cb.Window(warmup=50, duration=500), seed=5).run(workers=4)
-    costs = cb.analysis.summary(results[exhaustive].cost).mean
+    costs = results[exhaustive].cost.mean()
     assert np.argmin(costs) + 1 == best[centre.staff]
 
 

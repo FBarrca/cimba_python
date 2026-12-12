@@ -201,14 +201,17 @@ swept inside one experiment:
    results = cb.Experiment(harbor, replications=20, window=window, seed=7).run()
 
    print(results.levels(share))
-   print(cb.analysis.summary(results[harbor].avg_time_large).mean)
-   print(cb.analysis.compare(results[harbor].avg_time_large, a=0, b=2))
+   times = results[harbor].avg_time_large
+   print(times.mean().round(2))
+   change = times.compare(a=0, b=2)
+   lower, upper = change.confidence_interval(.95)   # requires cimba[stats]
+   print(f"{change.count} pairs, {change.difference:.2f} h [{lower:.2f}, {upper:.2f}]")
 
 .. code-block:: text
 
    (0.15, 0.25, 0.35)
    [15.17 17.13 26.46]
-   Comparison(a=0, b=2, n=20, difference=11.30, lower=10.28, upper=12.31)
+   20 pairs, 11.30 h [10.28, 12.31]
 
 Going from 15% to 35% large ships adds 11.3 hours (95% CI 10.3–12.3) to each
 large ship's stay.
@@ -227,11 +230,13 @@ one model per variant and run each with the **same seed**:
        results = cb.Experiment(variant, replications=20, window=window, seed=7).run()
        samples.append(results[variant].avg_time_small.values[0])
 
-   print(cb.analysis.compare(np.vstack(samples), a=0, b=1))
+   change = cb.Samples(np.vstack(samples)).compare(a=0, b=1)
+   lower, upper = change.confidence_interval(.95)
+   print(f"{change.count} pairs, {change.difference:.5f} h [{lower:.5f}, {upper:.5f}]")
 
 .. code-block:: text
 
-   Comparison(a=0, b=1, n=20, difference=-0.00016, lower=-0.00025, upper=-0.00008)
+   20 pairs, -0.00015 h [-0.00023, -0.00008]
 
 Same seed plus same model structure means the same random stream for every
 input. Ship *k* of replication *r* arrives at the same moment with the same

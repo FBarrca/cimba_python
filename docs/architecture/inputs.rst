@@ -21,8 +21,9 @@ The design goals
 3. **Synchronized randomness.** Each input has its own stream, so common
    random numbers stay aligned per input, and one input's consumption never
    shifts another's values.
-4. **No sizing by hand.** Users never choose row lengths; running out is
-   handled by explicit, deterministic policies.
+4. **Explicit horizons.** Finite windows and dense case IDs supply a
+   horizon. An external generator serving a sequence or an unbounded
+   series requires a length. Every finite source has an exhaustion policy.
 5. **No Python in the hot loop.** Reading an input in a trial is one C
    call, whatever the source.
 
@@ -38,17 +39,17 @@ Where values come from
      - Random stream
      - Finite?
    * - distribution
-     - In the trial, by ``inputs.c``, one per read
+     - In the trial, by ``distributions.c``, one draw per new position
      - Per slot, seeded from trial seed ⊕ hash(tag or path)
      - Never
    * - trace
      - The recorded array, shared read-only by all trials
      - None
      - Yes: ``fail``, ``wrap`` or ``end_trial``
-   * - resample, fitted
+   * - resample, external generator
      - On the host, one row per distinct request
      - ``trace_rng(trial seed, tag or path)``
-     - Rows are extended on demand (``extend``)
+     - Fixed or extended on demand for prefix-stable sources
 
 Each generated row is identified by its source object, resolved stream tag,
 trial seed and length. Common seeding lets points share rows. Independent
@@ -62,6 +63,13 @@ limit across the experiment's trees. An active chunk pins its rows even if
 the cache evicts them. Larger rows needed during retries, temporary
 generator matrices, trial blocks and result arrays also consume memory.
 
+A joint external scenario is one request for all columns. It accepts a
+matrix per seed or a batch in (replication, position, column) order. After
+shape and finiteness checks, each cached row owns contiguous storage in
+(column, position) order. Native member slots point to column offsets in
+that storage. The budget counts each joint row once, including unused
+columns. The provider and its training data stay on the host.
+
 Why not resample inside the trial? Block, joint and model-based resampling
 need structure (blocks, shared indices, fitted AR models) that is natural in
 NumPy and awkward in compiled trial code. Generating rows outside the trial
@@ -72,30 +80,23 @@ inside the trial: they're cheap, infinite and need no data.
 The input slot
 --------------
 
-Every ``Input``/``Series`` field occupies a fixed-size ``InputSlot`` in its
+Every ``Input``, ``Series`` and ``IndexedInput`` field occupies a fixed-size ``InputSlot`` in its
 model's record:
 
-.. code-block:: c
+.. literalinclude:: ../../src/cimba/native/abi.h
+   :language: c
+   :start-at: typedef struct cpy_input_slot {
+   :end-at: } cpy_input_slot;
 
-   typedef struct cpy_input_slot {
-       uint32_t kind;             /* 1 distribution, 2 rows, 3 empty            */
-       uint32_t policy;           /* fail, wrap, end_trial, extend             */
-       uint32_t distribution;     /* which distribution, for kind 1            */
-       uint32_t status;           /* ok, failed, exhausted                     */
-       double   parameters[4];    /* distribution parameters                   */
-       uint64_t stream_state[4];  /* this input's own random stream            */
-       const double *data;        /* row / trace / categorical tables          */
-       uint64_t length, cursor;   /* row length and read position              */
-       double   step, origin;     /* Series bucket geometry                    */
-       int64_t  last_bucket;
-       double   last_value;
-       double  *history;          /* remembered buckets of distribution series */
-       uint64_t history_capacity;
-   } cpy_input_slot;
+A distribution slot may own a history. A finite row can request extension.
+These two kinds share storage for the history capacity or required row
+length. Similarly, a trial header stores a retry request on exhaustion and
+an error message on failure. The status identifies which one to read.
 
-Compiled model code holds a handle to its slot. ``next()``, ``now()`` and
-``at(t)`` each compile to one call (``cpy_input_next``, ``cpy_series_now``,
-``cpy_series_at``) that dispatches on ``kind``. The compiled code is
+The compiler exposes a typed opaque handle whose access kind determines
+which operations are legal. ``next()``, ``now()``, ``at(t)`` and ``x[i]``
+lower to ``cpy_input_next``, ``cpy_series_now``, ``cpy_series_at`` and
+``cpy_indexed_get``. ``remaining()`` reads slot fields directly. The compiled code is
 identical whatever source is bound. After the call, the handle checks the
 slot's status. Anything other than OK abandons the trial, and the runner
 reads the slot to decide what happened.
@@ -104,15 +105,14 @@ Streams
 -------
 
 A distribution slot's ``stream_state`` is seeded on the host, when the block
-is bound, from the trial seed XOR a hash of its tag. Only a tag of
-``None`` selects the input's canonical path. The empty string is a valid
-distribution stream name. The
-generator is a small, fast 256-bit-state PRNG private to ``inputs.c``, so
+is bound, from the trial seed XOR a hash of its tag. A tag of ``None``
+selects the input's canonical path. Empty tags are invalid. The
+generator is a 256-bit-state PRNG private to ``distributions.c``, so
 input streams never interact with the engine's default stream (used by
 ``cimba.random``) or with each other.
 
-Row sources are seeded by ``trace_rng(trial_seed, tag)``. A missing or
-empty tag selects the input's path. For members of a ``bootstrap.joint``
+Row sources are seeded by ``trace_rng(trial_seed, tag)``. A missing tag selects the input's
+path or the first bound member's path for an external scenario group. For members of a ``bootstrap.joint``
 panel, the generator draws stationary indices once for each requested
 stream, seed and length in the batch. It gathers the requested columns and
 discards the indices. Diagnostics use the same generated columns for
@@ -120,14 +120,17 @@ marginal checks and correlations.
 
 Spawned models receive a *copy* of their spawner's slot.
 ``cpy_model_input_bind`` (in ``spawn.c``) re-seeds it from the trial seed and a
-per-trial spawn counter, and resets its cursor and history. A spawned
+per-trial spawn counter, and resets its cursor and history. The destination
+field supplies its own time step, origin or case bound. A spawned
 distribution input gets its own deterministic stream, independent of worker
 scheduling. A spawned row input replays the same row from its start.
 
-Series buckets
---------------
+Time buckets and case indices
+-----------------------------
 
-A series maps time to a bucket, ``floor((t - origin) / step)``:
+A series maps time to bucket ``floor((t - origin) / step)``. An indexed
+field validates an integer against its declared size. Both share the same
+native positional reader.
 
 * for **rows**, bucket *k* is ``data[k]``, and the cursor records the
   highest bucket read plus one (reported as ``consumed``);
@@ -138,9 +141,11 @@ A series maps time to a bucket, ``floor((t - origin) / step)``:
 
 When the window is finite, the host computes the number of buckets it
 needs, ``ceil((warmup + duration + cooldown − origin) / step)``, and
-uses the greater of that count, one and the initial length hint. A source
-maximum caps this length. A ``"fail"`` trace that is too short is
-rejected when the experiment is created.
+uses at least one position when inferring the horizon. Indexed fields
+supply their declared size. An explicit scenario length wins, so a wrapping
+period or length-sensitive forecast is preserved. Ordinary ``"fail"`` traces
+shorter than a finite series window are rejected at experiment construction.
+A realized prefix is checked at read time instead.
 
 Exhaustion and extension
 ------------------------
@@ -159,8 +164,9 @@ When a row slot runs past its end, its policy decides:
      - Set status *failed*. The trial is abandoned and the reason names the
        input and the number of values consumed.
    * - ``end_trial``
-     - Call ``cpy_end_trial()``: clear the event queue and end the calling
-       process. The ``on_end`` hooks run and the trial succeeds.
+     - Clear the event queue and leave the current process or dispatcher
+       callback. A dispatcher stop returns to a protected callback boundary.
+       The remaining ``on_end`` hooks run and the trial succeeds.
    * - ``extend``
      - Set status *exhausted*. The trial is abandoned with status
        ``EXHAUSTED``, to be rerun.
@@ -168,11 +174,12 @@ When a row slot runs past its end, its policy decides:
 After a native call, ``experiments.retries`` handles trials that requested
 an extension.
 
-1. It finds the exhausted slot. For a spawned clone, it selects every
-   generated row source bound at that design point.
-2. It regenerates each row at **twice** the length using the **same** seed
-   and stream. Each slot allows six doublings. A request past that limit or
-   the source's ``max_length`` records a trial failure.
+1. The trial header identifies the original binding and required position.
+   A spawned clone retains this ordinal when the native handle is copied.
+2. The runner grows only the failing binding, to twice its previous length
+   or to the required position, whichever is larger. Its seed and stream are
+   unchanged. The ceiling is ``max_length`` or the larger of the initial
+   length and ``inputs.DEFAULT_MAX_LENGTH``. A read above it fails.
 3. It checks that each new row starts with the entire old row and raises
    an exception if the source violates prefix stability.
 4. It resets the affected blocks at their existing addresses and restores
@@ -193,9 +200,13 @@ the whole panel for joint members). Reference arrays are copied and made
 read-only when a source is built, and row sources re-verify the fingerprint
 before generating.
 
-Results record the source description at each point and the per-trial
-``consumed`` and ``extended`` counts. ``rows(p, r)`` regenerates a generated
-prefix from the seed and source. For distributions it uses the same packed
-parameters as the trial and calls ``cpy_distribution_fill``, a loop over
-``cpy_input_next``. A trace returns its complete recorded array even when the
-trial used only part of it.
+Results retain per-point descriptions and per-trial ``consumed`` and
+``extended`` counts. A generated input replays with its original stream,
+seed and generation length, including any extension. A wrapping source
+repeats its original period. For distributions, ``cpy_distribution_fill``
+uses the same packed sampler as the trial. With ``record=True`` replay
+uses retained numeric rows and makes no generator call.
+
+``prefix(p, r)`` always returns the positional prefix. ``rows(p, r)``
+retains the full array for a trace. ``realization(p, r)`` returns a
+fingerprinted prefix as a trace for another experiment.

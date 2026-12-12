@@ -28,7 +28,7 @@ Sweeps
 .. function:: sweep(*values)
 
    Create an independent design axis. Assign it to a ``Param`` field, a
-   distribution parameter, an ``Input``/``Series`` field (as a sweep of
+   distribution parameter, an ``Input``/``Series``/``IndexedInput`` field (as a sweep of
    sources), or a child model field (as a sweep of model objects: one model
    tree per option). Independent sweeps cross. A single list argument is
    accepted: ``sweep([a, b, c])``. ``Results.levels`` returns the swept
@@ -121,7 +121,7 @@ Results
       Results for a static model instance (including every option of a
       model sweep, with ``nan`` outputs where it wasn't selected), with one
       attribute per field:
-      :class:`Samples` for outputs, an ``InputRecord`` for inputs and series,
+      :class:`Samples` for outputs, an ``InputRecord`` for all input fields,
       a :class:`Signal` for captured entities.
 
    .. attribute:: failed
@@ -158,18 +158,72 @@ Results
       One dict per trial: ``point``, ``replication``, ``seed``, ``failed``,
       ``reason`` and ``"Class.output"`` columns.
 
-.. class:: Samples
+.. class:: Samples(values)
 
-   One output across the design.
+   One output across the design. Construct directly from a real numeric
+   matrix for a derived metric. Each row is a point, each column a replication.
 
    .. attribute:: values
 
-      Read-only ``float64`` array ``(points, replications)``; failed trials
-      are ``nan``.
+      Read-only array of shape ``(points, replications)``. Simulation outputs
+      use ``float64`` and failed trials are ``nan``.
 
    .. attribute:: shape
 
-   Supports indexing (``samples[p, r]``) and ``numpy.asarray``.
+      The two dimensions of ``values``.
+
+   Supports indexing (``samples[p, r]``), arithmetic and ``numpy.asarray``.
+   The methods below use only finite values. An unavailable estimate is
+   ``nan``. NumPy functions and explicit reduction arguments such as
+   ``samples.mean(axis=0)`` follow NumPy's usual axis, dtype and NaN rules.
+
+   .. method:: mean()
+
+      Mean across replications for each point.
+
+   .. method:: std()
+
+      Sample standard deviation per point (``ddof=1``). Requires two values.
+
+   .. method:: quantile(q)
+
+      Linearly interpolated empirical quantiles. A probability in [0, 1]
+      returns a vector of length ``points``. A sequence of probabilities
+      returns an array of shape ``(len(q), points)``.
+
+   .. method:: summary()
+
+      Return one :class:`SampleSummary` for the entire design.
+
+   .. method:: compare(*, a, b)
+
+      Return a :class:`PairedComparison` of point ``b`` minus point ``a``.
+      Use integer row indices. Both observations in a pair must be finite.
+
+.. class:: SampleSummary
+
+   Read-only vectors ``count``, ``mean``, ``std`` (sample standard deviation)
+   and ``standard_error`` (sample standard deviation divided by the square
+   root of the count). One value suffices for the mean. The last two
+   estimates require at least two finite observations.
+
+   .. method:: confidence_interval(confidence=0.95)
+
+      Return ``(lower, upper)`` arrays for the point means. Uses the two-sided
+      Student's t critical value with ``count - 1`` degrees of freedom at each
+      point. Both bounds are NaN for counts below two. Requires SciPy
+      (``pip install "cimba[stats]"``) and a confidence strictly between 0 and 1.
+
+.. class:: PairedComparison
+
+   Scalar fields ``a``, ``b``, ``count`` (complete pairs), ``difference``
+   (mean paired change), ``std`` and ``standard_error``. A single pair gives
+   a difference but no estimate of dispersion.
+
+   .. method:: confidence_interval(confidence=0.95)
+
+      Return two floats bounding the mean paired change, using the same
+      Student's t calculation and requirements as :meth:`SampleSummary.confidence_interval`.
 
 .. class:: Signal
 
@@ -185,15 +239,30 @@ Results
 
    .. attribute:: source
 
-      Tuple of provenance dicts, one per design point.
+      Tuple of read-only descriptions, one per design point. Includes
+      the resolved ``stream`` and ``initial_length`` where applicable.
+      An input absent from a structural design point has entry ``None``.
 
    .. attribute:: consumed
 
-      ``(points, replications)`` values consumed per trial.
+      Array of shape ``(points, replications)``. Counts successful sequential
+      draws, or one plus the highest bucket or index read. Zero if unused.
 
    .. attribute:: extended
 
       ``(points, replications)`` extensions per trial.
+
+   .. method:: prefix(point, replication)
+
+      Return the read-only raw values up to ``consumed``, including skipped
+      positions and any wraps. Repeated lookups add no entries. This is a
+      positional prefix, so it does not encode the order of reads.
+
+   .. method:: realization(point, replication)
+
+      Return the prefix as a reusable trace. Rebinding a sparse or empty
+      realization is valid. Asking for an additional position fails the
+      trial. Reuse all relevant inputs and seeds to reproduce a full trial.
 
    .. method:: rows(point, replication)
 

@@ -76,6 +76,9 @@ def _resolve(value, field, levels):
         return value.value(levels[value.root])
     if isinstance(value, Sweep):
         value = value.values[levels[value.axis]]
+        if isinstance(value, DistributionSource) and any(_axes(value)):
+            raise ModelDefinitionError(
+                f"{field.name}: use a source sweep or a parameter sweep, not nested sweeps")
     if field.kind == "input" and field.optional and value is None:
         return EmptySource()
     if isinstance(value, DistributionSource) and any(_axes(value)):

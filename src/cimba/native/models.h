@@ -12,7 +12,7 @@ typedef enum { CPY_COMPLETED, CPY_ABANDONED } cpy_cleanup;
 
 typedef struct cpy_models {
     cpy_trial_header *header;
-    struct cmb_process **processes;
+    struct cmb_process **processes; /* Static process slots borrowed from the worker */
     uint64_t process_count;
     uint64_t next_input_stream;
     struct spawned_model *spawned;
@@ -28,6 +28,7 @@ typedef struct cpy_models {
 } cpy_models;
 
 cpy_models *cpy_current_models(void);
+void cpy_run_end_hook(cpy_hook_callback hook, void *record);
 void cpy_models_start(cpy_models *models, const cpy_trial_descriptor *descriptor);
 void cpy_models_stop(cpy_models *models);
 void cpy_models_finish(cpy_models *models);

@@ -60,13 +60,17 @@ class InputBinding:
                 keys = seeds[region].tolist()
                 if self.extended is None:
                     initial = self._initial[spec.request]
-                    slots["data"] = [initial[seed].address for seed in keys]
+                    # A joint row stores contiguous columns, shared by every
+                    # member and policy. Resolve the column offset once.
+                    offset = spec.member * spec.request.length * np.dtype(np.float64).itemsize
+                    slots["data"] = [initial[seed].address + offset for seed in keys]
                     slots["length"] = spec.request.length
                 else:
                     bound = [self.current(i, spec.request, seed)
                              for i, seed in enumerate(keys, start=region.start)]
-                    slots["data"] = [row.address for row in bound]
-                    slots["length"] = [len(row.values) for row in bound]
+                    slots["data"] = [row.address + spec.member * row.values.strides[0]
+                                     for row in bound]
+                    slots["length"] = [row.values.shape[-1] for row in bound]
             elif isinstance(spec.source, TraceSource):
                 slots["kind"] = INPUT_ROWS
                 slots["data"] = spec.source.values.ctypes.data

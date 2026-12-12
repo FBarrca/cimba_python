@@ -8,7 +8,9 @@ from numba import from_dtype, types
 
 from cimba.engine.symbols import external
 from cimba.layout import STORE_MODEL_TARGETS, RecordLayout
+from cimba.modeling import PriorityStore, Store
 from cimba.schema import ClassSchema
+from .calls import handle_call
 from .handles import handle_field, record_address, record_method
 from .numba_compat import intrinsic
 from .views import model_class_of, register_reachable_views
@@ -25,23 +27,24 @@ _native_fractional_level = external("cpy_fractional_level")
 _native_fractional_mean = external("cpy_fractional_mean_level")
 _native_fractional_max = external("cpy_fractional_max_level")
 _native_timeseries_max = external("cpy_timeseries_max")
-_store_put_int = external("cpy_store_put_int")
-_store_get_int = external("cpy_store_get_int")
-_store_put_float = external("cpy_store_put_float")
-_store_get_float = external("cpy_store_get_float")
 _store_put_model = external("cpy_store_put_model")
 _store_get_model = external("cpy_store_get_model")
-_priority_put_int = external("cpy_priority_put_int")
-_priority_get_int = external("cpy_priority_get_int")
-_priority_put_float = external("cpy_priority_put_float")
-_priority_get_float = external("cpy_priority_get_float")
 _priority_put_model = external("cpy_priority_put_model")
 _priority_get_model = external("cpy_priority_get_model")
 _priority_enqueue_model = external("cpy_priority_enqueue_model")
 _priority_cancel = external("cpy_priority_cancel")
 _priority_position = external("cpy_priority_position")
-_priority_length = external("cpy_priority_length")
-_store_length = external("cpy_store_length")
+
+
+# Numeric stores pass scalars directly to the native operation. Model
+# stores need the target class checks and record-pointer conversions below.
+for _kind, _store in (("store", Store), ("priority", PriorityStore)):
+    for _type in ("int", "float"):
+        _handle = f"{_kind}_{_type}_handle"
+        handle_call(_handle, _store.put, f"cpy_{_kind}_put_{_type}", discard=True)
+        handle_call(_handle, _store.get, f"cpy_{_kind}_get_{_type}")
+    for _type in ("int", "float", "model"):
+        handle_call(f"{_kind}_{_type}_handle", _store.length, f"cpy_{_kind}_length")
 
 
 def _container_handle(record) -> bool:
@@ -63,14 +66,9 @@ def _whole_amount(amount, method):
                         "use FractionalContainer for fractional amounts")
 
 
-_QUEUE_FIELDS = ("container_handle", "fractional_handle", "store_int_handle",
-                 "store_float_handle", "priority_int_handle",
-                 "priority_float_handle", "store_model_handle",
-                 "priority_model_handle")
-
-
 def _queue_handle(record) -> bool:
-    return handle_field(record) in _QUEUE_FIELDS
+    return handle_field(record) in ("container_handle", "fractional_handle",
+                                    "store_model_handle", "priority_model_handle")
 
 
 def _model_store_target(record):
@@ -109,22 +107,6 @@ def queue_put(record, value, priority=0):
         def put_fraction(record, value, priority=0):
             return _native_fractional_put(record.fractional_handle, float(value))
         return put_fraction
-    if "store_int_handle" in record.fields:
-        def put_int(record, value, priority=0):
-            _store_put_int(record.store_int_handle, int(value))
-        return put_int
-    if "store_float_handle" in record.fields:
-        def put_float(record, value, priority=0):
-            _store_put_float(record.store_float_handle, float(value))
-        return put_float
-    if "priority_int_handle" in record.fields:
-        def put_ranked_int(record, value, priority=0):
-            _priority_put_int(record.priority_int_handle, int(value), int(priority))
-        return put_ranked_int
-    if "priority_float_handle" in record.fields:
-        def put_ranked_float(record, value, priority=0):
-            _priority_put_float(record.priority_float_handle, float(value), int(priority))
-        return put_ranked_float
     if "store_model_handle" in record.fields:
         actual = model_class_of(value)
         target = _model_store_target(record)
@@ -179,18 +161,6 @@ def priority_position(record, handle):
         return implementation
 
 
-@record_method("length", _queue_handle)
-def queue_length(record):
-    if "priority_model_handle" in record.fields:
-        def implementation(record):
-            return _priority_length(record.priority_model_handle)
-        return implementation
-    if "store_model_handle" in record.fields:
-        def implementation(record):
-            return _store_length(record.store_model_handle)
-        return implementation
-
-
 @record_method("get", _queue_handle)
 def queue_get(record, amount=0):
     if _container_handle(record):
@@ -202,22 +172,6 @@ def queue_get(record, amount=0):
         def get_fractional(record, amount=0):
             return _native_fractional_get(record.fractional_handle, float(amount))
         return get_fractional
-    if "store_int_handle" in record.fields:
-        def get_store_int(record, amount=0):
-            return _store_get_int(record.store_int_handle)
-        return get_store_int
-    if "store_float_handle" in record.fields:
-        def get_store_float(record, amount=0):
-            return _store_get_float(record.store_float_handle)
-        return get_store_float
-    if "priority_int_handle" in record.fields:
-        def get_priority_int(record, amount=0):
-            return _priority_get_int(record.priority_int_handle)
-        return get_priority_int
-    if "priority_float_handle" in record.fields:
-        def get_priority_float(record, amount=0):
-            return _priority_get_float(record.priority_float_handle)
-        return get_priority_float
     if "store_model_handle" in record.fields:
         target = _model_store_target(record)
         item_type = from_dtype(RecordLayout.of(ClassSchema.of(target)).dtype)

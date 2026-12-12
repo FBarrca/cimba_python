@@ -13,15 +13,16 @@ import numpy as np
 from llvmlite import ir
 from numba import from_dtype, types
 
-from cimba.engine.abi import INPUT_EMPTY, INPUT_SLOT, INPUT_SLOT_BOOL, INPUT_SLOT_INT
+from cimba.engine.abi import INPUT_EMPTY
 from cimba.layout import RecordLayout, array_dtype, entity_handle
 from cimba.modeling import ModelMeta, Sweep, spawn
-from cimba.schema import ClassSchema, entity_class, entity_name, is_int_enum
+from cimba.schema import INPUT_KINDS, ClassSchema, entity_class, entity_name, is_int_enum
 from .numba_compat import (
     native_function, AbstractTemplate, cgutils, dynamic_address, infer_global, lower_builtin, lower_constant,
     models, register_model, signature, typeof_impl,
 )
 from .enums import member_type
+from .inputs import input_type
 from .views import model_class_of, register_reachable_views
 
 
@@ -33,11 +34,6 @@ class ModelClassType(types.Type):
     @property
     def key(self):
         return self.model_class
-
-
-def _input_type(field):
-    return from_dtype({float: INPUT_SLOT, int: INPUT_SLOT_INT,
-                       bool: INPUT_SLOT_BOOL}[field.value_type])
 
 
 @register_model(ModelClassType)
@@ -67,7 +63,7 @@ class SpawnTemplate(AbstractTemplate):
         fields = schema.fields_by_name
         unsupported = [field.name for field in schema.fields
                        if field.kind not in {"param", "field", "output",
-                                             "ref", "input", "series", "array"}]
+                                             "ref", *INPUT_KINDS, "array"}]
         if unsupported:
             raise TypeError(f"{schema.cls.__name__}: dynamic models do not "
                             f"support these fields: {', '.join(unsupported)}. "
@@ -79,12 +75,12 @@ class SpawnTemplate(AbstractTemplate):
             raise TypeError(f"{schema.cls.__name__}: unknown spawn fields: "
                             f"{', '.join(sorted(unknown))}")
         for field in schema.fields:
-            if field.kind in {"input", "series"}:
+            if field.kind in INPUT_KINDS:
                 source_type = kws.get(field.name)
                 if (field.kind == "input" and field.optional and
                         (source_type is None or isinstance(source_type, types.NoneType))):
                     continue
-                if source_type != _input_type(field):
+                if source_type != input_type(field):
                     raise TypeError(f"{schema.cls.__name__}.{field.name}: "
                                     "spawn requires an existing input handle")
             if field.kind in {"field", "param"}:
@@ -198,7 +194,7 @@ def lower_spawn(context, builder, sig, arguments):
     supplied = dict(zip(tuple(sig.pysig.parameters)[1:],
                         zip(sig.args[1:], arguments[1:])))
     for field in schema.fields:
-        if field.kind in {"input", "series"}:
+        if field.kind in INPUT_KINDS:
             argument = supplied.get(field.name)
             if argument is None or isinstance(argument[0], types.NoneType):
                 # calloc supplies an empty slot; only its kind needs setting.
@@ -206,14 +202,14 @@ def lower_spawn(context, builder, sig, arguments):
                               _field_pointer(context, builder, record,
                                              layout.offset(field.name), types.uint32))
                 continue
-            target_type = _input_type(field)
-            value = arguments[tuple(sig.pysig.parameters).index(field.name)]
-            location = _field_pointer(context, builder, record,
-                                      layout.offset(field.name), target_type)
-            cgutils.raw_memcpy(builder, location, value,
-                               ir.Constant(uintptr, 1), INPUT_SLOT.itemsize)
+            location = builder.gep(record, [ir.Constant(uintptr, layout.offset(field.name))])
             bind = native_function(builder, "cpy_model_input_bind")
-            builder.call(bind, [builder.bitcast(location, pointer)])
+            builder.call(bind, [
+                builder.bitcast(location, pointer), builder.bitcast(argument[1], pointer),
+                context.get_constant(types.float64, field.step or 0.0),
+                context.get_constant(types.float64, field.origin),
+                context.get_constant(types.uint64, field.size or 0),
+            ])
             continue
         if field.kind == "array":
             _spawn_array(context, builder, schema, layout, field, record,

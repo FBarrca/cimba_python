@@ -9,8 +9,9 @@ the end you will have used every major feature of Cimba Python on problems
 that look like real work.
 
 The first six chapters follow the upstream `Cimba C tutorial`_, so if you
-know the C library you will recognize the models. The seventh uses simulation
-optimization to tune policy parameters. Every chapter has a matching,
+know the C library you will recognize the models. Chapter 7 uses simulation
+optimization to tune policy parameters. Chapter 8 uses a forecast and Monte
+Carlo simulation to plan a warehouse shift. Every chapter has a matching,
 self-contained script in the repository's ``tutorial/`` directory. The code on
 these pages is pulled straight from those scripts, so what you read is exactly
 what runs.
@@ -56,6 +57,10 @@ what runs.
      - Tuning a policy
      - Letting Cimba find good parameter values, reading an honest estimate,
        comparing tuned policies, and searching a whole number of agents.
+   * - :doc:`8 <forecasting>`
+     - The 10:00 truck
+     - Fitting a forecast, generating sample paths and comparing two
+       staffing plans in a Monte Carlo experiment.
 
 If you only have half an hour, read chapter 1 and then chapter 6.
 
@@ -70,3 +75,4 @@ If you only have half an hour, read chapter 1 and then chapter 6.
    assembly
    inventory
    optimization
+   forecasting

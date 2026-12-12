@@ -19,7 +19,6 @@ _native_resource_preempt = external("cpy_resource_preempt")
 _native_resource_acquire_ranked = external("cpy_resource_acquire_ranked")
 _native_resource_preempt_ranked = external("cpy_resource_preempt_ranked")
 _native_resource_held = external("cpy_resourcepool_held")
-_native_resource_release = external("cpy_resource_release")
 _native_resource_set_capacity = external("cpy_resource_set_capacity")
 
 
@@ -137,13 +136,7 @@ def resource_held(record, process):
         return implementation
 
 
-@record_method("release", _resource_handle)
-def resource_release(record, amount=1):
-    def implementation(record, amount=1):
-        _native_resource_release(record.resource_handle, int(amount))
-    return implementation
-
-
+handle_call("resource_handle", Resource.release, "cpy_resource_release")
 handle_call("resource_handle", Resource.mean_in_use, "cpy_resourcepool_mean_in_use")
 handle_call("resource_handle", Resource.available, "cpy_resourcepool_available")
 handle_call("resource_handle", Resource.capacity, "cpy_resourcepool_capacity")

@@ -57,16 +57,18 @@ def scalar_call(function, native, *, order=None):
         return result
 
 
-def native_method(method, symbol, result_type, codegen):
+def native_method(method, symbol, result_type, codegen, *, receiver: type = types.Record):
     """Bind a method where result_type returns a Numba type for the record."""
     name = method.__name__
     public = inspect.signature(method)
-    parameters = native_signature(symbol).args[1:]
-    call_key = ("cimba.native", symbol)
+    parameters = native_signature(symbol).args[1:] if symbol else ()
+    # Several handle types share a public method, e.g. Store[int].get and
+    # Store[float].get. Keep the lowering specific to this binding.
+    call_key = ("cimba.native", method, receiver, codegen)
 
     @infer_getattr
     class Method(AttributeTemplate):
-        key = types.Record
+        key = receiver
 
         def generic_resolve(self, record, attr):
             if attr != name:
@@ -86,9 +88,10 @@ def native_method(method, symbol, result_type, codegen):
 
             return types.BoundFunction(Call, record)
 
-    @lower_builtin(call_key, types.Record, *parameters)
+    @lower_builtin(call_key, receiver, *parameters)
     def lower(context, builder, sig, args):
-        return codegen(context, builder, sig, args, native_function(builder, symbol))
+        function = native_function(builder, symbol) if symbol else None
+        return codegen(context, builder, sig, args, function)
 
 
 def handle_call(handle, method, symbol, *, discard=False):

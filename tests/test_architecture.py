@@ -32,6 +32,9 @@ def test_package_layers_and_module_names():
         if package in pure:
             assert not any(name.split(".")[0] in forbidden_pure
                            for name in imports), path
+        if path != PACKAGE / "__init__.py":
+            assert not any(name == "cimba.analysis" or name.startswith("cimba.analysis.")
+                           for name in imports), path
         if package == "compiler":
             if path.name != "numba_compat.py":
                 assert not any(name == "numba.core" or

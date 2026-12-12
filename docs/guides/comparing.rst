@@ -9,8 +9,8 @@ The recipe
 
 1. Put the alternatives in **one experiment** as a sweep, if you can.
 2. Keep the default ``seeding="common"``.
-3. Compare with :func:`cimba.analysis.compare`, which is a *paired*
-   comparison.
+3. Use :meth:`cimba.Samples.compare` for a paired comparison. Install
+   ``cimba[stats]`` for the optional confidence interval.
 
 .. code-block:: python
 
@@ -20,13 +20,15 @@ The recipe
 
    service = results[dc].service_level
    print(results.levels(dc.base_stock))
-   print(cb.analysis.summary(service).mean)
-   print(cb.analysis.compare(service, a=0, b=2))   # point 2 minus point 0
+   print(service.mean())
+   change = service.compare(a=0, b=2)
+   print(change.count, change.difference, change.standard_error)
+   print(change.confidence_interval(.95))
 
-``compare`` returns ``difference``, ``lower`` and ``upper`` (a Student-*t*
-interval, 95% by default) plus ``n``, the number of pairs where both trials
-succeeded. If the interval excludes zero, the difference is statistically
-clear. Whether it's *large enough to matter* is a domain question.
+``difference`` is the average of point 2 minus point 0 over ``count``
+replications with two finite observations. ``standard_error`` measures
+the uncertainty of that average. If the Student's t interval excludes
+zero, consider whether the estimated change is large enough to matter.
 
 Why pairing works
 -----------------
@@ -55,18 +57,25 @@ in both models, they get the same streams. Stack the samples and compare:
        results = cb.Experiment(harbor, replications=20, window=window, seed=7).run()
        rows.append(results[harbor].avg_time_small.values[0])
 
-   cb.analysis.compare(np.vstack(rows), a=0, b=1)
+   change = cb.Samples(np.vstack(rows)).compare(a=0, b=1)
+   print(change.difference, change.confidence_interval(.95))
 
 Comparing input models
 ----------------------
 
-Sources can be swept like any value. To compare a fitted model with a
-bootstrap:
+Compare an externally fitted AR(1) model with a stationary bootstrap
+using the generator in :doc:`input_models`.
 
 .. code-block:: python
 
-   shop.demand = cb.sweep(inputs.fitted.sieve(history, nonnegative=True),
-                          inputs.bootstrap.stationary(history, mean_block=7))
+   from tutorial.input_scenarios import Autoregression
+
+   forecast = inputs.generated(Autoregression(history), length=28, tag="demand")
+   shop.demand = cb.sweep(forecast, inputs.bootstrap.stationary(history, mean_block=7))
+
+If policies change which customer is served first, pair their work with
+``self.work[case_id]`` on an ``IndexedInput``. With a sequential source
+the first draw belongs to the first service in each policy.
 
 When several inputs must switch together, for example every site's demand
 switching from one model to another at once, use **linked** sweeps so you
@@ -89,10 +98,13 @@ overview and ``compare`` against a baseline:
 .. code-block:: python
 
    baseline = 0
+   k = service.shape[0] - 1
    for point, level in enumerate(results.levels(dc.base_stock)):
-       c = cb.analysis.compare(service, a=baseline, b=point)
-       print(level, round(c.difference, 4), (round(c.lower, 4), round(c.upper, 4)))
+       if point == baseline:
+           continue
+       change = service.compare(a=baseline, b=point)
+       lower, upper = change.confidence_interval(1 - .05 / k)
+       print(level, change.difference, (lower, upper))
 
-When you compare many pairs, widen each interval (for example with a
-Bonferroni correction, ``confidence=1 - 0.05 / k``) to keep the overall error
-rate honest.
+The Bonferroni correction divides the error budget among the ``k`` comparisons
+against the baseline. The optimizer uses the same adjustment for finalists.

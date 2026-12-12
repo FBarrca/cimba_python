@@ -4,16 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any
 
 import numpy as np
 
 from cimba.engine.abi import TrialStatus
 from cimba.engine.runtime import Captured
 from cimba.results import InputRecord, InstanceResults, Samples, Signal
-from cimba.schema import Assembly
+from cimba.schema import INPUT_KINDS, Assembly
 
-from .bindings import TrialBlocks
+from .bindings import InputBinding, TrialBlocks
 from .descriptors import Descriptors
 from .design import Key
 from .inputs import InputSpec
@@ -22,23 +21,45 @@ from .settings import TrialsFailed
 
 
 @dataclass(frozen=True, eq=False)
+class _Recording:
+    """Actual rows by replication for one point, independent of the provider."""
+
+    rows: dict[int, np.ndarray]
+
+    def prefix(self, replication: int, count: int) -> np.ndarray:
+        values = self.rows[replication]
+        # Only a wrapping source can have more successful reads than positions.
+        return np.resize(values, count) if count > len(values) else values[:count]
+
+
+@dataclass(frozen=True, eq=False)
 class Replay:
     """No snapshot, trial blocks or generated row cache survive through this callable."""
 
-    choices: tuple[InputSpec | None, ...]
+    choices: tuple[InputSpec | _Recording | None, ...]
     label: str
     seeds: np.ndarray
     consumed: np.ndarray
     structural: bool
+    lengths: dict[tuple[int, int], int]
 
-    def __call__(self, point: int, replication: int) -> np.ndarray:
-        if self.structural and not 0 <= point < len(self.choices):
+    def __call__(self, point: int, replication: int, *, prefix: bool = False) -> np.ndarray:
+        if self.structural and not -len(self.choices) <= point < len(self.choices):
             raise KeyError(f"{self.label} is not part of design point {point}")
         spec = self.choices[point]
         if spec is None:
             raise KeyError(f"{self.label} is not part of design point {point}")
-        return spec.replay(int(self.seeds[point, replication]),
-                           int(self.consumed[point, replication]))
+        # Check bounds before normalizing negative NumPy indices for sparse data.
+        seed = int(self.seeds[point, replication])
+        count = int(self.consumed[point, replication])
+        if point < 0:
+            point += self.seeds.shape[0]
+        if replication < 0:
+            replication += self.seeds.shape[1]
+        if isinstance(spec, _Recording):
+            return spec.prefix(replication, count)
+        return spec.replay(seed, count, length=self.lengths.get((point, replication)),
+                           prefix=prefix)
 
 
 class _Input:
@@ -46,11 +67,46 @@ class _Input:
         self.choices: list[InputSpec | None] = [None] * shape[0]
         self.consumed = np.zeros(shape, dtype=np.uint64)
         self.extended = np.zeros(shape, dtype=np.int64)
+        self.lengths: dict[tuple[int, int], int] = {}
+        self.recorded: dict[int, _Recording] = {}
+
+    def write(self, binding: InputBinding, trials: TrialBlocks,
+              positions: slice | np.ndarray, reps: slice) -> None:
+        shape = trials.columns.points, trials.reps
+        self.consumed[positions, reps] = binding.slots["cursor"].reshape(shape)
+        if binding.extended is not None:
+            self.extended[positions, reps] = binding.extended.reshape(shape)
+            # Only retries need an override for the original request length.
+            for index in np.flatnonzero(binding.extended):
+                i, j = divmod(int(index), trials.reps)
+                if not binding.column.at(i).record:
+                    point = i if isinstance(positions, slice) else int(positions[i])
+                    self.lengths[point, reps.start + j] = int(binding.slots["length"][index])
+
+        if not any(spec.record for spec in binding.column.specs):
+            return
+        points = range(shape[0]) if isinstance(positions, slice) else positions
+        for i, point in enumerate(points):
+            spec = binding.column.at(i)
+            if not spec.record:
+                continue
+            assert spec.request is not None
+            recording = self.recorded.setdefault(int(point), _Recording({}))
+            for j, rep in enumerate(range(reps.start, reps.stop)):
+                index = i * trials.reps + j
+                row = binding.current(index, spec.request, int(trials.seeds[index]))
+                recording.rows[rep] = (row.values[spec.member] if row.values.ndim == 2
+                                       else row.values)
 
     def finish(self, label: str, seeds: np.ndarray, structural: bool) -> InputRecord:
-        replay = Replay(tuple(self.choices), label, seeds, self.consumed, structural)
-        source: tuple[Any, ...] = tuple(spec.source.describe() if spec is not None else None
-                                        for spec in self.choices)
+        choices = (tuple(self.recorded.get(i, spec) for i, spec in enumerate(self.choices))
+                   if self.recorded else tuple(self.choices))
+        replay = Replay(choices, label, seeds, self.consumed, structural, self.lengths)
+        # Sweeping a different field can repeat one binding at every point.
+        # Describe it once, especially when it carries external model metadata.
+        descriptions = {spec: spec.describe() if spec is not None else None
+                        for spec in dict.fromkeys(self.choices)}
+        source = tuple(descriptions[spec] for spec in self.choices)
         return InputRecord(source, self.consumed, self.extended, replay)
 
 
@@ -79,7 +135,7 @@ class Collector:
                 key = instance.model, field.name
                 if field.kind == "output":
                     self._samples[key] = np.full(seeds.shape, np.nan)
-                elif field.kind in {"input", "series"}:
+                elif field.kind in INPUT_KINDS:
                     self._inputs[key] = _Input(seeds.shape)
 
     def _signal_cells(self, key: Key) -> list:
@@ -109,7 +165,7 @@ class Collector:
         dest = positions, reps
         self.failed[dest] = failed
         if failed.any():
-            reasons = trials.headers["error"].reshape(shape).astype(str)
+            reasons = trials.headers["failure"]["error"].reshape(shape).astype(str)
             if on_failure == "raise":
                 raise TrialsFailed(f"{int(failed.sum())} trials failed: {reasons[failed][0]}")
             if self._reasons is None:
@@ -119,10 +175,7 @@ class Collector:
         for key in plan.outputs:
             self._samples[key][dest] = trials.field(key).reshape(shape)
         for binding in trials.inputs:
-            record = self._inputs[binding.column.key]
-            record.consumed[dest] = binding.slots["cursor"].reshape(shape)
-            if binding.extended is not None:
-                record.extended[dest] = binding.extended.reshape(shape)
+            self._inputs[binding.column.key].write(binding, trials, positions, reps)
         if captured is not None:
             rows = range(shape[0]) if isinstance(positions, slice) else positions
             for index, key in trials.tables.captures:
@@ -141,7 +194,7 @@ class Collector:
                     samples = self._samples[key]
                     samples[self.failed] = np.nan
                     fields[field.name] = Samples(samples)
-                elif field.kind in {"input", "series"}:
+                elif field.kind in INPUT_KINDS:
                     fields[field.name] = self._inputs[key].finish(
                         instance.label, self.seeds, self.structural)
                 elif field.kind == "entity" and self.captures:

@@ -2,7 +2,7 @@ Reference
 =========
 
 Precise signatures and semantics for the public API. The stable public
-packages are ``cimba``, ``cimba.inputs``, ``cimba.random``, ``cimba.analysis``
+packages are ``cimba``, ``cimba.inputs``, ``cimba.random``
 and ``cimba.optimize`` (plus the small ``cimba.diagrams`` helper). Everything
 else is internal and may change between releases.
 
@@ -13,13 +13,13 @@ else is internal and may change between releases.
      - ``cimba``: ``Model``, field types, entities, decorators, verbs and
        handles.
    * - :doc:`inputs`
-     - ``cimba.inputs``: every distribution, traces, bootstraps, fitted
-       models, fitting and custom sources.
+     - ``cimba.inputs``: native distributions, traces, empirical resampling,
+       external scenarios and custom sources.
    * - :doc:`experiments`
      - ``Experiment``, ``Window``, sweeps, ``Results``, ``Samples``,
-       ``InputRecord``, ``Signal`` and errors.
+       ``SampleSummary``, ``PairedComparison``, ``InputRecord``, ``Signal`` and errors.
    * - :doc:`analysis`
-     - ``cimba.analysis``, ``cimba.random`` and ``cimba.diagrams``.
+     - ``cimba.random``, ``cimba.diagrams`` and deprecated ``cimba.analysis``.
    * - :doc:`optimize`
      - Decisions, study methods, differential-evolution settings, estimates
        and search reports.

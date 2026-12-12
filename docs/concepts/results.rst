@@ -10,7 +10,7 @@ flattened paths and no index bookkeeping.
    results = experiment.run()
 
    results[model].mean_queue          # an Output          -> Samples
-   results[model].interarrival        # an Input / Series  -> InputRecord
+   results[model].interarrival        # any input field -> InputRecord
    results[model].queue               # a captured entity  -> Signal
    results[model.station].utilization # any model in the tree works
 
@@ -43,13 +43,22 @@ InputRecord: what each input did
      - Tuple with one ``describe()`` dict per design point: method,
        parameters, data fingerprints, tag and policy.
    * - ``consumed``
-     - ``(points, replications)`` integer array: values read (or the highest
-       bucket read + 1 for a ``Series``) in each trial.
+     - The number of sequential draws, or one plus the highest time
+       bucket or case index read. An unused field reports zero.
    * - ``extended``
      - ``(points, replications)``: how many times each trial's row was
        regenerated longer.
    * - ``rows(point, replication)``
-     - Regenerates the exact values the trial consumed.
+     - Returns the full trace for recorded data and the prefix for other sources.
+   * - ``prefix(point, replication)``
+     - Raw values in positional order through the furthest read, including
+       skipped positions and wraps. Repeated reads stay at the same position.
+   * - ``realization(point, replication)``
+     - A reusable trace of that prefix. An additional position fails the trial.
+
+Generated paths normally replay with the original seed and generation length.
+For an external scenario, ``record=True`` retains the numeric rows instead.
+See :doc:`inputs` for examples.
 
 Signal: captured histories
 --------------------------
@@ -77,8 +86,8 @@ bad trial never stops the experiment.
    * - ``results.seeds``
      - ``(points, replications)`` seeds actually used.
 
-Outputs of failed trials are ``nan``, and the analysis functions ignore
-``nan``, so summaries use the successful trials. Always glance at
+Outputs of failed trials are ``nan``. :class:`~cimba.Samples` statistics
+omit non-finite observations. Always check
 ``results.failed.any()``. Pass ``run(on_failure="raise")`` to turn any
 failure into a ``TrialsFailed`` exception instead.
 
@@ -111,32 +120,80 @@ Tables
 ``replication``, ``seed``, ``failed``, ``reason`` and one column per output
 labelled ``ClassName.field``. It's ready for ``pandas.DataFrame(...)``.
 
-Statistics: cimba.analysis
---------------------------
+Statistics across replications
+------------------------------
+
+For each design point, the replications estimate how the same design
+performs under different random draws. Use the core NumPy methods to
+summarize the output matrix in one call.
 
 .. code-block:: python
 
-   from cimba import analysis
+   cost = results[model].cost
+   means = cost.mean()
+   deviations = cost.std()
+   p95 = cost.quantile(0.95)
+   summary = cost.summary()
+   for point, count in enumerate(summary.count):
+       print(point, count, summary.mean[point], summary.std[point],
+             summary.standard_error[point], p95[point])
 
-   s = analysis.summary(results[model].mean_queue, confidence=0.95)
-   s.n, s.mean, s.std, s.lower, s.upper    # one entry per design point
+The **sample standard deviation** (divisor ``count - 1``) describes the
+spread of individual outcomes. The **standard error** divides that spread
+by the square root of the count to estimate uncertainty in the mean.
+The **95th percentile** is a value near the high end of observed costs.
+Use ``cost.quantile([.05, .5, .95])`` for three rows of quantiles.
 
-   c = analysis.compare(results[model].mean_queue, a=0, b=2)
-   c.difference, c.lower, c.upper          # paired: point b minus point a
+A failed replication reduces the count for the affected point. With one
+finite replication you can estimate a mean and a quantile. The deviation,
+standard error and interval endpoints are NaN. With none, all estimates
+are NaN. Check failure reasons before interpreting an estimate. Failures
+concentrated in expensive scenarios can bias it downward.
 
-:func:`~cimba.analysis.summary`
-   Per design point: count of finite samples, mean, standard deviation, and
-   a Student-*t* confidence interval for the mean.
+Paired changes
+~~~~~~~~~~~~~~
 
-:func:`~cimba.analysis.compare`
-   A **paired** comparison of two design points: replication *r* of ``a``
-   against replication *r* of ``b``. With common random numbers this is the
-   right test, and usually far tighter than comparing two independent
-   summaries. It accepts any ``(points, replications)`` array, so you can
-   stack samples from separate experiments that shared a seed.
+When designs share random numbers, compare the outcomes within each
+replication before averaging. A point with a failure can still contribute
+to other comparisons.
 
-:func:`~cimba.analysis.check_input`
-   Compares a source against reference data *before* a run: mean, variance,
-   quantiles, autocorrelation, partial autocorrelation and a two-sample
-   Kolmogorov–Smirnov test. For a joint bootstrap it also compares
-   cross-correlation matrices. See :doc:`../guides/input_models`.
+.. code-block:: python
+
+   change = cost.compare(a=0, b=1)
+   print(change.count, change.difference, change.std, change.standard_error)
+
+This is the mean of point 1 minus point 0 over columns where both values
+are finite. For example, rows ``[3, 10, NaN]`` and ``[4, 12, 90]`` give
+paired differences ``[1, 2]`` and a mean change of 1.5. Subtracting the
+two separate means would include the unpaired 90. See :doc:`../guides/comparing`.
+
+Confidence intervals
+~~~~~~~~~~~~~~~~~~~~
+
+Install ``cimba[stats]`` for the optional SciPy dependency. A call to
+``confidence_interval`` uses the exact two-sided Student's t critical value
+with one fewer degree of freedom than the number of observations or pairs.
+
+.. code-block:: python
+
+   lower, upper = summary.confidence_interval(0.95)  # vectors for point means
+   low, high = change.confidence_interval(0.95)      # scalars for a mean change
+
+A 95% confidence interval describes uncertainty in an estimated mean.
+Its width typically shrinks as you add independent replications.
+
+Derived metrics and NumPy
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Arithmetic returns arrays. Wrap a derived matrix in ``cb.Samples`` to use
+the same statistics. Direct NumPy reductions keep their usual semantics.
+
+.. code-block:: python
+
+   net = cb.Samples(results[model].revenue - results[model].cost)
+   net.mean()                     # one finite mean per point
+   np.mean(net)                   # one mean over the raw array, including NaNs
+   np.std(net, axis=1, ddof=0)    # population standard deviations by row
+
+For input diagnostics, inspect recorded paths with your own tools as in
+:doc:`../guides/input_models`. See :doc:`../migration` for older ``cb.analysis`` code.

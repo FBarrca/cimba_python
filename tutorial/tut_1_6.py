@@ -38,7 +38,7 @@ class MM1(cb.Model):
 
 def sweep_rho(*, replications: int = 10, duration: float = 1.0e6,
               warmup: float = 1.0e3, seed: int = 42
-              ) -> tuple[np.ndarray, np.ndarray]:
+              ) -> tuple[np.ndarray, cb.Samples]:
     rhos = np.arange(0.025, 1.0, 0.025)
     model = MM1()
     axis = cb.sweep(*rhos)
@@ -50,18 +50,16 @@ def sweep_rho(*, replications: int = 10, duration: float = 1.0e6,
     ).run()
     if results.failed.any():
         raise RuntimeError("M/M/1 sweep failed")
-    return rhos, results[model].avg_queue_length.values
+    return rhos, results[model].avg_queue_length
 
 
-def print_sweep(rhos: np.ndarray, values: np.ndarray) -> None:
+def print_sweep(rhos: np.ndarray, values: cb.Samples) -> None:
+    summary = values.summary()
     print(f"cimba {cb.engine_version()}")
-    print(f"{'rho':>8} {'simulated':>10} {'+/-95%':>10} {'theory':>10}")
-    for rho, samples in zip(rhos, values):
-        mean = float(samples.mean())
-        ci = 0.0 if samples.size < 2 else float(
-            1.96 * samples.std(ddof=1) / np.sqrt(samples.size))
+    print(f"{'rho':>8} {'simulated':>10} {'std error':>10} {'theory':>10}")
+    for rho, mean, error in zip(rhos, summary.mean, summary.standard_error):
         theory = rho * rho / (1.0 - rho)
-        print(f"{rho:8.3f} {mean:10.4f} {ci:10.4f} {theory:10.4f}")
+        print(f"{rho:8.3f} {mean:10.4f} {error:10.4f} {theory:10.4f}")
 
 
 def main() -> None:

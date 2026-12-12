@@ -1,3 +1,79 @@
+# Migrating from 0.11 to 0.12
+
+## Simulation statistics
+
+The `cb.analysis` namespace is deprecated in 0.12 and will be removed in 0.13.
+For `cost = results[model].cost`, use the following replacements.
+
+| 0.11 | 0.12 |
+| --- | --- |
+| `cb.analysis.summary(cost).mean` | `cost.mean()` |
+| `cb.analysis.summary(cost).std` | `cost.std()` |
+| `cb.analysis.summary(cost).n` | `cost.summary().count` |
+| `s.lower, s.upper` from `analysis.summary(cost, confidence=.95)` | `cost.summary().confidence_interval(.95)` |
+| `cb.analysis.compare(cost, a=0, b=1)` | `change = cost.compare(a=0, b=1)` |
+| `change.n` and `change.lower, change.upper` | `change.count` and `change.confidence_interval(.95)` |
+| `check_input`, `InputCheck` and `JointInputCheck` | Analyze recorded inputs externally, as in [job_correlation](tutorial/input_scenarios.py) |
+
+`cost.summary()` returns `count`, `mean`, `std` and `standard_error` per point.
+`cost.quantile(.95)` gives each point's empirical 95th percentile.
+Only finite replications contribute. `change.difference` averages `b - a`
+within valid pairs, including a single pair. Sample deviation, standard error
+and interval bounds need at least two observations. Unavailable values are NaN.
+Use `cb.Samples(array)` for a derived two-dimensional metric. NumPy functions
+like `np.mean(cost)` keep their usual axis and missing-value behavior.
+
+Summary and comparison methods run with the core install. For exact Student's t
+intervals, install `cimba[stats]` or use the SciPy supplied by `cimba[optimize]`.
+SciPy loads when an interval is requested. The `analysis` extra still installs
+statsmodels for deprecated modeling and diagnostic helpers in 0.12. Both the
+extra and dependency leave Cimba with those helpers in 0.13.
+
+## Input sources
+
+Keep using `cb.Input[T]` for a sequence and `cb.Series[T]` for a time series.
+Use `cb.IndexedInput[T] = cb.IndexedInput(size=n)` and `self.work[case_id]`
+when service order can change but work belongs to the case. Dense IDs start at
+zero. Traces, distributions, empirical bootstraps and generators bind to all
+three field kinds. Source changes reuse compiled classes.
+
+Train forecasting and statistical models outside Cimba. Wrap a fitted model
+with `inputs.generated(provider, length=...)`. Implement `generate(rng, length)`
+or `generate_batch(rngs, length)`. For related series supply `columns=("a", "b")`
+and return time-by-column arrays, with a leading replication axis for batches.
+A finite series window or an indexed size can supply the length.
+
+The following helpers are deprecated in 0.12 and scheduled for removal in 0.13.
+
+| Old API | Replacement in [the runnable examples](tutorial/input_scenarios.py) |
+| --- | --- |
+| `inputs.fit`, `FitResult` | Fit externally, then use `inputs.dist.*` as in `gamma_service` |
+| `inputs.fitted.residual` | `Forecast` or `seasonal` with resampled errors |
+| `inputs.fitted.sieve` | `Autoregression` with resampled innovations |
+| `inputs.fitted.wild` | `Wild` with random signs on in-sample residuals |
+| `inputs.bootstrap.moving_block`, `circular_block` | `Blocks` with the appropriate `circular` flag |
+| `inputs.bootstrap.intermittent`, `inputs.fitted.intermittent` | `Intermittent` with an explicit occurrence model |
+
+These recipes illustrate alternatives. Validate the changed modeling assumptions
+for your data. `inputs.bootstrap.iid`, `stationary`, `joint` and `row_source`
+remain supported.
+
+- Tags must be nonblank strings. Use `None` for the default stream. Export old
+  runs using an empty distribution tag as traces if exact values matter.
+- `record.rows(p, r)` keeps returning a trace's complete array. Use
+  `record.prefix(p, r)` for values through the furthest position read, including
+  skipped positions and wraps. Bind `record.realization(p, r)` to replay that
+  prefix. `record=True` on `generated` retains the actual rows.
+- Short windows size bootstrap rows to their horizon. Extension uses `max_length`
+  or a default ceiling of at least 1,048,576 positions per column. The six-retry
+  limit is gone. An exhausted spawned input grows only its own binding.
+- `end_trial` stops the caller even in scheduled callbacks and lifecycle hooks.
+  Remaining end hooks run. Invalid field access and malformed numeric arrays
+  now fail before a trial can use them.
+- Distribution checks in `cb.analysis.check_input` use the native sampler
+  and stream tag. This changes their seeded diagnostic samples. Trial draws
+  stay the same.
+
 # Migrating from 0.6 to 0.7
 
 Version 0.7 replaces the Python modeling core. The Cimba engine submodule is unchanged. The old `cimba.sim` and `cimba.bootstrap` imports raise an error so a mixed model cannot run accidentally.
@@ -36,15 +112,15 @@ experiment = cb.Experiment(
 )
 results = experiment.run(workers=4)
 samples = results[model].service_level
-print(cb.analysis.summary(samples))
+print(samples.summary())
 print(results[model].demand.source)
 print(results[model].demand.consumed)
 ```
 
-Configure parameters, sources, and captures through their objects. `cb.sweep` creates independent axes; `cb.sweeps` links axes. `Experiment` accepts run settings only. Replace `exp.trials`, `exp["name"]`, flattened component names, and result namespaces with the immutable object-indexed `Results`. Outputs have `(design points, replications)` samples. `results.failed` and `results.failure_reasons` identify failed trials; `experiment.only(trials=[i])` reruns a trial. Use `analysis.summary`, `analysis.compare`, `analysis.check_input`, and `inputs.fit` for post-run and input-model analysis. Replace `model.process_dag()` with `cimba.diagrams.process_graph(model)`; it renders with the same `to_mermaid()`/`to_dot()` methods and also draws spawned models and inputs. `cimba.diagrams.structure(model)` draws the object tree. Reports belong in Python after the run; `cb.log` handles compiled trial logging.
+Configure parameters, sources, and captures through their objects. `cb.sweep` creates independent axes; `cb.sweeps` links axes. `Experiment` accepts run settings only. Replace `exp.trials`, `exp["name"]`, flattened component names, and result namespaces with the immutable object-indexed `Results`. Outputs have `(design points, replications)` samples. `results.failed` and `results.failure_reasons` identify failed trials; `experiment.only(trials=[i])` reruns a trial. Use `samples.summary()` and `samples.compare(a=0, b=1)` for post-run statistics. Check and fit input models externally. Replace `model.process_dag()` with `cimba.diagrams.process_graph(model)`; it renders with the same `to_mermaid()`/`to_dot()` methods and also draws spawned models and inputs. `cimba.diagrams.structure(model)` draws the object tree. Reports belong in Python after the run; `cb.log` handles compiled trial logging.
 
 ## Runtime and package changes
 
 Model construction no longer compiles. Classes compile on first run and are reused when you change the instance graph, parameter values, or input sources. The old precompile plan, fork compiler, pickle cache, AST rewriting, private `_model` helpers, Cython/cffi entry points, and low-level experiment/thread-hook APIs were removed. `cimba.random` remains public. The native runner is a plain C library loaded through `ctypes`; model callbacks link directly to its verbs through Numba.
 
-All scripts in [`tutorial/`](tutorial/README.md) use the 0.7 API and each is self-contained. Start with [`tut_1_1.py`](tutorial/tut_1_1.py), then the [multi-echelon inventory example](tutorial/multi_echelon_inventory.py) for joint, time-indexed data.
+All scripts in [`tutorial/`](tutorial/README.md) use the current API. Start with [`tut_1_1.py`](tutorial/tut_1_1.py), then the [multi-echelon inventory example](tutorial/multi_echelon_inventory.py) for joint, time-indexed data.

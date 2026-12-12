@@ -61,8 +61,8 @@ def layers():
         ]),
         ("Public API", "stable surface", "", [
             ("cimba", ["the facade"], "packages.html#arch-pkg-cimba", False),
-            ("cimba.inputs", ["sources · fit"], "packages.html#arch-pkg-inputs", False),
-            ("cimba.analysis", ["statistics · checks"], "packages.html#arch-pkg-analysis", False),
+            ("cimba.inputs", ["sources · generators"], "packages.html#arch-pkg-inputs", False),
+            ("Samples", ["statistics · pairs"], "packages.html#arch-pkg-results", False),
             ("cimba.random", ["in-model draws"], "packages.html#arch-pkg-random", False),
             ("cimba.diagrams", ["structure · processes"], "packages.html#arch-pkg-diagrams", False),
         ]),
@@ -166,7 +166,7 @@ def pillar():
         ("inputs.dist.*", ["C draws each value during the trial", "on the input's own stream"], "../reference/inputs.html#distributions-inputs-dist"),
         ("inputs.trace(data)", ["Trials replay the recorded values", "from one read-only array"], "../reference/inputs.html#recorded-data"),
         ("inputs.bootstrap.*", ["Python resamples data and shares", "indices across joint columns"], "../reference/inputs.html#bootstrap-resampling-inputs-bootstrap"),
-        ("inputs.fitted.*", ["Python generates rows from", "the fitted model"], "../reference/inputs.html#fitted-time-series-models-inputs-fitted"),
+        ("inputs.generated", ["External model generates", "one or several series"], "../reference/inputs.html#external-scenarios"),
     ]
     ys = [40, 135, 230, 325]
     out.append('<text class="band-label" x="15" y="24">Four interchangeable sources</text>')
@@ -183,7 +183,7 @@ def pillar():
     out.append(box(px, py, pw, ph, "inputs.c", ["one InputSlot per input field", "in the trial record", "", "kind · policy · parameters", "stream state · data · cursor", "series step · origin · history", "", "own random stream", "exhaustion policy"], "pillar", "native.html#arch-native-inputs"))
     # model code
     mx, mw = 770, 118
-    out.append(box(mx, 150, mw, 130, "model code", ["x.next()", "d.now()  d.at(t)", "", "identical for", "every source"], "", "../concepts/inputs.html#declaring-inputs"))
+    out.append(box(mx, 150, mw, 130, "model code", ["x.next()", "d.now()  d.at(t)", "work[case_id]", "identical for", "every source"], "", "../concepts/inputs.html#declaring-inputs"))
     # arrows
     out.append(arrow([(sx + sw, ys[0] + sh / 2), (px - 2, py + 40)], "pillar", label="parameters", lx=420, ly=ys[0] + 42))
     for y in ys[1:]:

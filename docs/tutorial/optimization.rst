@@ -165,6 +165,19 @@ them in a model sweep and runs a plain experiment with a new seed:
 .. literalinclude:: ../../tutorial/policy_optimization.py
    :pyobject: compare
 
+The objective combines several outputs into a NumPy matrix. Wrap it in
+``Samples`` after the run to use the same paired statistics as the optimizer.
+During the search, return the whole matrix so the optimizer can match
+replications, exclude failures and compute each estimate.
+
+.. code-block:: python
+
+   store, results, optima = tune_policies()
+   costs = cb.Samples(store_cost(results, store))
+   print(costs.mean())
+   difference = costs.compare(a=0, b=1)
+   print(difference.difference, difference.confidence_interval(.95))
+
 .. code-block:: text
 
    Tuned policies on fresh trials:
@@ -223,6 +236,7 @@ What you learned
 Where next
 ----------
 
+* :doc:`forecasting` uses a forecast of incoming orders to plan a warehouse shift.
 * :doc:`../guides/optimizing` covers the practical choices: replications,
   budgets, using every core, failed trials and reproducing a candidate.
 * :doc:`../concepts/optimization` explains why the search and the estimate

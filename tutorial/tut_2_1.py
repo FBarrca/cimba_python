@@ -165,9 +165,9 @@ def main() -> None:
           f"{CHEESE_AMOUNT} cheese cubes")
     print(f"{results.failed.size} trials in {elapsed:.2f} s")
     for kind in ("mice", "rats"):
-        print(kind, *(f"{getattr(results[game], kind + '_' + name).values.mean():.1f}"
+        print(kind, *(f"{getattr(results[game], kind + '_' + name).mean()[0]:.1f}"
                       for name in ("grabbed", "stolen", "preempted", "interrupted")))
-    print(f"cat chases: {results[game].cat_chases.values.mean():.1f}")
+    print(f"cat chases: {results[game].cat_chases.mean()[0]:.1f}")
     assert np.all(results[game].accounting_errors.values == 0)
 
 

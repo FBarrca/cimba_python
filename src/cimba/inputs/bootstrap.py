@@ -9,8 +9,9 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from typing_extensions import deprecated
 
-from .sources import GeneratedRows, InputError, reference, row_source, trace_rng
+from .sources import GeneratedRows, InputError, reference, row_source, trace_rng, validate_tag
 
 
 def _block_size(block: int, size: int) -> int:
@@ -36,15 +37,18 @@ def stationary_indices(
     return out
 
 
-def iid(data: ArrayLike) -> GeneratedRows:
-    values, _ = reference(data, "iid")
+def iid(data: ArrayLike, *, tag: str | None = None,
+        max_length: int | None = None) -> GeneratedRows:
+    values, fingerprint = reference(data, "iid")
 
     def draw(rng: np.random.Generator, length: int) -> NDArray[np.float64]:
         return values[rng.integers(0, len(values), size=length)]
 
-    return row_source("bootstrap.iid", values, draw)
+    return GeneratedRows("bootstrap.iid", values, fingerprint, (), draw, tag=tag,
+                         max_length=max_length)
 
 
+@deprecated("inputs.bootstrap.moving_block will be removed in 0.13. Use inputs.generated() instead.")
 def moving_block(data: ArrayLike, *, block: int) -> GeneratedRows:
     values, _ = reference(data, "moving_block")
     block = _block_size(block, len(values))
@@ -59,6 +63,7 @@ def moving_block(data: ArrayLike, *, block: int) -> GeneratedRows:
                       parameters={"block": block})
 
 
+@deprecated("inputs.bootstrap.circular_block will be removed in 0.13. Use inputs.generated() instead.")
 def circular_block(data: ArrayLike, *, block: int) -> GeneratedRows:
     values, _ = reference(data, "circular_block")
     block = _block_size(block, len(values))
@@ -72,18 +77,20 @@ def circular_block(data: ArrayLike, *, block: int) -> GeneratedRows:
                       parameters={"block": block})
 
 
-def stationary(data: ArrayLike, *, mean_block: float) -> GeneratedRows:
-    values, _ = reference(data, "stationary")
+def stationary(data: ArrayLike, *, mean_block: float, tag: str | None = None,
+               max_length: int | None = None) -> GeneratedRows:
+    values, fingerprint = reference(data, "stationary")
     if not np.isfinite(mean_block) or mean_block < 1:
         raise InputError("mean_block must be finite and >= 1")
 
     def draw(rng: np.random.Generator, length: int) -> NDArray[np.float64]:
         return values[stationary_indices(rng, len(values), length, mean_block)]
 
-    return row_source("bootstrap.stationary", values, draw,
-                      parameters={"mean_block": mean_block})
+    return GeneratedRows("bootstrap.stationary", values, fingerprint,
+                         (("mean_block", mean_block),), draw, tag=tag, max_length=max_length)
 
 
+@deprecated("inputs.bootstrap.intermittent will be removed in 0.13. Use inputs.generated() instead.")
 def intermittent(data: ArrayLike, *, jitter: bool = False) -> GeneratedRows:
     values, _ = reference(data, "intermittent")
     occurs = values != 0
@@ -150,7 +157,7 @@ class _JointColumn:
                                               self.panel.mean_block)]
 
 
-def _joint_panel(source: GeneratedRows) -> _Panel | None:
+def _joint_panel(source: object) -> _Panel | None:
     # Custom generators, including overrides of generate(), retain their own
     # batching and validation behavior.
     if type(source) is GeneratedRows and isinstance(source.draw, _JointColumn):
@@ -162,7 +169,10 @@ class JointMembers:
     """Members of a panel resample, indexed like the supplied panel."""
 
     def __init__(self, panel: Mapping[Any, ArrayLike] | Sequence[ArrayLike],
-                 mean_block: float, tag: str | None):
+                 mean_block: float, tag: str | None, *, max_length: int | None = None):
+        validate_tag(tag)
+        if not np.isfinite(mean_block) or mean_block < 1:
+            raise InputError("mean_block must be finite and >= 1")
         if isinstance(panel, Mapping):
             items = list(panel.items())
             self._mapping = True
@@ -186,7 +196,7 @@ class JointMembers:
                           ("panel_sha256", fingerprint))
             self._members[key] = GeneratedRows(
                 "bootstrap.joint", values, checksum, parameters,
-                _JointColumn(self._panel, values), tag=self.tag)
+                _JointColumn(self._panel, values), tag=self.tag, max_length=max_length)
 
     def _sample(self, seed: int, n: int) -> NDArray[np.float64]:
         requests = {member: [seed] for member in self._members.values()}
@@ -207,5 +217,5 @@ class JointMembers:
 
 
 def joint(panel: Mapping[Any, ArrayLike] | Sequence[ArrayLike], *,
-          mean_block: float, tag: str | None = None) -> JointMembers:
-    return JointMembers(panel, mean_block, tag)
+          mean_block: float, tag: str | None = None, max_length: int | None = None) -> JointMembers:
+    return JointMembers(panel, mean_block, tag, max_length=max_length)

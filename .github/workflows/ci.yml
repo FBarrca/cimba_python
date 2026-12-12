@@ -47,17 +47,18 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --locked
 
-      - name: Check binary wheels for the locked compiler and core dependencies
+      - name: Check binary wheels for core dependencies and optional statistics
         if: matrix.python == '3.11'
         env:
           MACOSX_DEPLOYMENT_TARGET: "12.0"
         run: |
-          uv export --locked --no-default-groups --no-emit-project --no-hashes > build/core.txt
+          uv export --locked --no-default-groups --extra stats --extra optimize \
+            --no-emit-project --no-hashes > build/runtime-dependencies.txt
           for platform in x86_64-manylinux_2_28 aarch64-manylinux_2_28 \
                           x86_64-pc-windows-msvc aarch64-apple-darwin; do
             for python in 3.10 3.11 3.12 3.13 3.14; do
               uv pip install --dry-run --only-binary=:all: --target build/wheel-check \
-                --python-platform "$platform" --python-version "$python" -r build/core.txt
+                --python-platform "$platform" --python-version "$python" -r build/runtime-dependencies.txt
             done
           done
 
@@ -96,6 +97,7 @@ jobs:
           PYTHONPATH="$PWD/build/asan-wheel-unpacked:$PWD/.venv/lib/python${PY_MM}/site-packages" \
           .venv/bin/python -S -m pytest -q \
             tests/test_{capture,execution,compiled_lifetime,compiler_entries,fulfillment}.py \
+            tests/test_{indexed_inputs,generated_inputs,input_exhaustion,samples}.py \
             tests/test_{condition_observe,arrays}.py \
             tests/test_{spawn,spawn_inputs,spawn_retirement,static_release,stores}.py \
             tests/test_{native_inputs,resource_native,resource_requests,resource_capacity}.py \

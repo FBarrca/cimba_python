@@ -1,18 +1,22 @@
-"""Sources for model inputs: distributions, recordings and resampled data.
+"""Sources for model inputs: distributions, recordings, resampling and external scenarios.
 
-``fit`` and the AR/seasonal parts of ``fitted`` estimate inputs from data and
-need the ``analysis`` extra (scipy, statsmodels), imported when they are called.
+Use ``generated`` to supply a fitted model or forecast. The deprecated ``fit``
+and AR/seasonal helpers in ``fitted`` load the analysis extra on demand.
 """
 
 from . import bootstrap, dist, fitted
 from .fit import FitResult, fit
+from .scenarios import (
+    BatchScenarioGenerator, ScenarioColumns, ScenarioGenerator, ScenarioSource, generated,
+)
 from .sources import (
-    DistributionSource, GeneratedRows, InputError, RowSource, Source,
+    DEFAULT_MAX_LENGTH, DistributionSource, GeneratedRows, InputError, RowSource, Source,
     TraceSource, row_source, trace, trace_rng,
 )
 
 __all__ = [
-    "DistributionSource", "FitResult", "GeneratedRows", "InputError", "RowSource",
+    "BatchScenarioGenerator", "ScenarioColumns", "ScenarioGenerator", "ScenarioSource", "generated",
+    "DEFAULT_MAX_LENGTH", "DistributionSource", "FitResult", "GeneratedRows", "InputError", "RowSource",
     "Source", "TraceSource", "bootstrap", "dist", "fitted",
     "fit", "row_source", "trace", "trace_rng",
 ]

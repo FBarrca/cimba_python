@@ -257,6 +257,12 @@ def test_failure_policies_and_nonfinite_objectives():
     optimization = cb.Optimization(model, minimize=objective, replications=4)
     record = optimization.evaluate([{d: 2}])[0]
     assert record.estimate.n == 3
+    expected = cb.Samples(record.samples[None, :]).summary()
+    assert record.estimate == cb.optimize.Estimate.from_summary(expected)
+    assert record.estimate.mean == expected.mean[0]
+    assert record.estimate.std == expected.std[0]
+    np.testing.assert_allclose([record.estimate.lower, record.estimate.upper],
+                               np.array(expected.confidence_interval())[:, 0])
     assert record.reasons == ('objective is not finite',)
     assert record.energy(1, 'reject') == float('inf')
     assert np.isfinite(record.energy(1, 'ignore'))
@@ -316,6 +322,39 @@ def test_newsvendor_analytic_optimum_and_paired_finalists():
     assert best.results.levels(d) == (best[d],)
     assert all(f.difference.n == 256 for f in best.finalists)
     assert any(f.difference.difference == 0 for f in best.finalists)
+
+
+def test_optimizer_uses_the_same_paired_samples_with_partial_failures():
+    model = Newsvendor()
+    model.quantity = cb.decision(1., 40.)
+    batches = []
+
+    def objective(results):
+        values = results[model].cost.values.copy()
+        # Give each finalist a different failed replication.
+        np.fill_diagonal(values, np.nan)
+        batches.append(cb.Samples(values))
+        return values
+
+    best = cb.Optimization(model, minimize=objective, replications=10, seed=4).run(
+        optimizer=DifferentialEvolution(popsize=5, maxiter=0), on_failure='ignore',
+        finalists=4, validation=16)
+    selection, estimation = batches[-2:]
+    assert len(best.finalists) == 4
+    chosen = next(i for i, f in enumerate(best.finalists) if f.values == best.values)
+    confidence = 1 - .05 / (len(best.finalists) - 1)
+    for i, finalist in enumerate(best.finalists):
+        paired = selection.compare(a=chosen, b=i)
+        report = finalist.difference
+        assert report.n == paired.count == (15 if i == chosen else 14)
+        assert report.difference == paired.difference
+        np.testing.assert_allclose([report.lower, report.upper],
+                                   paired.confidence_interval(confidence))
+    summary = estimation.summary()
+    assert best.estimate.n == summary.count[0] == 15
+    assert best.estimate.mean == summary.mean[0]
+    np.testing.assert_allclose([best.estimate.lower, best.estimate.upper],
+                               np.array(summary.confidence_interval())[:, 0])
 
 
 def test_fill_and_initial_population_modes():

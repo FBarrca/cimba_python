@@ -243,6 +243,7 @@ EXPORTS
     cpy_distribution_fill
     cpy_series_at
     cpy_series_now
+    cpy_indexed_get
     cpy_input_release
     cpy_trial_header_sizeof
     cpy_run

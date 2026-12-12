@@ -59,8 +59,10 @@ class Series(Generic[T]):
     """A time-indexed input. ``step`` and ``origin`` define its buckets."""
 
     def __init__(self, *, step: float, origin: float = 0.0):
-        if step <= 0:
-            raise ValueError("Series.step must be positive")
+        if not isfinite(step) or step <= 0:
+            raise ValueError("Series.step must be positive and finite")
+        if not isfinite(origin):
+            raise ValueError("Series.origin must be finite")
         self.step = float(step)
         self.origin = float(origin)
 
@@ -69,6 +71,19 @@ class Series(Generic[T]):
 
     def at(self, time: float) -> T:
         raise NotInCompiledCode("Series.at() is available in compiled model code")
+
+
+class IndexedInput(Generic[T]):
+    """Values belonging to stable, dense, zero-based indices."""
+
+    def __init__(self, *, size: int):
+        if (isinstance(size, bool) or not isinstance(size, Integral)
+                or not 1 <= size < (1 << 63)):
+            raise ValueError("IndexedInput.size must be a positive signed 64-bit integer")
+        self.size = int(size)
+
+    def __getitem__(self, index: int) -> T:
+        raise NotInCompiledCode("IndexedInput[index] is available in compiled model code")
 
 
 @dataclass(frozen=True, eq=False)
@@ -705,7 +720,7 @@ class Model(metaclass=ModelMeta):
             if not all(isinstance(option, Array) for option in options(value)):
                 raise TypeError(f"{type(self).__name__}.{name} expects a cb.Array "
                                 "(cb.Array(length) or cb.Array([values])) or a sweep of them")
-        elif origin in (Input, Series):
+        elif origin in (Input, Series, IndexedInput):
             if origin is Input and optional and value is None:
                 object.__setattr__(self, name, value)
                 return

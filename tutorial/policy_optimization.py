@@ -137,14 +137,15 @@ def main():
               f"  {finalist.selection_mean:6.2f}  {compared}")
 
     store, results, optima = tune_policies()
-    costs = store_cost(results, store)
-    summary = cb.analysis.summary(costs)
+    costs = cb.Samples(store_cost(results, store))
+    means = costs.mean()
     print("Tuned policies on fresh trials:")
     for index, tuned in enumerate(results.levels(store.policy)):
-        print(f"  {type(tuned).__name__:<10} cost {summary.mean[index]:.2f}")
-    difference = cb.analysis.compare(costs, a=0, b=1)
+        print(f"  {type(tuned).__name__:<10} cost {means[index]:.2f}")
+    difference = costs.compare(a=0, b=1)
+    lower, upper = difference.confidence_interval(.95)
     print(f"  OrderUpTo - MinMax: {difference.difference:+.2f} "
-          f"(95% CI {difference.lower:+.2f} to {difference.upper:+.2f})")
+          f"(95% CI {lower:+.2f} to {upper:+.2f})")
 
     centre, best = tune_staff()
     print(f"Call centre: {best[centre.staff]} agents, cost {describe(best.estimate)}")

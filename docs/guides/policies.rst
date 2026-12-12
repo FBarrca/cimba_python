@@ -83,17 +83,28 @@ design point.
 In diagrams, the options appear as ``policy (option i)`` edges to
 ``store.policy#i``. Inside a trial, each option is simply ``store.policy``.
 
+The core report shows means and paired standard errors. Add ``--intervals``
+with ``cimba[stats]`` installed to see 95% Student's t intervals.
+
+.. code-block:: python
+
+   store, results = compare_policies()
+   fill = results[store].fill_rate
+   change = fill.compare(a=0, b=1)
+   print(fill.mean(), change.difference, change.standard_error)
+   print(change.confidence_interval(.95))
+
 .. code-block:: console
 
-   $ uv run python tutorial/policy_comparison.py
+   $ uv run python tutorial/policy_comparison.py --intervals
    policy          fill rate  mean stock  orders/wk
    OrderUpTo           0.983        42.7       6.98
    MinMax              0.897        42.1       0.85
    FixedQuantity       0.913        40.9       0.96
    PeriodicReview      0.932        52.4       1.00
-   fill rate, MinMax - OrderUpTo: -0.0864 (95% CI -0.0915 .. -0.0814)
-   fill rate, FixedQuantity - OrderUpTo: -0.0699 (95% CI -0.0742 .. -0.0656)
-   fill rate, PeriodicReview - OrderUpTo: -0.0513 (95% CI -0.0550 .. -0.0476)
+   fill rate, MinMax - OrderUpTo: -0.0864 (95% CI -0.0915 to -0.0814)
+   fill rate, FixedQuantity - OrderUpTo: -0.0699 (95% CI -0.0742 to -0.0656)
+   fill rate, PeriodicReview - OrderUpTo: -0.0513 (95% CI -0.0550 to -0.0476)
 
 ``results.levels(store.policy)`` returns the policy objects, one per design
 point. Ordering every day keeps the fill rate at 98.3%, but it costs seven

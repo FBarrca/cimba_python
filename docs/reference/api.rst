@@ -30,8 +30,8 @@ cimba.inputs
    :members:
    :no-index:
 
-cimba.analysis
---------------
+cimba.analysis (deprecated in 0.12)
+-----------------------------------
 
 .. automodule:: cimba.analysis
    :members:

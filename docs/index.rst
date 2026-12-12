@@ -6,9 +6,8 @@ Cimba Python
    :width: 360px
 
 **Write discrete-event simulation models as Python classes. Run thousands of
-trials at native speed on every core. Drive the same model with fitted
-distributions, recorded data, or bootstrap resamples without changing a line of
-model code.**
+trials at native speed on every core. Drive the same model with distributions,
+recorded data, bootstrap resamples or your own forecast scenarios.**
 
 Cimba Python compiles your model classes with Numba and runs them on the
 `Cimba C engine <https://github.com/ambonvik/cimba>`_, a stackful-coroutine
@@ -49,7 +48,7 @@ interpreter in the hot loop.
    results = cb.Experiment(shop, replications=100,
                            window=cb.Window(warmup=100, duration=1_000),
                            seed=1).run()
-   print(cb.analysis.summary(results[shop].mean_line).mean)
+   print(results[shop].mean_line.summary())
 
    # Tomorrow: replay what really happened. Same class, no recompilation.
    shop.arrival_gap = inputs.trace(observed_gaps, on_exhausted="wrap")
@@ -64,8 +63,8 @@ Where to start
    * - :doc:`quickstart`
      - Install, run your first model, and read its results in five minutes.
    * - :doc:`tutorial/index`
-     - A guided tour. Seven chapters cover modeling, data-driven simulation
-       and policy optimization, one idea at a time.
+     - Eight chapters cover modeling, data-driven simulation, policy
+       optimization and sampling from an external forecast.
    * - :doc:`concepts/index`
      - The mental model: models, processes, entities, inputs, experiments,
        results and optimization, each explained on its own page.
@@ -87,7 +86,7 @@ Methods marked ``@cb.process`` run as concurrent simulated processes. An input
 says *what* the model consumes, such as inter-arrival times or daily demand, but
 never *how* those values are produced. You decide that when you configure an
 experiment, by binding a **source**: a distribution, a recorded trace, a
-bootstrap resample or a fitted time-series model. An **experiment** runs every
+bootstrap resample or an external forecast. An **experiment** runs every
 combination of your **sweeps** for a number of **replications**, one
 independent **trial** each, in parallel. You read **results** back through the
 same objects you configured: ``results[shop].mean_line``.

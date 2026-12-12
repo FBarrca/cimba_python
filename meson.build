@@ -2,7 +2,7 @@
 project(
     'cimba',
     'c',
-    version: '0.11.0',
+    version: '0.12.0.dev0',
     meson_version: '>=1.1.0',
     # Fast wheels by default. Use -Dbuildtype=debugoptimized for native INFO logs.
     default_options: ['buildtype=release'],
@@ -67,6 +67,7 @@ py.install_sources(
 py.install_sources(
     'src/cimba/inputs/__init__.py',
     'src/cimba/inputs/sources.py',
+    'src/cimba/inputs/scenarios.py',
     'src/cimba/inputs/dist.py',
     'src/cimba/inputs/bootstrap.py',
     'src/cimba/inputs/decompose.py',
@@ -121,7 +122,9 @@ py.install_sources('src/cimba/compiler/__init__.py',
                    'src/cimba/compiler/spawning.py',
                    'src/cimba/compiler/views.py',
                    subdir: 'cimba/compiler')
-py.install_sources('src/cimba/results/__init__.py', subdir: 'cimba/results')
+py.install_sources('src/cimba/results/__init__.py',
+                   'src/cimba/results/intervals.py',
+                   'src/cimba/results/samples.py', subdir: 'cimba/results')
 py.install_sources('src/cimba/analysis/__init__.py', subdir: 'cimba/analysis')
 py.install_sources('src/cimba/optimize/__init__.py',
                    'src/cimba/optimize/space.py',
@@ -147,6 +150,7 @@ endif
 cimba_native_lib = shared_library(
     'cimba_py',
     'src/cimba/native/capture.c',
+    'src/cimba/native/distributions.c',
     'src/cimba/native/entities.c',
     'src/cimba/native/fractional.c',
     'src/cimba/native/inputs.c',

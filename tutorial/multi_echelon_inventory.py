@@ -237,10 +237,10 @@ def main() -> int:
     if result.failed.any():
         raise RuntimeError(f"{result.failed.sum()} inventory trials failed")
     print("Average on-hand by node:", np.round([
-        result[facility].avg_on_hand.values.mean()
+        result[facility].avg_on_hand.mean()[0]
         for facility in network.facilities], 3))
     print("Service level by node:", np.round([
-        result[facility].service_level.values.mean()
+        result[facility].service_level.mean()[0]
         for facility in network.facilities], 4))
     return 0
 

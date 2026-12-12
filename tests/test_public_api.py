@@ -5,10 +5,11 @@ For an intentional public API change, inspect the diff from
 """
 
 import inspect
+import warnings
 from pathlib import Path
 
 import cimba as cb
-from cimba import analysis, diagrams, inputs, optimize, random
+from cimba import diagrams, inputs, optimize, random
 from cimba.compiler import ModelCompileError
 from cimba.experiments.run import ExperimentConfigError, TrialsFailed
 from cimba.modeling import NotInCompiledCode
@@ -42,6 +43,9 @@ def _surface(name, obj):
 
 
 def public_api():
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="cimba.analysis is deprecated", category=DeprecationWarning)
+        analysis = cb.analysis
     for module in (cb, inputs, inputs.dist, inputs.bootstrap, inputs.fitted,
                    random, diagrams, optimize, analysis):
         names = getattr(module, "__all__", None)

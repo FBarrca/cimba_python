@@ -315,45 +315,45 @@ at each: 390 independent trials, spread over all CPU cores.
 
 Results keep that shape. ``results[model].avg_queue_length.values`` is a
 ``(39, 10)`` array, one row per design point, and ``results.levels(axis)``
-tells you the swept value at each row.
+tells you the swept value at each row. The command-line version prints
+standard errors by default. With ``cimba[stats]`` installed, pass
+``--intervals`` for exact Student's t intervals.
 
 .. code-block:: console
 
-   $ uv run python tutorial/tut_1_7.py -n 10 -d 100000 -w 1000 -t
+   $ uv run python tutorial/tut_1_7.py -n 10 -d 100000 -w 1000 -t --intervals
    cimba 3.0.0
         rho  simulated     +/-95%     theory
       0.025     0.0006     0.0001     0.0006
       ...
-      0.500     0.4980     0.0084     0.5000
+      0.500     0.4980     0.0097     0.5000
       ...
-      0.750     2.2335     0.0729     2.2500
+      0.750     2.2335     0.0841     2.2500
       ...
-      0.950    17.8149     1.9570    18.0500
-      0.975    38.9006     6.3865    38.0250
+      0.950    17.8149     2.2587    18.0500
+      0.975    38.9006     7.3710    38.0250
 
-   390 trials in 2.38 s
+   390 trials in 0.64 s
 
 .. figure:: ../static/tut_1_6_python.svg
    :alt: Simulated mean queue length against utilization, matching the
          theoretical curve.
    :width: 100%
 
-   Simulated mean queue length (points with 95% intervals) against the
-   theoretical curve :math:`\rho^2/(1-\rho)`.
+   Mean queue length over ten replications, with 95% Student's t intervals,
+   against the theoretical curve :math:`\rho^2/(1-\rho)`.
 
-Every confidence interval covers the theoretical value. Our model is right,
-or at least close enough that we have probably connected the pieces
-correctly. Notice how the intervals widen near :math:`\rho = 1`: a nearly
-saturated queue has long, slow excursions, so each run says less about the
-mean.
-
-You don't have to compute intervals by hand.
-:func:`cimba.analysis.summary` does it per design point:
+At 97.5% utilization, the estimated mean is 38.90 customers and the
+interval spans 31.53 to 46.27. A nearly saturated
+queue has long, slow excursions, so each run says less about the mean.
+You can inspect the estimate and its uncertainty per point.
 
 .. code-block:: python
 
-   summary = cb.analysis.summary(results[model].avg_queue_length)
-   summary.mean, summary.lower, summary.upper   # one entry per design point
+   lengths = results[model].avg_queue_length
+   summary = lengths.summary()
+   print(summary.count, summary.mean, summary.std, summary.standard_error)
+   lower, upper = summary.confidence_interval(.95)
 
 .. admonition:: Why every design point sees the same random numbers
    :class: important
@@ -361,9 +361,8 @@ You don't have to compute intervals by hand.
    By default, replication *r* uses the same seed at every design point. This
    is called **common random numbers** (CRN). The 17th customer in
    replication 3 arrives at the same *quantile* of the gap distribution
-   whether :math:`\rho` is 0.5 or 0.9. Differences between design points then
-   reflect your change, not luck, and :func:`cimba.analysis.compare` can use
-   *paired* statistics with much tighter intervals. Pass
+   whether :math:`\rho` is 0.5 or 0.9. :meth:`cimba.Samples.compare` can use
+   this pairing to obtain tighter intervals for the change. Pass
    ``seeding="independent"`` to ``Experiment`` if you need independent
    points instead.
 
@@ -395,8 +394,9 @@ input changes.
                            window=cb.Window(warmup=100.0, duration=2_000.0),
                            seed=5).run()
 
-   print(cb.analysis.summary(results[model].avg_queue_length).mean)
-   print(cb.analysis.compare(results[model].avg_queue_length, a=0, b=2))
+   lengths = results[model].avg_queue_length
+   print(lengths.mean(), lengths.quantile(.95))
+   print(lengths.compare(a=0, b=2))
 
 Here we swept the *source itself*. Three design points run the same compiled
 class: one draws from a distribution inside the trial, one replays the
@@ -412,15 +412,14 @@ Each source kind answers a different question:
    * - Source
      - Use it when…
    * - ``inputs.dist.*``
-     - you have a theoretical or fitted distribution (``inputs.fit(data)``
-       ranks candidates for you).
+     - you have a theoretical distribution or externally fitted parameters.
    * - ``inputs.trace(data)``
      - you want to replay history exactly, for example to validate the model
        against what really happened.
    * - ``inputs.bootstrap.*``
      - you want *new* plausible histories that keep the data's real shape,
        including its autocorrelation with block methods.
-   * - ``inputs.fitted.*``
+   * - ``inputs.generated(...)``
      - the data has trend or seasonality you want to keep and extrapolate.
 
 After the run, each input reports what it did:
@@ -431,15 +430,15 @@ After the run, each input reports what it did:
    record.source      # one provenance description per design point
    record.consumed    # values drawn in every trial, shaped (points, replications)
    record.extended    # how often a resample had to be regenerated longer
-   record.rows(1, 0)  # the exact values trial (point 1, replication 0) saw
+   record.prefix(1, 0)  # the exact values trial (point 1, replication 0) saw
 
 A recorded trace is finite. What happens when a trial needs more gaps than
 you recorded? You decide with ``on_exhausted``: ``"fail"`` (the default, which
 fails the trial with a message naming the input) or ``"wrap"`` (start again
-from the beginning). Resampled and fitted sources never run out: when a trial
-needs more values, Cimba regenerates a longer row that starts with *exactly*
-the same values and reruns that trial, so the result is as if the row had been
-long enough from the start.
+from the beginning). Use ``"end_trial"`` for a successful early stop.
+Empirical resamples can extend up to ``max_length``. When a trial needs
+more values, Cimba regenerates a longer row that starts with the same
+values and reruns the affected trial.
 
 Chapter 6 builds a full data-driven study on this idea. The concepts behind it
 are in :doc:`../concepts/inputs`.

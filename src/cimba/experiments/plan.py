@@ -12,7 +12,7 @@ from cimba.compiler import ensure
 from cimba.engine.abi import TRIAL_HEADER
 from cimba.layout import TrialImageLayout, array_dtype
 from cimba.modeling import Array, Decision, Sweep
-from cimba.schema import Assembly
+from cimba.schema import INPUT_KINDS, Assembly
 
 from .descriptors import Descriptors, descriptors, observations
 from .design import Design, Key
@@ -70,6 +70,7 @@ class TrialPlan:
         self.window = window
         self.observed = observations(assembly)
         self.inputs: list[InputField] = []
+        panels = {}
         self.outputs: list[Key] = []
         self._scalars: dict[Key, np.dtype] = {}
         self._arrays: dict[Key, tuple[np.dtype, tuple[ArrayValue, ...]]] = {}
@@ -87,8 +88,8 @@ class TrialPlan:
                     dtype = array_dtype(field.value_type)
                     fixed = () if isinstance(value, Sweep) else (ArrayValue.of(value, dtype),)
                     self._arrays[key] = dtype, fixed
-                elif field.kind in {"input", "series"}:
-                    self.inputs.append(InputField(instance, field, window))
+                elif field.kind in INPUT_KINDS:
+                    self.inputs.append(InputField(instance, field, window, panels))
 
     def columns(self, design: Design) -> Columns:
         inputs = tuple(slot.column(design) for slot in self.inputs)
@@ -130,6 +131,7 @@ class TrialPlan:
         header["cooldown"] = self.window.cooldown
         references = []
         collections = []
+        binding = 0
         for instance in instances:
             placement = self.layout.by_object[instance.model]
             record = np.ndarray((), dtype=placement.record.dtype, buffer=prefix,
@@ -154,11 +156,13 @@ class TrialPlan:
                     offsets.flags.writeable = False
                     collections.append((key, offsets))
                     record[f"{name}_length"] = len(value)
-                elif field.kind in {"input", "series"}:
+                elif field.kind in INPUT_KINDS:
                     slot = record[name]
                     slot["step"] = field.step or 0.0
                     slot["origin"] = field.origin
-                    slot["last_bucket"] = -1
+                    slot["indexed_size"] = field.size or 0
+                    slot["binding"] = binding
+                    binding += 1
         prefix.flags.writeable = False
         return PreparedTree(compiled, tables, tables.without_captures(), prefix,
                             tuple(references), tuple(collections))

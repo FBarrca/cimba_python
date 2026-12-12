@@ -106,3 +106,37 @@ def test_spawned_row_input_extends_and_replays():
     np.testing.assert_array_equal(result[model].outcome.values,
                                   [[1050.0, 1050.0]])
     assert result.meta.extensions > 0
+
+
+class LocalReader(cb.Model):
+    owner: cb.Ref["LocalOwner"]
+    work: cb.IndexedInput[int] = cb.IndexedInput(size=2)
+    demand: cb.Series[float] = cb.Series(step=2, origin=1)
+    index: cb.Param[int]
+
+    @cb.process
+    def read(self):
+        self.owner.total = self.work[self.index] + self.demand.at(3.0)
+        cb.release(self)
+
+
+class LocalOwner(cb.Model):
+    work: cb.IndexedInput[int] = cb.IndexedInput(size=4)
+    demand: cb.Series[float] = cb.Series(step=1)
+    index: cb.Param[int] = 1
+    total: cb.Output[float]
+
+    @cb.process
+    def make_child(self):
+        cb.spawn(LocalReader, owner=self, index=self.index, work=self.work, demand=self.demand)
+
+
+def test_spawned_inputs_use_local_bounds_and_bucket_geometry():
+    model = LocalOwner()
+    model.work = inputs.trace([1, 2, 3, 4], on_exhausted="wrap")
+    model.demand = inputs.trace([10, 20, 30, 40])
+    model.index = cb.sweep(1, 2)
+    result = cb.Experiment(model).run(workers=2)
+    assert result[model].total[0, 0] == 22
+    assert result.failed[:, 0].tolist() == [False, True]
+    assert "index out of range for length 2" in result.failure_reasons[1, 0]

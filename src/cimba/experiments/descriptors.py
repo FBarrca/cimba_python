@@ -18,7 +18,7 @@ from cimba.modeling import (
     FRACTIONAL_UNLIMITED, Condition, Container, Dataset, FractionalContainer,
     PriorityStore, Resource, Store, fractional_quanta,
 )
-from cimba.schema import Assembly, Field, Instance, ModelDefinitionError
+from cimba.schema import INPUT_KINDS, Assembly, Field, Instance, ModelDefinitionError
 
 from .design import Key
 from .settings import ExperimentConfigError
@@ -152,7 +152,7 @@ def descriptors(layout: TrialImageLayout, compiled, observed: np.ndarray) -> Des
                 if entity[1]:
                     captures.append((len(entities), (instance.model, field.name)))
                 entities.append((placement.offset, offset, *entity))
-            elif field.kind in {"input", "series"}:
+            elif field.kind in INPUT_KINDS:
                 label = f"{instance.label}.{field.name}"
                 inputs.append((placement.offset, placement.record.offset(field.name),
                                label.encode("utf-8")[:95]))

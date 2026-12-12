@@ -9,6 +9,8 @@ its design point, and every policy sees the same demand and lead times
 (common random numbers), so the comparison is paired.
 """
 
+import argparse
+
 import cimba as cb
 from cimba import inputs
 
@@ -148,22 +150,28 @@ def compare_policies(*, replications: int = 50, seed: int = 11):
     return store, results
 
 
-def main() -> None:
+def main(*, intervals=False) -> None:
     store, results = compare_policies()
     policies = results.levels(store.policy)       # the policy of each design point
     outcome = results[store]
-    fill = cb.analysis.summary(outcome.fill_rate)
-    stock = cb.analysis.summary(outcome.mean_stock)
-    orders = cb.analysis.summary(outcome.orders_per_week)
+    fill = outcome.fill_rate.mean()
+    stock = outcome.mean_stock.mean()
+    orders = outcome.orders_per_week.mean()
     print(f"{'policy':<15}{'fill rate':>10}{'mean stock':>12}{'orders/wk':>11}")
     for index, policy in enumerate(policies):
-        print(f"{type(policy).__name__:<15}{fill.mean[index]:>10.3f}"
-              f"{stock.mean[index]:>12.1f}{orders.mean[index]:>11.2f}")
+        print(f"{type(policy).__name__:<15}{fill[index]:>10.3f}"
+              f"{stock[index]:>12.1f}{orders[index]:>11.2f}")
     for index in range(1, len(policies)):
-        c = cb.analysis.compare(outcome.fill_rate, a=0, b=index)
+        change = outcome.fill_rate.compare(a=0, b=index)
+        precision = f"SE {change.standard_error:.4f}"
+        if intervals:
+            lower, upper = change.confidence_interval(.95)
+            precision = f"95% CI {lower:+.4f} to {upper:+.4f}"
         print(f"fill rate, {type(policies[index]).__name__} - OrderUpTo: "
-              f"{c.difference:+.4f} (95% CI {c.lower:+.4f} .. {c.upper:+.4f})")
+              f"{change.difference:+.4f} ({precision})")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--intervals", action="store_true", help="use SciPy for 95% confidence intervals")
+    main(intervals=parser.parse_args().intervals)

@@ -4,7 +4,7 @@ build-backend = "mesonpy"
 
 [project]
 name = "cimba"
-version = "0.11.0"
+version = "0.12.0.dev0"
 description = "Compiled Python models for the Cimba discrete-event simulation engine"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -34,12 +34,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# cimba.analysis, inputs.fit and the AR/seasonal parts of inputs.fitted.
+# Exact Student's t confidence intervals.
+stats = ["scipy>=1.15"]
+# Deprecated input diagnostics and statistical modeling helpers, through 0.12.
 analysis = ["scipy>=1.15", "statsmodels>=0.14"]
 # cimba.optimize / cimba.Optimization.
 optimize = ["scipy>=1.15"]
 plot = ["matplotlib>=3.8"]
-all = ["cimba[analysis,optimize,plot]"]
+all = ["cimba[stats,analysis,optimize,plot]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"

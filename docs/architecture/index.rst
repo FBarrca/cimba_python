@@ -17,7 +17,7 @@ The system in layers
 The picture has too many parts to read at once, so we look at it three ways.
 First, the whole system as layers. Each layer uses the ones below it. The
 two orange boxes are the **input-modeling pillar**: ``cimba.inputs`` on the
-Python side and ``inputs.c`` in the native runtime.
+Python side and ``inputs.c`` and ``distributions.c`` in the native runtime.
 
 .. raw:: html
    :file: ../static/diagrams/layers.svg.html
@@ -31,8 +31,8 @@ captures), defines experiments and supplies observed data.
 
 **The public API** is small. ``cimba`` re-exports the modeling vocabulary and
 the experiment and results types. ``cimba.inputs`` is the catalogue of
-sources. ``cimba.analysis``, ``cimba.random`` and ``cimba.diagrams`` cover
-statistics, in-model randomness and structure.
+sources. ``Samples`` handles statistics. ``cimba.random`` and ``cimba.diagrams``
+cover in-model randomness and structure.
 
 **The model core** is pure Python: ``modeling`` defines the
 language, ``schema`` describes classes and configured trees, ``layout`` turns
@@ -76,11 +76,11 @@ The same model field accepts four kinds of sources.
    :file: ../static/diagrams/input_pillar.svg.html
 
 The trial draws from distributions and replays recorded traces directly.
-Python generates bootstrap and fitted-model rows. Trials that request the
+Python generates bootstrap and external scenario rows. Trials that request the
 same source, stream, seed and length share a row. The native runtime in
-``inputs.c`` maintains each input's stream and applies its exhaustion
-policy. You can compare sources without changing or recompiling the
-model. :doc:`inputs` has the details.
+``inputs.c`` enforces bounds and exhaustion policies. Each distribution
+uses the native samplers in ``distributions.c``. You can compare sources
+without changing or recompiling the model. :doc:`inputs` has the details.
 
 Reading order
 -------------
@@ -105,7 +105,7 @@ Reading order
 
 To read the source in dependency order, follow the packages bottom-up:
 ``modeling → inputs → schema → layout → compiler → experiments → results →
-analysis``.
+optimize``.
 
 .. toctree::
    :hidden:

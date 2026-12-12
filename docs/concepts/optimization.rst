@@ -102,12 +102,19 @@ saw:
    confidence interval, ``best.estimate``, are an honest measure of how good
    the answer is.
 
+The optimizer uses the same :meth:`~cimba.Samples.summary` and
+:meth:`~cimba.Samples.compare` calculations as a regular experiment.
+It computes all candidate estimates in one batch. Each comparison drops a
+replication if either candidate failed or returned a non-finite value.
+The selection intervals use a Bonferroni adjustment for the comparisons
+against the winner.
+
 A finalist whose comparison interval contains zero is statistically tied
 with the choice. That doesn't prove they are equal, only that these trials
 can't tell them apart.
 
-Fresh seeds give fresh draws from distributions, bootstraps and fitted
-inputs. A recorded **trace** replays the same data on every seed, so for that
+Fresh seeds give fresh draws from distributions, bootstraps and stochastic
+external generators. A recorded **trace** replays the same data on every seed, so for that
 input the check is not on unseen data.
 
 Reproducibility

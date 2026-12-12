@@ -16,10 +16,11 @@ from numba.extending import make_attribute_wrapper
 
 from cimba.layout import HANDLE_ENTITIES, MODEL_RECORD_CLASSES, RecordLayout, entity_handle
 from cimba.modeling import Model, Ref
-from cimba.schema import ClassSchema, is_entity_reference, is_int_enum
+from cimba.schema import INPUT_KINDS, ClassSchema, is_entity_reference, is_int_enum
 from .arrays import ArrayViewType, array_view
 from .enums import member_type
 from .handles import handle_field
+from .inputs import input_type, register_input_view
 from .numba_compat import (
     AbstractTemplate, AttributeTemplate, NumbaTypeError, cgutils, cpu_target, infer_getattr,
     infer_global, lower_builtin, lower_cast, lower_getattr, native_function,
@@ -299,6 +300,16 @@ def register_views(schema: ClassSchema) -> None:
                 raise TypeError(f"{schema.cls.__name__}.{field.name}: model classes with "
                                 "identical native records have incompatible enum fields")
             _view_fields[key] = entry
+            continue
+        if field.kind in INPUT_KINDS:
+            key = parent_type, field.name
+            if key not in _view_fields:
+                offset = parent_layout.offset(field.name)
+                _view_fields[key] = (input_type(field), offset, None)
+                register_input_view(parent_type, field.name, offset)
+                _register_structure_assignment(
+                    parent_type, field.name, f"{schema.cls.__name__}.{field.name}: "
+                    "bind input sources before the experiment")
             continue
         if field.kind == "array":
             label = f"{schema.cls.__name__}.{field.name}"

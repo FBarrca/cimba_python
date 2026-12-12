@@ -298,8 +298,8 @@ def main() -> None:
     for field in ("n_visitors", "avg_rides", "avg_time_in_park", "avg_riding",
                   "avg_waiting", "avg_walking", "n_balks", "n_jockeys",
                   "n_reneges"):
-        samples = getattr(results[park], field).values
-        print(f"{field}: {samples.mean():.3f}")
+        samples = getattr(results[park], field)
+        print(f"{field}: {samples.mean()[0]:.3f}")
 
 
 if __name__ == "__main__":

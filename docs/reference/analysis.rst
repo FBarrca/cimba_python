@@ -6,7 +6,15 @@ cimba.analysis
 
 .. module:: cimba.analysis
 
-Needs the ``analysis`` extra: ``pip install "cimba[analysis]"``.
+.. deprecated:: 0.12
+   This entire namespace, including ``check_input``, ``InputCheck`` and
+   ``JointInputCheck``, will be removed in 0.13. Use :class:`cimba.Samples`
+   for statistics and :doc:`external input diagnostics <../guides/input_models>`.
+   See the :doc:`migration guide <../migration>` for replacements.
+
+This section documents 0.12 compatibility. The old summary and comparison
+always include intervals and require SciPy. The legacy ``analysis`` extra
+also installs statsmodels for diagnostics and fitting.
 
 .. function:: summary(samples, *, confidence=0.95)
 
@@ -33,11 +41,17 @@ Needs the ``analysis`` extra: ``pip install "cimba[analysis]"``.
 
 .. function:: check_input(source, *, reference, n=4096, seed=0, lags=10)
 
-   Generate ``n`` values from ``source`` (a distribution, trace or row
-   source) and compare them with the 1-D ``reference``. Returns an
-   :class:`InputCheck`. For a ``bootstrap.joint`` source, ``reference`` is a
-   mapping with the same keys or a 2-D array with one column per member, and
-   the result is a :class:`JointInputCheck`.
+   Compare a source with a 1-D ``reference`` and return an
+   :class:`InputCheck`. A trace uses the full reference array. A distribution
+   uses the native replay sampler with ``seed`` and the source's stream tag,
+   defaulting to ``"check_input"``. With an explicit tag, pass a trial's
+   ``results.seeds[p, r]`` and consumed count to check those same draws.
+   Select one set of distribution parameters before checking a sweep.
+
+   An external scenario keeps its configured length and the check uses up
+   to ``n`` generated values. For ``bootstrap.joint`` or a named scenario
+   group, pass a reference mapping with the same keys or a 2-D array with
+   one column per member. The result is a :class:`JointInputCheck`.
 
 .. class:: InputCheck
 

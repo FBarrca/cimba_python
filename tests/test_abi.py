@@ -12,7 +12,8 @@ from cimba.engine import abi
 
 
 STRUCTS = (
-    "input_slot", "trial_header", "entity_descriptor", "capture_series",
+    "input_slot", "input_retry", "trial_failure", "trial_header",
+    "entity_descriptor", "capture_series",
     "process_descriptor", "hook_descriptor", "input_descriptor",
     "observation_descriptor", "trial_descriptor",
 )
@@ -23,15 +24,12 @@ def _assertions():
         dtype = getattr(abi, name.upper())
         yield f"sizeof(cpy_{name}) == {dtype.itemsize}"
         yield f"_Alignof(cpy_{name}) == {dtype.alignment}"
-        for field in dtype.names:
+        # Include aliases for both members of anonymous C unions.
+        for field in dtype.fields:
             member, offset = dtype.fields[field][:2]
             yield f"offsetof(cpy_{name}, {field}) == {offset}"
             yield f"sizeof(((cpy_{name} *)0)->{field}) == {member.itemsize}"
 
-    for alias in ("initial", "history_reserve"):
-        member, offset = abi.ENTITY_DESCRIPTOR.fields[alias][:2]
-        yield f"offsetof(cpy_entity_descriptor, {alias}) == {offset}"
-        yield f"sizeof(((cpy_entity_descriptor *)0)->{alias}) == {member.itemsize}"
     yield f"CPY_ABI_VERSION == {abi.ABI_VERSION}"
     for name in ("INPUT_DISTRIBUTION", "INPUT_ROWS", "INPUT_EMPTY"):
         yield f"CPY_{name} == {getattr(abi, name)}"

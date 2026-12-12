@@ -6,50 +6,42 @@ from collections.abc import Callable, Iterator
 
 import numpy as np
 
-from cimba.engine.abi import InputStatus, TrialStatus
+from cimba.engine.abi import TrialStatus
+from cimba.inputs.sources import DEFAULT_MAX_LENGTH
 
 from .bindings import TrialBlocks
 from .inputs import RowRequest
 from .rows import RowCache
 
-_MAX_EXTENSIONS = 6
-
 
 def _failed(trials: TrialBlocks, index: int, reason: str) -> bool:
     trials.headers["status"][index] = TrialStatus.FAILED
-    trials.headers["error"][index] = reason.encode()
+    trials.headers["failure"]["error"][index] = reason.encode()
     return False
 
 
 def _extend(trials: TrialBlocks, index: int, cache: RowCache, memory: int) -> bool:
     point = index // trials.reps
     seed = int(trials.seeds[index])
-    for binding in trials.inputs:
-        if binding.slots["status"][index] == InputStatus.EXHAUSTED:
-            targets = [binding]
-            break
-    else:
-        # A spawned clone has no slot in this tree. Grow every generated
-        # input of its point, preserving every previously consumed prefix.
-        targets = [b for b in trials.inputs if b.column.at(point).request is not None]
-    if not targets:
-        return _failed(trials, index, "input extension requested without a row source")
-    for binding in targets:
-        request = binding.column.at(point).request
-        label = binding.column.label
-        if (request is None or not request.source.prefix_stable or
-                (binding.extended is not None and binding.extended[index] >= _MAX_EXTENSIONS)):
-            return _failed(trials, index, f"{label}: extension limit reached")
-        old = binding.current(index, request, seed).values
-        length = len(old) * 2
-        maximum = request.source.max_length
-        if maximum is not None and length > maximum:
-            return _failed(trials, index, f"{label}: source maximum length reached")
-        extended = RowRequest(request.source, request.tag, length)
-        row = cache.extend(extended, seed, memory)
-        if not np.array_equal(row.values[:len(old)], old):
-            raise RuntimeError(f"{label}: source is not prefix-stable")
-        binding.replace_row(index, row)
+    # The origin travels with a copied handle, even across nested spawns.
+    request_info = trials.headers["failure"]["retry"][index]
+    binding = trials.inputs[int(request_info["binding"])]
+    required = int(request_info["required_length"])
+    request = binding.column.at(point).request
+    label = binding.column.label
+    if request is None or not request.source.prefix_stable:
+        return _failed(trials, index, f"{label}: input does not support extension")
+    old = binding.current(index, request, seed).values
+    maximum = request.source.max_length or max(DEFAULT_MAX_LENGTH, request.length)
+    if required > maximum:
+        return _failed(trials, index,
+                       f"{label}: requested length {required} exceeds maximum {maximum}")
+    length = min(max(required, old.shape[-1] * 2), maximum)
+    extended = RowRequest(request.source, request.tag, length)
+    row = cache.extend(extended, seed, memory)
+    if not np.array_equal(row.values[..., :old.shape[-1]], old):
+        raise RuntimeError(f"{label}: source is not prefix-stable")
+    binding.replace_row(index, row)
     return True
 
 

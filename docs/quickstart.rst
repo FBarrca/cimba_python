@@ -8,16 +8,16 @@ properly, so you can skim now and dig in later.
 1. Install
 ----------
 
-Cimba Python needs Python 3.10 or newer. Wheels for Linux x86_64, Windows
+Cimba Python needs Python 3.10 or newer. Wheels for Linux x86_64 and aarch64, Windows
 AMD64 and macOS arm64 contain the native engine, so there is nothing else to
 compile.
 
 .. code-block:: bash
 
-   pip install "cimba[analysis]"    # or: uv add "cimba[analysis]"
+   pip install "cimba[stats]"
 
-The ``analysis`` extra adds the confidence intervals used at the end of this
-page. ``pip install cimba`` alone is enough to build and run models.
+The ``stats`` extra adds SciPy for the confidence intervals used below.
+``pip install cimba`` alone covers the model, summaries and paired comparisons.
 
 Check that the engine loads:
 
@@ -104,9 +104,10 @@ Add this below the class:
    )
    results = experiment.run()                              # uses every core
 
-   summary = cb.analysis.summary(results[model].mean_line)
+   summary = results[model].mean_line.summary()
+   lower, upper = summary.confidence_interval(0.95)
    print(f"mean line length: {summary.mean[0]:.3f} "
-         f"(95% CI {summary.lower[0]:.3f} .. {summary.upper[0]:.3f})")
+         f"(95% CI {lower[0]:.3f} .. {upper[0]:.3f})")
 
 .. code-block:: console
 
@@ -142,15 +143,16 @@ a **sweep**:
                            window=cb.Window(warmup=100.0, duration=10_000.0),
                            seed=2026).run()
 
-   for level, mean in zip(results.levels(rho),
-                          cb.analysis.summary(results[model].mean_line).mean):
+   line = results[model].mean_line
+   for level, mean in zip(results.levels(rho), line.mean()):
        print(f"rho={level:.1f}  mean line={mean:.2f}")
+   change = line.compare(a=0, b=2)
+   print(change.difference, change.confidence_interval(0.95))
 
 Now there are three design points × 50 replications = 150 trials, run in
 parallel. Replication *r* uses the same random numbers at every design point
-(*common random numbers*), so differences between points come from the
-change you made, not from luck. :func:`cimba.analysis.compare` turns that into
-a paired confidence interval.
+(*common random numbers*). :meth:`cimba.Samples.compare` computes the
+difference between points 2 and 0 within each shared replication.
 
 5. Swap in real data
 --------------------

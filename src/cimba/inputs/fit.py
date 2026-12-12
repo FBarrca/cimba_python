@@ -8,6 +8,7 @@ from typing import Callable
 
 import numpy as np
 from numpy.typing import ArrayLike
+from typing_extensions import deprecated
 
 from cimba.features import missing
 
@@ -15,6 +16,7 @@ from . import dist
 from .sources import DistributionSource, InputError, reference
 
 
+@deprecated("FitResult will be removed in 0.13.", category=None)
 @dataclass(frozen=True)
 class FitResult:
     source: DistributionSource
@@ -23,6 +25,7 @@ class FitResult:
     log_likelihood: float
 
 
+@deprecated("inputs.fit will be removed in 0.13. Estimate parameters externally and bind inputs.dist.*.")
 def fit(
     data: ArrayLike,
     candidates: Sequence[Callable[..., DistributionSource]] | None = None,

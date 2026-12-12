@@ -10,12 +10,11 @@
 #define CPY_EXPORT __attribute__((visibility("default")))
 #endif
 
-enum { CPY_ABI_VERSION = 5 };
+enum { CPY_ABI_VERSION = 6 };
 enum { CPY_INPUT_DISTRIBUTION = 1, CPY_INPUT_ROWS = 2, CPY_INPUT_EMPTY = 3 };
 enum { CPY_POLICY_FAIL = 1, CPY_POLICY_WRAP = 2,
        CPY_POLICY_END_TRIAL = 3, CPY_POLICY_EXTEND = 4 };
-enum { CPY_INPUT_OK = 0, CPY_INPUT_FAILED = 1,
-       CPY_INPUT_ENDED = 2, CPY_INPUT_EXHAUSTED = 3 };
+enum { CPY_INPUT_OK = 0, CPY_INPUT_FAILED = 1, CPY_INPUT_EXHAUSTED = 3 };
 enum { CPY_DIST_EXPONENTIAL = 1, CPY_DIST_NORMAL = 2,
        CPY_DIST_GAMMA = 3, CPY_DIST_LOGNORMAL = 4,
        CPY_DIST_WEIBULL = 5, CPY_DIST_POISSON = 6,
@@ -43,11 +42,24 @@ typedef struct cpy_input_slot {
     uint64_t cursor;
     double step;
     double origin;
-    int64_t last_bucket;
-    double last_value;
+    uint64_t binding;            /* Original input column, preserved by spawn */
+    uint64_t indexed_size;
     double *history;
-    uint64_t history_capacity;
+    union {
+        uint64_t history_capacity; /* Distribution history */
+        uint64_t required_length;  /* Exhausted finite row */
+    };
 } cpy_input_slot;
+
+typedef struct cpy_input_retry {
+    uint64_t binding;
+    uint64_t required_length;
+} cpy_input_retry;
+
+typedef union cpy_trial_failure {
+    char error[256];                /* CPY_TRIAL_FAILED */
+    cpy_input_retry retry;          /* CPY_TRIAL_EXHAUSTED */
+} cpy_trial_failure;
 
 typedef struct cpy_trial_header {
     uint64_t seed;
@@ -56,7 +68,7 @@ typedef struct cpy_trial_header {
     double duration;
     double cooldown;
     uint32_t status;
-    char error[256];
+    cpy_trial_failure failure;
     void *capture;
     const void *descriptor;
 } cpy_trial_header;
@@ -123,7 +135,7 @@ typedef struct cpy_trial_descriptor {
 
 enum { CPY_TRIAL_PENDING = 0, CPY_TRIAL_RUNNING = 1,
        CPY_TRIAL_OK = 2, CPY_TRIAL_FAILED = 3,
-       CPY_TRIAL_EXHAUSTED = 4, CPY_TRIAL_ENDED = 5 };
+       CPY_TRIAL_EXHAUSTED = 4 };
 enum { CPY_ENTITY_CONTAINER = 1, CPY_ENTITY_RESOURCE = 2,
        CPY_ENTITY_DATASET = 3, CPY_ENTITY_STORE = 4,
        CPY_ENTITY_PRIORITY_STORE = 5, CPY_ENTITY_CONDITION = 6,
@@ -140,13 +152,15 @@ CPY_EXPORT uint32_t cpy_distribution_fill(cpy_input_slot *slot, double *values,
                                            uint64_t count);
 CPY_EXPORT double cpy_series_at(cpy_input_slot *slot, double time);
 CPY_EXPORT double cpy_series_now(cpy_input_slot *slot);
+CPY_EXPORT double cpy_indexed_get(cpy_input_slot *slot, int64_t index);
 CPY_EXPORT void cpy_input_release(cpy_input_slot *slot);
 CPY_EXPORT void cpy_capture_release(cpy_capture_series *capture,
                                     uint64_t entity_count);
 CPY_EXPORT uint64_t cpy_run(void *blocks, uint64_t count,
                              size_t block_size, uint32_t workers);
 CPY_EXPORT void *cpy_model_allocate(size_t size, const void *class_descriptor);
-CPY_EXPORT void cpy_model_input_bind(cpy_input_slot *slot);
+CPY_EXPORT void cpy_model_input_bind(cpy_input_slot *slot, const cpy_input_slot *source,
+                                     double step, double origin, uint64_t indexed_size);
 CPY_EXPORT void cpy_model_start(void *record,
                                 const cpy_process_descriptor *processes,
                                 uint64_t process_count,

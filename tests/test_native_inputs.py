@@ -17,6 +17,10 @@ def _library():
     library.cpy_input_next.restype = ctypes.c_double
     library.cpy_series_at.argtypes = (ctypes.c_void_p, ctypes.c_double)
     library.cpy_series_at.restype = ctypes.c_double
+    library.cpy_indexed_get.argtypes = (ctypes.c_void_p, ctypes.c_int64)
+    library.cpy_indexed_get.restype = ctypes.c_double
+    library.cpy_input_release.argtypes = (ctypes.c_void_p,)
+    library.cpy_input_release.restype = None
     return library
 
 
@@ -71,14 +75,38 @@ def test_rows_series_and_exhaustion():
     slot["data"] = row.ctypes.data
     slot["length"] = len(row)
     slot["step"] = 1.0
-    slot["last_bucket"] = -1
     assert library.cpy_series_at(slot.ctypes.data, 2.2) == 6.0
     assert slot["cursor"][0] == 3
     assert np.isnan(library.cpy_series_at(slot.ctypes.data, 3.0))
     assert slot["status"][0] == 3  # rerun after extension
+    assert slot["required_length"][0] == 4
     slot["status"] = 0
     slot["policy"] = 2  # wrap
     assert library.cpy_series_at(slot.ctypes.data, 3.0) == 4.0
+
+
+def test_indexed_history_never_exceeds_size_and_is_released():
+    library = _library()
+    for size in (3, 37):
+        slot = np.zeros(1, dtype=INPUT_SLOT)
+        slot["kind"] = 1
+        slot["distribution"] = 1
+        slot["parameters"][0, 0] = 2.
+        slot["indexed_size"] = size
+        library.cpy_input_seed(slot.ctypes.data, 310)
+        sequential = slot.copy()
+        expected = np.empty(size)
+        assert library.cpy_distribution_fill(
+            sequential.ctypes.data, expected.ctypes.data, size) == 0
+        try:
+            for i in [size - 1, 0, size // 2, size - 1]:
+                assert library.cpy_indexed_get(slot.ctypes.data, i) == expected[i]
+            assert slot["cursor"][0] == slot["history_capacity"][0] == size
+            assert np.isnan(library.cpy_indexed_get(slot.ctypes.data, size))
+            assert slot["status"][0] != 0
+        finally:
+            library.cpy_input_release(slot.ctypes.data)
+        assert slot["history"][0] == slot["history_capacity"][0] == 0
 
 
 def test_native_distributions_have_expected_means_and_isolated_streams():

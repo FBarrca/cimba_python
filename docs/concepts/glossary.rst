@@ -106,11 +106,14 @@ Glossary
       ``cb.Series[T]``: time-indexed real-world values in fixed-width
       buckets, read with ``now()`` or ``at(t)``.
 
+   IndexedInput
+      ``cb.IndexedInput[T]`` supplies a stable value for each dense case
+      index, read with ``x[case_id]`` in any order.
+
    Source
       What feeds an input: a distribution (``inputs.dist``), a recorded trace
       (``inputs.trace``), a bootstrap resample (``inputs.bootstrap``) or a
-      fitted time-series model (``inputs.fitted``). Immutable, with
-      provenance.
+      scenario produced by an external model (``inputs.generated``).
 
    Input stream
       The independent random stream one input uses in one trial, derived

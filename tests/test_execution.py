@@ -336,7 +336,7 @@ def test_earliest_trial_error_wins_even_if_it_requires_more_extensions():
 
 
 @pytest.mark.parametrize("maximum,extensions,reason", [
-    (None, 6, "extension limit reached"), (7, 2, "source maximum length reached")])
+    (64, 6, "requested length 65 exceeds maximum 64"), (7, 3, "requested length 8 exceeds maximum 7")])
 def test_extension_limits_preserve_first_failed_batch(maximum, extensions, reason):
     model = Reader()
     model.count = 100

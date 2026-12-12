@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 from enum import IntEnum
-from typing import Any
 
 import numpy as np
 
-ABI_VERSION = 5
+ABI_VERSION = 6
 POINTER = np.uintp
 
 INPUT_DISTRIBUTION = 1
@@ -30,7 +29,6 @@ POLICIES = {"fail": 1, "wrap": 2, "end_trial": 3, "extend": 4}
 class InputStatus(IntEnum):
     OK = 0
     FAILED = 1
-    ENDED = 2
     EXHAUSTED = 3
 
 
@@ -40,7 +38,6 @@ class TrialStatus(IntEnum):
     OK = 2
     FAILED = 3
     EXHAUSTED = 4
-    ENDED = 5
 
 
 class EntityKind(IntEnum):
@@ -60,31 +57,21 @@ INPUT_SLOT = np.dtype([
     ("stream_state", np.uint64, (4,)),
     ("data", POINTER), ("length", np.uint64), ("cursor", np.uint64),
     ("step", np.float64), ("origin", np.float64),
-    ("last_bucket", np.int64), ("last_value", np.float64),
-    ("history", POINTER), ("history_capacity", np.uint64),
+    ("binding", np.uint64), ("indexed_size", np.uint64),
+    ("history", POINTER), (("required_length", "history_capacity"), np.uint64),
 ], align=True)
 
-
-def _typed_input_slot(tag: str) -> np.dtype:
-    slot_fields = INPUT_SLOT.fields
-    slot_names = INPUT_SLOT.names
-    assert slot_fields is not None and slot_names is not None
-    fields: list[tuple[Any, Any]] = [((f"__cimba_input_{tag}", "kind"), np.uint32)]
-    fields.extend((name, slot_fields[name][0])  # pyright: ignore[reportArgumentType]
-                  for name in slot_names if name != "kind")
-    result = np.dtype(fields, align=True)
-    assert result.itemsize == INPUT_SLOT.itemsize
-    return result
-
-
-INPUT_SLOT_INT = _typed_input_slot("int")
-INPUT_SLOT_BOOL = _typed_input_slot("bool")
+# The trial status distinguishes a failure message from a retry request.
+INPUT_RETRY = np.dtype([("binding", np.uint64), ("required_length", np.uint64)], align=True)
+TRIAL_FAILURE = np.dtype({
+    "names": ["error", "retry"], "formats": ["S256", INPUT_RETRY], "offsets": [0, 0],
+}, align=True)
 
 TRIAL_HEADER = np.dtype([
     ("seed", np.uint64), ("trial_index", np.uint64),
     ("warmup", np.float64), ("duration", np.float64),
     ("cooldown", np.float64), ("status", np.uint32),
-    ("error", "S256"), ("capture", POINTER),
+    ("failure", TRIAL_FAILURE), ("capture", POINTER),
     ("descriptor", POINTER),
 ], align=True)
 

@@ -1,5 +1,103 @@
+Migration guide
+===============
+
+Simulation statistics in 0.12
+-----------------------------
+
+The standalone ``cb.analysis`` namespace is deprecated in 0.12 and will
+be removed in 0.13. For ``cost = results[model].cost`` use the following
+:doc:`Samples methods <concepts/results>`.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 48 52
+
+   * - 0.11
+     - 0.12
+   * - ``cb.analysis.summary(cost).mean`` or ``.std``
+     - ``cost.mean()`` or ``cost.std()``
+   * - ``cb.analysis.summary(cost).n``
+     - ``cost.summary().count``
+   * - ``summary.lower, summary.upper``
+     - ``cost.summary().confidence_interval(.95)``
+   * - ``cb.analysis.compare(cost, a=0, b=1)``
+     - ``change = cost.compare(a=0, b=1)``
+   * - ``change.n``, ``change.lower, change.upper``
+     - ``change.count``, ``change.confidence_interval(.95)``
+   * - ``check_input``, ``InputCheck`` and ``JointInputCheck``
+     - Inspect the actual paths with :doc:`external diagnostics <guides/input_models>`.
+
+The core install provides finite counts, means, sample standard deviations,
+standard errors and empirical quantiles. Wrap a derived two-dimensional
+array in ``cb.Samples``. Paired comparisons report ``b - a`` using only
+columns valid for both points. A single pair gives a difference and NaN
+uncertainty. The deprecated comparison keeps its original two-pair minimum.
+
+Install ``cimba[stats]`` for exact Student's t intervals. ``cimba[optimize]``
+also supplies SciPy. Optimization reports keep their existing fields.
+The deprecated ``analysis`` extra includes statsmodels for the old input
+helpers until both are removed in 0.13.
+
+Inputs in 0.12
+--------------
+
+Existing ``Input`` and ``Series`` fields, ``inputs.dist.*``, traces and
+the IID, stationary and joint bootstraps remain available. Use
+``cb.IndexedInput[T] = cb.IndexedInput(size=n)`` for stable case IDs.
+Change the field only if its access semantics change. Source changes alone
+reuse the compiled class.
+
+Input model fitting moves to the application. The following helpers are
+deprecated in 0.12 and scheduled for removal in 0.13. Their existing
+behavior remains available during the transition. The examples describe
+modeling choices and need not reproduce a legacy fit.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 44 56
+
+   * - Deprecated entry point
+     - Suggested replacement
+   * - ``inputs.fit`` and ``FitResult``
+     - Fit in SciPy or your own code and pass the estimated parameters to ``inputs.dist.*``.
+   * - ``inputs.fitted.residual``
+     - Wrap a forecast plus resampled errors in ``inputs.generated``.
+   * - ``inputs.fitted.sieve``
+     - Fit an autoregression externally and generate paths with resampled innovations.
+   * - ``inputs.fitted.wild``
+     - Keep residuals at their original positions and randomize their weights in a generator.
+   * - ``inputs.bootstrap.moving_block`` and ``circular_block``
+     - Generate fixed blocks externally. For random block lengths use ``bootstrap.stationary``.
+   * - ``inputs.bootstrap.intermittent`` and ``inputs.fitted.intermittent``
+     - Model occurrence and size in a generator.
+
+:doc:`guides/input_models` shows runnable examples.
+:doc:`guides/custom_sources` covers the single-path and batch contracts.
+
+Other behavior changes
+~~~~~~~~~~~~~~~~~~~~~~
+
+* Use a nonblank stream tag. ``None`` uses the field's path. To reproduce an
+  older run with an explicit empty tag, save the old values as a trace.
+* Use ``record.prefix(p, r)`` for the raw positional prefix or
+  ``record.realization(p, r)`` to feed it to a new study. ``rows(p, r)``
+  still returns the complete reference for a trace.
+* Short finite series use their window to size empirical rows. An extension
+  grows to the required position or doubles within a per-source limit.
+  Use ``max_length`` to override the default ceiling. A copied input in a
+  spawned model only extends its own originating binding.
+* ``on_exhausted="end_trial"`` exits scheduled events and lifecycle
+  callbacks immediately. Remaining end hooks still run.
+* ``analysis.check_input`` now uses the native trial sampler and respects
+  distribution stream tags. Its seeded diagnostic samples change from
+  0.11. The simulation's distribution streams are unchanged.
+* Bound sources and generated rows are validated before use. Replace any
+  accidental access through the wrong field type, such as ``series.next()``,
+  with the corresponding accessor. Supply finite numeric or boolean arrays.
+  Strings, objects and complex numbers are rejected before conversion.
+
 Migrating from 0.6
-==================
+------------------
 
 Version 0.7 replaces the Python modeling core; the Cimba engine is
 unchanged. The old ``cimba.sim`` and ``cimba.bootstrap`` imports raise an
@@ -46,7 +144,7 @@ This table covers the most common changes:
    * - ``exp.trials``, ``exp["x"]``, result namespaces
      - ``results[model].x`` (immutable, object-indexed)
    * - in-trial reports
-     - ``cimba.analysis`` after the run; ``cb.log`` for tracing
+     - ``Samples`` after the run and ``cb.log`` for tracing
    * - ``model.process_dag()`` with ``to_mermaid()``/``to_dot()``
      - ``cimba.diagrams.process_graph(model)`` (same renderers, plus
        spawned models and inputs); ``cimba.diagrams.structure(model)``

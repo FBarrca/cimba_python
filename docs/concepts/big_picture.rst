@@ -40,7 +40,7 @@ one you are in explains almost every rule in the library.
        direction TB
        A["declare classes"] --> B["configure objects<br/>sweeps · sources · captures"]
        B --> C["Experiment(...)"]
-       R["Results"] --> S["cimba.analysis"]
+       R["Results"] --> S["Samples"]
      end
      subgraph trial["Trial world (native)"]
        direction TB
@@ -69,7 +69,7 @@ Every Cimba Python program follows the same five steps:
    3. Define       exp = cb.Experiment(shop, replications=, window=, seed=)
    4. Run          results = exp.run(workers=None)                 (trial world, in parallel)
    5. Read         results[shop].output  →  Samples (points × replications)
-                   cb.analysis.summary / compare / check_input
+                   Samples.mean / summary / compare
 
 1. **Declare** model classes. Annotated fields say what each part of the system
    *has*; decorated methods say what it *does*.
@@ -100,7 +100,7 @@ One vocabulary
        *root* model; it may contain other models.
    * - **Field**
      - A typed, per-instance value declared by annotation: ``Param``,
-       ``Output``, ``Input``, ``Series``, ``Ref``, an entity, a child
+       ``Output``, ``Input``, ``Series``, ``IndexedInput``, ``Ref``, an entity, a child
        model, a list, or a plain ``float``/``int``/``bool``.
    * - **Entity**
      - A native synchronization object: ``Container``, ``Store``,
@@ -110,10 +110,10 @@ One vocabulary
        anywhere.
    * - **Input**
      - A stream of real-world variability consumed by model code, declared as
-       ``Input[T]`` (a sequence) or ``Series[T]`` (time-indexed).
+       ``Input[T]`` (sequence), ``Series[T]`` (time) or ``IndexedInput[T]`` (case).
    * - **Source**
      - What feeds an input: a distribution, a recorded trace, a bootstrap
-       resample or a fitted time-series model. Chosen at configuration time,
+       resample or an external generator. Chosen at configuration time,
        never in model code.
    * - **Sweep**
      - A design axis: a list of values for a ``Param``, a distribution

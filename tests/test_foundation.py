@@ -10,17 +10,22 @@ from cimba.modeling import Input, Model, Output, Param, Ref, Series, sweep, swee
 from cimba.schema import Assembly, ClassSchema, ModelDefinitionError
 
 
-@pytest.mark.parametrize("factory", [
-    lambda x: inputs.bootstrap.iid(x),
-    lambda x: inputs.bootstrap.moving_block(x, block=4),
-    lambda x: inputs.bootstrap.circular_block(x, block=4),
-    lambda x: inputs.bootstrap.stationary(x, mean_block=5),
-    lambda x: inputs.fitted.residual(x, trend=1),
-    lambda x: inputs.fitted.wild(x, trend=1),
-    lambda x: inputs.fitted.sieve(x, order=1),
+@pytest.mark.parametrize("factory, deprecated", [
+    (lambda x: inputs.bootstrap.iid(x), False),
+    (lambda x: inputs.bootstrap.moving_block(x, block=4), True),
+    (lambda x: inputs.bootstrap.circular_block(x, block=4), True),
+    (lambda x: inputs.bootstrap.stationary(x, mean_block=5), False),
+    (lambda x: inputs.fitted.residual(x, trend=1), True),
+    (lambda x: inputs.fitted.wild(x, trend=1), True),
+    (lambda x: inputs.fitted.sieve(x, order=1), True),
 ])
-def test_row_sources_are_prefix_stable_and_batch_equivalent(factory):
-    source = factory(np.linspace(1, 20, 40) + np.sin(np.arange(40)))
+def test_row_sources_are_prefix_stable_and_batch_equivalent(factory, deprecated):
+    history = np.linspace(1, 20, 40) + np.sin(np.arange(40))
+    if deprecated:
+        with pytest.warns(DeprecationWarning, match="0.13"):
+            source = factory(history)
+    else:
+        source = factory(history)
     short = source.generate([inputs.trace_rng(123, "a")], 17)
     long = source.generate([inputs.trace_rng(123, "a")], 39)
     np.testing.assert_array_equal(short[0], long[0, :17])
@@ -33,9 +38,10 @@ def test_row_sources_are_prefix_stable_and_batch_equivalent(factory):
     assert source.describe()["version"] == 1
 
 
-def test_intermittent_is_prefix_stable():
-    source = inputs.bootstrap.intermittent([0, 1, 0, 2, 0, 3] * 8,
-                                           jitter=True)
+@pytest.mark.parametrize("factory", [inputs.bootstrap.intermittent, inputs.fitted.intermittent])
+def test_intermittent_is_prefix_stable(factory):
+    with pytest.warns(DeprecationWarning, match="0.13"):
+        source = factory([0, 1, 0, 2, 0, 3] * 8, jitter=True)
     short = source.generate([inputs.trace_rng(45, "demand")], 11)
     long = source.generate([inputs.trace_rng(45, "demand")], 61)
     np.testing.assert_array_equal(short[0], long[0, :11])

@@ -22,7 +22,7 @@ import cimba.modeling as modeling
 from cimba.modeling import (
     Condition, Container, Dataset, FractionalContainer, Model, PriorityStore, Resource, Store, Sweep,
 )
-from cimba.schema import Assembly, ClassSchema, entity_name
+from cimba.schema import INPUT_KINDS, Assembly, ClassSchema, entity_name
 
 from .graph import Edge, Graph, Group, Node
 
@@ -162,7 +162,7 @@ class _Analysis:
             self.group(instance.model)
         for instance in self.assembly.instances:
             for field in instance.schema.fields:
-                if field.kind in {"entity", "input", "series"}:
+                if field.kind in {"entity", *INPUT_KINDS}:
                     self.node(_Ref("input" if field.kind != "entity" else "entity",
                                    instance.model, field.name))
             self.analyze_owner(instance.model)
@@ -290,7 +290,7 @@ class _Visitor(ast.NodeVisitor):
         if field is None:
             return set()
         if isinstance(owner, _Spawned):
-            if field.kind in {"ref", "input", "series"}:
+            if field.kind in {"ref", *INPUT_KINDS}:
                 bound = analysis.bindings.get((owner, name), set())
                 if field.kind == "ref":
                     return set(bound)
@@ -309,7 +309,7 @@ class _Visitor(ast.NodeVisitor):
             return {_Ref("collection", owner, name)}
         if field.kind == "entity":
             return {_Ref("entity", owner, name)}
-        if field.kind in {"input", "series"}:
+        if field.kind in INPUT_KINDS:
             return {_Ref("input", owner, name)}
         return {_Ref("field", owner, name)}
 
@@ -396,6 +396,12 @@ class _Visitor(ast.NodeVisitor):
         self.bind(node.target, self.resolve(ast.Subscript(node.iter, ast.Name("_"))))
         self.generic_visit(node)
 
+    def visit_Subscript(self, node: ast.Subscript):
+        self.generic_visit(node)
+        for ref in self.resolve(node.value):
+            if ref.kind == "input":
+                self.analysis.edge(self.analysis.node(ref), self.actor, "index")
+
     def visit_Call(self, node: ast.Call):
         self.generic_visit(node)
         analysis = self.analysis
@@ -410,7 +416,7 @@ class _Visitor(ast.NodeVisitor):
             schema = ClassSchema.of(cls)
             kinds = {f.name: f.kind for f in schema.fields}
             for keyword in node.keywords:
-                if keyword.arg and kinds.get(keyword.arg) in {"ref", "input", "series"}:
+                if keyword.arg and kinds.get(keyword.arg) in {"ref", *INPUT_KINDS}:
                     refs = {r for r in self.resolve(keyword.value)
                             if r.kind in {"model", "input", "entity"}}
                     analysis.bindings.setdefault((spawned, keyword.arg), set()).update(refs)

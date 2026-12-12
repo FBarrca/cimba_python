@@ -67,13 +67,32 @@ int main(void)
             cpy_capture_series *captures = header->capture;
             if (i % 2) {
                 assert(header->status == CPY_TRIAL_FAILED && captures == NULL);
-                assert(strstr(header->error, "child") != NULL);
+                assert(strstr(header->failure.error, "child") != NULL);
             } else {
                 assert(header->status == CPY_TRIAL_OK && captures != NULL);
                 assert(captures[0].count > 0 && captures[0].time && captures[0].value);
                 cpy_capture_release(captures, descriptor.entity_count);
                 header->capture = NULL;
             }
+        }
+
+        /* Workers must also handle different descriptors in one batch.
+         * Alternating with an empty model exercises both resize directions. */
+        const cpy_trial_descriptor empty = {0};
+        for (unsigned i = 0; i < COUNT; ++i) {
+            trials[i] = (trial){.header = {
+                .trial_index = i, .seed = i + 1, .duration = INFINITY,
+                .descriptor = i % 2 ? &empty : &descriptor,
+            }};
+        }
+        failures = cpy_run(trials, COUNT, sizeof(trial), workers);
+        assert(failures == 0);
+        for (unsigned i = 0; i < COUNT; ++i) {
+            const cpy_trial_header *header = &trials[i].header;
+            const cpy_trial_descriptor *layout = header->descriptor;
+            assert(header->status == CPY_TRIAL_OK);
+            assert((header->capture == NULL) == (i % 2 != 0));
+            cpy_capture_release(header->capture, layout->entity_count);
         }
     }
     return 0;

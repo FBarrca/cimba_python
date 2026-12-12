@@ -216,6 +216,11 @@ Results
    ``n`` successful trials, ``mean``, ``std`` (``ddof=1``) and the 95%
    Student-*t* interval ``lower``, ``upper`` (NaN with fewer than two trials).
 
+   .. classmethod:: from_summary(summary, index=0)
+
+      Build an estimate for one design point from ``cost.summary()``.
+      An existing report with precomputed intervals retains its bounds.
+
 .. class:: Evaluation
 
    One candidate's ``values``, read-only per-trial ``samples`` and ``failed``
@@ -224,8 +229,10 @@ Results
 .. class:: Finalist
 
    ``values``, ``search_mean``, ``selection`` (an :class:`Estimate`) and
-   ``selection_mean``. ``difference`` is an ``analysis.Comparison`` of this
-   finalist minus the chosen one on the selection trials, at confidence
+   ``selection_mean``. ``difference`` reports this finalist minus the chosen
+   one on the selection trials. It has fields ``a``, ``b``, ``n`` (valid pairs),
+   ``difference``, ``lower`` and ``upper``. It uses :meth:`cimba.Samples.compare`
+   with a Student's t interval at confidence
    ``1 - 0.05 / max(1, F - 1)`` for *F* finalists. ``rejected`` reports a
    failure under the policy; ``indistinguishable`` is true when the interval
    contains zero.

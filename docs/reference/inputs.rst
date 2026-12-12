@@ -3,10 +3,10 @@ Input sources: cimba.inputs
 
 .. module:: cimba.inputs
 
-``from cimba import inputs``. Every function here returns an immutable
-**source** to bind to an ``Input`` or ``Series`` field. Sources are
-configuration only; they never appear in model code. All parameters are
-keyword-only unless shown otherwise.
+Import with ``from cimba import inputs``. A source can feed an
+``Input[T]``, ``Series[T]`` or ``IndexedInput[T]`` field. Each field controls
+how values are read. Changing sources or their parameters reuses the same
+compiled model. Stream tags must be nonblank strings or ``None``.
 
 Distributions: ``inputs.dist``
 ------------------------------
@@ -100,10 +100,91 @@ Generated on the host from the trial seed and input stream. Points with the
 same source, stream, seed and requested length can share the generated row.
 All are prefix-stable and extend transparently.
 
-.. function:: bootstrap.iid(data)
+.. function:: bootstrap.iid(data, *, tag=None, max_length=None)
 
    Independent draws with replacement. Keeps the marginal distribution and
    drops autocorrelation.
+
+.. function:: bootstrap.stationary(data, *, mean_block, tag=None, max_length=None)
+
+   Sample consecutive blocks with geometrically distributed length and mean
+   ``mean_block``, wrapping around the reference.
+
+.. function:: bootstrap.joint(panel, *, mean_block, tag=None, max_length=None)
+
+   Sample the same stationary blocks from every column to preserve dependence.
+   Pass a mapping or sequence of equal-length 1-D arrays. Bind ``joint[key]``
+   to a field. Iterating over the panel yields the keys.
+
+External scenarios
+------------------
+
+.. function:: generated(generator, *, length=None, columns=None, tag=None, metadata=None, prefix_stable=False, on_exhausted="fail", record=False, max_length=None)
+
+   Return a :class:`ScenarioSource`, or a :class:`ScenarioColumns` mapping
+   for an ordered sequence of unique, nonblank column names. Implement
+   :class:`ScenarioGenerator` or :class:`BatchScenarioGenerator`. The batch
+   method has priority, including during replay with a single RNG. No
+   superclass, training data or statistics package is required.
+
+   ``length`` sets the initial horizon and, with ``"wrap"``, the period.
+   Omit it for a finite ``Series`` window or an ``IndexedInput`` with a
+   declared size. A group uses the largest inferred length. A sequence
+   or unbounded series requires an explicit length. A bounded forecast
+   may use ``max_length`` to reject excessive requests.
+
+   ``tag`` selects the random stream. By default a group uses its first
+   bound field's path. ``metadata`` is copied into the provenance. Include
+   a model or dataset version when it matters for reproducibility.
+
+   ``on_exhausted`` accepts ``"fail"``, ``"wrap"`` and ``"end_trial"``.
+   Use ``"extend"`` only with ``prefix_stable=True``. Cimba verifies the
+   old prefix when retrying. ``record=True`` keeps the actual generated rows
+   in the results. The default regenerates on demand with the same seed,
+   stream and requested length. See :doc:`../guides/custom_sources`.
+
+.. class:: ScenarioGenerator
+
+   .. method:: generate(rng, length)
+
+      Return a finite real numeric or boolean array of shape ``(length,)``
+      or ``(length, len(columns))``. Use the supplied NumPy ``Generator``.
+
+.. class:: BatchScenarioGenerator
+
+   .. method:: generate_batch(rngs, length)
+
+      Return ``(len(rngs), length)`` or ``(len(rngs), length, len(columns))``.
+      One independent row per supplied RNG, in argument order. The size of
+      the batch can change with the memory budget, point selection or cache.
+
+.. class:: ScenarioSource
+
+   A bindable generated series. Its low-level ``generate(rngs, length)``
+   returns ``(len(rngs), length)`` for this member.
+
+.. class:: ScenarioColumns
+
+   A read-only mapping from column names to :class:`ScenarioSource` objects.
+   All members share one generation request per stream, seed and length.
+
+.. data:: DEFAULT_MAX_LENGTH
+
+   Default extension ceiling of 1,048,576 positions per column. An initial
+   row longer than this remains valid and cannot grow further unless you
+   supply a higher ``max_length``. The experiment's ``input_memory`` governs
+   initial rows and cache space separately.
+
+Compatibility helpers
+---------------------
+
+.. deprecated:: 0.12
+
+   The following fixed-block and intermittent helpers, ``inputs.fitted.*``,
+   ``inputs.fit`` and ``FitResult`` are scheduled for removal in 0.13.
+   See :doc:`../migration` and :doc:`../guides/input_models` for replacements.
+   The native distribution catalogue, IID, stationary and joint resampling
+   and diagnostics remain supported.
 
 .. function:: bootstrap.moving_block(data, *, block)
 
@@ -113,27 +194,17 @@ All are prefix-stable and extend transparently.
 
    Like ``moving_block``, but blocks may wrap around the end of the data.
 
-.. function:: bootstrap.stationary(data, *, mean_block)
-
-   Stationary bootstrap: blocks of geometrically distributed length with mean
-   ``mean_block``, wrapping around. The resampled series is stationary.
-
-.. function:: bootstrap.joint(panel, *, mean_block, tag=None)
-
-   Stationary bootstrap of several equal-length series that uses the **same**
-   blocks for every member, preserving cross-correlation. ``panel`` is a
-   mapping or a sequence of 1-D arrays. Index the result like the panel,
-   ``joint[key]``, to get each member's source. Iterating yields the keys.
-
 .. function:: bootstrap.intermittent(data, *, jitter=False)
 
-   For intermittent series (mostly zeros): a two-state Markov chain for
-   occurrence, fitted to the data, with sizes resampled from the nonzero
-   values. ``jitter=True`` perturbs sizes. Needs at least two nonzero values
-   and one zero.
+   Fit a two-state chain to occurrence and resample nonzero sizes.
+   Requires at least two nonzero values and one zero.
 
 Fitted time-series models: ``inputs.fitted``
 --------------------------------------------
+
+.. deprecated:: 0.12
+
+   Wrap your own model with :func:`generated`. Removal is planned for 0.13.
 
 These separate deterministic **structure** (trend and season) from the
 residuals, and generate new series as structure plus resampled or modelled
@@ -176,6 +247,11 @@ residuals. Common arguments:
 
 Fitting distributions
 ---------------------
+
+.. deprecated:: 0.12
+
+   Estimate parameters externally and bind ``inputs.dist.*``. Removal is
+   planned for 0.13.
 
 .. function:: fit(data, candidates=None)
 
@@ -235,7 +311,11 @@ All sources have ``describe() -> dict`` (versioned provenance) and an
 
 .. class:: RowSource
 
-   The protocol ``GeneratedRows`` implements.
+   Structural protocol accepted directly at binding. Implement ``describe()``
+   and ``generate(rngs, length)`` and provide ``prefix_stable``, ``max_length``,
+   ``length_hint``, ``tag`` and ``on_exhausted``. Rows must be finite numeric
+   arrays of shape ``(len(rngs), length)``. For a simpler single-RNG interface,
+   see :func:`generated`.
 
 .. class:: Source
 

@@ -8,7 +8,7 @@ from cimba.compiler import ensure
 from cimba.schema import ClassSchema
 
 
-def test_fulfillment_conserves_parcels_and_is_worker_invariant():
+def test_fulfillment_conserves_parcels_across_workers_and_full_replay():
     model, window, outputs = configure(16)
     experiment = cb.Experiment(model, window=window, replications=4, seed=42)
     one = experiment.run(workers=1, on_failure="raise")
@@ -23,6 +23,21 @@ def test_fulfillment_conserves_parcels_and_is_worker_invariant():
     assert (one[model].overflow_uses.values > 0).all()
     assert (one[model].reworks.values > 0).all()
     assert many.meta.compile.misses == 0
+
+    # Freeze one replication across all 67 input slots. The model includes
+    # dynamic parcels, competing processes and calls through carrier refs.
+    rep = 2
+    for field in ("gaps", "attributes", "service"):
+        setattr(model, field, getattr(one[model], field).realization(0, rep))
+    for lane in model.lanes:
+        lane.road = one[lane].road.realization(0, rep)
+        lane.attempt = one[lane].attempt.realization(0, rep)
+    replay = cb.Experiment(model, window=window, seeds=one.seeds[0, rep:rep + 1])
+    repeated = replay.run(workers=1, on_failure="raise")
+    validate(model, repeated)
+    assert repeated.meta.compile.misses == 0
+    for owner, name in outputs:
+        assert getattr(repeated[owner], name)[0, 0] == getattr(one[owner], name)[0, rep]
 
 
 def test_carriers_share_inherited_entries_and_keep_distinct_policy_code():

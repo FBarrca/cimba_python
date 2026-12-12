@@ -165,7 +165,7 @@ uint64_t cpy_resourcepool_held(const void *vp, const void *pp)
 /* Leaving a call: keep the tag only if the caller still holds units */
 static void settle_tag(struct cmb_process *pp, struct cpy_resource *rp)
 {
-    if (cpy_resourcepool_held(rp, pp) == 0u && has_tag(pp, rp))
+    if (cpy_resourcepool_held(rp, pp) == 0u)
         (void)cmi_process_remove_holdable(pp, &(rp->core));
 }
 
@@ -705,20 +705,13 @@ static bool repeats(const members_t members, const uint64_t i)
     return false;
 }
 
-/* The demand function and grant hook of an acquire_any entry */
-static bool is_available_any(const struct cmi_resourcebase *rbp,
-                             const struct cmb_process *pp, const void *ctx)
+/* Withdraw all other entries on a grant, or all entries on interruption. */
+static void withdraw_any(struct any_request *ar, struct cmb_process *waiter,
+                         const struct cpy_resource *granted)
 {
-    const struct cpy_resource *rp = (const struct cpy_resource *)rbp;
-    if (room(rp) == 0u) return false;
-
-    /* Granted: cmb_resourceguard_signal dequeues this entry and schedules the
-     * wakeup as soon as this returns true */
-    struct any_request *ar = (struct any_request *)ctx;
-    struct cmb_process *waiter = (struct cmb_process *)pp;
     for (uint64_t i = 0u; i < ar->count; i++) {
         struct cpy_resource *mp = member(ar->members, i);
-        if (mp == rp) {
+        if (mp == granted) {
             if (ar->winner == NO_WINNER) ar->winner = i;
             continue;
         }
@@ -729,6 +722,15 @@ static bool is_available_any(const struct cmi_resourcebase *rbp,
         (void)cmi_process_remove_awaitable(waiter, CMI_PROCESS_AWAITABLE_RESOURCE,
                                            &(mp->guard));
     }
+}
+
+/* The guard dequeues the winning entry and schedules the wakeup on true. */
+static bool is_available_any(const struct cmi_resourcebase *rbp,
+                             const struct cmb_process *pp, const void *ctx)
+{
+    const struct cpy_resource *rp = (const struct cpy_resource *)rbp;
+    if (room(rp) == 0u) return false;
+    withdraw_any((struct any_request *)ctx, (struct cmb_process *)pp, rp);
     return true;
 }
 
@@ -797,14 +799,14 @@ int64_t cpy_resource_acquire_any(void *const *const *handles, const uint64_t cou
 
         const int64_t sig = cmb_process_yield();
 
-        /* Clean up as a guarded wait does, in every queue still holding it */
-        for (uint64_t i = 0u; i < count; i++) {
-            if (repeats(members, i)) continue;
-            struct cpy_resource *mp = member(members, i);
+        if (ar.winner == NO_WINNER) {
+            withdraw_any(&ar, caller, NULL);
+        }
+        else {
+            /* The grant hook has withdrawn all losers. Only the winning
+             * awaitable survived so the engine could validate its wakeup. */
             (void)cmi_process_remove_awaitable(caller, CMI_PROCESS_AWAITABLE_RESOURCE,
-                                               &(mp->guard));
-            if (cmi_hashheap_is_enqueued(queue_of(mp), ar.key))
-                (void)cmi_hashheap_cancel(queue_of(mp), ar.key);
+                                               &member(members, ar.winner)->guard);
         }
         if (sig != CMB_PROCESS_SUCCESS) {
             /* A grant may have been pending: pass the opportunity on */

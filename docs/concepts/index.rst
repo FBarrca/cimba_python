@@ -28,7 +28,7 @@ that, read in any order.
        window, seeding and common random numbers, parallel execution.
    * - :doc:`results`
      - Reading results through objects, samples, input records, captured
-       signals, failures, and the analysis helpers.
+       signals, failures and sample statistics.
    * - :doc:`optimization`
      - How decisions and objectives define a search, why candidates share
        seeds, and how fresh trials select and estimate a solution.

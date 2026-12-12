@@ -17,10 +17,10 @@ Model
    has no side effects: nothing is compiled or run until an experiment runs.
 
    Assigning attributes is validated: a :func:`sweep` is accepted only by
-   ``Param``, ``Input``, ``Series`` and child-model fields. A field typed with
+   ``Param``, ``Input``, ``Series``, ``IndexedInput`` and child-model fields. A field typed with
    an ``enum.IntEnum`` accepts members, or an ``int`` that is one of the
    enum's values (stored as that member); anything else raises
-   ``ModelDefinitionError``. ``Input``/``Series``
+   ``ModelDefinitionError``. ``Input``/``Series``/``IndexedInput``
    fields accept sources or sweeps of sources; optional inputs also accept
    ``None``. A child sweep must contain models of the field's type.
 
@@ -124,7 +124,7 @@ The wrappers below give a field a role on top of that.
 
    A time-indexed input. Declare it as
    ``x: cb.Series[float] = cb.Series(step=1.0, origin=0.0)``; ``step`` must be
-   positive. Time *t* maps to bucket ``floor((t - origin) / step)``.
+   positive and finite. The origin must be finite. Time *t* maps to bucket ``floor((t - origin) / step)``.
 
    .. method:: now()
 
@@ -134,6 +134,20 @@ The wrappers below give a field a role on top of that.
 
       *Compiled.* The value of the bucket containing ``time`` (not before
       ``origin``).
+
+.. class:: IndexedInput(*, size)
+
+   Declare ``x: cb.IndexedInput[float] = cb.IndexedInput(size=100)``
+   for stable zero-based case IDs. The size must be a positive integer.
+   Bind the source on the instance. The element type may be ``float``,
+   ``int`` or ``bool``.
+
+   .. method:: __getitem__(index)
+
+      *Compiled.* Read ``x[index]``. Repeated and out-of-order reads of a
+      case give the same value. An invalid index fails the trial even when
+      the source wraps. In range, the source's exhaustion policy applies.
+      Convert external IDs to dense integers before running.
 
 Other annotations: a model class (child; it may be assigned a
 :func:`sweep` of model objects, giving one model tree per option),

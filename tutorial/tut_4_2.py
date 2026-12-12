@@ -197,17 +197,10 @@ class Harbor(cb.Model):
         self.berth_large_util = self.facilities.berths_large.mean_in_use()
 
 
-def ci95(values: np.ndarray) -> tuple[float, float]:
-    values = values[np.isfinite(values)]
-    mean = float(values.mean())
-    half_width = 0.0 if len(values) < 2 else float(
-        1.96 * values.std(ddof=1) / np.sqrt(len(values)))
-    return mean, half_width
-
-
 def main() -> None:
     start = time.perf_counter()
     print(f"cimba {cb.engine_version()}: large-berth capacity comparison")
+    rows = []
     for berth_count in (1, 2):
         harbor = Harbor(num_berths_large=berth_count,
                         percent_large=1.0, arrival_rate=0.5)
@@ -218,8 +211,14 @@ def main() -> None:
         ).run()
         if results.failed.any():
             raise RuntimeError(f"{results.failed.sum()} harbor trials failed")
-        mean, half_width = ci95(results[harbor].avg_time_large.values.ravel())
-        print(f"{berth_count} large berth(s): {mean:.2f} +/- {half_width:.2f} h")
+        rows.append(results[harbor].avg_time_large[0])
+
+    times = cb.Samples(np.stack(rows))
+    summary = times.summary()
+    for i, mean in enumerate(summary.mean):
+        print(f"{i + 1} large berth(s): {mean:.2f} h (SE {summary.standard_error[i]:.2f})")
+    change = times.compare(a=0, b=1)
+    print(f"Paired change: {change.difference:+.2f} h (SE {change.standard_error:.2f})")
     print(f"Elapsed: {time.perf_counter() - start:.2f} s")
 
 

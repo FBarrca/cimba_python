@@ -40,8 +40,9 @@ C library that doesn't link against Python, so one wheel serves every supported
 CPython version on that platform.
 
 The core install depends only on Numba (which brings llvmlite and NumPy) and
-typing_extensions. That covers modeling, experiments, results and every input
-source except the fitted ones. Optional features come as extras:
+typing_extensions. That covers modeling, experiments, sample statistics, native
+sampling, empirical resampling and external generators. An external model
+may have its own dependencies. Optional Cimba features come as extras.
 
 .. list-table::
    :header-rows: 1
@@ -49,14 +50,15 @@ source except the fitted ones. Optional features come as extras:
    * - Extra
      - Adds
      - Enables
-   * - ``analysis``
-     - SciPy, statsmodels
-     - ``cimba.analysis`` (``summary``, ``compare``, ``check_input``),
-       ``inputs.fit``, ``inputs.fitted.sieve`` and fitted sources with a
-       seasonal ``period``
+   * - ``stats``
+     - SciPy
+     - Student's t intervals for sample means and paired differences
    * - ``optimize``
      - SciPy
-     - ``cimba.Optimization`` and ``cimba.optimize``
+     - ``cimba.Optimization``, ``cimba.optimize`` and intervals
+   * - ``analysis`` (deprecated)
+     - SciPy, statsmodels
+     - Legacy fitting and diagnostics through 0.12, removed in 0.13
    * - ``plot``
      - matplotlib
      - the plotting examples
@@ -66,10 +68,11 @@ source except the fitted ones. Optional features come as extras:
 
 .. code-block:: bash
 
-   pip install "cimba[analysis,optimize]"
+   pip install "cimba[stats]"
 
-Using a feature without its extra raises ``ModuleNotFoundError`` naming the
-extra to install.
+``Samples`` uses NumPy for all statistics except confidence intervals. It
+imports SciPy when an interval is requested. Missing optional dependencies
+raise ``ModuleNotFoundError`` naming the extra to install.
 
 Verify the installation:
 

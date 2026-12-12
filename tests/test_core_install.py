@@ -10,12 +10,8 @@ import textwrap
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "cimba"
 
-# Modules allowed to import scipy/statsmodels at module level. Every other
-# module must import them inside the function that needs them, or not at all.
-FEATURE_MODULES = {
-    PACKAGE / "analysis" / "__init__.py",
-    *(PACKAGE / "optimize").glob("*.py"),
-}
+# Loading the SciPy optimizer explicitly opts into its dependency.
+FEATURE_MODULES = set((PACKAGE / "optimize").glob("*.py"))
 OPTIONAL = {"scipy", "statsmodels", "matplotlib"}
 
 
@@ -56,6 +52,16 @@ SCRIPT = textwrap.dedent("""
 
     import cimba as cb
     from cimba import inputs
+    import numpy as np
+
+    cost = cb.Samples(np.array([[1., 2., np.nan], [3., 6., 8.]]))
+    np.testing.assert_array_equal(cost.mean(), [1.5, 17/3])
+    assert cost.quantile(.5)[1] == 6.
+    assert cost.summary().count.tolist() == [2, 3]
+    assert np.isclose(cost.std()[0], np.sqrt(.5))
+    paired = cost.compare(a=0, b=1)
+    assert paired.count == 2 and paired.difference == 3.
+    assert not {"cimba.analysis", "numba", "scipy", "statsmodels"} & sys.modules.keys()
 
     class Queue(cb.Model):
         interarrival: cb.Input[float] = inputs.dist.exponential(mean=1 / 0.75)
@@ -83,6 +89,24 @@ SCRIPT = textwrap.dedent("""
     results = cb.Experiment(model, replications=2,
                             window=cb.Window(duration=100.0), seed=1).run()
     assert results[model].mean_line.shape[-1] == 2
+    assert results[model].mean_line.summary().count.tolist() == [2]
+
+    class Forecast:
+        def generate(self, rng, length):
+            return rng.random(length)
+
+    class Cases(cb.Model):
+        workload: cb.IndexedInput[float] = cb.IndexedInput(size=2)
+        value: cb.Output[float]
+
+        @cb.process
+        def read(self):
+            self.value = self.workload[1]
+
+    cases = Cases()
+    cases.workload = inputs.generated(Forecast(), record=True)
+    out = cb.Experiment(cases).run(workers=1, on_failure="raise")[cases]
+    assert out.value[0, 0] == out.workload.realization(0, 0).values[1]
 
     # Resampling sources need no extra.
     inputs.bootstrap
@@ -92,7 +116,9 @@ SCRIPT = textwrap.dedent("""
     assert not loaded, loaded
 
     for feature, attempt in [
-        ("analysis", lambda: cb.analysis),
+        ("stats", lambda: cost.summary().confidence_interval(.95)),
+        ("stats", lambda: paired.confidence_interval(.95)),
+        ("analysis", lambda: cb.analysis.check_input(inputs.trace([1., 2.]), reference=[1., 2.])),
         ("optimize", lambda: cb.Optimization),
         ("optimize", lambda: __import__("cimba.optimize")),
         ("analysis", lambda: inputs.fit([1.0, 2.0, 3.0])),
@@ -120,5 +146,32 @@ def test_features_load_lazily_from_the_package():
     from cimba.optimize import Optimization
 
     assert cb.Optimization is Optimization
-    assert cb.analysis.summary is not None
     assert {"analysis", "optimize", "Optimization"} <= set(dir(cb))
+
+
+def test_core_statistics_are_numpy_only_even_when_scipy_is_installed():
+    code = textwrap.dedent("""
+        import sys
+        import warnings
+        import cimba as cb
+        import numpy as np
+
+        costs = cb.Samples(np.arange(20).reshape(2, 10))
+        costs.mean(), costs.std(), costs.quantile(.95)
+        summary = costs.summary()
+        comparison = costs.compare(a=0, b=1)
+        assert not {"scipy", "statsmodels", "numba", "cimba.analysis"} & sys.modules.keys()
+        summary.confidence_interval(.95)
+        comparison.confidence_interval(.95)
+        assert "scipy.special" in sys.modules
+        assert "statsmodels" not in sys.modules
+        assert cb.Optimization is cb.optimize.Optimization
+        assert "cimba.analysis" not in sys.modules
+        assert "statsmodels" not in sys.modules
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always", DeprecationWarning)
+            assert cb.analysis.InputCheck and cb.analysis.JointInputCheck
+            assert any("cimba.analysis" in str(w.message) and "0.13" in str(w.message)
+                       for w in seen if w.category is DeprecationWarning)
+    """)
+    subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True, timeout=120)

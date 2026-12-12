@@ -326,8 +326,8 @@ def test_sweeping_a_child_model_runs_one_option_per_trial():
     audits = results[options[2]].audit_count.values
     assert (audits[2] == 5).all()                           # runs where selected...
     assert np.isnan(audits[:2]).all()                       # ...and nowhere else
-    comparison = cb.analysis.compare(results[store].total_ordered, a=0, b=1)
-    assert comparison.n == 4
+    comparison = results[store].total_ordered.compare(a=0, b=1)
+    assert comparison.count == 4
 
 
 def test_child_sweeps_cross_with_other_sweeps_and_rerun_single_trials():

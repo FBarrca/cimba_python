@@ -5,6 +5,7 @@ from typing import Any, cast
 import numpy as np
 from numba import njit
 
+import cimba.compiler  # noqa: F401 - register the native handle before calling njit directly
 from cimba.engine.abi import DISTRIBUTIONS, INPUT_DISTRIBUTION, INPUT_ROWS, INPUT_SLOT
 from cimba.engine.runtime import seed_input
 from cimba.modeling import Input

@@ -1,3 +1,34 @@
+# Cimba Python 0.12 (unreleased)
+
+- Use `cb.IndexedInput[T]` for values that belong to a case across changes
+  in service order. Sequences, time series and indexed fields accept the
+  same sources. Replacing a source reuses the compiled class.
+- `inputs.generated` adapts an external sampler or fitted forecast. Return
+  one series or named columns, optionally batched across replications.
+  `record=True` keeps actual rows for replay without the provider.
+- `InputRecord.prefix` returns the values through the furthest position read.
+  `realization` turns them into a reusable trace. `rows` retains the complete
+  reference for traces.
+- Short windows use smaller bootstrap rows. Retries grow the originating
+  input even for spawned copies, with a configurable `max_length`.
+  `end_trial` stops scheduled callbacks and lifecycle hooks immediately.
+- `Samples` provides NumPy-only `mean`, `std`, `quantile`, `summary` and
+  paired `compare`. Summaries give the finite count, mean, sample standard
+  deviation and standard error per design point. Install `cimba[stats]`
+  for Student's t intervals. The optimizer uses the same calculations.
+- `cb.analysis`, including `check_input`, `InputCheck` and `JointInputCheck`,
+  is deprecated in 0.12 and will be removed in 0.13. Check generated inputs
+  externally. During the transition, distribution checks use the trial
+  sampler, changing seeded diagnostic samples without changing trial draws.
+  The legacy `analysis` extra and its statsmodels dependency retire in 0.13.
+- Fitting helpers, fixed-block and intermittent bootstraps are deprecated
+  until 0.13. See the [migration guide](MIGRATION.md) and
+  [runnable examples](tutorial/input_scenarios.py) for external replacements.
+  The core still requires only Numba 0.68 or newer and typing_extensions.
+- The internal native ABI is now version 6. Install the matching Python
+  package and runtime together. See the [benchmark results](benchmark/README.md)
+  for timings on both large models and input-specific workloads.
+
 # Cimba Python 0.11.0
 
 Released 2026-12-12.

@@ -7,7 +7,7 @@ touching the model.
 1. Make sure the variability is an input
 ----------------------------------------
 
-The model must consume the value through an ``Input`` or ``Series`` field.
+The model must consume the value through an input field.
 If it currently draws inline, for example
 ``cb.hold(cb.random.exponential(2.0))``, move the draw into a field first:
 
@@ -30,6 +30,13 @@ staffing, weather):
 
    demand: cb.Series[float] = cb.Series(step=1.0)          # day k = bucket k
    staffing: cb.Series[int] = cb.Series(step=60.0, origin=0.0)
+
+For measurements tied to a case ID, give each case a stable integer position
+and look up its value with ``self.work[case_id]``.
+
+.. code-block:: python
+
+   work: cb.IndexedInput[float] = cb.IndexedInput(size=500)
 
 2. Bind the recording
 ---------------------
@@ -87,8 +94,8 @@ gets a new, plausible history with the data's shape:
    clinic.arrival_gap = inputs.bootstrap.iid(gaps)                       # independent values
    clinic.arrival_gap = inputs.bootstrap.stationary(gaps, mean_block=7)  # keeps autocorrelation
 
-Resamples never run out: they are extended transparently (see
-:doc:`../concepts/inputs`). Next: :doc:`input_models`.
+Cimba can extend resamples up to a configurable ``max_length``.
+See :doc:`../concepts/inputs` and :doc:`input_models`.
 
 5. Check what was used
 ----------------------
@@ -98,4 +105,10 @@ Resamples never run out: they are extended transparently (see
    record = results[clinic].arrival_gap
    record.source[0]["method"], record.source[0]["sha256"]
    record.consumed.max()          # the most values any trial needed
-   record.rows(0, 0)              # the exact values of trial (0, 0)
+   record.rows(0, 0)              # full reference for a trace
+   record.prefix(0, 0)            # values through the last position used
+   clinic.arrival_gap = record.realization(0, 0)
+
+The realization is a new fixed trace that fails if the rerun asks for
+additional values. For lagged or indexed data, a prefix includes positions
+skipped on the way to the furthest read.

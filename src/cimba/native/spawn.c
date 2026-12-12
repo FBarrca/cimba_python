@@ -193,12 +193,16 @@ void cpy_model_array(void *record, uint64_t offset, int64_t length,
     array_slot_set(record, offset, array->elements, length);
 }
 
-void cpy_model_input_bind(cpy_input_slot *slot)
+void cpy_model_input_bind(cpy_input_slot *slot, const cpy_input_slot *source,
+                          double step, double origin, uint64_t indexed_size)
 {
     cpy_models *models = cpy_current_models();
-    if (models == NULL || slot == NULL) cimba_trial_abandon();
-    /* The slot was copied from an existing input. Its history belongs to
-     * that input; a spawned model starts with independent bookkeeping. */
+    if (models == NULL || slot == NULL || source == NULL) cimba_trial_abandon();
+    /* Copy the binding, not the owner's geometry or mutable read history. */
+    *slot = *source;
+    slot->step = step;
+    slot->origin = origin;
+    slot->indexed_size = indexed_size;
     slot->history = NULL;
     slot->history_capacity = 0;
     const uint64_t stream = ++models->next_input_stream;
@@ -374,12 +378,6 @@ static void free_spawned_nodes(cpy_models *models, cpy_cleanup how)
 void cpy_models_start(cpy_models *models, const cpy_trial_descriptor *descriptor)
 {
     void *block = models->header;
-    for (uint64_t i = 0; i < descriptor->process_count; ++i)
-        models->process_count += descriptor->processes[i].copies;
-    if (models->process_count == 0) return;
-    models->processes = calloc(models->process_count, sizeof(*models->processes));
-    if (models->processes == NULL) cimba_trial_abandon();
-    uint64_t index = 0;
     for (uint64_t i = 0; i < descriptor->process_count; ++i) {
         const cpy_process_descriptor *item = &descriptor->processes[i];
         for (uint64_t copy = 0; copy < item->copies; ++copy) {
@@ -388,7 +386,7 @@ void cpy_models_start(cpy_models *models, const cpy_trial_descriptor *descriptor
                                    (cpy_process_callback)item->callback,
                                    (char *)block + item->record_offset,
                                    item->priority);
-            models->processes[index++] = process;
+            models->processes[models->process_count++] = process;
             if (!static_model_released(models, (char *)block + item->record_offset))
                 cmb_process_start(process);
         }
@@ -424,7 +422,7 @@ void cpy_models_finish(cpy_models *models)
          node = node->next)
         if (!node->released)
             for (uint64_t i = 0; i < node->end_count; ++i)
-                ((cpy_hook_callback)node->ends[i].callback)(node->record);
+                cpy_run_end_hook((cpy_hook_callback)node->ends[i].callback, node->record);
 }
 
 bool cpy_models_check_inputs(const cpy_models *models)
@@ -447,7 +445,6 @@ void cpy_models_clear(cpy_models *models, cpy_cleanup how)
     free_spawned_nodes(models, how);
     cpy_retired_clear(models, how);
     free_released_static_models(models);
-    free(models->processes);
     models->processes = NULL;
     models->process_count = 0;
 }

@@ -46,7 +46,12 @@ Running a trial
 ``cpy_run(blocks, count, block_size, workers)`` hands every trial block to
 ``cimba_run``. The engine calls ``run_trial`` in ``trial.c`` for each block.
 The runner gets the model's layout and callback addresses from the shared
-tables in its trial descriptor.
+tables in its trial descriptor. The bundled engine creates one bookkeeping
+object per worker using ``cimba_thread_hooks_set``. Each worker reuses the
+process and entity pointer tables while the descriptor stays the same.
+Every trial starts with fresh state and creates its own processes and
+entities. The worker releases the pointer tables when the descriptor
+changes or the worker exits.
 
 1. The runner reads the descriptor from the block header and registers
    the cleanup callback.
@@ -77,8 +82,8 @@ with the ``extend`` policy requests a retry. Other errors mark the trial
 as failed and preserve the reason.
 
 The callback releases model resources, unsubscribes observers and frees
-any partially transferred captures. It also releases input histories,
-the process and entity tables and the random stream. The engine then
+any partially transferred captures. It also releases input histories
+and the random stream. The engine then
 tears down the registered entities and event queue.
 
 .. mermaid::
@@ -90,7 +95,7 @@ tears down the registered entities and event queue.
      RUNNING --> OK: event loop done (or end_trial), on_end ran
      RUNNING --> FAILED: engine error or input "fail"
      RUNNING --> EXHAUSTED: input "extend" ran out
-     EXHAUSTED --> RUNNING: host regenerates rows 2×, reruns
+     EXHAUSTED --> RUNNING: host extends the requested binding, reruns
      OK --> [*]
      FAILED --> [*]
 
@@ -214,14 +219,14 @@ stored there (``cpy_reference_fail``).
 
 .. _arch-native-inputs:
 
-``inputs.c``: the input runtime
--------------------------------
+The input runtime
+-----------------
 
-Serves ``next()``, ``now()`` and ``at(t)`` for every input slot. It contains
-the per-slot random generator and the implementations of the 27
-distributions, row replay with bounds checks, series bucketing with
-remembered history, and the exhaustion policies. See
-:doc:`inputs` for the semantics.
+``inputs.c`` serves ``next()``, ``now()``, ``at(t)`` and indexed reads.
+It handles row replay, bounds checks, time buckets, history and exhaustion.
+The compiler inlines ``remaining()`` using the slot's cursor and length.
+``distributions.c`` implements the per-slot random stream and 27 samplers.
+See :doc:`inputs` for the semantics.
 
 .. _arch-native-verbs:
 
@@ -331,7 +336,7 @@ The ABI
 ``cimba.engine.abi`` mirrors them as NumPy dtypes. A compiled test checks
 sizes, alignments, offsets, field widths and numeric tags. The queue
 reservation uses the same word that stores a container's initial level.
-Both names refer to the same offset in ABI 5.
+Both names refer to the same offset in ABI 6.
 
 The loader checks the ABI version and input-slot and trial-header sizes
 before binding the functions in ``cimba.engine.signatures``. Tests verify

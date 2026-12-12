@@ -4,35 +4,37 @@ from typing import TYPE_CHECKING
 
 from . import inputs, random
 from .modeling import (
-    Array, Condition, Container, Dataset, acquire_any, Decision, FractionalContainer, Input, Model, Output, Param,
+    Array, Condition, Container, Dataset, acquire_any, Decision, FractionalContainer, IndexedInput, Input, Model, Output, Param,
     PriorityStore, Process, Ref, Resource, Scheduled, Series, Store, end_trial, event,
     function, hold, is_dynamic, log, now, on_end, on_start, options, predicate, process, release, schedule,
     decision, spawn, suspend, sweep, sweeps, this_process,
 )
-from .experiments import Experiment, Window
-from .results import Results, Samples, Signal
+from .results import PairedComparison, Results, Samples, SampleSummary, Signal
 
 if TYPE_CHECKING:
     from . import analysis as analysis, optimize as optimize
+    from .experiments import Experiment as Experiment, Window as Window
     from .optimize import Optimization as Optimization
 
-__version__ = "0.11.0"
+__version__ = "0.12.0.dev0"
 
 __all__ = [
-    "Model", "Param", "Output", "Input", "Series", "Ref", "Array",
+    "Model", "Param", "Output", "Input", "Series", "IndexedInput", "Ref", "Array",
     "Container", "FractionalContainer", "Store", "PriorityStore", "Resource", "Condition",
     "Dataset", "Process", "Scheduled", "process", "on_start", "on_end",
     "predicate", "event", "function", "acquire_any", "hold", "now", "suspend", "spawn", "release",
     "is_dynamic", "schedule", "this_process", "log", "end_trial", "sweep", "sweeps", "options",
-    "Experiment", "Window", "Decision", "decision", "Results", "Samples", "Signal", "inputs",
+    "Experiment", "Window", "Decision", "decision", "Results", "Samples", "Signal",
+    "SampleSummary", "PairedComparison", "inputs",
     "random", "engine_version", "set_engine_log_level",
     "cache_info", "clear_cache", "__version__",
 ]
 
 
-# Feature subpackages load on first access so the core install needs neither
-# scipy nor statsmodels: ``pip install "cimba[analysis]"`` / ``"cimba[optimize]"``.
-_FEATURES = {"analysis": "analysis", "optimize": "optimize", "Optimization": "optimize"}
+# Using Samples alone needs no JIT. Loading the experiment runner also
+# registers the modeling language with Numba, which probes for SciPy.
+_FEATURES = {"Experiment": "experiments", "Window": "experiments",
+             "analysis": "analysis", "optimize": "optimize", "Optimization": "optimize"}
 
 
 def __getattr__(name: str):

@@ -211,7 +211,7 @@ def main() -> None:
           f"in {time.perf_counter() - start:.2f} s")
     for field in ("n_small", "n_large", "avg_time_small", "avg_time_large",
                   "tug_util", "berth_small_util", "berth_large_util"):
-        print(f"{field}: {getattr(results[harbor], field).values.mean():.3f}")
+        print(f"{field}: {getattr(results[harbor], field).mean()[0]:.3f}")
 
 
 if __name__ == "__main__":

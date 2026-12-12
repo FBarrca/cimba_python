@@ -163,7 +163,7 @@ sweep its **source**, and two independent sweeps **cross**:
 
    results = cb.Experiment(line, replications=10,
                            window=cb.Window(duration=10_000.0), seed=45).run()
-   cb.analysis.summary(results[line].throughput_rate).mean
+   results[line].throughput_rate.mean()
 
 .. list-table::
    :header-rows: 1

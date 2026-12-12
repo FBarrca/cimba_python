@@ -275,3 +275,18 @@ def test_syntax_is_reused_per_graph_and_references_resolve_per_instance(monkeypa
     new_edge = ("line.stations[2].work", "put", "line.stations[1].buffer")
     assert new_edge not in {(e.source, e.label, e.target) for e in first.edges}
     assert new_edge in {(e.source, e.label, e.target) for e in second.edges}
+
+
+class Planner(cb.Model):
+    work: cb.IndexedInput[float] = cb.IndexedInput(size=8)
+
+    @cb.process
+    def plan(self):
+        cb.hold(self.work[5])
+
+
+def test_process_graph_shows_case_indexed_access():
+    planner = Planner()
+    planner.work = inputs.trace([1] * 8)
+    graph = process_graph(planner)
+    assert Edge("planner.work", "planner.plan", "index") in graph.edges

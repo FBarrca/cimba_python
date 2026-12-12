@@ -51,7 +51,7 @@ Sweeps
 * a ``Param`` field: ``model.base_stock = cb.sweep(250.0, 300.0, 350.0)``;
 * a distribution parameter:
   ``inputs.dist.exponential(mean=cb.sweep(1.0, 2.0))``;
-* an ``Input`` or ``Series`` field, as a sweep of **sources**:
+* an ``Input``, ``Series`` or ``IndexedInput`` field, as a sweep of **sources**:
   ``model.demand = cb.sweep(trace_source, bootstrap_source)``;
 * a **child model** field, as a sweep of model objects:
   ``store.policy = cb.sweep(OrderUpTo(), MinMax())``. Each option gets its
@@ -180,7 +180,7 @@ the host-generated rows for resampled inputs.
 customer of replication 3 has the same arrival and service draws at every
 design point. A difference between points is then caused by the change
 between points, not by different luck. Paired statistics
-(:func:`cimba.analysis.compare`) exploit this and typically give much
+(:meth:`cimba.Samples.compare`) exploit this and typically give much
 narrower confidence intervals for differences than independent runs would.
 Because every input has its own stream, CRN keeps holding even when points
 consume different amounts of an input.

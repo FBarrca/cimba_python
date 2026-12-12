@@ -55,7 +55,8 @@ The class path
    null check that abandons the trial. Optional references become Numba
    optionals. Lists become bounds-checked (pointer, length) views. A NumPy
    dtype title tags each single-pointer entity handle without taking space
-   in the record. Input methods require one of the three input slot types.
+   in the record. All inputs share one physical slot layout. Opaque handles
+   carry the access kind and element type for compiled reads.
    This lets Numba resolve ``put``, ``get``, ``next`` and ``now`` without
    claiming methods on models or arrays with similarly named fields.
 
@@ -170,7 +171,7 @@ Inside ``run()``
                                                                       abandon, record reason,
                                                                       reclaim everything
      while any trials need longer rows
-       double each exhausted row and verify its prefix
+       grow the requested row within its bound and verify its prefix
        reset and rerun contiguous ranges of affected blocks
      detach captures and write completed cells to final columns
    mask failures and freeze Results
@@ -255,7 +256,9 @@ details and detached signals to their final positions. Failed or absent
 outputs read as ``nan``. Absent models have empty signals, zero input counts
 and no source at that point. Calling ``rows(p, r)`` there raises ``KeyError``.
 
-``Results`` is keyed by the original model objects. Each input's replay
-callable retains its resolved source choices and the final seed and
-consumption arrays. Dropping an experiment can release its compiled tree
-and generated row cache while the caller continues to replay rows.
+``Results`` is keyed by the original model objects. An input record shares
+one frozen description across points that use the same binding. Replay
+retains the resolved source, seed, row length and consumption. For
+``record=True`` it keeps the numeric rows and releases its reference to
+the provider. Dropping an experiment can release its compiled tree and
+row cache while the caller continues to replay inputs.

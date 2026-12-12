@@ -7,6 +7,7 @@ from inspect import signature
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from typing_extensions import deprecated
 
 from cimba.features import missing
 
@@ -15,6 +16,7 @@ from .decompose import _decompose
 from .sources import GeneratedRows, InputError, reference, row_source
 
 
+@deprecated("inputs.fitted.residual will be removed in 0.13. Use inputs.generated() instead.")
 def residual(data: ArrayLike, *, trend=1, period=None,
              mean_block: float | None = None, start: int = 0,
              nonnegative: bool = False, robust: bool = False) -> GeneratedRows:
@@ -41,6 +43,7 @@ def residual(data: ArrayLike, *, trend=1, period=None,
                                   "nonnegative": nonnegative, "robust": robust})
 
 
+@deprecated("inputs.fitted.wild will be removed in 0.13. Use inputs.generated() instead.")
 def wild(data: ArrayLike, *, trend=1, period=None,
          weights: str = "rademacher", start: int = 0,
          nonnegative: bool = False, robust: bool = False) -> GeneratedRows:
@@ -73,9 +76,10 @@ def wild(data: ArrayLike, *, trend=1, period=None,
                       parameters={"trend": trend, "period": period,
                                   "weights": weights, "start": start,
                                   "nonnegative": nonnegative, "robust": robust},
-                      max_length=max_length, on_exhausted="fail")
+                      max_length=max_length, length_hint=max_length, on_exhausted="fail")
 
 
+@deprecated("inputs.fitted.sieve will be removed in 0.13. Use inputs.generated() instead.")
 def sieve(data: ArrayLike, *, order: int | None = None, trend=None,
           period=None, start: int = 0, nonnegative: bool = False,
           robust: bool = False) -> GeneratedRows:

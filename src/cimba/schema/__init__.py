@@ -15,8 +15,8 @@ from typing import Any, ForwardRef, TypeGuard, cast, get_args, get_origin, get_t
 
 from cimba.inputs.sources import EmptySource, Source
 from cimba.modeling import (
-    Array, Condition, Container, Dataset, Decision, Entity, FractionalContainer, Input, Model, Output,
-    Param, PriorityStore, Ref, Resource, Series, Store, Sweep,
+    Array, Condition, Container, Dataset, Decision, Entity, FractionalContainer,
+    IndexedInput, Input, Model, Output, Param, PriorityStore, Ref, Resource, Series, Store, Sweep,
 )
 from cimba.modeling.declarations import declarations
 
@@ -24,6 +24,8 @@ from cimba.modeling.declarations import declarations
 class ModelDefinitionError(ValueError):
     pass
 
+
+INPUT_KINDS = frozenset({"input", "series", "indexed"})
 
 # Field kinds whose value shapes the model tree. A sweep of one of these is a
 # structural axis: each design point runs on a tree holding only its option.
@@ -161,6 +163,7 @@ class Field:
     step: float | None = None
     origin: float = 0.0
     optional: bool = False
+    size: int | None = None
 
 
 _SCALARS = (float, int, bool)
@@ -295,6 +298,8 @@ class ClassSchema:
                     kind = "output"
                 elif origin is Input:
                     kind = "input"
+                elif origin is IndexedInput:
+                    kind = "indexed"
                 elif origin is Series:
                     kind = "series"
                 elif origin is Ref:
@@ -327,10 +332,22 @@ class ClassSchema:
                         default = (default.map(lambda value: enum_member(scalar, value, where))
                                    if isinstance(default, Sweep) else
                                    enum_member(scalar, default, where))
-                step = default.step if type(default) is Series else None
-                initial_origin = default.origin if type(default) is Series else 0.0
+                step, initial_origin, size = None, 0.0, None
                 value_type = annotation if kind == "entity" else (
                     args[0] if args else annotation)
+                if kind in INPUT_KINDS:
+                    where = f"{model_class.__name__}.{name}"
+                    if value_type not in _SCALARS:
+                        raise ModelDefinitionError(
+                            f"{where}: input fields require float, int or bool")
+                    if kind == "series":
+                        if type(default) is not Series:
+                            raise ModelDefinitionError(f"{where}: Series step missing")
+                        step, initial_origin = default.step, default.origin
+                    elif kind == "indexed":
+                        if type(default) is not IndexedInput:
+                            raise ModelDefinitionError(f"{where}: IndexedInput size missing")
+                        size = default.size
                 if sys.version_info < (3, 11) and (
                     kind == "ref" or (kind == "collection" and get_origin(value_type) is Ref)
                 ):
@@ -347,7 +364,7 @@ class ClassSchema:
                             f"cannot resolve annotations of {declaring_class.__name__}: {exc}"
                         ) from exc
                 fields[name] = Field(name, kind, value_type,
-                                     default, step, initial_origin, optional)
+                                     default, step, initial_origin, optional, size)
                 if kind == "array" and default is not None:
                     check_array(fields[name], default, f"{model_class.__name__}.{name}")
         roles: dict[str, dict[str, Any]] = {
@@ -505,14 +522,14 @@ class Assembly:
                     if not isinstance(value, entity_type):
                         raise ModelDefinitionError(
                             f"{label}.{field.name}: expected {entity_type.__name__}")
-                if field.kind in {"input", "series"} and not strict and (
-                    value is None or type(value) is Series
+                if field.kind in INPUT_KINDS and not strict and (
+                    value is None or type(value) in (Series, IndexedInput)
                 ):
                     pass
-                elif field.kind in {"input", "series"}:
+                elif field.kind in INPUT_KINDS:
                     if field.kind == "input" and field.optional and value is None:
                         value = EmptySource()
-                    if type(value) is Series:
+                    if type(value) in (Series, IndexedInput):
                         raise ModelDefinitionError(f"{label}.{field.name}: input source missing")
                     if not isinstance(value, (Source, Sweep)):
                         raise ModelDefinitionError(f"{label}.{field.name}: input source missing")
@@ -521,8 +538,6 @@ class Assembly:
                                (field.kind == "input" and field.optional and x is None)
                                for x in choices):
                         raise ModelDefinitionError(f"{label}.{field.name}: invalid source")
-                    if field.kind == "series" and field.step is None:
-                        raise ModelDefinitionError(f"{label}.{field.name}: Series step missing")
                 elif field.kind == "param" and value is None and strict:
                     raise ModelDefinitionError(f"{label}.{field.name}: parameter missing")
                 elif field.kind == "field" and value is None and strict:

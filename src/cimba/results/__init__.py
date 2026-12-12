@@ -8,61 +8,65 @@ from types import MappingProxyType
 from typing import Any
 
 import numpy as np
-from numpy.lib.mixins import NDArrayOperatorsMixin
+
+from cimba.inputs.sources import TraceSource
+from .samples import (
+    PairedComparison as PairedComparison, SampleSummary as SampleSummary, Samples as Samples,
+)
 
 
 def _frozen_provenance(value):
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         return MappingProxyType({key: _frozen_provenance(item)
                                  for key, item in value.items()})
     if isinstance(value, (tuple, list)):
         return tuple(_frozen_provenance(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(_frozen_provenance(item) for item in value)
+    if isinstance(value, np.ndarray):
+        frozen = value.copy()
+        frozen.flags.writeable = False
+        return frozen
     return value
-
-
-@dataclass(frozen=True, eq=False)
-class Samples(NDArrayOperatorsMixin):
-    values: np.ndarray
-
-    def __post_init__(self):
-        self.values.flags.writeable = False
-
-    def __array__(self, dtype=None, copy=None):
-        if copy:
-            return np.array(self.values, dtype=dtype, copy=True)
-        return np.asarray(self.values, dtype=dtype)
-
-    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
-        inputs = tuple(x.values if isinstance(x, Samples) else x for x in inputs)
-        if "out" in kwargs:
-            kwargs["out"] = tuple(x.values if isinstance(x, Samples) else x
-                                  for x in kwargs["out"])
-        return getattr(ufunc, method)(*inputs, **kwargs)
-
-    def __getitem__(self, index):
-        return self.values[index]
-
-    @property
-    def shape(self):
-        return self.values.shape
 
 
 @dataclass(frozen=True)
 class InputRecord:
-    source: tuple[MappingProxyType, ...]
+    source: tuple[Mapping[str, Any] | None, ...]
     consumed: np.ndarray
     extended: np.ndarray
     rows_by_trial: Any
 
     def __post_init__(self):
-        object.__setattr__(self, "source", _frozen_provenance(self.source))
+        # A description shared by multiple points needs only one frozen copy.
+        frozen = {}
+        sources = []
+        for description in self.source:
+            key = id(description)
+            if key not in frozen:
+                frozen[key] = _frozen_provenance(description)
+            sources.append(frozen[key])
+        object.__setattr__(self, "source", tuple(sources))
         self.consumed.flags.writeable = False
         self.extended.flags.writeable = False
 
     def rows(self, point: int, replication: int) -> np.ndarray:
+        """Legacy replay. For traces this returns the whole reference array."""
         values = np.asarray(self.rows_by_trial(point, replication)).copy()
         values.flags.writeable = False
         return values
+
+    def prefix(self, point: int, replication: int) -> np.ndarray:
+        """Raw values through the furthest position read, including wraps."""
+        values = np.asarray(self.rows_by_trial(point, replication, prefix=True)).copy()
+        values.flags.writeable = False
+        return values
+
+    def realization(self, point: int, replication: int) -> TraceSource:
+        """Freeze this prefix for another experiment, failing on any new reads."""
+        from hashlib import sha256
+        values = self.prefix(point, replication)
+        return TraceSource(values, sha256(values.data).hexdigest(), partial=True)
 
 
 @dataclass(frozen=True)

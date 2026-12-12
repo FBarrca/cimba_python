@@ -22,7 +22,7 @@ A failing trial never stops the experiment. It is recorded:
 
 Reasons name the input or operation involved, using the canonical path of
 the model instance. Outputs of failed trials are ``nan`` and are skipped by
-:func:`~cimba.analysis.summary` and :func:`~cimba.analysis.compare`.
+:meth:`~cimba.Samples.summary` and :meth:`~cimba.Samples.compare`.
 
 If any failure should stop you immediately, ask for an exception:
 
@@ -80,10 +80,15 @@ Typical causes
    * - ``… exhausted after N values``
      - A trace shorter than the run needs. Use ``on_exhausted="wrap"``,
        a longer recording, a shorter window, or a resampling source.
-   * - ``… extension limit reached`` / ``source maximum length reached``
-     - A resample was extended six times (64× its first length) or reached
-       its hard limit (``fitted.wild``). Look for a loop that reads an input
-       far more often than intended.
+   * - ``… requested length N exceeds maximum M``
+     - Check for a loop or an excessive look-ahead. For a legitimate longer
+       run increase ``max_length`` on the source.
+   * - ``… source is not prefix-stable``
+     - A longer generation changed earlier values. Use a fixed length or
+       generate in time order using only the supplied RNG.
+   * - ``… generator returned invalid rows``
+     - Check the axes, numeric dtype and finiteness of the generated array.
+       See :doc:`custom_sources`.
    * - ``ModelDefinitionError`` when creating the experiment
      - A missing parameter, source, field value or reference, a reference
        to a model outside the tree, or a model used twice. The message names

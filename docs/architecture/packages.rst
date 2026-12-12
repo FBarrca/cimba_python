@@ -17,8 +17,10 @@ Public and internal
    :widths: 25 75
 
    * - Public (stable)
-     - ``cimba`` (the facade), ``cimba.inputs``, ``cimba.analysis``,
+     - ``cimba`` (the facade), ``cimba.inputs``,
        ``cimba.optimize``, ``cimba.random`` and ``cimba.diagrams``.
+   * - Deprecated
+     - ``cimba.analysis`` through 0.12.
    * - Internal
      - ``cimba.modeling``, ``cimba.schema``, ``cimba.layout``,
        ``cimba.compiler``, ``cimba.engine``, ``cimba.experiments``,
@@ -38,8 +40,9 @@ module lives in a package whose name states its role.
 
 Re-exports the modeling vocabulary (``Model``, field types, entities,
 decorators, verbs), ``Experiment``/``Window``, ``Results``/``Samples``/
-``Signal``, and the ``inputs``, ``random`` and ``analysis`` subpackages. It
-contains no logic apart from four host utilities: ``engine_version``,
+``Signal`` and the ``inputs`` and ``random`` subpackages. ``Experiment`` and
+``Window`` load on first access, keeping Numba out of standalone sample
+statistics. The facade also provides four host utilities ``engine_version``,
 ``set_engine_log_level``, ``cache_info`` and ``clear_cache``.
 
 .. _arch-pkg-modeling:
@@ -48,7 +51,7 @@ contains no logic apart from four host utilities: ``engine_version``,
 -----------------------------------------
 
 What users write *with*: the ``Model`` base class, the field markers
-(``Param``, ``Output``, ``Ref``, ``Input``, ``Series``), the entity
+(``Param``, ``Output``, ``Ref``, ``Input``, ``Series``, ``IndexedInput``), the entity
 classes, the decorators and the verb stubs. On the host these are
 declarations and configuration only. Entity objects carry configuration
 (``capacity``, ``captured``), decorators tag methods with a role, and verb
@@ -70,16 +73,16 @@ Everything about *where variability comes from*, and one of the two parts of
 the input-modeling pillar:
 
 * source value types: ``DistributionSource``, ``TraceSource``,
-  ``GeneratedRows`` and the ``Source``/``RowSource`` protocols;
-* the catalogue: ``dist.*``, ``trace``, ``bootstrap.*``, ``fitted.*``;
+  ``GeneratedRows``, ``ScenarioSource`` and the ``Source``/``RowSource`` protocols;
+* the catalogue: ``dist.*``, ``trace``, ``bootstrap.*`` and ``generated``;
 * fitting (``fit``), stable stream derivation (``trace_rng``) and custom
   sources (``row_source``);
 * provenance: every source's versioned ``describe()``, with SHA-256
   fingerprints of the reference data.
 
-Sources subclass ``modeling.Input``/``Series`` so that assigning one to a
+Built-in sources subclass the three input field types so that assigning one to a
 field type-checks. Otherwise the package is pure NumPy, with no JIT and no
-native code. ``fit`` and the AR/seasonal ``fitted`` sources import SciPy and
+native code. The deprecated fitting helpers import SciPy and
 statsmodels inside the functions that use them (the ``analysis`` extra), so
 the core install never loads them. The compiler never imports it,
 so compiled code can't depend on sources.
@@ -93,7 +96,7 @@ Two frozen descriptions, built from Python objects by reflection:
 
 ``ClassSchema.of(cls)``
    Per class, and cached: every field with its kind, value type, default,
-   series step and origin, and optionality, plus processes (with copies and
+   series step and origin, indexed size and optionality, plus processes (with copies and
    priority), hooks, predicates, events and functions (with their annotated
    signatures), gathered through the class hierarchy. ``slots`` fixes the
    dispatch-table order so subclasses stay compatible with their bases.
@@ -237,19 +240,23 @@ differential evolution.
 ``cimba.results``: immutable outcomes
 -------------------------------------
 
-Plain, pure data containers: ``Results`` (indexed by model object),
-``Samples``, ``InputRecord``, ``Signal`` and ``RunMeta``. Every array is
-made read-only, and no native pointer is reachable from a result.
+``Results`` maps model objects to ``Samples``, ``InputRecord`` and
+``Signal``. Result arrays are read-only and the returned data hold no
+native trial pointers. ``results.samples`` reduces finite values over
+replications with NumPy. Both point estimates and paired changes use the
+same variance calculation. An interval request imports ``scipy.special``
+to invert the Student's t distribution. The optimizer uses these methods
+for batches and finalists. It has no dependency on the analysis namespace.
 
 .. _arch-pkg-analysis:
 
-``cimba.analysis``: statistics
-------------------------------
+``cimba.analysis`` (deprecated)
+-------------------------------
 
-``summary``, paired ``compare``, and ``check_input`` for validating sources
-against data. It depends only on ``inputs`` and ``results`` (and SciPy and
-statsmodels, from the ``analysis`` extra). ``cimba`` loads it on first access
-to ``cb.analysis``, so the core install doesn't need either library.
+Through 0.12, ``summary`` and ``compare`` project the core reports onto
+the old interval fields. ``check_input`` loads its dependencies on demand.
+The entire module and the statsmodels dependency retire in 0.13.
+Applications can inspect generated data directly.
 
 .. _arch-pkg-random:
 
@@ -283,19 +290,20 @@ The dependency graph
 
 .. code-block:: text
 
-   cimba (facade) ──► modeling, experiments, results, inputs, random
-                  ··► analysis, optimize                     (lazy: loaded on first access)
+   cimba (facade) ──► modeling, results, inputs, random
+                  ··► experiments, optimize, analysis         (lazy)
 
-   optimize    ──► experiments, results, analysis, schema, modeling, inputs, scipy
+   optimize    ──► experiments, results, schema, modeling, inputs, scipy
    experiments ──► compiler, layout, schema, inputs, modeling, results, engine
    compiler    ──► layout, schema, modeling, engine          (never inputs/experiments/results)
    layout      ──► schema, modeling, engine.abi
    schema      ──► modeling, inputs
-   inputs      ──► modeling                                  (Input/Series base types only)
-   analysis    ──► inputs, results
+   inputs      ──► modeling                                  (input field types only)
+   analysis    ──► inputs, results, experiments.inputs
+   results     ──► inputs.sources, features
    diagrams    ──► schema, modeling
    random      ──► engine
-   results, engine ──► (nothing in cimba)
+   engine      ──► (nothing in cimba)
 
 Rules enforced by the test suite (``tests/test_architecture.py``):
 
@@ -306,12 +314,13 @@ Rules enforced by the test suite (``tests/test_architecture.py``):
   ``results``, and never an ``Assembly``. Compiled code is a function of the
   class alone.
 * Only ``compiler/numba_compat.py`` imports ``numba.core``.
+* No implementation module imports the deprecated ``cimba.analysis``.
+  The facade retains access during the 0.12 transition.
 * No module name starts with an underscore.
 * Every name in the Windows export list exists in the native library.
 * ``optimize`` imports no ``numba``, ``llvmlite``, ``ctypes``,
   ``multiprocessing`` or ``subprocess``. Other packages do not import
   ``optimize``, except for the facade that exposes its public names.
-* SciPy and statsmodels are imported at module level only in ``analysis``
-  and ``optimize``. Everywhere else they are imported inside the function
-  that needs them, so the core install (Numba and typing_extensions) runs
-  models without them.
+* Only ``optimize`` imports SciPy at module level. Intervals, legacy fitting
+  and diagnostics load optional dependencies inside the calling function.
+  Core simulations and sample statistics run without either dependency.

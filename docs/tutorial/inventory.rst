@@ -137,9 +137,8 @@ Two observations shape our input model:
 * The extra lead-time days are small **integers** (0 to 6). A continuous
   distribution would be a poor description. The simplest faithful model is to
   resample the observed values: ``inputs.bootstrap.iid(lead_time_delay)``.
-  (For continuous data, ``inputs.fit(data)`` ranks exponential, gamma,
-  lognormal, normal and Weibull fits by AIC. See
-  :doc:`../guides/input_models`.)
+  For continuous data, :doc:`../guides/input_models` shows how to estimate
+  distribution parameters externally.
 * Demand is a **panel**: five series over the same days. If a heat wave lifts
   sales everywhere, resampling each site independently would break that
   link. A **joint** resample keeps it: it picks the same calendar blocks for
@@ -162,30 +161,29 @@ builds new histories from random runs of consecutive days, with an average
 run of 22 days, and uses the same runs for every member. Indexing it,
 ``joint[2]``, gives the source for node 2.
 
-Before trusting it, **check** it. :func:`cimba.analysis.check_input`
-generates a sample from a source and compares it with the reference data:
+Check the demand model outside Cimba. Recreate the same random stream for
+each member so all sites resample the same days. Compare distribution tails
+and cross-site correlations against the historical observations.
 
 .. code-block:: python
 
-   report = cb.analysis.check_input(joint[1], reference=panel[1])
-   report.reference_mean, report.generated_mean           # 49.54, 48.67
-   report.reference_variance, report.generated_variance   # 2426.4, 2312.9
-   report.ks_statistic                                    # 0.011
-   report.reference_acf[:4], report.generated_acf[:4]     # both ≈ (1, 0, 0, 0)
+   import numpy as np
 
-Means, variances and quantiles agree. The Kolmogorov–Smirnov distance
-between the marginal distributions is about 1%, and the autocorrelation
-structure (none to speak of here) is preserved. For the panel as a whole,
-pass the joint source and the dictionary. The report adds the reference and
-generated **cross-correlation** matrices:
+   draws = np.column_stack([
+       joint[n].generate([inputs.trace_rng(42, joint.tag)], 4096)[0]
+       for n in nodes
+   ])
+   active = demand.std(axis=0) > 0
+   for values in (demand, draws):
+       print(np.quantile(values[:, 0], [.5, .95]))
+       print(np.corrcoef(values[:, active], rowvar=False)[-2, -1])
 
-.. code-block:: python
-
-   panel_report = cb.analysis.check_input(joint, reference=panel)
-   panel_report.reference_correlation
-   panel_report.generated_correlation
-
-(Node 3's row is ``nan`` because its demand is constantly zero.)
+Node 1 has a median of 35.00 in the history and 34.85 in this draw.
+The respective 95th percentiles are 148.48 and 150.48. The correlation
+between nodes 4 and 5 is close to zero in both samples. Node 3 has constant
+zero demand, so its correlation is undefined and we exclude it here.
+Check several seeds and inspect time dependence as well. See
+:doc:`../guides/input_models`.
 
 Step 3: bind the sources and run
 --------------------------------
@@ -221,7 +219,7 @@ Every input reports its provenance and consumption:
 
    record.consumed[0, :5]     # [359 359 359 359 359]  days read per trial
    record.extended.max()      # 0: no trial ran out
-   record.rows(0, 0)[:5]      # the exact demand trial (0, 0) saw
+   record.prefix(0, 0)[:5]      # the exact demand trial (0, 0) saw
 
    result[network].lead_time_delay.consumed[0, :5]   # [40 49 41 40 41] shipments
 
@@ -239,7 +237,7 @@ computes the number of buckets the window needs,
 ``ceil((warmup + duration + cooldown − origin) / step)``, and generates at
 least that many rows per replication. For sequence inputs like the lead
 time, it starts with a default length (1,024 values) and, if a trial reads
-past the end, **extends** it. The row is regenerated at double the length and
+past the end, **extends** it up to ``max_length``. The row is regenerated at double the length and
 the trial rerun. Resampling sources are *prefix-stable*: the longer row starts
 with exactly the same values. So an extended trial gives exactly the result
 it would have given with enough data from the start.
@@ -267,16 +265,19 @@ for:
    result = cb.Experiment(network, replications=50,
                           window=cb.Window(duration=360.0), seed=123).run()
 
+   # Student's t intervals use the optional cimba[stats] extra.
    for n in (1, 2, 4, 5):
        store = network.facilities[n]
-       print(n, cb.analysis.compare(result[store].service_level, a=0, b=1))
+       change = result[store].service_level.compare(a=0, b=1)
+       lower, upper = change.confidence_interval(.95)
+       print(f"{n} {change.count} {change.difference:+.4f} [{lower:+.4f}, {upper:+.4f}]")
 
 .. code-block:: text
 
-   1 Comparison(a=0, b=1, n=50, difference= 0.0005, lower=-0.0001, upper= 0.0011)
-   2 Comparison(a=0, b=1, n=50, difference=-0.0007, lower=-0.0018, upper= 0.0004)
-   4 Comparison(a=0, b=1, n=50, difference=-0.0467, lower=-0.0891, upper=-0.0044)
-   5 Comparison(a=0, b=1, n=50, difference=-0.0376, lower=-0.0738, upper=-0.0015)
+   1 50 +0.0005 [-0.0001, +0.0011]
+   2 50 -0.0007 [-0.0018, +0.0004]
+   4 50 -0.0467 [-0.0891, -0.0044]
+   5 50 -0.0376 [-0.0738, -0.0015]
 
 For the DC and node 2 the choice makes no detectable difference. For nodes 4
 and 5, which share the regional warehouse, resampling each site
@@ -294,7 +295,7 @@ Two details make this comparison sharp:
   1, which removes most of the run-to-run noise.
 
 The same pattern compares any input models: a fitted AR model
-(``inputs.fitted.sieve(history)``) against a block bootstrap, a trace
+(``inputs.generated(Autoregression(history))`` in :doc:`../guides/input_models`) against a block bootstrap, a trace
 against a resample, or a fitted distribution against the data it was fitted
 to.
 
@@ -307,7 +308,7 @@ What you learned
 * The input workflow is **look → choose → check → bind → run → inspect →
   compare**.
 * ``inputs.bootstrap.joint`` resamples a panel while keeping its members
-  aligned; ``check_input`` compares a source with reference data before a run.
+  aligned. Check marginal distributions and correlations externally.
 * Results carry provenance (``source``), consumption (``consumed``,
   ``extended``) and replay (``rows``) for every input.
 * Linked sweeps (``cb.sweeps``) compare input models head to head under

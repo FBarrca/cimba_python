@@ -14,7 +14,7 @@ from numba import from_dtype, types
 
 from cimba.layout import RecordLayout
 from cimba.engine.abi import HOOK_DESCRIPTOR, INPUT_DESCRIPTOR, PROCESS_DESCRIPTOR
-from cimba.schema import ClassSchema
+from cimba.schema import INPUT_KINDS, ClassSchema
 from .entries import EntryModule
 from .inheritance import Compilation, current_compilation
 from .numba_compat import ClassLibrary, global_compiler_lock
@@ -123,7 +123,7 @@ def _compile(schema: ClassSchema) -> CompiledClass:
     dynamic_inputs = np.array(
         [(0, layout.offset(field.name),
           f"{schema.cls.__name__}.{field.name}".encode("utf-8")[:95])
-         for field in schema.fields if field.kind in {"input", "series"}],
+         for field in schema.fields if field.kind in INPUT_KINDS],
         dtype=INPUT_DESCRIPTOR)
     for table in (dispatch, dynamic_processes, dynamic_starts, dynamic_ends,
                   dynamic_inputs):

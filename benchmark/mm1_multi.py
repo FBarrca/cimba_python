@@ -24,9 +24,9 @@ def main(argv=None):
     elapsed = time.perf_counter() - started
     if result.failed.any():
         raise RuntimeError(result.failure_reasons)
-    values = result[model].mean_system_time.values
+    values = result[model].mean_system_time
     print(f"{args.trials} trials x {args.jobs:,} jobs in {elapsed:.3f}s")
-    print(f"mean system time: {values.mean():.4f} (theory: 10.0)")
+    print(f"mean system time: {values.mean()[0]:.4f} (theory: 10.0)")
 
 
 if __name__ == "__main__":

@@ -9,9 +9,9 @@ from types import MappingProxyType
 
 import numpy as np
 
-from cimba.analysis import Comparison
 from cimba.modeling import Decision
-from cimba.results import Results, RunMeta
+from cimba.results import Results, RunMeta, SampleSummary
+from cimba.results.intervals import Comparison, summary_interval
 
 
 class OptimizationError(RuntimeError):
@@ -28,8 +28,11 @@ class Estimate:
 
     @classmethod
     def from_summary(cls, summary, index=0):
-        return cls(int(summary.n[index]), *(float(getattr(summary, name)[index])
-                    for name in ('mean', 'std', 'lower', 'upper')))
+        """Select one point from core statistics or a precomputed interval report."""
+        if isinstance(summary, SampleSummary):
+            summary = summary_interval(summary)
+        return cls(int(summary.n[index]), float(summary.mean[index]), float(summary.std[index]),
+                   float(summary.lower[index]), float(summary.upper[index]))
 
 
 @dataclass(frozen=True)

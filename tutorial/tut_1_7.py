@@ -40,7 +40,7 @@ class MM1(cb.Model):
 
 
 def sweep_rho(*, replications: int, duration: float,
-              warmup: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
+              warmup: float, seed: int) -> tuple[np.ndarray, cb.Samples]:
     rhos = np.arange(0.025, 1.0, 0.025)
     model = MM1()
     axis = cb.sweep(*rhos)
@@ -52,18 +52,20 @@ def sweep_rho(*, replications: int, duration: float,
     ).run()
     if results.failed.any():
         raise RuntimeError("M/M/1 sweep failed")
-    return rhos, results[model].avg_queue_length.values
+    return rhos, results[model].avg_queue_length
 
 
-def print_sweep(rhos: np.ndarray, values: np.ndarray) -> None:
+def print_sweep(rhos: np.ndarray, values: cb.Samples, *, intervals: bool) -> None:
+    summary = values.summary()
+    label, precision = "std error", summary.standard_error
+    if intervals:
+        lower, upper = summary.confidence_interval(.95)
+        label, precision = "+/-95%", (upper - lower) / 2
     print(f"cimba {cb.engine_version()}")
-    print(f"{'rho':>8} {'simulated':>10} {'+/-95%':>10} {'theory':>10}")
-    for rho, samples in zip(rhos, values):
-        mean = float(samples.mean())
-        ci = 0.0 if samples.size < 2 else float(
-            1.96 * samples.std(ddof=1) / np.sqrt(samples.size))
+    print(f"{'rho':>8} {'simulated':>10} {label:>10} {'theory':>10}")
+    for rho, mean, error in zip(rhos, summary.mean, precision):
         theory = rho * rho / (1.0 - rho)
-        print(f"{rho:8.3f} {mean:10.4f} {ci:10.4f} {theory:10.4f}")
+        print(f"{rho:8.3f} {mean:10.4f} {error:10.4f} {theory:10.4f}")
 
 
 def main(argv=None) -> None:
@@ -73,13 +75,14 @@ def main(argv=None) -> None:
     parser.add_argument("-d", "--duration", type=float, default=1.0e6)
     parser.add_argument("-w", "--warmup", type=float, default=1.0e3)
     parser.add_argument("-s", "--seed", type=int, default=42)
+    parser.add_argument("--intervals", action="store_true", help="use SciPy for 95% confidence intervals")
     args = parser.parse_args(argv)
     start = time.perf_counter()
     rhos, values = sweep_rho(
         replications=args.reps, duration=args.duration,
         warmup=args.warmup, seed=args.seed,
     )
-    print_sweep(rhos, values)
+    print_sweep(rhos, values, intervals=args.intervals)
     if args.timing:
         print(f"\n{len(rhos) * args.reps} trials in "
               f"{time.perf_counter() - start:.2f} s")

@@ -15,13 +15,13 @@ try:
 except ImportError as error:
     raise missing("optimize", error) from error
 
-from cimba.analysis import compare, summary
 from cimba.experiments import Experiment, ExperimentConfigError, Snapshot, TrialsFailed, Window
 from cimba.experiments.design import seed_grid
 from cimba.inputs.sources import trace_rng
 from cimba.modeling import Decision
-from cimba.results import RunMeta
-from cimba.schema import Assembly
+from cimba.results import RunMeta, Samples
+from cimba.results.intervals import paired_interval, summary_interval
+from cimba.schema import INPUT_KINDS, Assembly
 
 from .de import DifferentialEvolution, SearchStopped
 from .outcome import (BatchRow, Estimate, Evaluation, Finalist, HistoryRow,
@@ -74,7 +74,7 @@ class Optimization:
                 rows.append({'instance': instance.label, 'field': field.name,
                              'kind': field.kind,
                              'domain': value.describe() if isinstance(value, Decision) else None,
-                             'source': value.describe() if field.kind in {'input', 'series'} else None,
+                             'source': value.describe() if field.kind in INPUT_KINDS else None,
                              'objective': 'minimize' if self.direction == 1 else 'maximize'})
         return rows
 
@@ -117,7 +117,7 @@ class Optimization:
         failed |= invalid
         reasons[invalid] = 'objective is not finite'
         values[failed] = np.nan
-        estimates = summary(values)
+        estimates = summary_interval(Samples(values).summary())
         evaluations = tuple(Evaluation(
             self.space.values(candidate), values[i].copy(), failed[i].copy(),
             tuple(str(x) for x in reasons[i, failed[i]]), Estimate.from_summary(estimates, i))
@@ -261,11 +261,11 @@ class Optimization:
         if not isfinite(estimation[0].energy(self.direction, on_failure)):
             first = estimation[0].reasons[0] if estimation[0].reasons else 'no finite objective'
             raise OptimizationError(f"chosen candidate failed on estimation seeds: {first}")
-        samples = np.asarray([record.samples for record in selection])
+        samples = Samples(np.asarray([record.samples for record in selection]))
         confidence = 1 - 0.05 / max(1, len(ranked) - 1)
         reports = tuple(Finalist(
             self.space.values(candidate), proposed_candidates[candidate].estimate.mean,
-            selection[i].estimate, compare(samples, a=chosen, b=i, confidence=confidence),
+            selection[i].estimate, paired_interval(samples.compare(a=chosen, b=i), confidence),
             not isfinite(energies[i])) for i, candidate in enumerate(ranked))
         batches.extend(selection_batch)
         batches.extend(estimation_batch)
