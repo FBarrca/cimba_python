@@ -1,9 +1,7 @@
 # Cimba Python Tutorials
 
-This directory follows the upstream C tutorial sequence using the model,
-input source, experiment, and result APIs. Each script is a standalone model.
-
-The file names intentionally match the upstream C tutorial sequence:
+The first six chapters follow the upstream C tutorial. The remaining
+chapters cover optimization and forecasting with Python.
 
 - `hello.py` verifies the Python wrapper and native Cimba version.
 - `tut_1_1.py` through `tut_1_7.py` follow the M/M/1 queue tutorial from first
@@ -29,9 +27,17 @@ The file names intentionally match the upstream C tutorial sequence:
   Add `--intervals` with `cimba[stats]` for Student's t intervals.
 - `policy_optimization.py` tunes policies and wraps a derived cost array in
   `cb.Samples` to compare the winners on fresh trials. It uses `cimba[optimize]`.
-- [`forecasting.py`](forecasting.py) fits a forecast with statsmodels
-  and runs a Monte Carlo experiment. How often do two packers get every
-  order on the 10:00 truck? Try the same mornings with a third packer.
+- [Inventory replenishment with demand forecasts](forecasting.py)
+  uses statsmodels to compare three replenishment rules on the point
+  forecast and on 100,000 sampled months. It shows how the confidence
+  interval for mean cost narrows with more replications.
+- [Vehicle positioning with joint demand forecasts](joint_forecasting.py)
+  compares joint and independent demand sampling for two depots over
+  10,000 months per experiment.
+
+Both forecasting examples use SciPy for 95% Student's t confidence
+intervals on mean monthly costs and paired differences. The development
+environment includes both SciPy and statsmodels.
 
 Run from the repository root, for example:
 
@@ -42,4 +48,5 @@ uv run python -m tutorial.input_scenarios
 uv run python -m tutorial.policy_comparison --intervals
 uv run python -m tutorial.policy_optimization
 uv run python -m tutorial.forecasting
+uv run python -m tutorial.joint_forecasting
 ```

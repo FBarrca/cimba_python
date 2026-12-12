@@ -1,93 +1,125 @@
-"""Tutorial 8: the 10:00 truck.
+"""Chapter 8. Inventory replenishment with demand forecasts.
 
-Can two packers get all the morning's orders onto the truck? We fit a
-forecast to the warehouse's order history, then run a Monte Carlo experiment.
-Each replication gives us a possible morning. We try it twice, once with
-two packers and once with a third packer joining them at 09:00.
+Run with python -m tutorial.forecasting. Compare three replenishment rules
+on the point forecast and on 100,000 sampled months of daily orders.
 """
 
 import numpy as np
-from statsmodels.tsa.holtwinters import ExponentialSmoothing
+from statsmodels.tsa.holtwinters import SimpleExpSmoothing
 
 import cimba as cb
 
 
-# Each row is a morning. Columns are orders released at 08:00, 08:30, 09:00 and 09:30.
+WEEKS = 4
+
+# Six weeks of daily orders, including demand we couldn't fill. Example data.
 HISTORY = np.array([
-    [6,  8, 10,  9],
-    [5,  8, 11, 12],
-    [9, 10, 12,  8],
-    [7,  7,  9, 10],
-    [4,  9, 11, 14],
-    [8,  8, 13,  9],
-    [7, 11, 11, 11],
-    [6, 10, 15, 12],
+    14, 23, 18, 30, 21, 17, 26,
+    25, 16, 23, 28, 17, 26, 19,
+    20, 33, 23, 25, 19, 34, 25,
+    29, 42, 18, 30, 29, 20, 35,
+    41, 28, 36, 23, 32, 45, 28,
+    28, 42, 21, 33, 31, 37, 29,
 ])
 
 
-class OrderForecast:
-    """Fit the daily pattern in batch sizes and sample one morning at a time."""
+class DemandForecast:
+    """Fit once, then let statsmodels simulate a path from each draw of errors."""
 
     def __init__(self, history):
-        self.fitted = ExponentialSmoothing(
-            np.ravel(history), seasonal="add", seasonal_periods=4,
+        self.fitted = SimpleExpSmoothing(
+            history, initialization_method="known", initial_level=history[0],
         ).fit()
         self.errors = self.fitted.resid - self.fitted.resid.mean()
 
+    def path(self, errors):
+        # Cimba uses one row per path. Statsmodels uses one column.
+        rows = np.atleast_2d(errors)
+        count, length = rows.shape
+        orders = self.fitted.simulate(length, repetitions=count, random_errors=rows.T)
+        return np.maximum(0, np.rint(orders.T)).reshape(errors.shape)
+
     def generate(self, rng, length):
-        # statsmodels expects one column of errors per simulated path.
-        errors = rng.choice(self.errors, size=(length, 1))
-        orders = self.fitted.simulate(length, random_errors=errors)
-        return np.maximum(0, np.rint(orders))
+        return self.path(rng.choice(self.errors, size=length))
 
-
-class Order(cb.Model):
-    warehouse: cb.Ref["Warehouse"]
-    minutes: float
-
-    @cb.process
-    def pack(self):
-        self.warehouse.packers.acquire()  # wait until a packer is free
-        cb.hold(self.minutes)
-        self.warehouse.unfinished -= 1
-        self.warehouse.packers.release()
-        cb.release(self)
+    def generate_batch(self, rngs, length):
+        errors = np.stack([rng.choice(self.errors, size=length) for rng in rngs])
+        return self.path(errors)
 
 
 class Warehouse(cb.Model):
-    orders: cb.Series[int] = cb.Series(step=30)
-    packing_time: cb.Input[float] = cb.inputs.dist.uniform(low=3, high=7)
-    packers: cb.Resource = cb.Resource(capacity=2)
-    extra_packer: cb.Param[bool] = False
-    unfinished: cb.Output[int] = 0
+    demand: cb.Series[int] = cb.Series(step=1)
+    threshold: cb.Param[int] = 0
+    stock: cb.Output[int] = 100
+    expedited: cb.Output[int] = 0
+    lost: cb.Output[int] = 0
+    cost: cb.Output[float] = 0.0
+
+    @cb.event
+    def receive_pallet(self):
+        self.stock += 30
+
+    @cb.event
+    def receive_truck(self):
+        self.stock += 7 * 30
 
     @cb.process
-    def receive_batches(self):
-        for batch in range(4):
-            if batch == 2 and self.extra_packer:  # 09:00
-                self.packers.set_capacity(3)
-            for _ in range(self.orders.now()):
-                self.unfinished += 1
-                # Assign the work when the order arrives, before it queues.
-                cb.spawn(Order, warehouse=self, minutes=self.packing_time.next())
-            cb.hold(30)
+    def ship_orders(self):
+        for week in range(WEEKS):
+            # Seven pallets stay on Thursday's truck. One can come early.
+            cb.schedule(self.receive_truck, 3)
+            pallet = cb.schedule(self.receive_pallet, 3)
+            early = False
+            for day in range(7):
+                cb.hold(0.5)  # order cut-off
+                orders = self.demand.now()
+                shipped = min(self.stock, orders)
+                self.stock -= shipped
+                self.lost += orders - shipped
+
+                if day < 2 and not early and self.stock < self.threshold:
+                    pallet.cancel()
+                    cb.schedule(self.receive_pallet, 0.5)
+                    early = True
+                    self.expedited += 1
+                self.cost += 0.10 * self.stock  # overnight storage
+                cb.hold(0.5)  # next morning
+
+    @cb.on_end
+    def price_month(self):
+        self.cost += 60 * self.expedited + 20 * self.lost
 
 
-def simulate(history=HISTORY):
-    forecast = OrderForecast(history)
+def simulate(demand, *, replications=100_000):
     warehouse = Warehouse()
-    warehouse.orders = cb.inputs.generated(forecast)
-    warehouse.extra_packer = cb.sweep(False, True)
-    # Stop when the truck leaves, even if some orders are still in progress.
-    study = cb.Experiment(warehouse, window=cb.Window(duration=120),
-                          replications=1_000, seed=42)
+    warehouse.demand = demand
+    warehouse.threshold = cb.sweep(0, 40, 60)  # pyright: ignore[reportAttributeAccessIssue]
+    study = cb.Experiment(warehouse, window=cb.Window(duration=7 * WEEKS),
+                          replications=replications, seed=42)
     return study.run(on_failure="raise")[warehouse]
 
 
+def main():
+    forecast = DemandForecast(HISTORY)
+    point = np.rint(forecast.fitted.forecast(7 * WEEKS)).astype(int)
+    baseline = simulate(cb.inputs.trace(point), replications=1)
+    months = simulate(cb.inputs.generated(forecast, record=True))
+
+    cost = months.cost.summary()
+    lower, upper = cost.confidence_interval(0.95)
+    fixed = baseline.cost.mean()
+    expedited = months.expedited.mean()
+    stockout = cb.Samples(months.lost > 0).mean()
+    print("Rule         Point    Mean            95% CI   Expedited   Stockout")
+    for i, rule in enumerate(("Never", "Below 40", "Below 60")):
+        print(f"{rule:<10} {fixed[i]:7.2f} {cost.mean[i]:7.2f}"
+              f"  [{lower[i]:.2f}, {upper[i]:7.2f}] {expedited[i]:11.2f} {stockout[i]:10.1%}")
+
+    change = months.cost.compare(a=0, b=1)
+    lo, hi = change.confidence_interval(0.95)
+    print(f"Below 40 minus never  {change.difference:.2f} euros "
+          f"(95% CI [{lo:.2f}, {hi:.2f}])")
+
+
 if __name__ == "__main__":
-    morning = simulate()
-    on_time = cb.Samples(morning.unfinished == 0)
-    regular, extra = on_time.mean()
-    print("Mornings with every order packed by 10:00")
-    print(f"Two packers throughout            {regular:.1%}")
-    print(f"Third packer joins at 09:00       {extra:.1%}")
+    main()

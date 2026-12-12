@@ -62,3 +62,22 @@
     max-height: 1100px;
 }
 .mermaid-container { overflow-x: auto; }
+
+/* Keep the short forecast captions close to their plots. */
+.rst-content figure.forecast-plot {
+    margin: 1.5rem 0 1.75rem;
+}
+.rst-content figure.forecast-plot img {
+    display: block;
+}
+.rst-content figure.forecast-plot figcaption p {
+    margin: 0;
+    padding: .65rem 0 0;
+    border-top: 1px solid #dce3e9;
+    color: #43576a;
+    font-size: .925rem;
+    line-height: 1.5;
+}
+.rst-content figure.forecast-plot .caption-text {
+    font-style: normal;
+}

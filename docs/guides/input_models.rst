@@ -50,8 +50,9 @@ has no matching native sampler.
 Forecast new paths
 ------------------
 
-In :doc:`../tutorial/forecasting` we fit a forecast to past order counts
-and test two warehouse staffing plans against the same sampled orders.
+In :doc:`../tutorial/forecasting` we test three replenishment rules
+against the same sampled orders. In :doc:`../tutorial/joint_forecasting`
+we draw pairs of forecast errors to preserve the link between two depots.
 
 The examples below use statsmodels. The first repeats the last seasonal
 cycle, holds the trend level fixed, and resamples centered residuals. The

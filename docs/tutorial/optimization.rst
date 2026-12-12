@@ -236,7 +236,8 @@ What you learned
 Where next
 ----------
 
-* :doc:`forecasting` uses a forecast of incoming orders to plan a warehouse shift.
+* :doc:`forecasting` uses a demand forecast to decide when to bring a
+  delivery forward.
 * :doc:`../guides/optimizing` covers the practical choices: replications,
   budgets, using every core, failed trials and reproducing a candidate.
 * :doc:`../concepts/optimization` explains why the search and the estimate

@@ -63,8 +63,8 @@ Where to start
    * - :doc:`quickstart`
      - Install, run your first model, and read its results in five minutes.
    * - :doc:`tutorial/index`
-     - Eight chapters cover modeling, data-driven simulation, policy
-       optimization and sampling from an external forecast.
+     - Nine chapters cover modeling, data-driven simulation, policy
+       optimization and sampling from single and joint forecasts.
    * - :doc:`concepts/index`
      - The mental model: models, processes, entities, inputs, experiments,
        results and optimization, each explained on its own page.

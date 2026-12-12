@@ -8,8 +8,9 @@ and asks for values **before** running the native trials. A generator receives
 no simulation state. A decision that reacts to the live queue belongs in a
 compiled model method.
 
-In :doc:`../tutorial/forecasting`, a statsmodels forecast supplies four
-batches of orders to a warehouse. Cimba tracks which orders make the truck.
+In :doc:`../tutorial/forecasting`, a statsmodels forecast supplies 28 days
+of warehouse orders. In :doc:`../tutorial/joint_forecasting` we draw 20
+working days of orders for two depots and give each depot its own column.
 
 One path per replication
 -------------------------

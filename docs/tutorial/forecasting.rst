@@ -1,21 +1,37 @@
 .. _tut_8:
 
-8. The 10:00 truck
-==================
+8. Inventory replenishment with demand forecasts
+================================================
 
-In :doc:`chapter 6 <inventory>` we resampled blocks of past demand to drive
-the inventory model. Suppose you already forecast tomorrow's orders every
-evening. Can you use that forecast in Cimba? And if you've only got *one*
-forecast, where do you get a thousand different mornings?
+A warehouse has 100 cases in stock on Monday morning. Its next
+delivery is due on Thursday. At the **point forecast** of 32 cases
+a day, it will have four cases left on Wednesday evening. Whether
+it's worth paying €60 to bring a pallet forward depends on how often
+orders exceed those 100 cases and by how much.
 
-In this chapter we'll fit a forecasting model with **statsmodels**, draw
-**sample paths** from it and use them in a **Monte Carlo experiment**.
-Our question is much the same as it was for the call centre in
-:doc:`chapter 7 <optimization>`. How many people do we need on the morning
-shift?
+In :doc:`chapter 6 <inventory>` we drove an inventory model with blocks
+of past demand. Here we fit a forecast with **statsmodels** and draw
+**sample paths** from it. Each path gives one possible sequence of
+daily orders over the next four weeks.
 
-The full script is :download:`tutorial/forecasting.py <../../tutorial/forecasting.py>`.
-The development environment includes statsmodels.
+.. figure:: ../static/tut_8_forecast.svg
+   :alt: Observed demand up to day zero, followed by six 28-day paths.
+         The point forecast stays at 32 cases per day. The 90% prediction
+         interval widens from 21–43 cases to 15–48.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The forecast starts after day zero. The dashed line gives the
+   point forecast. The band spans the 5th to 95th percentiles for
+   each day. Paths 0 and 3 are highlighted. The grey lines show
+   four more draws from the same forecast.
+
+We'll run three replenishment policies on each path and average the
+costs across paths. This **Monte Carlo simulation** gives an estimate
+of the monthly cost and stockout probability for each policy.
+
+The script is :download:`tutorial/forecasting.py <../../tutorial/forecasting.py>`.
+The development environment includes statsmodels and SciPy.
 
 .. code-block:: console
 
@@ -25,282 +41,349 @@ The development environment includes statsmodels.
    :local:
    :depth: 1
 
-The warehouse
--------------
+The inventory model
+-------------------
 
-Two packers start work at 08:00. Every half hour the sales office sends
-them a batch of orders to pack. At 10:00 the truck leaves, ready or not.
-We want **every order** on the truck on at least 95% of mornings. We can
-borrow a third packer for the last hour. Do we need one?
+We use a four-week planning month. Each Thursday morning the warehouse
+receives eight pallets of 30 cases each. Stock carries over from one
+week to the next.
 
-Suppose there are 40 orders and each takes four minutes to pack. That's
-80 minutes' work apiece, and the packers have two hours. How could they
-possibly miss the truck?
+After filling orders on Monday or Tuesday, the warehouse can **expedite**
+one of that week's pallets for €60. It then arrives the next morning.
+The other seven pallets still arrive on Thursday.
 
-.. list-table::
-   :header-rows: 1
-
-   * - Morning
-     - 08:00
-     - 08:30
-     - 09:00
-     - 09:30
-     - Left behind
-   * - First
-     - 10
-     - 10
-     - 10
-     - 10
-     - **0**
-   * - Second
-     - 8
-     - 8
-     - 8
-     - 16
-     - **2**
-
-On the first morning they're through by 09:50. On the second, each
-packer gets eight orders at 09:30. Eight times four is 32 minutes. The
-last two orders are ready at 10:02.
-
-So it matters *when* the orders arrive. It also matters how long each
-one takes to pack, and whether a packer is free when it arrives.
-
-An order is a model too
------------------------
-
-Like the visitors in :doc:`the amusement park <park>`, orders come and go
-during a trial. Each knows which warehouse it belongs to and how many
-minutes of work it needs.
+The policy has one parameter, ``threshold``. We expedite if the stock
+remaining after shipments falls below this value. We'll try thresholds
+of 0, 40 and 60 cases. Stock can't go negative, so a threshold of 0
+keeps every delivery on its original schedule.
 
 .. literalinclude:: ../../tutorial/forecasting.py
    :start-at: import numpy
-   :end-before: # Each row
-
-.. literalinclude:: ../../tutorial/forecasting.py
-   :pyobject: Order
-
-Notice the two releases. ``packers.release()`` frees the packer, who can
-now take the next order in the queue. ``cb.release(self)`` disposes of
-the order itself.
-
-The warehouse owns the packers, a ``Resource`` with capacity two. It
-spawns an ``Order`` for each order in a batch. Batch 2 is the *third*
-batch, at 09:00. That's when we can raise the capacity to three.
+   :end-before: # Six weeks
 
 .. literalinclude:: ../../tutorial/forecasting.py
    :pyobject: Warehouse
-   :emphasize-lines: 2-3
 
-Here again are the two kinds of input we met in chapter 6.
+* **Demand** is a ``Series`` with one value per day. Time 0 is Monday
+  morning and 0.5 is Monday's order cut-off. The process reads
+  ``self.demand.now()`` at each cut-off.
+* **Deliveries** are scheduled events. Expediting cancels the event
+  for one pallet and reschedules it half a day after the cut-off.
+  Every policy receives the same 240 cases a week.
+* **Cost** includes freight, €0.10 per case held overnight and €20
+  in lost profit per case the warehouse can't ship. Unfilled orders
+  are lost.
 
-* ``packing_time`` is a **sequence**. Each new order takes the next
-  packing time, uniformly distributed between three and seven minutes.
-* ``orders`` is a **time series**. At time 0, ``self.orders.now()`` gives
-  the size of the 08:00 batch. At time 30 it gives the 08:30 batch, and
-  so on.
+Step 1. Fit the demand forecast
+-------------------------------
 
-We've supplied a distribution for ``packing_time``. What do we supply for
-``orders``?
-
-Step 1: look at the data
-------------------------
-
-Here are eight mornings' worth of orders, oldest first. Count the orders
-the sales office *sent* to the warehouse. If you count only the ones
-that got onto the truck, you'll miss some of the demand on precisely
-the mornings you're most interested in.
+The example data cover six weeks of daily orders, oldest first. Each
+observation includes all the cases customers ordered. Using shipments
+would understate demand on days when the warehouse ran out.
 
 .. literalinclude:: ../../tutorial/forecasting.py
-   :start-at: # Each row
-   :end-before: class OrderForecast
+   :start-at: HISTORY =
+   :end-before: class DemandForecast
 
-Look down the first column and then the third. The biggest 08:00 batch
-has nine orders. The *smallest* 09:00 batch has nine.
+Demand averaged 21.6 cases a day in the first two weeks and 32.4 in
+the last two. Sampling days uniformly from all six weeks would give
+the earlier, quieter weeks just as much weight as the recent ones.
 
-We could replay yesterday with ``cb.inputs.trace(HISTORY[-1])``. That
-would give us 6, 10, 15 and 12 orders, every time. We could draw four
-counts at random with ``cb.inputs.bootstrap.iid(HISTORY.ravel())``, but
-then a batch of 15 would be just as likely at 08:00 as at 09:00. We'd
-like the 09:00 rush to turn up in our simulations, with some uncertainty
-about how big it will be.
-
-Step 2: fit a forecast
-----------------------
-
-How many packers we put on the shift makes no difference to the orders
-the sales office sends us. So we can fit the forecast once, check it
-against mornings we kept aside and use it for both staffing plans. We'll
-do the fitting in Python, using `exponential smoothing`_ from statsmodels.
+`Simple exponential smoothing`_ gives more weight to recent observations.
+It adjusts the estimated level of demand by a fraction of each day's
+forecast error. The initial level is 14 cases, the first observation.
+Statsmodels estimates the fraction at about 0.20. If demand exceeds
+the forecast by ten cases, the next forecast rises by about two.
 
 .. literalinclude:: ../../tutorial/forecasting.py
-   :pyobject: OrderForecast
+   :pyobject: DemandForecast
 
-There are two quite separate jobs here.
+``__init__`` fits the model once and saves the forecast errors, or
+*residuals*, centred on zero. To draw a path, we sample one error per
+day with replacement. Statsmodels then `simulates the path`_, updating
+the demand estimate after each simulated day. The result is rounded
+to whole cases and clipped at zero.
 
-1. ``__init__`` **fits** the model once. ``np.ravel`` reads the rows in
-   time order. A season is one morning, so the pattern repeats every four
-   observations. The model estimates the overall level of demand and how
-   much each of the four batches typically adds to or subtracts from it.
-2. ``generate`` **samples** one possible morning. Suppose the model
-   predicted 12 orders and 15 turned up. The error, or *residual*, was
-   +3. We centre the historical errors about zero, draw four of them and
-   let `statsmodels simulate`_ the morning, updating the forecast as it
-   goes. Finally we round to whole orders and make sure none are negative.
+Step 2. Bind the forecast to a Series
+-------------------------------------
 
-How much of that does Cimba need to know? Just that your object has a
-``generate(rng, length)`` method that returns ``length`` values. If your
-forecasting package already draws whole sequences, you can simply return
-one of them.
-
-Step 3: bind the input and run
-------------------------------
-
-.. literalinclude:: ../../tutorial/forecasting.py
-   :pyobject: simulate
-   :emphasize-lines: 2, 4-5
-
-``cb.inputs.generated(forecast)`` makes the forecast an **input source**.
-That's the whole connection between statsmodels and the warehouse.
-
-Where did we tell the forecast to draw four batches? We didn't. Cimba
-works out how many it needs from the window and the ``Series`` step.
-120 minutes divided by 30 gives ``length=4``. Cimba supplies a NumPy
-random generator, ``rng``, for each replication. All four counts are
-ready by the time the warehouse opens.
-
-Step 4: follow a few sample paths
----------------------------------
-
-Ask statsmodels for a point forecast and you get the four means, about
-7.4, 9.8, 12.3 and 11.4 orders. But the packers never get 7.4 orders.
-In replication 0 they get 8, 13, 11 and 12. One possible history like
-that, in time order, is a **sample path**.
-
-We've been doing **Monte Carlo simulation** since chapter 1. Draw a
-possible history, run the model and measure something. Repeat with
-independent draws and average the measurements. Here the measurement is
-particularly simple. Did every order make the truck? A yes counts as 1,
-a no as 0. Their average estimates the probability we're after.
-
-Let's look at a few of the mornings we actually drew.
+``Warehouse`` already declares ``demand`` as a daily ``Series``.
+Pass the fitted Python object to ``cb.inputs.generated`` and assign
+the resulting input source to that field.
 
 .. code-block:: python
 
-   morning = simulate()
-   for r in (1, 12, 52, 3, 582):
-       batches = morning.orders.prefix(0, r)
-       print(f"{r:3}", batches.astype(int), morning.unfinished[:, r].astype(int))
+   forecast = DemandForecast(HISTORY)
+   warehouse = Warehouse()
+   warehouse.demand = cb.inputs.generated(forecast)
+
+The first line fits the forecast. The last line tells Cimba where to
+get the orders when the experiment runs. The forecast is an ordinary
+Python object. To supply one path at a time, all it needs is a
+``generate(rng, length)`` method.
+
+* ``rng`` is the NumPy random generator Cimba supplies for this
+  replication. Use it for all random draws so the experiment seed
+  also controls the forecast.
+* ``length`` is the number of values the series needs. A 28-day
+  window and ``step=1`` give ``length=28``.
+
+Return a one-dimensional array of shape ``(28,)`` in time order.
+For example, path 3 starts with ``[32, 41, 34, 24]``. The call to
+``self.demand.now()`` returns 32 on Monday, 41 on Tuesday, 34 on
+Wednesday and 24 on Thursday. If your forecasting library already
+samples complete paths, ``generate`` can return one directly.
+
+**Batching is optional.** When ``generate_batch(rngs, length)`` is
+available, Cimba uses it to prepare several replications in one call.
+It supplies one generator per replication and expects one row per
+generator, in the same order. Statsmodels takes paths in columns, so
+``path`` transposes the errors and the result. This lets us call
+statsmodels once per batch for the larger experiment below.
+
+Running a fixed forecast
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The script puts the setup in ``simulate``. Its ``demand`` argument
+accepts any source suitable for this series. First we'll pass a fixed
+trace to calculate the cost at the point forecast.
+
+.. literalinclude:: ../../tutorial/forecasting.py
+   :pyobject: simulate
+   :emphasize-lines: 3
+
+.. literalinclude:: ../../tutorial/forecasting.py
+   :start-at: point = np.rint
+   :end-before: months = simulate
+   :dedent: 4
+
+The fitted level is 31.7 cases a day, rounded to 32. ``cb.inputs.trace``
+replays those 28 values. Demand is the only random input, so one
+replication per policy is sufficient here.
+
+Without expediting, closing stock is 68, 36 and 4 cases on the first
+three days. Each week the warehouse receives 240 cases and ships 224.
+The 40-case rule brings a pallet forward in week 1 and the 60-case
+rule does so in weeks 1 and 2. Each trip adds €60 in freight and €3
+for storing 30 cases for one extra night. **Keeping the original
+schedule costs least** at the point forecast.
+
+Step 3. Sample a path per replication
+-------------------------------------
+
+Pass the forecast object to ``cb.inputs.generated``. Calling
+``generate`` yourself and passing its result to ``cb.inputs.trace``
+would repeat a single sampled month in every replication.
+
+.. literalinclude:: ../../tutorial/forecasting.py
+   :start-at: months = simulate
+   :end-before: cost = months.cost.summary()
+   :dedent: 4
+
+We assume that expediting a pallet has no effect on incoming orders.
+This lets us try all three thresholds on the **same path** in each
+replication, using common random numbers as in :doc:`chapter 4 <harbor>`.
+There are 100,000 independent demand paths and 300,000 trials.
+
+Prediction intervals and sample paths
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``record=True`` keeps the generated orders for inspection. By default
+Cimba can regenerate a path from its seed. ``months.demand.prefix(0, r)``
+returns the orders read by design point 0 in replication ``r``.
+
+Stack the paths into an array with one row per replication and one
+column per day. The 5th and 95th percentiles down each column give
+the **90% prediction interval** in the opening figure.
+
+.. code-block:: python
+
+   replications = months.cost.shape[1]
+   paths = np.stack([months.demand.prefix(0, r) for r in range(replications)])
+   lower, upper = np.quantile(paths, [0.05, 0.95], axis=0)
+   for day in (0, 27):
+       print(f"Day {day + 1:2d}   {lower[day]:.0f} to {upper[day]:.0f} cases")
+   inside = (lower <= paths) & (paths <= upper)
+   print(inside.all(axis=1).sum())
 
 .. code-block:: text
 
-     1 [ 5 10 11  9] [0 0]
-    12 [ 7 12 16 12] [6 0]
-    52 [ 8 13 12 16] [7 1]
-     3 [ 7 10 11 12] [1 0]
-   582 [ 7 10 11 12] [0 0]
+   Day  1   21 to 43 cases
+   Day 28   15 to 48 cases
+   22232
 
-The first four numbers after the replication number are the batch
-sizes. The last two are the orders left behind, first with two packers
-and then with a third joining at 09:00.
+The interval applies to each day separately. In this experiment,
+22,232 of the 100,000 paths stay inside the band on **all 28 days**.
 
-* On morning 1 either crew will do. On morning 12 the extra packer gets
-  six more orders onto the truck. On morning 52 even three packers leave
-  one behind.
-* Now look at 3 and 582. **Exactly the same batches**, yet two packers
-  manage it on one morning and miss on the other. Why? There's a second
-  random input. Try ``morning.packing_time.prefix(0, 3)`` and compare it
-  with ``morning.packing_time.prefix(0, 582)``.
+One path, three policies
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-But didn't we set ``seed=42``? We did, for the whole *experiment*. Each
-replication gets its own seed. Run the experiment again and you'll get
-the same sequence of mornings.
+Read across a row to see the sequence the warehouse received. Here
+are the first seven days, the month's total demand and the three
+monthly costs for the two highlighted paths.
 
-Now read *across* a row. Both staffing plans see the same batches and
-each order keeps its packing time. What can change is when it gets to
-start. We used the same trick, **common random numbers**, in
-:doc:`the harbor <harbor>`. Our 2,000 trials give us 1,000 independent
-mornings, each tried twice.
+.. code-block:: python
 
-Step 5: read the answer
------------------------
+   for r in (0, 3):
+       orders = paths[r].astype(int)
+       print(r, orders[:7], orders.sum(), months.cost[:, r])
 
-At 10:00, ``unfinished`` counts orders still in the queue *and* those
-still being packed. Testing it for zero gives us a table of yeses and
-nos, one row per staffing plan and one column per morning.
+.. code-block:: text
+
+   0 [32 30 18 19 27 22 26] 718 [613.6 676.6 676.6]
+   3 [32 41 34 24 37 42 30] 1034 [1274.3  837.8  899.4]
+
+On path 0 the warehouse can fill every order without expediting.
+On path 3 the first two days leave 27 cases in stock. Wednesday's
+orders total 34 cases.
+
+.. figure:: ../static/tut_8_binding.svg
+   :alt: Path 3 leaves 68 cases on Monday and 27 on Tuesday. The 40-case
+         rule brings in 30 cases on Wednesday, leaving 23 after shipments.
+         Without the pallet seven cases go unfilled.
+   :width: 100%
+   :figclass: forecast-plot
+
+   Daily orders appear below each day. Both the 40-case and the
+   60-case rules expedite on Tuesday. The upward step marks the
+   pallet's arrival on Wednesday morning.
+
+The 40-case rule costs €63 more than waiting on path 0 and €436.50
+less on path 3. To decide which rule to use, we need to average the
+costs over all the sampled months.
+
+Step 4. Estimate cost and stockout risk
+---------------------------------------
+
+The **Monte Carlo estimate** of expected monthly cost is the mean
+of the costs computed separately for each path. The order of these
+operations matters. A shortage of seven cases costs €140. A surplus
+of seven on another path doesn't recover those sales.
+
+``summary()`` computes statistics across replications for each policy.
+``confidence_interval(0.95)`` returns lower and upper limits for each
+mean using Student's t distribution. This calculation uses the optional
+SciPy dependency. For the probability of a stockout we average
+``months.lost > 0``, which contributes one for each month with lost sales.
 
 .. literalinclude:: ../../tutorial/forecasting.py
-   :start-after: morning = simulate()
+   :start-at: cost = months.cost.summary()
+   :end-before: change = months.cost.compare
    :dedent: 4
 
 .. code-block:: text
 
-   Mornings with every order packed by 10:00
-   Two packers throughout            34.5%
-   Third packer joins at 09:00       99.8%
+   Rule         Point    Mean            95% CI   Expedited   Stockout
+   Never       372.80  983.96  [978.08,  989.84]        0.00      51.0%
+   Below 40    435.80  855.66  [850.53,  860.79]        1.59      27.2%
+   Below 60    498.80  903.97  [898.92,  909.01]        2.36      25.7%
 
-.. figure:: ../static/tut_8_paths.svg
-   :alt: Three sample paths of order counts. As we include more mornings,
-         the estimated probabilities settle near 34.5% and 99.8%.
-   :width: 100%
+Costs are in euros per month. **Below 40** has the lowest mean cost,
+€855.66, and expedites 1.59 pallets per month on average. Raising the
+threshold to 60 reduces stockout risk by 1.5 percentage points and
+adds about €48 to the monthly cost.
 
-   The three sample paths on the left are replications 1, 12 and 52.
-   On the right each point is the fraction of mornings *so far* on
-   which every order made the truck.
+How many replications?
+~~~~~~~~~~~~~~~~~~~~~~
 
-Two packers managed it 345 times out of 1,000. With the extra packer
-they managed it 998 times. For this warehouse **we'd borrow the packer**.
-Only the second plan meets our 95% target.
-
-How many mornings are enough?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Try ``on_time[0, :10].mean()``. After ten replications we'd have said 40%
-for two packers. After a hundred we'd have said 31%. After a thousand
-we have 34.5%.
-
-How precisely have we measured the *improvement*? As in chapter 7 we
-can compare the two plans morning by morning. On morning 12 the score
-goes from 0 to 1. On mornings 1 and 52 it stays the same.
+We can see how the estimate changes by taking the first 1,000 columns
+of ``months.cost``, then the first 10,000, then all 100,000. Each column
+is one simulated month. The following code prints the mean and the
+half-width of its 95% confidence interval for the 40-case rule.
 
 .. code-block:: python
 
-   gain = on_time.compare(a=0, b=1)
-   print(f"{100 * gain.difference:.1f} percentage points "
-         f"(SE {100 * gain.standard_error:.1f})")
+   for n in (1_000, 10_000, 100_000):
+       estimate = cb.Samples(months.cost[:, :n]).summary()
+       lo, hi = estimate.confidence_interval(0.95)
+       margin = (hi[1] - lo[1]) / 2
+       print(f"{n:7,}  {estimate.mean[1]:.2f} ± {margin:.2f}")
 
 .. code-block:: text
 
-   65.3 percentage points (SE 1.5)
+     1,000  819.04 ± 46.54
+    10,000  852.58 ± 16.30
+   100,000  855.66 ± 5.13
 
-If we repeated the whole experiment with fresh seeds, the 65.3 would
-vary from run to run. The **Monte Carlo standard error**, 1.5 percentage
-points, estimates the standard deviation of those answers. To halve it
-we'd need about four times as many replications.
+.. figure:: ../static/tut_8_paths.svg
+   :alt: Running mean monthly costs from 1,000 to 100,000 replications.
+         The three 95% confidence bands narrow. Final means are €983.96
+         for never, €903.97 for below 60 and €855.66 for below 40.
+   :width: 100%
+   :figclass: forecast-plot
 
-Would drawing another 3,000 mornings tell us whether we have a good
-forecast? For that we need *real* mornings. For instance, we drew the
-errors independently. Check whether the 09:00 and 09:30 batches both
-exceed their forecasts more often in the data we kept aside than in
-our simulations.
+   Each line gives the mean cost up to that replication. The shaded
+   bands give 95% confidence intervals at each sample size. The
+   horizontal axis uses a logarithmic scale.
+
+The **confidence interval** measures the precision of the estimated
+mean for the fitted forecast. Its width typically decreases in
+proportion to the inverse square root of the replication count.
+The **prediction interval** in the opening figure describes how
+much future orders can vary. Running more replications improves our
+estimate of that range without making demand any more predictable.
+
+Paired comparisons
+~~~~~~~~~~~~~~~~~~
+
+To estimate the saving, compare the two costs **within each month**.
+As in :doc:`chapter 7 <optimization>`, ``compare`` subtracts point 0
+from point 1 and summarises the paired differences.
+
+.. literalinclude:: ../../tutorial/forecasting.py
+   :start-at: change = months.cost.compare
+   :end-before: if __name__
+   :dedent: 4
+
+.. code-block:: text
+
+   Below 40 minus never  -128.30 euros (95% CI [-129.54, -127.06])
+
+The 40-case rule saves an estimated **€128.30 per month**, with a
+95% confidence interval of €127.06 to €129.54. Both rules tend to
+be expensive in the same months. Pairing removes much of that common
+variation from the estimate of the saving.
+
+The 40-case rule expedites 1.59 pallets per month on average. Each
+extra euro per trip adds about €1.59 to its mean monthly cost. The
+policy depends only on stock, so changing the price leaves the
+shipment dates unchanged. We can calculate the **break-even rate**
+directly.
+
+.. code-block:: python
+
+   break_even = 60 - change.difference / expedited[1]
+   print(f"€{break_even:.2f} per trip")
+
+.. code-block:: text
+
+   €140.49 per trip
+
+Checking the forecast
+~~~~~~~~~~~~~~~~~~~~~
+
+To check the forecast itself, reserve some months of actual orders.
+Compare how often demand before each Thursday delivery exceeds the
+stock available and by how much. Check runs of high demand as well.
+If large forecast errors tend to occur on successive days, drawing
+the errors independently can understate the cost of waiting.
 
 What you learned
 ----------------
 
-* You can fit a forecast in Python and bind it to a ``Series`` with
-  ``cb.inputs.generated``. The warehouse still reads ``self.orders.now()``.
-* A **sample path** is one possible history. Monte Carlo simulation
-  averages results over many such histories.
-* Replications give us different mornings. A sweep with common random
-  numbers lets us try the *same* morning under different staffing plans.
+* ``cb.inputs.trace`` replays a point forecast. ``cb.inputs.generated``
+  draws a sample path for each replication from an external model.
+* A prediction interval describes future orders. A confidence interval
+  measures the precision of an estimated mean or paired difference.
+* Run the policies on the same demand paths to estimate the savings
+  from changing the replenishment rule.
 
 Where next
 ----------
 
-* :doc:`../guides/custom_sources` shows how to draw several related
-  series together or generate a whole batch of replications in one call.
-* :doc:`../guides/input_models` shows how to check the inputs.
-* :doc:`../guides/comparing` goes further into paired comparisons.
+:doc:`Chapter 9 <joint_forecasting>` extends the generator to two demand
+series. The depots share a vehicle, so the timing of their demand peaks
+relative to one another affects the decision.
 
-.. _exponential smoothing: https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.ExponentialSmoothing.html
-.. _statsmodels simulate: https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.HoltWintersResults.simulate.html
+.. _Simple exponential smoothing: https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.SimpleExpSmoothing.html
+.. _simulates the path: https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.HoltWintersResults.simulate.html

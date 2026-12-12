@@ -133,10 +133,20 @@ how to generate related series together and batch across replications.
 Run `python -m tutorial.input_scenarios` with the core install. Add `--fitting`
 to try the external modeling examples with SciPy and statsmodels installed.
 
-Can two packers get every order on the 10:00 truck? The
-[forecasting tutorial](tutorial/forecasting.py) fits order counts in
-statsmodels, then uses `cb.inputs.generated(forecast)` to give two staffing
-plans the same orders. Run it with `uv run python -m tutorial.forecasting`.
+Two logistics tutorials use statsmodels and `cb.inputs.generated` to
+sample four-week demand paths. Both report 95% confidence intervals
+for mean monthly costs and paired cost differences.
+
+- [Inventory replenishment with demand forecasts](tutorial/forecasting.py)
+  compares three rules for expediting a delivery over 100,000 simulated months.
+- [Vehicle positioning with joint demand forecasts](tutorial/joint_forecasting.py)
+  uses 10,000 months per experiment to estimate how often two depots
+  need the same van and how that affects where to base it.
+
+```bash
+uv run python -m tutorial.forecasting
+uv run python -m tutorial.joint_forecasting
+```
 
 See the [documentation](https://fbarrca.github.io/cimba_python/),
 [standalone tutorials](https://github.com/FBarrca/cimba_python/blob/master/tutorial/README.md),

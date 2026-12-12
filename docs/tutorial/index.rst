@@ -10,11 +10,11 @@ that look like real work.
 
 The first six chapters follow the upstream `Cimba C tutorial`_, so if you
 know the C library you will recognize the models. Chapter 7 uses simulation
-optimization to tune policy parameters. Chapter 8 uses a forecast and Monte
-Carlo simulation to plan a warehouse shift. Every chapter has a matching,
-self-contained script in the repository's ``tutorial/`` directory. The code on
-these pages is pulled straight from those scripts, so what you read is exactly
-what runs.
+optimization to tune policy parameters. Chapters 8 and 9 use forecasts
+and Monte Carlo simulation to decide when to expedite a delivery and
+where to base a spare van. Every chapter has a matching script in the
+repository's ``tutorial/`` directory. The code on these pages is pulled
+straight from those scripts, so what you read is exactly what runs.
 
 .. code-block:: bash
 
@@ -58,9 +58,13 @@ what runs.
      - Letting Cimba find good parameter values, reading an honest estimate,
        comparing tuned policies, and searching a whole number of agents.
    * - :doc:`8 <forecasting>`
-     - The 10:00 truck
-     - Fitting a forecast, generating sample paths and comparing two
-       staffing plans in a Monte Carlo experiment.
+     - Inventory replenishment with demand forecasts
+     - Fitting a demand forecast, sampling four-week paths and seeing
+       how confidence intervals narrow with more replications.
+   * - :doc:`9 <joint_forecasting>`
+     - Vehicle positioning with joint demand forecasts
+     - Sampling related demand series together and measuring how
+       dependence affects the cost of sharing delivery capacity.
 
 If you only have half an hour, read chapter 1 and then chapter 6.
 
@@ -76,3 +80,4 @@ If you only have half an hour, read chapter 1 and then chapter 6.
    inventory
    optimization
    forecasting
+   joint_forecasting
