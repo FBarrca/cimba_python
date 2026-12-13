@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from cimba.engine.onnx import Model
 
 _FEATURE_CODES = bytes(InputElement)
+_OUTPUT_CODES = (InputElement.FLOAT, InputElement.INT, InputElement.BOOL)
 _DOUBLE = np.dtype(np.float64).itemsize
 
 
@@ -30,7 +31,7 @@ class InputRequest:
     """One recorded prediction, in simulation order."""
 
     time: float
-    operation: Literal["next", "fill"]
+    operation: Literal["next", "fill", "predict_proba"]
     features: tuple[float | int | bool, ...]
     values: tuple[float, ...]
     spawn: int
@@ -43,19 +44,22 @@ def _entries(log: bytes):
         start = offset + PREDICTION.itemsize
         if start > len(log):
             raise InputError("truncated prediction header")
-        time, spawn, width, columns, size = np.frombuffer(
+        time, spawn, width, probabilities, element, columns, size = np.frombuffer(
             log, PREDICTION, count=1, offset=offset).item()
         end = start + (1 if width < 0 else width) * _DOUBLE
         offset += size
-        if width < -1 or width == 0 or end + 2 * columns > offset or offset > len(log):
+        if (width < -1 or width == 0 or element not in _OUTPUT_CODES
+                or probabilities not in (0, 1)
+                or (probabilities and (width < 0 or element != InputElement.FLOAT))
+                or end + 2 * columns > offset or offset > len(log)):
             raise InputError("invalid prediction recording")
-        yield (time, spawn, width, columns), log[start:end], (end, offset)
+        yield (time, spawn, width, probabilities, columns), log[start:end], (end, offset)
 
 
 def decode(log: bytes) -> tuple[InputRequest, ...]:
     """Decode all requests, including exact integer and boolean features."""
     calls = []
-    for (time, spawn, width, columns), output, (start, end) in _entries(log):
+    for (time, spawn, width, probabilities, columns), output, (start, end) in _entries(log):
         stop = start + columns
         codes = log[start:stop]
         fmt = b"=" + codes
@@ -63,7 +67,8 @@ def decode(log: bytes) -> tuple[InputRequest, ...]:
             raise InputError("invalid recorded prediction features")
         features = struct.unpack_from(fmt, log, stop)
         values = struct.unpack(f"={len(output) // _DOUBLE}d", output)
-        calls.append(InputRequest(time, "next" if width < 0 else "fill", features, values, spawn))
+        operation = "next" if width < 0 else "predict_proba" if probabilities else "fill"
+        calls.append(InputRequest(time, operation, features, values, spawn))
     return tuple(calls)
 
 
@@ -134,7 +139,7 @@ def onnx(model, *, output: str | None = None, sessions: int | None = None,
     return _bind(model, output, sessions, metadata, record, EstimatorKind.GRAPH)
 
 
-def _bind(model, output, sessions, metadata, record, kind, names=()):
+def _bind(model, output, sessions, metadata, record, kind, names=(), classes=None):
     if output is not None and (not isinstance(output, str) or not output or "\0" in output):
         raise InputError("output must be a nonempty ONNX output name")
     if sessions is not None and (type(sessions) is not int or sessions < 1):
@@ -152,18 +157,24 @@ def _bind(model, output, sessions, metadata, record, kind, names=()):
 
     from cimba.engine.onnx import Model
 
-    # Preserve arbitrary user metadata. Only use a list of labels for diagnostics.
-    labels = metadata.get("features") if metadata is not None else None
+    # Keep training order when the estimator is discarded. User-supplied
+    # display labels take precedence in provenance, including for boolean classes.
+    metadata = deepcopy(dict(metadata or {}))
+    if classes is not None:
+        metadata.setdefault("classes", tuple(classes.tolist() if isinstance(classes, np.ndarray)
+                                             else classes))
+    labels = metadata.get("features")
     if not len(names) and isinstance(labels, (list, tuple)):
         names = labels
     if not all(isinstance(name, str) and "\0" not in name for name in names):
         names = ()
+    if len(names):
+        metadata.setdefault("features", tuple(str(name) for name in names))
     try:
         native = Model(model, output, sessions, kind, tuple(names))
     except ValueError as exc:
         raise InputError(f"onnx: {exc}") from exc
-    return OnnxSource(native, sha256(model).hexdigest(), output, sessions,
-                      deepcopy(dict(metadata or {})), record)
+    return OnnxSource(native, sha256(model).hexdigest(), output, sessions, metadata, record)
 
 
 def _register_lightgbm(estimator_type, classification):
@@ -242,7 +253,8 @@ def sklearn(estimator, *, method: Literal["predict", "predict_proba"] | None = N
     Pass numeric features in training order. A regressor supplies one value
     to ``predict`` or several to ``fill``. A classifier supplies probabilities
     to ``predict_proba`` in ``classes_`` order. The optional ``method`` checks
-    that the estimator supports the requested operation.
+    that the estimator supports the requested operation. Available feature
+    names and class labels populate missing ``features`` and ``classes`` metadata.
     For other tensor types or converter options, export with skl2onnx and
     pass the graph to ``inputs.onnx``.
     """
@@ -275,4 +287,5 @@ def sklearn(estimator, *, method: Literal["predict", "predict_proba"] | None = N
     names = getattr(estimator, "feature_names_in_", None)
     if names is None:
         names = estimator.feature_name() if hasattr(estimator, "feature_name") else ()
-    return _bind(graph, output, sessions, metadata, record, kind, names)
+    classes = getattr(estimator, "classes_", None) if classifier else None
+    return _bind(graph, output, sessions, metadata, record, kind, names, classes)

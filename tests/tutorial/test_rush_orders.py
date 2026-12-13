@@ -30,7 +30,7 @@ def test_each_arrival_uses_the_shop_state_and_the_threshold(trained):
         calls = days.risk.requests(0, r)
         assert calls == days.risk.requests(1, r)  # The threshold doesn't change the queue.
         assert [c.time for c in calls] == sorted(c.time for c in calls)
-        assert all(c.operation == "fill" and type(c.features[0]) is int for c in calls)
+        assert all(c.operation == "predict_proba" and type(c.features[0]) is int for c in calls)
         risk = np.array([c.values[1] for c in calls])
         np.testing.assert_allclose([sum(c.values) for c in calls], 1, atol=1e-6)
         expected = classifier.predict_proba(np.array([c.features for c in calls]))[:, 1]

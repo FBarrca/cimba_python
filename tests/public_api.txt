@@ -23,7 +23,7 @@ cimba.Decision.root
 cimba.Decision.value(self, base)
 cimba.Experiment(model: 'Model', *, replications: 'int' = 1, window: 'Window | None' = None, seed: 'int' = 0, seeding: 'str' = 'common', seeds: 'np.ndarray | None' = None)
 cimba.Experiment.describe(self) -> 'list[dict[str, Any]]'
-cimba.Experiment.only(self, *, trials, workers: 'int | None' = 1, on_failure: 'str' = 'record', input_memory: 'int' = 1073741824) -> 'Results'
+cimba.Experiment.only(self, *, trials: 'Iterable[int | tuple[int, int] | TrialFailure]', workers: 'int | None' = 1, on_failure: 'str' = 'record', input_memory: 'int' = 1073741824) -> 'Results'
 cimba.Experiment.run(self, *, workers: 'int | None' = None, on_failure: 'str' = 'record', input_memory: 'int' = 1073741824) -> 'Results'
 cimba.FractionalContainer(initial: 'float' = 0.0, *, capacity: 'float' = inf, decimals: 'int' = 6)
 cimba.FractionalContainer.get(self, amount: 'float') -> 'float'
@@ -38,7 +38,7 @@ cimba.Input
 cimba.Input.fill(self, destination: 'Array[T]', *features: 'float | Array[Any]') -> 'None'
 cimba.Input.next(self, *features: 'float | Array[Any]') -> 'T'
 cimba.Input.predict(self, *features: 'float | Array[Any]') -> 'T'
-cimba.Input.predict_proba(self, destination: 'Array[T]', *features: 'float | Array[Any]') -> 'None'
+cimba.Input.predict_proba(self: 'Input[float]', destination: 'Array[float]', *features: 'float | Array[Any]') -> 'None'
 cimba.Input.remaining(self) -> 'int'
 cimba.Model
 cimba.Model.attached(self, owner: 'Model', field: 'str') -> 'None'
@@ -73,6 +73,7 @@ cimba.Resource.set_capacity(self, capacity: 'int', *, mode: "Literal['finish', '
 cimba.Resource.utilization(self) -> 'float'
 cimba.Results(by_object: 'MappingProxyType', failed: 'np.ndarray', failure_reasons: 'np.ndarray', seeds: 'np.ndarray', meta: 'RunMeta', design: 'Any') -> None
 cimba.Results.__getitem__(self, model)
+cimba.Results.failures(self) -> 'list[TrialFailure]'
 cimba.Results.levels(self, sweep)
 cimba.Results.to_table(self)
 cimba.SampleSummary(count: 'np.ndarray', mean: 'np.ndarray', std: 'np.ndarray', standard_error: 'np.ndarray') -> None
@@ -140,7 +141,7 @@ cimba.inputs.GeneratedRows(method: 'str', data: 'NDArray[np.float64]', fingerpri
 cimba.inputs.GeneratedRows.describe(self) -> 'dict[str, Any]'
 cimba.inputs.GeneratedRows.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
 cimba.inputs.InputError
-cimba.inputs.InputRequest(time: 'float', operation: "Literal['next', 'fill']", features: 'tuple[float | int | bool, ...]', values: 'tuple[float, ...]', spawn: 'int') -> None
+cimba.inputs.InputRequest(time: 'float', operation: "Literal['next', 'fill', 'predict_proba']", features: 'tuple[float | int | bool, ...]', values: 'tuple[float, ...]', spawn: 'int') -> None
 cimba.inputs.RowSource
 cimba.inputs.RowSource.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
 cimba.inputs.RowSource.length_hint
@@ -288,4 +289,5 @@ cimba.results.InputRecord.requests(self, point: 'int', replication: 'int') -> 't
 cimba.results.InputRecord.rows(self, point: 'int', replication: 'int') -> 'np.ndarray'
 cimba.results.RunMeta(values: 'Mapping')
 cimba.results.RunMeta.__getitem__(self, name) -> 'Any'
+cimba.results.TrialFailure(point: 'int', replication: 'int', seed: 'int', reason: 'str') -> None
 cimba.Resource.capture(self) -> 'None'

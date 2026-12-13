@@ -1,3 +1,26 @@
+# Unreleased
+
+- `Results.to_table()` uses full model paths for output columns so that
+  instances of the same class keep separate values. See the
+  [migration guide](MIGRATION.md#exporting-and-rerunning-trials).
+- `Experiment.only()` accepts flat indices, `(point, replication)` pairs
+  and records from `results.failures()`. Tables and failure reports keep
+  the original coordinates. `TrialsFailed.failure` identifies the first
+  failed trial in the batch, including its seed and reason.
+- `inputs.sklearn()` copies available feature names and class labels into
+  the input metadata. Explicit labels take precedence.
+- `predict_proba()` requires `cb.Input[float]` and `cb.Array[float]` at
+  compilation to prevent loss of fractional probabilities. For `fill()`,
+  the worker enforces this rule when the source is a fitted classifier.
+- Prediction recordings distinguish `predict_proba()` from `fill()` even
+  for equal-length arrays. Changing the operation or output type fails
+  before consuming the request. Rebuild source installations for native ABI 10
+  and regenerate prediction recordings from 0.12.0.dev1.
+- `Series` allows for floating-point roundoff when selecting a bucket,
+  checking `available_after` and counting rows for a finite window.
+- Clarified that `Samples.mean()` returns finite means per point while
+  passing any argument, including `dtype`, selects NumPy's reduction rules.
+
 # PyCimba 0.12.0.dev1
 
 - The distribution is now `pycimba`. Keep using `import cimba as cb`.

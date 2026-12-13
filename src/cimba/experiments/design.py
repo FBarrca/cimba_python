@@ -140,6 +140,8 @@ class DesignTemplate:
 class Design:
     axes: MappingProxyType
     points: tuple[DesignPoint, ...]
+    # Only focused runs need a map from result rows to original trials.
+    selection: tuple[tuple[int, int], ...] | None = None
 
     @classmethod
     def of(cls, assembly: Assembly) -> "Design":
@@ -152,9 +154,17 @@ class Design:
         positions = product(*(range(len(axis.values)) for axis in axes.values()))
         return template.expand(axes, [dict(zip(axes, row)) for row in positions])
 
+    def _focus(self, trials: tuple[tuple[int, int], ...]) -> Design:
+        return replace(self._select([p for p, _ in trials]), selection=trials)
+
     def _select(self, positions: Sequence[int]) -> Design:
+        selection = None if self.selection is None else tuple(self.selection[i] for i in positions)
         return Design(self.axes, tuple(replace(self.points[old], index=i)
-                                       for i, old in enumerate(positions)))
+                                       for i, old in enumerate(positions)), selection)
+
+    def coordinate(self, point: int, replication: int) -> tuple[int, int]:
+        """Map result indices to the trial selected by the caller."""
+        return (point, replication) if self.selection is None else self.selection[point]
 
     def levels(self, sweep: Sweep | Decision) -> tuple[Any, ...]:
         if isinstance(sweep, Decision):

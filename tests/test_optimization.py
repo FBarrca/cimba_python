@@ -266,12 +266,32 @@ def test_failure_policies_and_nonfinite_objectives():
     assert record.reasons == ('objective is not finite',)
     assert record.energy(1, 'reject') == float('inf')
     assert np.isfinite(record.energy(1, 'ignore'))
-    with pytest.raises(TrialsFailed, match='candidate.*not finite'):
+    with pytest.raises(TrialsFailed, match='candidate.*not finite') as caught:
         optimization.evaluate([{d: 2}], on_failure='raise')
+    assert caught.value.failure.replication == 0
+    assert caught.value.failure.seed == trial_seed(optimization.seed, 0)
     with pytest.raises(OptimizationError, match='initial population.*not finite'):
         optimization.run(optimizer=DifferentialEvolution(popsize=5), validation=4)
     best = optimization.run(on_failure='ignore', optimizer=DifferentialEvolution(popsize=5, maxiter=2), validation=4)
     assert best.estimate.n == 3
+
+
+def test_failure_point_includes_cached_and_repeated_candidates():
+    model = Quadratic()
+    model.x = d = cb.decision(-5, 5)
+
+    def objective(results):
+        values = results[model].cost.values.copy()
+        for p, level in enumerate(results.levels(d)):
+            if level == 3:
+                values[p, 2] = np.nan
+        return values
+
+    optimization = cb.Optimization(model, minimize=objective, replications=4, seed=7)
+    optimization.evaluate([{d: 1}])
+    with pytest.raises(TrialsFailed, match="point 3, replication 2") as caught:
+        optimization.evaluate([{d: 1}, {d: 2}, {d: 2}, {d: 3}], on_failure="raise")
+    assert caught.value.failure.seed == trial_seed(7, 2)
 
 
 @pytest.mark.parametrize('phase', ['selection', 'estimation'])
@@ -288,9 +308,11 @@ def test_independent_validation_failures_cannot_produce_an_answer(phase, on_fail
         return values
 
     optimization = cb.Optimization(model, minimize=objective, replications=4)
-    with pytest.raises(error, match=phase):
+    with pytest.raises(error, match=phase) as caught:
         optimization.run(on_failure=on_failure,
                          optimizer=DifferentialEvolution(popsize=5, maxiter=0), validation=4)
+    if on_failure == 'raise':
+        assert caught.value.failure.seed == trial_seed(getattr(optimization, f'{phase}_seed'), 0)
 
 
 def test_maximize_preserves_objective_units_and_known_optimum():

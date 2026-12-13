@@ -88,9 +88,13 @@ def _sequence_method(view, attr, element):
                 raise TypeError(f"Input.{attr}: pass arguments by position")
             if view == _SLOT and args:
                 raise TypeError("predicted inputs require a running model")
-            if fill and (not args or not isinstance(args[0], ArrayViewType)
-                         or args[0].element != element):
-                raise TypeError(f"Input.{attr} expects a cb.Array matching the input type")
+            if fill:
+                matching = args and isinstance(args[0], ArrayViewType) and args[0].element == element
+                if attr == "predict_proba" and (element != types.float64 or not matching):
+                    raise TypeError("Input.predict_proba requires a cb.Input[float] "
+                                    "and a cb.Array[float] destination")
+                if not matching:
+                    raise TypeError("Input.fill expects a cb.Array matching the input type")
             features = args[1:] if fill else args
             if attr in ("predict", "predict_proba") and not features:
                 raise TypeError(f"Input.{attr} requires at least one feature")

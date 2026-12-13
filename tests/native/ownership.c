@@ -48,7 +48,8 @@ static void replay(unsigned workers)
         .inputs = &input, .input_count = 1, .starts = &start, .start_count = 1,
     };
     const recorded_request saved = {
-        .header = { .width = -1, .features = 1, .bytes = sizeof(saved) },
+        .header = { .width = -1, .output_element = CPY_ELEMENT_FLOAT,
+                    .features = 1, .bytes = sizeof(saved) },
         .value = 7.0, .format = CPY_ELEMENT_UINT,
     };
     /* A separate allocation ends right after the header. ASan will catch

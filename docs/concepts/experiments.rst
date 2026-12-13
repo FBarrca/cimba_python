@@ -224,19 +224,19 @@ run in parallel.
 Reproducing a single trial
 --------------------------
 
-``experiment.only(trials=[i, ...])`` reruns selected trials with their
-original seeds and configuration. Trial indices are flattened:
-``i = point * replications + replication``. That's the tool for debugging a
-trial that failed or produced an odd value, especially combined with
-``workers=1`` and logging. Selections preserve order and duplicates. With
-three replications, ``only(trials=[5, 0, 5])`` returns a ``(3, 1)`` result
-for original coordinates ``(1, 2)``, ``(0, 0)`` and ``(1, 2)``.
+``experiment.only()`` reruns selected trials. Give each trial as a
+``(point, replication)`` pair or use its flat index
+``point * replications + replication``. With three replications,
+``only(trials=[(1, 2), 0, 5])`` returns a ``(3, 1)`` result for original
+coordinates ``(1, 2)``, ``(0, 0)`` and ``(1, 2)`` in that order.
+``to_table()`` and ``failures()`` report those coordinates.
+To :doc:`debug failures <../guides/debugging>`, pass the records directly.
 
 .. code-block:: python
 
-   bad = np.argwhere(results.failed)[0]                  # (point, replication)
-   i = bad[0] * experiment.replications + bad[1]
-   again = experiment.only(trials=[i])
+   failures = results.failures()
+   if failures:
+       again = experiment.only(trials=failures)
 
 Describing an experiment
 ------------------------

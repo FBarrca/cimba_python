@@ -88,6 +88,8 @@ bad trial never stops the experiment.
      - ``(points, replications)`` bool array.
    * - ``results.failure_reasons``
      - ``(points, replications)`` string array; empty for successful trials.
+   * - ``results.failures()``
+     - One record per failure with its original point, replication, seed and reason.
    * - ``results.seeds``
      - ``(points, replications)`` seeds actually used.
 
@@ -123,9 +125,14 @@ Run metadata
 Tables
 ------
 
-``results.to_table()`` returns one dict per trial, with ``point``,
-``replication``, ``seed``, ``failed``, ``reason`` and one column per output
-labelled ``ClassName.field``. It's ready for ``pandas.DataFrame(...)``.
+``results.to_table()`` returns one dict per trial with the original
+``point``, ``replication``, ``seed``, ``failed``, ``reason`` and one column per
+output. The column name is the instance path from ``experiment.describe()``
+followed by the output name. Two instances of ``Depot`` can therefore have
+separate columns ``network.east.stock`` and ``network.west.stock``.
+Collection items use ``[i]`` and swept children use ``#i``. These paths stay
+the same when rerunning selected trials. The rows can go directly into
+``pandas.DataFrame(...)``.
 
 Statistics across replications
 ------------------------------
@@ -201,6 +208,18 @@ the same statistics. Direct NumPy reductions keep their usual semantics.
    net.mean()                     # one finite mean per point
    np.mean(net)                   # one mean over the raw array, including NaNs
    np.std(net, axis=1, ddof=0)    # population standard deviations by row
+
+Passing **any argument** to ``mean()`` or ``std()`` also selects NumPy's
+rules. For example, adding just ``dtype=float`` changes both the shape of
+the result and how failed trials are handled.
+
+.. code-block:: python
+
+   cost = cb.Samples([[1, 3, np.nan], [3, 5, 7]])
+   cost.mean()                  # array([2., 5.])
+   cost.mean(dtype=float)       # nan
+   cost.mean(axis=1, dtype=float)  # array([nan,  5.])
+   cost.mean().astype(np.float32)  # array([2., 5.], dtype=float32)
 
 For input diagnostics, inspect recorded paths with your own tools as in
 :doc:`../guides/input_models`. See :doc:`../migration` for older ``cb.analysis`` code.

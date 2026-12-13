@@ -19,7 +19,7 @@ from cimba.experiments import Experiment, ExperimentConfigError, Snapshot, Trial
 from cimba.experiments.design import seed_grid
 from cimba.inputs.sources import trace_rng
 from cimba.modeling import Decision
-from cimba.results import RunMeta, Samples
+from cimba.results import RunMeta, Samples, TrialFailure
 from cimba.results.intervals import paired_interval, summary_interval
 from cimba.schema import INPUT_KINDS, Assembly
 
@@ -122,8 +122,10 @@ class Optimization:
             self.space.values(candidate), values[i].copy(), failed[i].copy(),
             tuple(str(x) for x in reasons[i, failed[i]]), Estimate.from_summary(estimates, i))
             for i, candidate in enumerate(candidates))
-        if on_failure == 'raise':
-            self._raise_failures(evaluations, context)
+        # Search batches omit cached candidates and duplicates. Report failures
+        # after restoring their original positions in _evaluate.
+        if on_failure == 'raise' and phase != 'search':
+            self._raise_failures(evaluations, context, seeds)
         wall = monotonic() - started
         # A small input_memory or an input extension may split logical work
         # into several native calls. Report each call, counting new candidates
@@ -142,24 +144,29 @@ class Optimization:
         return evaluations, results, tuple(rows)
 
     @staticmethod
-    def _raise_failures(evaluations, context):
-        for evaluation in evaluations:
+    def _raise_failures(evaluations, context, seeds):
+        for point, evaluation in enumerate(evaluations):
             if evaluation.failed.any():
-                raise TrialsFailed(f"{context}, candidate {dict(evaluation.values)}: {evaluation.reasons[0]}")
+                rep = int(evaluation.failed.argmax())
+                failure = TrialFailure(point, rep, int(seeds[rep]), evaluation.reasons[0])
+                raise TrialsFailed(f"{context}, candidate {dict(evaluation.values)}: {failure.reason}",
+                                   failure=failure)
 
     def _evaluate(self, candidates, *, generation, workers, input_memory, on_failure):
         unique = tuple(dict.fromkeys(candidates))
         new = tuple(candidate for candidate in unique if candidate not in self._cache)
         batch = None
+        fresh = {}
         if new:
-            evaluations, _, batch = self._batch(
+            records, _, batch = self._batch(
                 new, self._seeds, phase='search', generation=generation,
                 proposed=len(candidates), cached=len(candidates) - len(new),
                 workers=workers, input_memory=input_memory, on_failure=on_failure)
-            self._cache.update(zip(new, evaluations))
-        evaluations = tuple(self._cache[candidate] for candidate in candidates)
+            fresh = dict(zip(new, records))
+        evaluations = tuple(fresh[c] if c in fresh else self._cache[c] for c in candidates)
         if on_failure == 'raise':
-            self._raise_failures(evaluations, f"search, generation {generation}")
+            self._raise_failures(evaluations, f"search, generation {generation}", self._seeds)
+        self._cache.update(fresh)
         seen = set(self._cache) - set(new)
         history = []
         for candidate, evaluation in zip(candidates, evaluations):

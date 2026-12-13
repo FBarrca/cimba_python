@@ -135,7 +135,12 @@ class Samples(NDArrayOperatorsMixin):
     def mean(self, *args: object, **kwargs: object) -> Any: ...
 
     def mean(self, *args, **kwargs):
-        """Return the finite mean per point. Explicit reductions follow NumPy."""
+        """With no arguments, average finite replications for each design point.
+
+        Any argument delegates to NumPy. For example, ``mean(dtype=float)``
+        averages the entire matrix and propagates NaNs. Use ``summary().mean``
+        for the per-point means alongside counts and standard errors.
+        """
         # np.mean and np.std call the object's method with axis, dtype and out.
         if args or kwargs:
             return self.values.mean(*args, **kwargs)

@@ -10,6 +10,7 @@ import pytest
 
 import cimba as cb
 from cimba.experiments import ExperimentConfigError, TrialsFailed, design, trial_seed
+from cimba.results import TrialFailure
 
 
 def source(length=16, **options):
@@ -34,6 +35,93 @@ class Reader(cb.Model):
 class Choice(cb.Model):
     node: Reader
     scale: cb.Param[int] = 1
+
+
+def test_table_uses_the_original_paths_of_repeated_instances_and_collections():
+    class Network(cb.Model):
+        east: Reader
+        west: Reader
+        stores: list[Reader]
+
+    network = Network()
+    network.east, network.west = Reader(), Reader()
+    network.stores = [Reader(), Reader()]
+    for i, reader in enumerate([network.east, network.west, *network.stores]):
+        reader.values = cb.inputs.trace([10.0 + i])
+    study = cb.Experiment(network, replications=2)
+    results = study.run(workers=1)
+    network.stores.reverse()  # Export uses the configured tree, even after edits.
+    assert results.to_table() == [
+        {"point": 0, "replication": r, "seed": int(results.seeds[0, r]),
+         "failed": False, "reason": "", "network.east.total": 10., "network.west.total": 11.,
+         "network.stores[0].total": 12., "network.stores[1].total": 13.}
+        for r in range(2)
+    ]
+    assert results.failures() == []
+
+
+def test_focus_and_failures_keep_original_coordinates_through_structural_groups():
+    root = Choice()
+    good, bad = Reader(), Reader()
+    good.values = bad.values = cb.inputs.trace([8.])
+    bad.count = 2
+    root.node = cb.sweep(good, bad)
+    study = cb.Experiment(root, replications=3, seeds=np.arange(6).reshape(2, 3) + 10)
+    full = study.run(workers=2)
+    reason = "choice.node.values exhausted after 1 values"
+    assert full.failures() == [TrialFailure(1, r, 13 + r, reason) for r in range(3)]
+    row = full.to_table()[0]
+    assert row["choice.node#0.total"] == 8.
+    assert np.isnan(row["choice.node#1.total"])
+
+    selected = [(0, 1), 5, (1, 0), (1, 2)]
+    focused = study.only(trials=iter(selected), workers=2)
+    assert focused.failed.tolist() == [[False], [True], [True], [True]]
+    assert [(row["point"], row["replication"], row["seed"]) for row in focused.to_table()] == [
+        (0, 1, 11), (1, 2, 15), (1, 0, 13), (1, 2, 15)]
+    failures = focused.failures()
+    assert failures == [full.failures()[i] for i in (2, 0, 2)]
+    assert study.only(trials=failures).failures() == failures
+    with pytest.raises(TrialsFailed, match="point 1, replication 2, seed 15") as caught:
+        study.only(trials=selected, on_failure="raise")
+    assert caught.value.failure == failures[0]
+
+
+def test_raise_reports_the_original_replication_from_a_later_memory_chunk():
+    class Limited(cb.Model):
+        switch: cb.Input[float] = source(1, tag="switch")
+        values: cb.Input[float] = cb.inputs.trace([2.])
+        total: cb.Output[float]
+
+        @cb.process
+        def run(self):
+            self.total = self.values.next()
+            if self.switch.next() > 0.5:
+                self.total += self.values.next()
+
+    # Only the last seed draws a value above 0.5 on the switch stream.
+    study = cb.Experiment(Limited(), replications=4, seeds=np.array([1, 4, 5, 2]))
+    full = study.run(input_memory=16)
+    assert full.meta.chunks == 2
+    failure, = full.failures()
+    assert (failure.point, failure.replication, failure.seed) == (0, 3, 2)
+    with pytest.raises(TrialsFailed, match="point 0, replication 3, seed 2") as caught:
+        study.run(input_memory=16, on_failure="raise")
+    assert caught.value.failure == failure
+    study.seeds[3] = 5
+    replay = study.only(trials=[caught.value.failure, (0, 3)])
+    assert replay.seeds.tolist() == [[2], [5]]
+    assert replay.failures() == [failure]
+    assert study.seeds[3] == 5
+
+
+@pytest.mark.parametrize("trial", [-1, 6, 1.5, True, (-1, 0), (2, 0), (0, -1), (0, 3),
+                                   (0, 1.5), (True, 1), (0,), (0, 1, 2)])
+def test_focus_checks_each_coordinate_before_flattening(trial):
+    model = Reader()
+    model.count = cb.sweep(1, 2)
+    with pytest.raises(ExperimentConfigError):
+        cb.Experiment(model, replications=3).only(trials=[trial])
 
 
 @pytest.mark.parametrize("seed", [0, 7, 2**32 - 1, 2**32, 2**64 - 1, 2**137 + 17])
@@ -111,8 +199,11 @@ def test_selected_seed_coordinates_do_not_depend_on_group_order(kind):
     experiment = cb.Experiment(root, replications=3, seed=42, seeding="independent",
                                seeds=explicit)
     selected = [11, 0, 5, 6, 11]
-    focused = experiment.only(trials=selected)
+    pairs = [divmod(np.int64(index), 3) for index in selected]
+    focused = experiment.only(trials=pairs)
     full = experiment.run(workers=2)
+    np.testing.assert_array_equal(experiment.only(trials=selected).seeds, focused.seeds)
+    assert [(row["point"], row["replication"]) for row in focused.to_table()] == pairs
     if explicit is None:
         expected = [[trial_seed(42, r, p, seeding="independent") for r in range(3)]
                     for p in range(4)]

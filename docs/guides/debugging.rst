@@ -6,45 +6,52 @@ Debug a failed trial
 See what failed
 ---------------
 
-A failing trial never stops the experiment. It is recorded:
+By default the experiment records failures and continues. Each failure
+identifies the original trial and gives its seed and reason.
 
 .. code-block:: python
 
    results = experiment.run()
-   if results.failed.any():
-       print(results.failed.sum(), "trials failed")
-       print(set(results.failure_reasons[results.failed]))
-
-.. code-block:: text
-
-   3 trials failed
-   {'bad.gaps exhausted after 3 values'}
+   failures = results.failures()
+   for failure in failures:
+       print(failure.point, failure.replication, failure.seed, failure.reason)
 
 Reasons name the input or operation involved, using the canonical path of
 the model instance. Outputs of failed trials are ``nan`` and are skipped by
 :meth:`~cimba.Samples.summary` and :meth:`~cimba.Samples.compare`.
 
-If any failure should stop you immediately, ask for an exception:
+To stop at the first failed batch, ask for an exception. Its ``failure``
+attribute holds the first failed trial in that batch.
 
 .. code-block:: python
 
-   experiment.run(on_failure="raise")
-   # cimba.experiments.run.TrialsFailed: 3 trials failed: bad.gaps exhausted after 3 values
+   from cimba.experiments import TrialsFailed
+
+   try:
+       experiment.run(on_failure="raise")
+   except TrialsFailed as error:
+       print(error.failure)
+       raise
 
 Reproduce one trial
 -------------------
 
-Every trial is a pure function of its seed and configuration, so you can rerun
-exactly one:
+Keep the experiment and its inputs unchanged while investigating. Pass
+one failure record to ``only`` or select a trial by its zero-based point
+and replication. The default is one worker.
 
 .. code-block:: python
 
-   import numpy as np
+   if failures:
+       first = failures[0]
+       again = experiment.only(trials=[first])
+       print(again.failure_reasons[0, 0])
+       print(again.to_table()[0])
 
-   point, replication = np.argwhere(results.failed)[0]
-   index = point * experiment.replications + replication
-   again = experiment.only(trials=[index])          # workers=1 by default
-   again.failure_reasons                            # same reason, same trial
+For example, ``experiment.only(trials=[(1, 2)])`` selects replication 2
+at point 1. Its result has shape ``(1, 1)``. The table still reports
+point 1 and replication 2. To rerun all failures, pass the whole nonempty
+list to ``experiment.only(trials=failures)``.
 
 Watch it with logging
 ---------------------
@@ -61,7 +68,8 @@ disabled), enable them, and rerun the single trial:
 
    cb.set_engine_log_level(TRACE)
    try:
-       experiment.only(trials=[index])
+       if failures:
+           experiment.only(trials=[failures[0]])
    finally:
        cb.set_engine_log_level(0)
 

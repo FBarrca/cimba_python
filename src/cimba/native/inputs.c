@@ -1,4 +1,5 @@
 /* Bounds-checked sequential and positional reads, replay and exhaustion. */
+#include <float.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -108,16 +109,37 @@ static double positional_read(cpy_input_slot *slot, uint64_t bucket)
     return slot->history[bucket];
 }
 
+static double bucket_time(const cpy_input_slot *slot, uint64_t bucket, double delay)
+{
+    return slot->origin + (double)bucket * slot->step + delay;
+}
+
+/* A clock advanced by one hold per bucket can accumulate half an epsilon
+ * of relative error per addition. Allow for the boundary calculation too,
+ * capped at a millionth of a step or positive delay. Match _series_length. */
+static bool reached(const cpy_input_slot *slot, double time, uint64_t bucket, double delay)
+{
+    const double boundary = bucket_time(slot, bucket, delay);
+    if (time >= boundary) return true;
+    const double gap = boundary - time;
+    const double interval = delay > 0 && delay < slot->step ? delay : slot->step;
+    if (gap > 1e-6 * interval) return false;
+    const double scale = fmax(fabs(slot->origin), fabs(boundary));
+    return gap <= (8 + 0.5 * (double)bucket) * DBL_EPSILON * scale;
+}
+
 /* Keep the clock lookup and the diagnostic buffer off the unrestricted path. */
 static __attribute__((noinline)) double observed_read(cpy_input_slot *slot, uint64_t bucket)
 {
     const cpy_models *models = cpy_current_models();
-    const double release = slot->origin + (double)bucket * slot->step + slot->available_after;
-    if (models != NULL && cmb_time() < release) {
+    if (!models) return positional_read(slot, bucket);
+    const double now = cmb_time();
+    if (!reached(slot, now, bucket, slot->available_after)) {
+        const double release = bucket_time(slot, bucket, slot->available_after);
         const cpy_trial_descriptor *layout = models->header->descriptor;
         char error[256];
-        snprintf(error, sizeof(error), "%s: bucket %llu unavailable at time %g until %g",
-                 layout->inputs[slot->binding].name, (unsigned long long)bucket, cmb_time(), release);
+        snprintf(error, sizeof(error), "%s: bucket %llu unavailable at time %.17g until %.17g",
+                 layout->inputs[slot->binding].name, (unsigned long long)bucket, now, release);
         cpy_trial_fail(error);
     }
     return positional_read(slot, bucket);
@@ -125,17 +147,20 @@ static __attribute__((noinline)) double observed_read(cpy_input_slot *slot, uint
 
 double cpy_series_at(cpy_input_slot *slot, double time)
 {
-    if (slot->status != CPY_INPUT_OK || !(slot->step > 0) || !isfinite(time)) {
+    if (slot->status != CPY_INPUT_OK || !(slot->step > 0) || !isfinite(time) ||
+        !reached(slot, time, 0, 0)) {
         slot->status = CPY_INPUT_FAILED;
         return NAN;
     }
-    const double position = (time - slot->origin) / slot->step;
-    if (!(position >= 0 && position < 0x1p63)) {
+    const double position = time <= slot->origin ? 0 : (time - slot->origin) / slot->step;
+    if (!(position < 0x1p63)) {
         slot->status = CPY_INPUT_FAILED;
         return NAN;
     }
-    /* For the validated nonnegative range, truncation is floor. */
-    const int64_t bucket = (int64_t)position;
+    /* A quotient like 0.3 / 0.1 can land just below the next integer. */
+    int64_t bucket = (int64_t)position;
+    if (position > (double)bucket && reached(slot, time, bucket + 1, 0))
+        ++bucket;
     return slot->available_after < 0 ? positional_read(slot, (uint64_t)bucket)
                                      : observed_read(slot, (uint64_t)bucket);
 }

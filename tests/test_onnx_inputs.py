@@ -429,7 +429,45 @@ def test_replay_checks_each_request_and_uses_the_whole_recording():
     assert "source: replay mismatch at request 0" in changed.failure_reasons[0, 0]
 
 
-def test_decoder_rejects_truncated_entries_and_unknown_feature_types():
+@pytest.mark.parametrize("probabilities", [False, True])
+def test_replay_distinguishes_fill_from_predict_proba(probabilities):
+    class Score(cb.Model):
+        source: cb.Input[float]
+        probabilities: cb.Param[bool]
+        row: cb.Array[float] = cb.Array(2)
+        second: cb.Output[float]
+
+        @cb.process
+        def score(self):
+            if self.probabilities:
+                self.source.predict_proba(self.row, 1.0)
+            else:
+                self.source.fill(self.row, 1.0)
+            self.second = self.row[1]
+
+    model = Score()
+    if probabilities:
+        fitted = tree.DecisionTreeClassifier().fit([[0.], [1.]], [0, 1])
+    else:
+        fitted = tree.DecisionTreeRegressor().fit([[1.]], [[8., 42.]])
+    model.source = cb.inputs.sklearn(fitted, record=True)
+    model.probabilities = probabilities
+    live = cb.Experiment(model).run(on_failure="raise")
+    trace = live[model].source.realization(0, 0)
+    assert trace.calls[0].operation == ("predict_proba" if probabilities else "fill")
+    assert live[model].second[0, 0] == (1.0 if probabilities else 42.0)
+
+    model.source = trace
+    model.probabilities = cb.sweep(probabilities, not probabilities)
+    replay = cb.Experiment(model).run(workers=2)
+    assert replay.failed[:, 0].tolist() == [False, True]
+    assert replay[model].second[0, 0] == live[model].second[0, 0]
+    assert "replay mismatch at request 0" in replay.failure_reasons[1, 0]
+    assert replay[model].source.consumed[:, 0].tolist() == [2, 0]
+    assert replay.meta.predictions.requests == 0
+
+
+def test_decoder_rejects_invalid_prediction_recordings():
     from cimba.engine.abi import PREDICTION
     from cimba.inputs.predictions import decode
 
@@ -443,6 +481,11 @@ def test_decoder_rejects_truncated_entries_and_unknown_feature_types():
     for data in (log[:1], log[:-1], bytes(corrupt)):
         with pytest.raises(InputError, match="prediction"):
             decode(data)
+    for field, value in (("probabilities", 1), ("probabilities", 2), ("output_element", 0)):
+        corrupt = bytearray(log)
+        np.frombuffer(corrupt, PREDICTION, count=1)[field] = value
+        with pytest.raises(InputError, match="invalid prediction"):
+            decode(bytes(corrupt))
 
 
 def test_wide_predictions_retry_without_duplicate_records(monkeypatch):
@@ -679,6 +722,29 @@ def test_classifier_can_select_a_numeric_probability_tensor():
     expected = fitted.predict_proba([[.5, 2, 1]])[0]
     np.testing.assert_allclose(result[model].classifier.prefix(0, 0), expected, atol=1e-6)
     np.testing.assert_allclose(result[model].late, expected[1], atol=1e-6)
+    converted, raw = result[model].classifier.source
+    assert converted["metadata"]["classes"] == ("early", "late")
+    assert raw["metadata"] == {}
+
+
+def test_classifier_provenance_keeps_training_order_and_respects_display_labels():
+    pd = pytest.importorskip("pandas")
+    x, y = training()
+    names = ("distance", "departure_time", "backlog")
+    fitted = pipeline.make_pipeline(preprocessing.StandardScaler(), linear.LogisticRegression())
+    fitted.fit(pd.DataFrame(x, columns=names), np.where(y > 0, "late", "on_time"))
+    metadata = {"version": [1]}
+    source = cb.inputs.sklearn(fitted, metadata=metadata)
+    display = cb.inputs.sklearn(fitted, metadata={"classes": ("late", "on time"),
+                                                  "features": ("km", "time", "jobs")})
+    assert metadata == {"version": [1]}
+    metadata["version"].append(2)
+    fitted.feature_names_in_[0] = "changed"
+    fitted.classes_[0] = "changed"
+    assert source.describe()["metadata"] == {
+        "version": [1], "features": names, "classes": ("late", "on_time")}
+    assert display.describe()["metadata"] == {
+        "features": ("km", "time", "jobs"), "classes": ("late", "on time")}
 
 
 def test_sklearn_rejects_unsupported_methods_and_unfitted_models():
@@ -1040,6 +1106,7 @@ def test_predict_uses_current_state_and_replays_class_default():
     np.testing.assert_allclose(run[model].total, 10.0)
     recorded = run[model].duration
     assert [r.features for r in recorded.requests(0, 0)] == [(0.0,), (2.0,)]
+    assert all(r.operation == "next" for r in recorded.requests(0, 0))
     model.duration = recorded.realization(0, 0)
     replay = cb.Experiment(model).run(on_failure="raise")
     assert replay.meta.predictions.requests == 0
@@ -1061,6 +1128,36 @@ def test_prediction_without_features_cannot_consume_a_sequence(vector):
 
     with pytest.raises(ModelCompileError, match="requires at least one feature"):
         cb.Experiment(EmptyRow()).run()
+
+
+@pytest.mark.parametrize("dtype", [int, bool])
+def test_classifier_fill_rejects_lossy_storage_live_and_on_replay(dtype):
+    def reader(element):
+        class Reader(cb.Model):
+            source: cb.Input[element]
+            row: cb.Array[element] = cb.Array(2)
+
+            @cb.process
+            def read(self):
+                self.source.fill(self.row, 1.0)
+
+        return Reader()
+
+    fitted = linear.LogisticRegression().fit([[0.], [1.], [2.], [3.]], [0, 0, 1, 1])
+    model = reader(float)
+    model.source = cb.inputs.sklearn(fitted, record=True)
+    trace = cb.Experiment(model).run(on_failure="raise")[model].source.realization(0, 0)
+    np.testing.assert_allclose(trace.calls[0].values, fitted.predict_proba([[1.]])[0], atol=1e-6)
+
+    other = reader(dtype)
+    regression = tree.DecisionTreeRegressor().fit([[1.]], [[0., 1.]])
+    other.source = cb.sweep(model.source, trace, cb.inputs.sklearn(regression))
+    out = cb.Experiment(other).run(workers=2)
+    assert out.failed[:, 0].tolist() == [True, True, False]
+    assert "class probabilities require" in out.failure_reasons[0, 0]
+    assert "replay mismatch at request 0" in out.failure_reasons[1, 0]
+    assert out[other].source.consumed[:, 0].tolist() == [0, 0, 2]
+    assert out.meta.predictions.requests == 1
 
 
 def test_feature_diagnostics_use_training_order_and_flatten_arrays():
@@ -1090,6 +1187,7 @@ def test_feature_diagnostics_use_training_order_and_flatten_arrays():
     fitted.feature_names_in_[0] = "changed"
     model.mode = cb.sweep(0, 1, 2, 3)
     result = cb.Experiment(model, replications=4).run(workers=3)
+    assert result[model].duration.source[0]["metadata"] == {"features": tuple(names)}
     assert result.failed.all()
     for message in result.failure_reasons.ravel():
         assert "warehouse.duration:" in message

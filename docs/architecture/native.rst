@@ -342,6 +342,9 @@ Both names refer to the same offset. ABI 9 passes the estimator kind and
 optional feature labels when creating the native ONNX model. The Python
 owner keeps the UTF-8 labels alive alongside the graph. The compiled
 array call distinguishes probability requests from general vector reads.
+ABI 10 stores this distinction and the requested output type in two
+adjacent 32-bit fields in the prediction header. Replay compares the
+entire header byte for byte, so the layout avoids implicit padding.
 Workers format diagnostic messages only on failed requests.
 
 The loader checks the ABI version and input-slot and trial-header sizes

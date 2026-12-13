@@ -121,7 +121,7 @@ def execute(assembly: Assembly, design: Design, seeds: np.ndarray,
     if on_failure not in {"record", "raise"}:
         raise ExperimentConfigError("on_failure must be record or raise")
     stats = _Accounting(workers, run_blocks)
-    collector = Collector(assembly, seeds, structural, captures)
+    collector = Collector(assembly, design, seeds, structural, captures)
     for group in groups:
         local = seeds[group.positions]
         prepared = tables = None

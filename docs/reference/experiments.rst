@@ -87,10 +87,15 @@ Experiment
 
    .. method:: only(*, trials, workers=1, on_failure="record", input_memory=1 << 30)
 
-      Rerun selected trials with their original seeds. ``trials`` holds
-      flattened indices ``point * replications + replication``. Returns a
-      :class:`Results` with one design point per selected trial, in order
-      and including any duplicates.
+      Rerun selected trials. Pass a nonempty iterable of zero-based
+      ``(point, replication)`` pairs, flat indices
+      ``point * replications + replication`` or :class:`results.TrialFailure`
+      records from :meth:`Results.failures`. These forms can be mixed.
+      A failure record supplies its saved seed. Pairs and flat indices
+      use the experiment's current seed settings.
+      The result has one row per selection and one column, preserving
+      order and duplicates. Use local indices such as ``[0, 0]`` to read
+      its arrays. Tables and failure reports retain the original coordinates.
 
    .. method:: describe()
 
@@ -133,6 +138,12 @@ Results
 
       ``(points, replications)`` string array.
 
+   .. method:: failures()
+
+      Return a list of :class:`results.TrialFailure` records in result
+      order. Successful runs return an empty list. To rerun all failures,
+      pass a nonempty list to ``experiment.only(trials=failures)``.
+
    .. attribute:: seeds
 
       ``(points, replications)`` uint64 array of trial seeds.
@@ -162,8 +173,15 @@ Results
 
    .. method:: to_table()
 
-      One dict per trial: ``point``, ``replication``, ``seed``, ``failed``,
-      ``reason`` and ``"Class.output"`` columns.
+      Return one dict per trial with the original ``point`` and
+      ``replication``, plus ``seed``, ``failed``, ``reason`` and one column
+      per output. Column names use the instance paths from
+      :meth:`Experiment.describe`, for example ``network.depots[0].stock``.
+
+.. py:class:: results.TrialFailure
+
+   An immutable record with the original ``point``, ``replication``, ``seed``
+   and failure ``reason``. See :doc:`../guides/debugging`.
 
 .. class:: Samples(values)
 
@@ -180,13 +198,20 @@ Results
       The two dimensions of ``values``.
 
    Supports indexing (``samples[p, r]``), arithmetic and ``numpy.asarray``.
-   The methods below use only finite values. An unavailable estimate is
-   ``nan``. NumPy functions and explicit reduction arguments such as
-   ``samples.mean(axis=0)`` follow NumPy's usual axis, dtype and NaN rules.
+   The summaries below use only finite values. An unavailable estimate is
+   ``nan``.
+
+   .. important::
+
+      Passing **any argument** to ``mean`` or ``std`` delegates to NumPy.
+      Even ``samples.mean(dtype=float)`` reduces the whole matrix to one
+      value and propagates NaNs. To cast the per-point means, use
+      ``samples.mean().astype(dtype)``.
 
    .. method:: mean()
 
-      Mean across replications for each point.
+      With no arguments, average the finite replications at each point.
+      Equivalent to ``samples.summary().mean``.
 
    .. method:: std()
 
@@ -280,7 +305,7 @@ Results
       realization is valid. Asking for an additional position fails the
       trial. Reuse all relevant inputs and seeds to reproduce a full trial.
       A recorded ONNX input checks the time, operation, feature types and
-      values, output width, spawned binding and total number of requests.
+      values, output width and type, spawned binding and total number of requests.
       A mismatch fails the trial. Replay never evaluates the graph.
 
    .. method:: rows(point, replication)
@@ -307,8 +332,9 @@ Errors
      - run settings are invalid (replications, window, seeds, memory).
    * - ``cimba.compiler.ModelCompileError``
      - a model method can't be compiled; the message gives ``file:line``.
-   * - ``cimba.experiments.run.TrialsFailed``
-     - trials failed and ``on_failure="raise"``.
+   * - ``cimba.experiments.TrialsFailed``
+     - a trial failed with ``on_failure="raise"``. The exception's
+       ``failure`` attribute identifies the first failed trial in that batch.
    * - ``cimba.inputs.InputError``
      - a source has invalid parameters or data.
    * - ``cimba.modeling.NotInCompiledCode``

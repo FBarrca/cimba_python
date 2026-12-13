@@ -13,7 +13,7 @@ from cimba import diagrams, inputs, optimize, random
 from cimba.compiler import ModelCompileError
 from cimba.experiments.run import ExperimentConfigError, TrialsFailed
 from cimba.modeling import NotInCompiledCode
-from cimba.results import InputRecord, RunMeta
+from cimba.results import InputRecord, RunMeta, TrialFailure
 from cimba.schema import ModelDefinitionError
 
 
@@ -54,7 +54,7 @@ def public_api():
                      if not name.startswith("_") and getattr(value, "__module__", None) == module.__name__]
         for name in sorted(names):
             yield from _surface(f"{module.__name__}.{name}", getattr(module, name))
-    for value in (InputRecord, RunMeta):
+    for value in (InputRecord, RunMeta, TrialFailure):
         yield from _surface(f"cimba.results.{value.__name__}", value)
     yield from _surface("cimba.Resource.capture", cb.Resource.capture)
 

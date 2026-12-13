@@ -146,6 +146,14 @@ def test_full_numeric_rows_match_numpy(dtype):
     assert samples.compare(a=0, b=1).difference == (values[1] - values[0]).mean()
 
 
+def test_mean_with_only_dtype_uses_numpy_axis_and_nan_rules():
+    samples = cb.Samples([[1, 3, np.nan], [3, 5, 7]])
+    np.testing.assert_array_equal(samples.mean(), [2, 5])
+    np.testing.assert_array_equal(samples.summary().mean, [2, 5])
+    assert np.isnan(samples.mean(dtype=float))
+    np.testing.assert_array_equal(samples.mean(axis=1, dtype=float), [np.nan, 5])
+
+
 def test_numpy_reductions_keep_axes_dtypes_population_std_and_nan_behavior():
     data = np.array([[2., 4., 7.], [1., 5., np.nan]])
     samples = cb.Samples(data)

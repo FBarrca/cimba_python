@@ -10,6 +10,7 @@ typedef struct {
     const cpy_feature_type *types;
     cpy_argument *args;
     size_t count;
+    uint32_t output_element;
     bool probabilities;
 } cpy_features;
 

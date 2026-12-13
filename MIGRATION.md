@@ -44,6 +44,19 @@ SciPy loads when an interval is requested. The `analysis` extra still installs
 statsmodels for deprecated modeling and diagnostic helpers in 0.12. Both the
 extra and dependency leave PyCimba with those helpers in 0.13.
 
+## Exporting and rerunning trials
+
+`results.to_table()` names each output by its full instance path from
+`experiment.describe()`. Replace `Depot.stock` with paths such as
+`network.east.stock` and `network.west.stock`. Previously one depot could
+overwrite the other's column. Object access such as `results[depot].stock`
+is unchanged.
+
+`experiment.only()` accepts flat integer indices, `(point, replication)`
+pairs and records from `results.failures()`. Tables and failure reports
+keep the original coordinates. The arrays still have one row per selected
+trial and one column.
+
 ## Input sources
 
 Keep using `cb.Input[T]` for a sequence and `cb.Series[T]` for a time series.
@@ -64,7 +77,9 @@ to an existing `cb.Input[float]` with `model.duration = cb.inputs.sklearn(fitted
 This converts the estimator to ONNX once. If you already have a graph,
 use `cb.inputs.onnx(graph)`. For class probabilities use
 `cb.inputs.sklearn(classifier)` and call
-`self.risk.predict_proba(self.probabilities, *features)`.
+`self.risk.predict_proba(self.probabilities, *features)`. Declare `risk` as
+`cb.Input[float]` and `probabilities` as `cb.Array[float]`. Integer and
+Boolean probability storage now fails at compilation.
 Calling `self.duration.predict(km, stops, cb.now())` evaluates it on the
 worker. Existing `next()` calls keep their meaning. For a vector, use
 `self.duration.fill(array, *features)` with a matching `cb.Array`. A
@@ -80,7 +95,12 @@ to export a fitted skforecast estimator and supply lags from each trial.
 Recording is opt-in. Replaying a recorded realization checks each request,
 so keep the graph bound for policies that change the features.
 
-Rebuild the native runtime when upgrading from source to match ABI 9.
+Rebuild the native runtime when upgrading from source to match ABI 10.
+Regenerate prediction recordings made with 0.12.0.dev1. Their headers
+could not distinguish `fill` from `predict_proba`. Code that inspects
+`InputRequest.operation` now sees `"predict_proba"` for probability requests.
+Scalar calls still use `"next"`. Replay also requires the original output
+element type.
 
 The following helpers are deprecated in 0.12 and scheduled for removal in 0.13.
 

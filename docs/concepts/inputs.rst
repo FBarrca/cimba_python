@@ -70,7 +70,7 @@ Declaring inputs
      - Requests a prediction based on current model state.
    * -
      - ``x.predict_proba(array, *features)``
-     - Writes one probability per class into a trial array.
+     - Writes one probability per class from ``Input[float]`` into ``Array[float]``.
    * -
      - ``x.fill(array, *features)``
      - Fills a ``cb.Array`` with one prediction vector or successive
@@ -102,6 +102,10 @@ become known. With ``cb.Series(step=1, available_after=0.5)``, bucket 0
 is readable from time 0.5 and bucket 1 from time 1.5. An early read
 fails the trial. Omitting ``available_after`` leaves the whole series
 accessible.
+
+With decimal steps, ``0.3`` and ``0.1 + 0.2`` reach the same boundary.
+For example, ``cb.Series(step=0.1, available_after=0.1)`` makes bucket 2
+readable at time ``0.3``. At ``0.29999`` a read of ``at(0.2)`` still fails.
 
 The default after ``=`` is optional for ``Input`` (a class default source)
 and required for ``Series`` (its ``step``/``origin``). A ``Series`` declared

@@ -10,7 +10,7 @@
 #define CPY_EXPORT __attribute__((visibility("default")))
 #endif
 
-enum { CPY_ABI_VERSION = 9 };
+enum { CPY_ABI_VERSION = 10 };
 /* Also the standard-size struct codes used in prediction recordings. */
 enum { CPY_ELEMENT_FLOAT = 'd', CPY_ELEMENT_INT = 'q',
        CPY_ELEMENT_UINT = 'Q', CPY_ELEMENT_BOOL = '?' };
@@ -70,11 +70,14 @@ typedef union cpy_argument {
 
 /* A recording flattens the arguments. The header is followed by the
  * predicted doubles, one type byte per feature, then the packed feature
- * data. Zero padding aligns the next entry to a double. */
+ * data. Zero padding aligns the next entry to a double. Keep the header
+ * free of padding because strict replay compares it byte for byte. */
 typedef struct cpy_prediction {
     double time;
     uint64_t spawn;
-    int64_t width;              /* -1 for next(), otherwise the fill length */
+    int64_t width;              /* -1 for scalar requests, otherwise the array length */
+    uint32_t probabilities;     /* 1 for predict_proba(), 0 for next(), predict() or fill() */
+    uint32_t output_element;    /* CPY_ELEMENT_* requested by the caller */
     uint64_t features;
     uint64_t bytes;             /* Entire entry, including header and padding */
 } cpy_prediction;

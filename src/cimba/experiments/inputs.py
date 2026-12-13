@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from hashlib import sha256
-from math import ceil, isfinite
+from math import floor, isfinite
+from sys import float_info
 
 import numpy as np
 
@@ -163,6 +164,23 @@ class InputColumn:
         return self.specs[0 if len(self.specs) == 1 else point]
 
 
+def _series_length(end: float, origin: float, step: float, label: str) -> int:
+    """Count buckets before the exclusive window end, allowing for clock roundoff."""
+    horizon = (end - origin) / step
+    if not isfinite(horizon):
+        raise ModelDefinitionError(f"{label}: series horizon is not finite")
+    if horizon <= 1:
+        return 1
+    buckets = floor(horizon)
+    if horizon == buckets:
+        return buckets
+    # Match reached() in native/inputs.c when the end is just past an edge.
+    edge = origin + buckets * step
+    scale = max(abs(origin), abs(edge))
+    tolerance = min(1e-6 * step, (8 + 0.5 * buckets) * float_info.epsilon * scale)
+    return buckets if end - edge <= tolerance else buckets + 1
+
+
 class InputField:
     """Requirements of a slot at its actual path in a selected tree."""
 
@@ -178,10 +196,7 @@ class InputField:
         if self.is_series and isfinite(window.duration):
             assert field.step is not None
             end = window.warmup + window.duration + window.cooldown
-            horizon = (end - field.origin) / field.step
-            if not isfinite(horizon):
-                raise ModelDefinitionError(f"{self.label}: series horizon is not finite")
-            self.required = max(1, ceil(horizon))
+            self.required = _series_length(end, field.origin, field.step, self.label)
         # All members need the same stream and length. Use the first bound
         # field's path and the largest inferred horizon for the whole panel.
         self._panels = panels

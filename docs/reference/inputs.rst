@@ -140,10 +140,17 @@ Predictions during a trial
 
    * For regression, call ``predict(*features)`` for one prediction or
      ``fill(array, *features)`` for several targets.
-   * For classification, call ``predict_proba(array, *features)`` with
-     one slot per class, in
+   * For classification, call ``predict_proba(array, *features)`` on a
+     ``cb.Input[float]`` with a ``cb.Array[float]`` holding one slot per class in
      ``estimator.classes_`` order. The input returns probabilities.
      Choose the decision threshold in the simulation.
+
+   PyCimba copies ``feature_names_in_`` and classifier ``classes_`` into
+   ``metadata["features"]`` and ``metadata["classes"]`` when available.
+   Explicit metadata takes precedence for each key. Labels describe
+   the original order of the features and probabilities. Changing labels
+   does not reorder either array. Inspect the labels with
+   ``results[shop].risk.source[0]["metadata"]`` even when recording is off.
 
    The exporter uses one numeric ``float32`` row of width ``n_features_in_``
    for scikit-learn models. See :ref:`lightgbm-inputs` for LightGBM. Supply the features in training order.
@@ -201,6 +208,9 @@ Predictions during a trial
      ``M``. One ``fill`` makes one prediction. If the destination is also
      a feature, as in ``self.forecast.fill(self.row, self.row)``, the
      graph and the recording both use the original row.
+   * For a probability tensor, call ``predict_proba(array, *features)``
+     to enforce floating-point storage. A raw graph does not tell
+     ``fill`` whether a numeric vector represents class probabilities.
    * Use a deterministic, stateless graph. PyCimba's trial seeds do not
      control random operators in the graph. Use a separate input for
      residuals as in :doc:`../tutorial/dispatch_forecast`.
@@ -228,7 +238,8 @@ Predictions during a trial
    :meth:`cimba.results.InputRecord.realization`. Recording stores every
    request's features and results. A replay checks the original feature
    types and values before any conversion to the graph's precision.
-   It also checks the time, spawned copy, operation and output count.
+   It also checks the time, spawned copy, operation, output count and
+   output element type.
    Missing, extra or changed requests fail the trial.
 
    See :doc:`../guides/custom_sources` for scikit-learn conversion with
@@ -237,10 +248,12 @@ Predictions during a trial
 
 .. class:: InputRequest
 
-   A recorded prediction with fields ``time``, ``operation`` (``"next"`` or
-   ``"fill"``), ``features``, ``values`` and ``spawn``. Features and values
-   are tuples, even for one prediction. ``spawn`` is zero on the original
-   binding and a positive stream number on a spawned copy.
+   A recorded prediction with fields ``time``, ``operation``, ``features``,
+   ``values`` and ``spawn``. The operation is ``"next"`` for scalar ``predict``
+   and ``next`` calls, ``"fill"`` for ``fill``, and ``"predict_proba"`` for
+   ``predict_proba``. Features and values are tuples, even for one prediction.
+   ``spawn`` is zero on the original binding and a positive stream number
+   on a spawned copy.
 
 External scenarios
 ------------------

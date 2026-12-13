@@ -105,7 +105,11 @@ The methods omit failed and non-finite observations. `std()` uses the sample
 standard deviation. `compare` averages `b - a` over replications valid at both
 points. With SciPy installed, `summary.confidence_interval(0.95)` and
 `change.confidence_interval(0.95)` return lower and upper Student's t bounds.
-For raw array operations use `np.asarray(queue)` or NumPy functions directly.
+
+**Passing any argument to `mean()` or `std()` selects NumPy's rules.**
+`queue.mean()` returns one finite mean per design point.
+`queue.mean(dtype=float)` averages the entire matrix and returns `nan` if
+any trial failed. Use `queue.mean().astype(dtype)` to cast the per-point means.
 
 ## Input sources in 0.12 (in development)
 
@@ -202,6 +206,7 @@ arrivals would be understated.
 - Use `fill(array, *features)` for multi-output regression. Bind a classifier
   with `cb.inputs.sklearn(classifier)` and call
   `self.risk.predict_proba(self.probabilities, distance, cb.now())` with
+  `risk: cb.Input[float]` and `probabilities: cb.Array[float]`. Allocate
   one entry per class in `classifier.classes_` order.
 - `inputs.sklearn` uses float32 features. Check predictions near decision
   thresholds after conversion.

@@ -428,6 +428,10 @@ const char *cpy_onnx_predict(const cpy_onnx *model, const cpy_features *features
         return "classifier requires predict_proba(array, *features) instead of predict";
     if (model->kind == CPY_ESTIMATOR_REGRESSOR && features->probabilities)
         return "regressor requires predict(*features) or fill(array, *features) instead of predict_proba";
+    /* A generic fill() can bind a classifier after the model was compiled. */
+    if ((model->kind == CPY_ESTIMATOR_CLASSIFIER || features->probabilities) &&
+        features->output_element != CPY_ELEMENT_FLOAT)
+        return "class probabilities require a cb.Input[float] and a cb.Array[float] destination";
     const char *reason = read_features(model, features, w->input_data, error, capacity);
     if (reason) return reason;
 

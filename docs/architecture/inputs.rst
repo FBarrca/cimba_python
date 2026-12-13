@@ -160,7 +160,9 @@ Requests and replay
    finiteness and integer range before writing to the destination.
 3. With ``record=True``, a successful request appends an entry to the
    trial's log before ``fill`` writes any values. The header records the
-   simulation time, spawned binding, operation and sizes. The results
+   simulation time, spawned binding, operation and sizes. A probability
+   flag distinguishes ``predict_proba`` from an equally wide ``fill``. The
+   output element type prevents a replay from changing storage types. The results
    come first so ``prefix()`` can skip the feature data. One type byte
    per feature and the original packed values follow. This preserves
    integers exactly even when the graph uses float32.
@@ -198,6 +200,8 @@ field supplies its own time step, origin or case bound. A spawned
 distribution input gets its own deterministic stream, independent of worker
 scheduling. A spawned row input replays the same row from its start.
 
+.. _series-boundaries:
+
 Time buckets and case indices
 -----------------------------
 
@@ -206,6 +210,16 @@ field validates an integer against its declared size. Both share the same
 native positional reader. With ``available_after`` set, a series first
 checks the release time against the simulation clock. An early read
 fails before drawing or extending a row.
+
+The native reader treats times within floating-point roundoff of a bucket
+start or release as having reached it. At bucket *k*, it allows
+``(8 + k / 2) * epsilon * max(abs(origin), abs(boundary))``, where
+``epsilon`` is double-precision machine epsilon. The term in *k* allows
+for accumulated rounding from repeated holds. The tolerance is capped
+at a millionth of the step and, for a positive delay, a millionth of
+that delay. The host applies the bucket boundary rule when counting
+rows before a finite window's exclusive end. Use integer time units
+for long schedules where clock drift may exceed this cap.
 
 * for **rows**, bucket *k* is ``data[k]``, and the cursor records the
   highest bucket read plus one (reported as ``consumed``);

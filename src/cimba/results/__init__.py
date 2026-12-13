@@ -96,7 +96,8 @@ class Signal:
 
 
 class InstanceResults:
-    def __init__(self, fields: dict[str, Any]):
+    def __init__(self, label: str, fields: dict[str, Any]):
+        self._label = label
         self._fields = MappingProxyType(fields)
 
     def __getattr__(self, name: str) -> Any:
@@ -129,6 +130,16 @@ class RunMeta(Mapping):
 
 
 @dataclass(frozen=True)
+class TrialFailure:
+    """A failed trial identified by its coordinates in the original experiment."""
+
+    point: int
+    replication: int
+    seed: int
+    reason: str
+
+
+@dataclass(frozen=True)
 class Results:
     by_object: MappingProxyType
     failed: np.ndarray
@@ -149,18 +160,30 @@ class Results:
     def levels(self, sweep):
         return self.design.levels(sweep)
 
+    def failures(self) -> list[TrialFailure]:
+        """List failures in result order, ready to pass to Experiment.only()."""
+        failures = []
+        for p, r in zip(*np.nonzero(self.failed)):
+            point, replication = self.design.coordinate(int(p), int(r))
+            failures.append(TrialFailure(point, replication, int(self.seeds[p, r]),
+                                         str(self.failure_reasons[p, r])))
+        return failures
+
     def to_table(self):
+        """One row per trial with original coordinates and full output paths."""
+        outputs = [(f"{instance._label}.{name}", value)
+                   for instance in self.by_object.values()
+                   for name, value in instance._fields.items() if isinstance(value, Samples)]
         rows = []
         points, replications = self.failed.shape
-        for point in range(points):
-            for replication in range(replications):
+        for p in range(points):
+            for r in range(replications):
+                point, replication = self.design.coordinate(p, r)
                 row = {"point": point, "replication": replication,
-                       "seed": int(self.seeds[point, replication]),
-                       "failed": bool(self.failed[point, replication]),
-                       "reason": str(self.failure_reasons[point, replication])}
-                for model, instance in self.by_object.items():
-                    for name, value in instance._fields.items():
-                        if isinstance(value, Samples):
-                            row[f"{type(model).__name__}.{name}"] = value[point, replication]
+                       "seed": int(self.seeds[p, r]),
+                       "failed": bool(self.failed[p, r]),
+                       "reason": str(self.failure_reasons[p, r])}
+                for name, values in outputs:
+                    row[name] = values[p, r]
                 rows.append(row)
         return rows

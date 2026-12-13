@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import cimba as cb
+from cimba.compiler.classes import ModelCompileError
 
 
 @pytest.mark.parametrize("scalar", [float, int, bool])
@@ -55,6 +56,22 @@ def test_fill_checks_integer_bounds_before_conversion():
     result = cb.Experiment(model).run(workers=1)
     assert result.failed[:, 0].tolist() == [False, True]
     assert "outside integer range" in result.failure_reasons[1, 0]
+
+
+@pytest.mark.parametrize("input_type, array_type", [
+    (int, int), (bool, bool), (float, int), (int, float),
+])
+def test_predict_proba_requires_floating_point_storage(input_type, array_type):
+    class Risk(cb.Model):
+        source: cb.Input[input_type] = cb.inputs.trace([0, 1])
+        probabilities: cb.Array[array_type] = cb.Array(2)
+
+        @cb.process
+        def classify(self):
+            self.source.predict_proba(self.probabilities, 1.0)
+
+    with pytest.raises(ModelCompileError, match=r"predict_proba.*Input\[float\].*Array\[float\]"):
+        cb.Experiment(Risk()).run()
 
 
 def test_feature_arguments_require_a_predictor_even_for_empty_arrays():

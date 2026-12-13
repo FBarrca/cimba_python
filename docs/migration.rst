@@ -54,6 +54,18 @@ also supplies SciPy. Optimization reports keep their existing fields.
 The deprecated ``analysis`` extra includes statsmodels for the old input
 helpers until both are removed in 0.13.
 
+Exporting and rerunning trials
+------------------------------
+
+``results.to_table()`` uses the full instance paths from
+``experiment.describe()`` for output columns. Update scripts that read
+``Depot.stock`` to use paths such as ``network.east.stock`` and
+``network.west.stock``. Previously one depot could overwrite the other.
+
+``experiment.only()`` accepts ``(point, replication)`` pairs and records from
+``results.failures()``. Flat integer indices still work. Tables now identify
+the original trials, while arrays keep the shape ``(selected trials, 1)``.
+
 Inputs in 0.12
 --------------
 
@@ -69,7 +81,9 @@ for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime. Bind a fit
 regressor with ``model.duration = inputs.sklearn(fitted)`` or an existing
 graph with ``model.duration = inputs.onnx(graph)``. For class probabilities
 bind ``inputs.sklearn(classifier)`` and call
-``self.risk.predict_proba(self.probabilities, *features)``. Pass regression features to
+``self.risk.predict_proba(self.probabilities, *features)``. Declare ``risk`` as
+``cb.Input[float]`` and ``probabilities`` as ``cb.Array[float]``. Integer and
+Boolean probability storage now fails at compilation. Pass regression features to
 ``self.duration.predict(*features)``, individually or as a ``cb.Array``.
 Use ``fill(array, *features)`` for a vector. Existing ``next()`` calls
 are unchanged. The worker evaluates the graph locally. Verify predictions
@@ -83,7 +97,12 @@ that uses each replication's own history. Replaying a recorded
 realization requires ``record=True`` and checks the features and timing
 of each request.
 
-When upgrading from source, rebuild the native runtime for ABI 9.
+When upgrading from source, rebuild the native runtime for ABI 10.
+Regenerate prediction recordings made with 0.12.0.dev1. Their headers
+could not distinguish ``fill`` from ``predict_proba``. Code that inspects
+``InputRequest.operation`` now sees ``"predict_proba"`` for probability
+requests. Scalar calls still use ``"next"``. Replay also requires the
+original output element type.
 
 Input model fitting moves to the application. The following helpers are
 deprecated in 0.12 and scheduled for removal in 0.13. Their existing

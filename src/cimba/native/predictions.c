@@ -34,6 +34,7 @@ static bool make_header(cpy_prediction *entry, const cpy_input_slot *slot, int64
     }
     *entry = (cpy_prediction){
         .time = cmb_time(), .spawn = slot->prediction.spawn, .width = width,
+        .probabilities = features->probabilities, .output_element = features->output_element,
         .features = columns, .bytes = (bytes + mask) & ~mask,
     };
     return true;
@@ -128,8 +129,7 @@ static _Noreturn void fail(const cpy_input_descriptor *field, const char *reason
     cpy_trial_fail(error);
 }
 
-static const double *request(cpy_input_slot *slot, const cpy_features *features,
-                             int64_t width, uint32_t element)
+static const double *request(cpy_input_slot *slot, const cpy_features *features, int64_t width)
 {
     cpy_models *models = cpy_current_models();
     if (!models || slot->kind == CPY_INPUT_EMPTY) {
@@ -167,7 +167,7 @@ static const double *request(cpy_input_slot *slot, const cpy_features *features,
     const size_t count = cpy_prediction_count(width);
     for (size_t i = 0; i < count; ++i) {
         if (!isfinite(values[i])) fail(field, "non-finite prediction");
-        if (element == CPY_ELEMENT_INT && !fits_integer(values[i]))
+        if (features->output_element == CPY_ELEMENT_INT && !fits_integer(values[i]))
             fail(field, "prediction outside integer range");
     }
     if (slot->kind == CPY_INPUT_REPLAY) {
@@ -187,8 +187,8 @@ static const double *request(cpy_input_slot *slot, const cpy_features *features,
 double cpy_input_predict(cpy_input_slot *slot, const cpy_feature_type *types, cpy_argument *args,
                          size_t count, uint32_t element)
 {
-    const cpy_features features = {types, args, count, false};
-    const double *values = request(slot, &features, -1, element);
+    const cpy_features features = {types, args, count, element, false};
+    const double *values = request(slot, &features, -1);
     return values ? values[0] : NAN;
 }
 
@@ -207,8 +207,8 @@ void cpy_input_fill(cpy_input_slot *slot, const cpy_array_slot *target,
     if (length < 0)
         cpy_trial_fail("cannot fill an array after its model was released");
     if (cpy_input_predicted(slot) || count) {
-        const cpy_features features = {types, args, count, probabilities != 0};
-        const double *values = request(slot, &features, length, element);
+        const cpy_features features = {types, args, count, element, probabilities != 0};
+        const double *values = request(slot, &features, length);
         if (!values || !length) return;
         if (element == CPY_ELEMENT_FLOAT)
             memcpy(target->data, values, (size_t)length * sizeof(double));

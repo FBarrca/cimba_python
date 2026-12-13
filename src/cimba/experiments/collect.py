@@ -12,12 +12,12 @@ from cimba.engine.abi import TrialStatus
 from cimba.engine.runtime import Captured, prediction_bytes
 from cimba.inputs.predictions import InputRequest, PredictionTrace, decode, read_outputs
 from cimba.inputs.sources import InputError, TraceSource
-from cimba.results import InputRecord, InstanceResults, Samples, Signal
+from cimba.results import InputRecord, InstanceResults, Samples, Signal, TrialFailure
 from cimba.schema import INPUT_KINDS, Assembly
 
 from .bindings import InputBinding, TrialBlocks
 from .descriptors import Descriptors
-from .design import Key
+from .design import Design, Key
 from .inputs import InputSpec
 from .plan import Columns, TrialPlan
 from .settings import TrialsFailed
@@ -165,9 +165,10 @@ def _signal(samples) -> Signal:
 class Collector:
     """One destination per logical trial, including repeated focused selections."""
 
-    def __init__(self, assembly: Assembly, seeds: np.ndarray,
+    def __init__(self, assembly: Assembly, design: Design, seeds: np.ndarray,
                  structural: bool, captures: bool):
         self.assembly = assembly
+        self.design = design
         self.seeds = seeds
         self.structural = structural
         self.captures = captures
@@ -216,7 +217,17 @@ class Collector:
             messages = trials.headers["failure"]["error"].reshape(shape)
             reasons = np.char.decode(messages, "utf-8", errors="replace")
             if on_failure == "raise":
-                raise TrialsFailed(f"{int(failed.sum())} trials failed: {reasons[failed][0]}")
+                # Translate from this structural group and memory chunk to the
+                # result matrix before looking up the original experiment trial.
+                i, j = divmod(int(failed.argmax()), trials.reps)
+                p = (range(len(self.seeds))[positions][i] if isinstance(positions, slice)
+                     else int(positions[i]))
+                r = reps.start + j
+                failure = TrialFailure(*self.design.coordinate(p, r),
+                                       int(self.seeds[p, r]), str(reasons[i, j]))
+                count = int(failed.sum())
+                noun = "trial" if count == 1 else "trials"
+                raise TrialsFailed(f"{count} {noun} failed: {failure.reason}", failure=failure)
             if self._reasons is None:
                 self._reasons = np.full(self.seeds.shape, "", dtype=object)
             self._reasons[dest] = reasons
@@ -250,7 +261,7 @@ class Collector:
                     if key in self._signals or (instance.model not in self._present
                                                 and instance.values[field.name].captured):
                         fields[field.name] = _signal(self._signal_cells(key))
-            outcomes[instance.model] = InstanceResults(fields)
+            outcomes[instance.model] = InstanceResults(instance.label, fields)
         if self._reasons is None:
             reasons = np.full(self.seeds.shape, "", dtype="<U1")
         else:

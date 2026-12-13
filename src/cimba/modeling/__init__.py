@@ -52,8 +52,9 @@ class Input(Generic[T]):
         """Return one prediction for a row of features in training order."""
         raise NotInCompiledCode("Input.predict() is available in compiled model code")
 
-    def predict_proba(self, destination: Array[T], *features: float | Array[Any]) -> None:
-        """Write one probability per class into a reusable trial array."""
+    def predict_proba(self: Input[float], destination: Array[float],
+                      *features: float | Array[Any]) -> None:
+        """Write one probability per class from an Input[float] into an Array[float]."""
         raise NotInCompiledCode("Input.predict_proba() is available in compiled model code")
 
     def next(self, *features: float | Array[Any]) -> T:

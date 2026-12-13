@@ -133,7 +133,9 @@ Optimization
    * - ``"ignore"``
      - Scored on its successful trials; rejected if none succeeded.
    * - ``"raise"``
-     - ``TrialsFailed``, naming the candidate and the first reason.
+     - ``TrialsFailed``, naming the candidate and the first reason. The
+       exception's ``failure`` gives the candidate's zero-based position
+       in that phase, the replication, the seed and the reason.
 
 The policy applies to search, selection and estimation. ``OptimizationError``
 is raised if the whole initial population or every finalist is rejected, or

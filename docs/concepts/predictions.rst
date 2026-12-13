@@ -72,7 +72,9 @@ uses that default unless you assign another source to ``van.duration``.
 
 * ``predict(*features)`` returns one value.
 * ``predict_proba(array, *features)`` writes one probability per class
-  into a reusable ``cb.Array``, in ``classifier.classes_`` order.
+  into a reusable ``cb.Array[float]``, in ``classifier.classes_`` order.
+  Declare the input as ``cb.Input[float]``. The compiler rejects integer
+  and Boolean storage because it would discard fractional probabilities.
 * ``fill(array, *features)`` writes several regression targets into an
   array, for example a seven-day forecast.
 
@@ -83,8 +85,12 @@ Each one can be an ``int``, ``float`` or ``bool``. A ``cb.Array`` passes
 its elements in order, so ``predict(self.lags)`` is the same as listing
 ``self.lags[0]``, ``self.lags[1]`` and so on. That's convenient for a row
 of lags. PyCimba checks the number of features against the graph, but it
-can't check their order. Keep the column names in ``metadata`` so the
-results document what the graph expected.
+can't check their order. ``inputs.sklearn`` copies feature names from
+``feature_names_in_`` and class labels from ``classes_`` when available.
+For a classifier with labels ``("late", "on_time")``, the **first**
+probability is the risk of a late delivery. Check the order in
+``results[van].risk.source[0]["metadata"]["classes"]``.
+You can supply your own ``features`` and ``classes`` in ``metadata``.
 
 A prediction takes no simulation time and doesn't consume random numbers.
 The graph should be deterministic. To add variation, sample a residual
@@ -200,6 +206,8 @@ The following errors fail only the trial that made the request.
 * A feature exceeds the range of a graph's float32 input.
 * A fitted classifier receives a ``predict`` call or a fitted regressor
   receives a ``predict_proba`` call.
+* A fitted classifier receives a ``fill`` call with an integer or Boolean array.
+  The worker checks this when the input is bound to a classifier.
 * ``predict`` receives several values or the destination array has
   the wrong length.
 * An integer input receives a prediction outside the signed 64-bit range.
@@ -255,9 +263,10 @@ the trial. Set ``record=True`` to keep each request.
 
 Each :class:`~cimba.inputs.InputRequest` gives the simulation time, the
 operation, the features with their types, the returned values and the
-spawned copy. Recordings use ``"next"`` for a scalar ``predict`` request
-and ``"fill"`` for both ``predict_proba`` and multi-output regression. ``record.prefix(p, r)`` flattens the
-values in request order. When a trial restarts because another input
+spawned copy. Scalar ``predict`` and ``next`` requests use ``"next"``.
+Vector requests keep the method name, ``"fill"`` or ``"predict_proba"``.
+``record.prefix(p, r)`` flattens the values in request order.
+When a trial restarts because another input
 needs a longer row, its recording contains only the final attempt.
 
 ``record.realization(p, r)`` turns one replication's requests into a source.
@@ -268,8 +277,10 @@ Bind it in place of the graph to replay that trial without ONNX Runtime.
    van.duration = record.realization(0, 3)
 
 A replay checks the time, spawned copy, operation, feature types and
-values, and number of outputs against the next recorded request.
+values, output count and destination type against the next recorded request.
 A difference fails the trial with ``replay mismatch at request N``.
+For example, replaying a recorded ``fill`` through ``predict_proba``
+fails even when both arrays have the same length.
 Asking for more requests than were recorded, or fewer, also fails it.
 
 Use replay to check changes that should leave the requests unchanged.

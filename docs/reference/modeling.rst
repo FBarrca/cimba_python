@@ -120,6 +120,7 @@ The wrappers below give a field a role on top of that.
 
       *Compiled.* Write a classifier's probabilities into a reusable
       ``cb.Array[float]`` with one slot per class, in ``classes_`` order.
+      Requires ``cb.Input[float]``. The compiler checks both types.
       Returns ``None``. For a raw ONNX graph, select its probability
       tensor when binding the source.
 
@@ -156,6 +157,11 @@ The wrappers below give a field a role on top of that.
    in simulation time units. Bucket *k* becomes readable at
    ``origin + k * step + available_after``. Both methods fail the trial
    on an earlier read, before consuming a value.
+
+   Bucket boundaries and release times allow for floating-point roundoff.
+   For example, with ``step=0.1`` and ``available_after=0.1``, ``at(0.2)``
+   becomes readable at time ``0.3``. See :ref:`series-boundaries` for the
+   tolerance.
 
    .. method:: now()
 

@@ -7,7 +7,7 @@ from typing_extensions import assert_type
 import numpy as np
 
 import cimba as cb
-from cimba.results import InputRecord
+from cimba.results import InputRecord, TrialFailure
 
 
 class Station(cb.Model):
@@ -58,7 +58,11 @@ def simulate(model: Plant) -> cb.Results:
         assert_type(cb.random.bernoulli(0.5), bool)
     study = cb.Experiment(model, replications=4, window=cb.Window(duration=20))
     assert_type(study.run(workers=1), cb.Results)
-    output = study.only(trials=[3, 0, 3])
+    output = study.only(trials=[3, (0, 0), 3])
+    failures = output.failures()
+    assert_type(failures, list[TrialFailure])
+    if failures:
+        assert_type(study.only(trials=failures), cb.Results)
     check_replay(output[model.selected].work)
     return output
 

@@ -6,7 +6,7 @@ from enum import IntEnum
 
 import numpy as np
 
-ABI_VERSION = 9
+ABI_VERSION = 10
 POINTER = np.uintp
 
 INPUT_DISTRIBUTION = 1
@@ -77,6 +77,7 @@ ARGUMENT = np.dtype({
 
 PREDICTION = np.dtype([
     ("time", np.float64), ("spawn", np.uint64), ("width", np.int64),
+    ("probabilities", np.uint32), ("output_element", np.uint32),
     ("features", np.uint64), ("bytes", np.uint64),
 ], align=True)
 

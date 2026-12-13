@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 import cimba as cb
+from cimba.schema import ModelDefinitionError
 
 
 class Daily(cb.Model):
@@ -70,3 +71,108 @@ def test_spawned_series_uses_its_own_release_time_and_origin():
     results = cb.Experiment(model).run()
     assert results.failed[:, 0].tolist() == [True, False]
     assert "until 3" in results.failure_reasons[0, 0]
+
+
+def test_decimal_release_accepts_roundoff_but_rejects_early_reads():
+    class Observations(cb.Model):
+        readings: cb.Series[float] = cb.Series(step=0.1, available_after=0.1)
+        time: cb.Param[float]
+        value: cb.Output[float]
+
+        @cb.process
+        def read(self):
+            cb.hold(self.time)
+            self.value = self.readings.at(0.2)
+
+    model = Observations()
+    model.readings = cb.inputs.trace([11, 22, 33])
+    model.time = cb.sweep(0.29999, 0.3 - 1e-12, 0.3, 0.1 + 0.2, 0.31)
+    out = cb.Experiment(model).run(workers=2)
+    assert out.failed[:, 0].tolist() == [True, True, False, False, False]
+    assert "bucket 2 unavailable" in out.failure_reasons[0, 0]
+    assert out[model].readings.consumed[:, 0].tolist() == [0, 0, 3, 3, 3]
+    assert out[model].value[2:, 0].tolist() == [33, 33, 33]
+
+
+def test_decimal_bucket_selection_agrees_with_zero_delay_and_shifted_origin():
+    class Schedule(cb.Model):
+        plan: cb.Series[int] = cb.Series(step=0.1)
+        readings: cb.Series[int] = cb.Series(step=0.1, origin=0.1, available_after=0)
+        time: cb.Param[float]
+        planned: cb.Output[int]
+        observed: cb.Output[int]
+
+        @cb.process
+        def read(self):
+            cb.hold(self.time)
+            self.planned = self.plan.at(self.time)
+            self.observed = self.readings.now()
+
+    model = Schedule()
+    model.plan = cb.inputs.trace([0, 1, 2, 3])
+    model.readings = cb.inputs.trace([1, 2, 3])
+    model.time = cb.sweep(0.3 - 1e-12, 0.3, 0.1 + 0.2)
+    out = cb.Experiment(model).run(on_failure="raise")
+    assert out[model].planned[:, 0].tolist() == [2, 3, 3]
+    assert out[model].observed[:, 0].tolist() == [2, 3, 3]
+
+
+def test_repeated_decimal_holds_reach_the_release_time():
+    class Periodic(cb.Model):
+        readings: cb.Series[int] = cb.Series(step=0.1, available_after=0.1)
+        total: cb.Output[int] = 0
+
+        @cb.process
+        def read(self):
+            for i in range(1000):
+                cb.hold(0.1)
+                self.total += self.readings.at(i * 0.1)
+
+    model = Periodic()
+    model.readings = cb.inputs.trace(range(1, 1001))
+    out = cb.Experiment(model).run(on_failure="raise")
+    assert out[model].total[0, 0] == 500500
+    assert out[model].readings.consumed[0, 0] == 1000
+
+
+@pytest.mark.parametrize("origin, step, delay, early", [
+    (0.0, 1e-18, 1e-18, 0.9e-18),
+    (1e12, 1.0, 0.25, 1e12 + 0.2499),
+    (1e12, 1e6, 0.001, 1e12 + 0.0005),
+])
+def test_tolerance_does_not_expose_unreleased_values(origin, step, delay, early):
+    class Observations(cb.Model):
+        readings: cb.Series[float] = cb.Series(step=step, origin=origin, available_after=delay)
+        time: cb.Param[float]
+
+        @cb.process
+        def read(self):
+            cb.hold(self.time)
+            self.readings.at(origin)
+
+    model = Observations()
+    model.readings = cb.inputs.trace([1])
+    model.time = cb.sweep(early, origin + delay)
+    out = cb.Experiment(model).run()
+    assert out.failed[:, 0].tolist() == [True, False]
+    assert "bucket 0 unavailable" in out.failure_reasons[0, 0]
+    assert out[model].readings.consumed[:, 0].tolist() == [0, 1]
+
+
+def test_decimal_window_requires_exactly_the_buckets_it_spans():
+    class Schedule(cb.Model):
+        plan: cb.Series[int] = cb.Series(step=0.1)
+        value: cb.Output[int]
+
+        @cb.process
+        def read(self):
+            cb.hold(0.2)
+            self.value = self.plan.now()
+
+    model = Schedule()
+    model.plan = cb.inputs.trace([1, 2, 3])
+    for end in (0.3, 0.1 + 0.2):
+        out = cb.Experiment(model, window=cb.Window(duration=end)).run(on_failure="raise")
+        assert out[model].value[0, 0] == 3
+    with pytest.raises(ModelDefinitionError, match="needs 4"):
+        cb.Experiment(model, window=cb.Window(duration=0.3 + 1e-12)).run()

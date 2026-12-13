@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+from numbers import Integral
 from typing import Any
 
 import numpy as np
 
 from cimba.inputs.sources import Source
 from cimba.modeling import Model, Sweep
-from cimba.results import Results
+from cimba.results import Results, TrialFailure
 from cimba.schema import STRUCTURAL, Assembly, ModelDefinitionError
 from .design import Design, DesignPoint, seed_grid, trial_seed
 from .execution import Group
@@ -31,12 +33,11 @@ class _SeedPlan:
         values.flags.writeable = False
         return values
 
-    def selected(self, indices: tuple[int, ...]) -> np.ndarray:
+    def selected(self, coordinates: tuple[tuple[int, int], ...]) -> np.ndarray:
         """A focused first call only needs the selected coordinates."""
         derived = {}
-        seeds = np.empty((len(indices), 1), dtype=np.uint64)
-        for i, index in enumerate(indices):
-            point, rep = divmod(index, self.replications)
+        seeds = np.empty((len(coordinates), 1), dtype=np.uint64)
+        for i, (point, rep) in enumerate(coordinates):
             if self.seeding == "common":
                 point = 0
             key = point, rep
@@ -139,7 +140,7 @@ class Experiment:
                              "source": value.describe() if isinstance(value, Source) else None})
         return rows
 
-    def _trial_seeds(self, selected: tuple[int, ...] | None) -> np.ndarray:
+    def _trial_seeds(self, selected: tuple[tuple[int, int], ...] | None) -> np.ndarray:
         """Selection always indexes the original point and replication coordinates."""
         shape = (len(self.design.points), self.replications)
         values = self.seeds
@@ -153,29 +154,48 @@ class Experiment:
         grid = np.broadcast_to(values, shape)
         if selected is None:
             return grid.copy()
-        points, reps = np.divmod(np.asarray(selected, dtype=np.intp), self.replications)
+        points, reps = np.asarray(selected, dtype=np.intp).T
         return grid[points, reps, None]
 
-    def only(self, *, trials, workers: int | None = 1,
+    def _coordinate(self, trial: int | tuple[int, int]) -> tuple[int, int]:
+        points = len(self.design.points)
+        if isinstance(trial, tuple):
+            if len(trial) != 2:
+                raise ExperimentConfigError("expected a (point, replication) pair")
+            point, rep = trial
+            return (_index(point, points, "point"),
+                    _index(rep, self.replications, "replication"))
+        index = _index(trial, points * self.replications, "trial")
+        return divmod(index, self.replications)
+
+    def only(self, *, trials: Iterable[int | tuple[int, int] | TrialFailure],
+             workers: int | None = 1,
              on_failure: str = "record", input_memory: int = 1 << 30) -> Results:
-        """Rerun selected flattened trial indices with their original seeds."""
-        selected = tuple(int(index) for index in trials)
-        total = len(self.design.points) * self.replications
-        if not selected or any(index < 0 or index >= total for index in selected):
-            raise ExperimentConfigError(f"trial indices must be in [0, {total})")
-        return self._execute(selected, workers, on_failure, input_memory)
+        """Rerun flat indices, (point, replication) pairs or recorded failures in order."""
+        selected = []
+        saved_seeds = {}
+        for i, trial in enumerate(trials):
+            if isinstance(trial, TrialFailure):
+                saved_seeds[i] = trial.seed
+                trial = trial.point, trial.replication
+            selected.append(self._coordinate(trial))
+        if not selected:
+            raise ExperimentConfigError("trials must contain at least one trial")
+        return self._execute(tuple(selected), workers, on_failure, input_memory, saved_seeds)
 
     def run(self, *, workers: int | None = None,
             on_failure: str = "record", input_memory: int = 1 << 30) -> Results:
         """Run every trial; returns immutable :class:`Results`."""
         return self._execute(None, workers, on_failure, input_memory)
 
-    def _execute(self, selected, workers, on_failure, input_memory):
+    def _execute(self, selected, workers, on_failure, input_memory, saved_seeds=None):
         if input_memory < 1:
             raise ExperimentConfigError("input_memory must be positive")
         seeds = self._trial_seeds(selected)
-        design = self.design if selected is None else self.design._select(
-            [index // self.replications for index in selected])
+        if saved_seeds:
+            for row, seed in saved_seeds.items():
+                seeds[row, 0] = seed
+        design = self.design if selected is None else self.design._focus(selected)
         groups = self._groups if selected is None else self._groups_for(design)
         return self.snapshot.execute(
             design, seeds, groups, workers=workers, on_failure=on_failure,
@@ -191,3 +211,9 @@ class Experiment:
         return tuple(self._variants[key].group(design._select(indices),
                                                np.asarray(indices, dtype=np.intp))
                      for key, indices in positions.items())
+
+
+def _index(value: int, limit: int, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, Integral) or not 0 <= value < limit:
+        raise ExperimentConfigError(f"{name} index must be an integer in [0, {limit})")
+    return int(value)
