@@ -93,6 +93,9 @@ def measure(run, check, repeats):
 
 def compare(process, args):
     n = args.replications
+    if n is None:
+        # Three decisions each. A depot predicts once per day, a van 12 times per route.
+        n = 120_000 if process is sort else 10_000
     if args.lightgbm:
         predict, source, errors = fit_lightgbm(process is deliver)
     elif process is sort:
@@ -161,8 +164,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lightgbm", action="store_true", help="use 50-tree LightGBM models")
     parser.add_argument("--workers", type=int, nargs="+", default=[1, 16])
-    parser.add_argument("--replications", type=int, default=10_000)
+    parser.add_argument("--example", choices=("parcel", "delivery"), help="run just one example")
+    parser.add_argument("--replications", type=int,
+                        help="override trials per decision (parcel 120000, delivery 10000)")
     parser.add_argument("--repeats", type=int, default=3)
     options = parser.parse_args()
-    for example in (sort, deliver):
-        compare(example, options)
+    if options.replications is not None and options.replications < 1:
+        parser.error("--replications must be positive")
+    if options.example in (None, "parcel"):
+        compare(sort, options)
+    if options.example in (None, "delivery"):
+        compare(deliver, options)

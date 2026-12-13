@@ -3,22 +3,19 @@
 Installation
 ============
 
-Development release
--------------------
-
 PyCimba requires **Python 3.10 or newer** and **Numba 0.68 or newer**.
 Starting with 0.12, install ``pycimba`` and keep using ``import cimba as cb``.
-If you have the old ``cimba`` distribution installed, follow the
-:doc:`migration guide <migration>` first. The `0.12.0.dev1 prerelease
-<https://github.com/FBarrca/cimba_python/releases/tag/0.12.0.dev1>`_
-is distributed through GitHub only. Download the wheel for your platform
-and run ``python -m pip install path/to/downloaded.whl``, or install
-`from a source checkout`_.
+
+.. important::
+
+   If you're upgrading from ``cimba``, run ``python -m pip uninstall cimba``
+   before installing PyCimba. Both distributions install the same Python
+   module. See the :doc:`migration guide <migration>` for the changes in 0.12.
 
 From PyPI
 ---------
 
-For versions published to PyPI, install the package with pip or uv.
+Install PyCimba with pip or uv.
 
 .. code-block:: bash
 
@@ -53,7 +50,7 @@ CPython version on that platform.
 
 The core install depends only on Numba (which brings llvmlite and NumPy) and
 typing_extensions. That covers modeling, experiments, sample statistics, native
-sampling, empirical resampling and external generators. An external model
+sampling, traces and external generators. An external model
 may have its own dependencies. Optional PyCimba features come as extras.
 
 .. list-table::

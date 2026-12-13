@@ -4,7 +4,7 @@ build-backend = "mesonpy"
 
 [project]
 name = "pycimba"
-version = "0.12.0.dev1"
+version = "0.12.0"
 description = "Independent Python interface to the Cimba discrete-event simulation engine"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -59,6 +59,8 @@ all = ["pycimba[stats,analysis,optimize,plot,sklearn]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"
+Documentation = "https://fbarrca.github.io/cimba_python/"
+Changelog = "https://github.com/FBarrca/cimba_python/blob/master/RELEASE_NOTES.md"
 Repository = "https://github.com/FBarrca/cimba_python"
 Issues = "https://github.com/FBarrca/cimba_python/issues"
 "Upstream C library" = "https://github.com/ambonvik/cimba"

@@ -4,6 +4,47 @@ Run from the repository root with the engine submodule checked out and
 `uv sync --locked` complete. Use a release build, close other CPU-intensive
 programs and record the CPU, OS, Python and dependency versions.
 
+## M/M/1 queue against SimPy
+
+The [README queue](../README.md#an-mm1-queue) ran 100 trials of one million
+simulated minutes each. With 16 workers, PyCimba took **1.18 s** and SimPy
+took **29.18 s**. For one short trial, SimPy reached its first result
+sooner because PyCimba compiles the model on first use.
+
+| Minutes per trial | Trials | Workers | Timing | PyCimba | SimPy |
+| ---: | ---: | ---: | --- | ---: | ---: |
+| 1,000 | 1 | 1 | First result | 237.37 ms | 4.76 ms |
+| 1,000 | 1 | 1 | Warm | 0.44 ms | 2.40 ms |
+| 1,000,000 | 1 | 1 | First result | 331.70 ms | 2,169.76 ms |
+| 1,000,000 | 1 | 1 | Warm | 105.18 ms | 2,070.35 ms |
+| 1,000,000 | 100 | 16 | Warm | 1,177.14 ms | 29,178.05 ms |
+
+These are medians of three runs on an AMD Ryzen 7 9700X under Linux
+(WSL 2, Python 3.11.13, PyCimba 0.12.0, Numba 0.68.1, SimPy 4.1.2).
+The [benchmark](simpy_queue.py) alternates which implementation goes first.
+First-result timing starts at library import in a fresh interpreter and
+includes model setup and compilation. Warm runs reuse the compiled model
+and, for parallel SimPy runs, a running pool of processes.
+
+Both versions use an arrival process, a server and a container that counts
+customers waiting. Each trial starts empty and has a 100-minute warmup.
+PyCimba draws interarrival and service times during the timed run. SimPy
+reads the same draws from shared memory prepared before timing. The driver
+checks the time-weighted mean queue length for every trial after timing,
+with absolute and relative tolerances of `1e-10`.
+
+```bash
+uv run --locked --with simpy==4.1.2 python -m benchmark.simpy_queue \
+    --replications 1 --duration 1000 --first --repeats 3
+uv run --locked --with simpy==4.1.2 python -m benchmark.simpy_queue \
+    --replications 1 --duration 1000000 --first --repeats 3
+uv run --locked --with simpy==4.1.2 python -m benchmark.simpy_queue \
+    --replications 100 --duration 1000000 --workers 16 --repeats 3
+```
+
+The last command needs about 1.2 GB for the shared draws. For benchmarks
+that also run fitted models, see the [scikit-learn and LightGBM comparisons](#forecasting-and-classification-tutorials-with-simpy).
+
 ## Cold compilation and first result
 
 Start with the fulfillment model. It routes 2,048 parcels through priority
@@ -144,37 +185,51 @@ counts the predictions and rejects recompilation during a timed run.
 ```bash
 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
   uv run --locked --extra sklearn --with simpy==4.1.2 python -m benchmark.sklearn_tutorials \
-    --workers 1 8 16 --replications 10000 --repeats 3
+    --workers 1 8 16 --repeats 3
 ```
 
-[The benchmark](sklearn_tutorials.py) runs each of the three decisions in
-chapters 13 and 14 for 10,000 replications. The depot calls `predict` once
-per day. The van calls `predict_proba` at each of 12 stops, using the
-arrival time in that trial. PyCimba runs the converted estimator through
-ONNX Runtime. SimPy runs one environment per trial and calls the same
-fitted scikit-learn estimator directly in Python.
+[The benchmark](sklearn_tutorials.py) makes **360,000 predictions per
+experiment** with either scikit-learn or LightGBM.
 
-SimPy receives the random draws from PyCimba in advance. PyCimba generates
-them during each timed run. The benchmark checks all three outputs for
-every trial against the single-worker PyCimba run. Times include result
-collection and, for parallel SimPy, sending work to and receiving results
-from a warm process pool. They exclude training, conversion, compilation,
-pool startup and correctness checks. This measures the cost of the full
-simulation with one prediction per event. Batch prediction and caching
-repeated feature values would be separate experiments.
+- **Parcel forecast.** The depot compares three booking thresholds over
+  120,000 simulated days each, calling `predict` once per day.
+- **Delivery classifier.** The van compares three departure times over
+  10,000 routes each, calling `predict_proba` at each of 12 stops.
+
+Use `--example parcel` or `--example delivery` to run one experiment.
+Use `--replications N` to override the number of trials per decision.
+PyCimba uses `cb.inputs.sklearn(model)` for both scikit-learn and LightGBM.
+The native workers run the converted model through ONNX Runtime. SimPy
+runs one environment per trial and calls the same fitted estimator in Python.
+
+SimPy receives the random draws from PyCimba in advance. During each timed
+run, PyCimba draws a morning volume for each day or a uniform random number
+for each delivery stop. A separate `cb.inputs.generated` source samples
+one forecast error per day from the validation data before timing. The
+three thresholds share those errors. Warm runs reuse the errors and their
+assignment to trials. Both implementations make all 360,000 predictions
+on every run.
+
+The benchmark checks all three outputs for every trial against the
+single-worker PyCimba run. Timings include result collection and, for
+parallel SimPy, sending work to and receiving results from a warm process
+pool. They exclude training, conversion, compilation, pool startup and
+correctness checks. Each prediction uses the current simulation state.
+Batch prediction and caching repeated feature values would be separate
+experiments.
 
 Median warm times in milliseconds over three runs on an AMD Ryzen 7
-9700X (Linux, Python 3.11.13, scikit-learn 1.9.1, ONNX Runtime 1.32.0,
-SimPy 4.1.2). All trial outputs matched exactly.
+9700X (Linux, Python 3.11.13, PyCimba 0.12.0, scikit-learn 1.9.1,
+ONNX Runtime 1.32.0, SimPy 4.1.2). All trial outputs matched exactly.
 
 | Example | Workers | PyCimba | SimPy | Speedup |
 | --- | ---: | ---: | ---: | ---: |
-| Parcel forecast | 1 | 51.21 | 1,439.64 | 28.1× |
-| Parcel forecast | 8 | 19.45 | 242.30 | 12.5× |
-| Parcel forecast | 16 | 18.27 | 187.38 | 10.3× |
-| Delivery classifier | 1 | 400.78 | 18,457.04 | 46.1× |
-| Delivery classifier | 8 | 64.49 | 3,077.75 | 47.7× |
-| Delivery classifier | 16 | 47.70 | 2,333.73 | 48.9× |
+| Parcel forecast | 1 | 520.34 | 17,361.89 | 33.4× |
+| Parcel forecast | 8 | 138.28 | 2,975.98 | 21.5× |
+| Parcel forecast | 16 | 112.14 | 2,230.97 | 19.9× |
+| Delivery classifier | 1 | 386.29 | 18,460.78 | 47.8× |
+| Delivery classifier | 8 | 62.91 | 3,159.77 | 50.2× |
+| Delivery classifier | 16 | 49.05 | 2,498.35 | 50.9× |
 
 For the same experiments with a 50-tree LightGBM regressor and binary
 classifier, see the [performance guide](../docs/guides/performance.rst).
@@ -184,8 +239,7 @@ The script checks predictions across the full input range before timing.
 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
   uv run --locked --extra sklearn --with simpy==4.1.2 \
   --with lightgbm==4.7.0 \
-  python -m benchmark.sklearn_tutorials --lightgbm --workers 1 8 16 \
-  --replications 10000 --repeats 3
+  python -m benchmark.sklearn_tutorials --lightgbm --workers 1 8 16 --repeats 3
 ```
 
 ### Longer delivery routes
@@ -302,11 +356,10 @@ python -m benchmark.compilation fulfillment --size 48 --repeats 31
 
 ## Execution and replay
 
-Run all four suites in alternating build order to reproduce the execution
-tables in [the overhaul report](../OVERHAUL.md). Each suite runs in a fresh
-process. The driver reports the median of four process medians and checks
-the case order, output hashes and logical extension counts. Native call
-counts can differ between builds when the runtime groups retries.
+The comparison driver runs all four suites in fresh processes, alternating
+the order of the two builds. It reports the median of four process medians
+and checks the case order, output hashes and logical extension counts.
+Native call counts can differ between builds when the runtime groups retries.
 
 ```bash
 uv run --locked python -m benchmark.compare_workloads \

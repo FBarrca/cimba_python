@@ -3,7 +3,8 @@ PyCimba
 
 **Write discrete-event simulation models as Python classes. Run thousands of
 trials at native speed on every core. Drive the same model with distributions,
-recorded data, generated scenarios or state-dependent predictions.**
+recorded data, generated scenarios or predictions from scikit-learn and
+LightGBM.**
 
 PyCimba compiles your model classes with Numba and runs them on the
 `Cimba C engine <https://github.com/ambonvik/cimba>`_, a stackful-coroutine
@@ -70,6 +71,9 @@ Where to start
    * - :doc:`concepts/inputs`
      - Choose a distribution, a fixed trace, a generated path or a live
        prediction. Compare sources and replay a trial.
+   * - :doc:`concepts/predictions`
+     - Use a fitted scikit-learn pipeline or LightGBM model to predict
+       travel times, forecast orders or estimate the chance of a late delivery.
    * - :doc:`tutorial/index`
      - Fourteen chapters cover modeling, data-driven simulation, policy
        optimization and using forecasts before and during a simulation.

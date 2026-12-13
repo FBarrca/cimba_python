@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from .experiments import Experiment as Experiment, Window as Window
     from .optimize import Optimization as Optimization
 
-__version__ = "0.12.0.dev1"
+__version__ = "0.12.0"
 
 __all__ = [
     "Model", "Param", "Output", "Input", "Series", "IndexedInput", "Ref", "Array",

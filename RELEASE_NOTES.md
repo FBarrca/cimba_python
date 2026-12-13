@@ -1,102 +1,109 @@
-# Unreleased
+# PyCimba 0.12.0
 
-- Choose `cb.inputs.dist` for native draws, `trace` to reuse observations,
-  `generated` for replication-specific scenarios and `sklearn` for live predictions.
-  `generated` now accepts plain functions taking `(rng, n)`, including
-  functions returning named joint columns. Existing batch and single-path
-  methods keep their priority. Recording, replay and horizon rules are unchanged.
-- **Breaking change in 0.12.** Removed `inputs.bootstrap`, `inputs.fit`,
-  `inputs.FitResult` and `inputs.fitted`. Fit and resample externally.
-  Pass estimated parameters to `inputs.dist` or a sampler to `inputs.generated`.
-  See the [external recipes](docs/guides/input_models.rst) and
-  [migration guide](MIGRATION.md#input-helpers-removed-in-012).
-- Use `cb.inputs.sklearn(fitted)` for scikit-learn and LightGBM, including
-  pipelines and native boosters. PyCimba manages ONNX conversion internally.
-  The dev1 graph loader and export attributes have been removed. See the
-  [migration guide](MIGRATION.md#upgrading-prediction-sources-from-0120dev1).
-- `Results.to_table()` uses full model paths for output columns so that
-  instances of the same class keep separate values. See the
-  [migration guide](MIGRATION.md#exporting-and-rerunning-trials).
-- `Experiment.only()` accepts flat indices, `(point, replication)` pairs
-  and records from `results.failures()`. Tables and failure reports keep
-  the original coordinates. `TrialsFailed.failure` identifies the first
-  failed trial in the batch, including its seed and reason.
-- `inputs.sklearn()` copies available feature names and class labels into
-  the input metadata. Explicit labels take precedence.
-- Use `predict()` for one value, `predict_into()` for one vector and
-  `predict_proba()` for class probabilities. Recordings, process diagrams
-  and benchmarks use these names. Older prediction calls still work.
-  Update recording filters using the
-  [migration guide](MIGRATION.md#prediction-calls-and-recordings).
-- `predict_proba()` requires `cb.Input[float]` and `cb.Array[float]` at
-  compilation to prevent loss of fractional probabilities. For `predict_into()`,
-  the worker enforces this rule when the source is a fitted classifier.
-- Prediction recordings distinguish `predict_proba()` from `predict_into()` even
-  for equal-length arrays. Changing the operation or output type fails
-  before consuming the request. Rebuild source installations for native ABI 10
-  and regenerate prediction recordings from 0.12.0.dev1.
-- `Series` allows for floating-point roundoff when selecting a bucket,
-  checking `available_after` and counting rows for a finite window.
-- Clarified that `Samples.mean()` returns finite means per point while
-  passing any argument, including `dtype`, selects NumPy's reduction rules.
+**PyCimba can now use fitted scikit-learn and LightGBM models as simulation
+inputs.** In the [delivery example](tutorial/dispatch_forecast.py), a van
+requests a travel time prediction when it leaves. If the first trip runs
+late, the model uses the new departure time to predict the second trip.
 
-# PyCimba 0.12.0.dev1
+## Installation and upgrades
 
-- The distribution is now `pycimba`. Keep using `import cimba as cb`.
-  See the [upgrade instructions](MIGRATION.md#package-name) before replacing
-  an existing installation. PyCimba is independent of the Cimba C library
-  project and its author, Asbjørn M. Bonvik.
+The distribution is now `pycimba`. Keep using `import cimba as cb`.
+If you're upgrading from `cimba`, uninstall it first because both
+distributions install the same Python module.
 
-- Use `cb.IndexedInput[T]` for values that belong to a case across changes
-  in service order. Sequences, time series and indexed fields accept
-  distributions, traces, resamples and generated paths. Replacing a
-  source reuses the compiled class.
-- `inputs.generated` adapts an external sampler or fitted forecast. Return
-  one series or named columns, optionally batched across replications.
-  `record=True` keeps actual rows for replay without the provider.
-- `inputs.sklearn(fitted)` converts a fitted regressor or pipeline once.
-  Classifiers are detected automatically. Save the graph with
-  `source.onnx_bytes` or supply a ModelProto, serialized bytes or a path
-  to `inputs.onnx`. Both sources evaluate the features a running trial
-  passes to `predict`, `predict_proba` or `fill`, for example the time a van actually leaves.
-  Workers call ONNX Runtime's C API directly. Install `pycimba[sklearn]`
-  for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime.
-  The same API accepts LightGBM regressors, classifiers, pipelines
-  ending in either estimator and raw boosters. Install `lightgbm` separately
-  to train them. No manual converter registration is needed.
-  A `cb.Array` argument passes its elements as features, for
-  example a row of lags. `record=True` keeps each request's time, features
-  and prediction. A recorded realization replays in the workers without
-  the graph and fails the trial if a request differs. Check converted
-  predictions near decision thresholds. `result.meta.predictions.requests`
-  counts successful graph evaluations, including retries. Replays
-  make no graph evaluations.
-- `Series(available_after=...)` sets when observations become readable
-  relative to each bucket's start. The default allows unrestricted reads.
-- Experiments started from several threads take turns using the engine.
-  Trials still run in parallel within an experiment.
-- `InputRecord.prefix` returns the values through the furthest position read.
-  `realization` turns them into a reusable trace. `rows` retains the complete
-  reference for traces.
-- Short windows use smaller bootstrap rows. Retries grow the originating
-  input even for spawned copies, with a configurable `max_length`.
-  `end_trial` stops scheduled callbacks and lifecycle hooks immediately.
-- `Samples` provides NumPy-only `mean`, `std`, `quantile`, `summary` and
-  paired `compare`. Summaries give the finite count, mean, sample standard
-  deviation and standard error per design point. Install `pycimba[stats]`
-  for Student's t intervals. The optimizer uses the same calculations.
-- `cb.analysis`, including `check_input`, `InputCheck` and `JointInputCheck`,
-  is deprecated in 0.12 and will be removed in 0.13. Check generated inputs
-  externally. During the transition, distribution checks use the trial
-  sampler, changing seeded diagnostic samples without changing trial draws.
-  The legacy `analysis` extra and its statsmodels dependency retire in 0.13.
-- Fitting helpers, fixed-block and intermittent bootstraps are deprecated
-  until 0.13. See the [migration guide](MIGRATION.md) and
-  [runnable examples](tutorial/input_scenarios.py) for external replacements.
-  The core still requires only Numba 0.68 or newer and typing_extensions.
-- The internal native ABI is now version 9. Install the matching Python
-  package and runtime together. See the [benchmark results](benchmark/README.md)
-  for timings on both large models and input-specific workloads.
+```bash
+python -m pip uninstall cimba   # only if the old distribution is installed
+python -m pip install pycimba
+```
+
+Install `pycimba[sklearn]` for fitted models. For LightGBM estimators and
+native boosters, run `python -m pip install "pycimba[sklearn]" lightgbm`.
+The core package still requires only Numba and typing_extensions. PyCimba
+is independent of the Cimba C library and its author, Asbjørn M. Bonvik.
+
+## Predictions during a trial
+
+Bind a fitted estimator or pipeline with `van.duration = cb.inputs.sklearn(fitted)`.
+PyCimba converts the model once. Each worker then makes predictions in
+native code using the features supplied by its own trial. PyCimba detects
+classifiers and preserves available feature names and class labels.
+
+| Result | Call inside a process | Example |
+| --- | --- | --- |
+| One value | `self.duration.predict(km, stops, cb.now())` | [Travel time](tutorial/dispatch_forecast.py) |
+| Several values | `self.forecast.predict_into(values, *features)` | [Vector forecasts](docs/concepts/predictions.rst) |
+| Class probabilities | `self.risk.predict_proba(self.probabilities, *features)` | [Late orders](tutorial/rush_orders.py) |
+
+- Supply a row of features with a `cb.Array`. The [rolling forecast](tutorial/rolling_forecast.py)
+  uses `cb.inputs.sklearn(forecaster.estimator)` to predict tomorrow's orders
+  from each trial's recent demand using a random forest fitted with skforecast.
+- Use `cb.Input[float]` and `cb.Array[float]` for probabilities. The compiler
+  checks both for `predict_proba()`. Workers also reject integer or Boolean
+  destinations when a classifier supplies probabilities through `predict_into()`.
+- Set `record=True` to save each request and prediction. Replay works without
+  the fitted model and checks the time, operation, features and output type.
+  `results.meta.predictions.requests` counts live evaluations, including
+  retries. Replays add none.
+
+In the [delivery classifier benchmark](benchmark/README.md#forecasting-and-classification-tutorials-with-simpy),
+30,000 routes with 360,000 predictions took **49.05 ms with PyCimba** and
+**2.50 s with SimPy**. These are medians of three warm runs with 16 workers
+on a Ryzen 7 9700X. The timings include native inference in PyCimba and
+scikit-learn calls in SimPy. All simulated outcomes matched.
+
+## Four ways to supply inputs
+
+| Source | When to use it |
+| --- | --- |
+| `cb.inputs.dist` | Draw from a distribution as the trial runs. |
+| `cb.inputs.trace(history)` | Replay the same observations in every replication. |
+| `cb.inputs.generated(draw)` | Generate a path per replication with a function taking `(rng, n)`. |
+| `cb.inputs.sklearn(fitted)` | Predict from the current state of the simulation. |
+
+- Use `cb.IndexedInput` for values that belong to a case. Reading
+  `work[case_id]` returns that case's work even when service order changes.
+- Generate related series together with named columns or batch multiple
+  replications. A finite time window or indexed size can supply the length.
+  Prefix-stable generators can opt into extension up to `max_length`.
+- Repeated runs of the same experiment can reuse the assignment of generated
+  inputs to trials when the sources and seed order match. Predictions still
+  run each time the model requests them.
+- `Series(available_after=...)` controls when each observation becomes
+  readable. Time and availability checks account for roundoff at decimal
+  boundaries. Existing series allow unrestricted reads by default.
+- Set `record=True` to retain generated paths. Use `record.prefix(point, replication)`
+  to inspect the values through the furthest position read and
+  `record.realization(point, replication)` to replay them.
+
+## Results and reruns
+
+- `Samples.mean()`, `std()`, `quantile()` and `summary()` summarize finite
+  replications per design point. Passing any argument to `mean()` or `std()`,
+  including `dtype=float`, selects NumPy's reduction rules.
+- Use `compare(a=0, b=1)` for paired differences. Summaries and comparisons
+  work with the core package. Install `pycimba[stats]` for Student's t intervals.
+- Rerun failures with `experiment.only(trials=results.failures())` or select
+  flat indices or `(point, replication)` pairs. Tables and failure reports
+  keep the original coordinates. `TrialsFailed.failure` includes the first
+  failed trial's seed and reason.
+- Experiments launched from multiple threads take turns using the engine.
+  Trials within an experiment still run in parallel. `end_trial` now stops
+  the caller immediately in scheduled callbacks and lifecycle hooks.
+
+## Breaking changes and deprecations
+
+- **Input helpers removed.** Replace `inputs.bootstrap`, `inputs.fit`,
+  `inputs.FitResult` and `inputs.fitted` with external fitting or resampling.
+  Pass fitted parameters to `inputs.dist` or a sampler to `inputs.generated`.
+  See the [replacement recipes](MIGRATION.md#input-helpers-removed-in-012).
+- **Table column names changed.** `results.to_table()` uses full instance
+  paths so two depots of the same class keep separate columns. Access via
+  `results[depot].stock` is unchanged.
+- **Analysis deprecated.** Move statistics to `Samples` and check generated
+  inputs externally. The `cb.analysis` namespace and `analysis` extra will
+  be removed in 0.13. See the [migration guide](MIGRATION.md#simulation-statistics).
+- **Native ABI 10.** Rebuild source installations and regenerate earlier
+  [prediction recordings](MIGRATION.md#prediction-calls-and-recordings).
 
 # PyCimba 0.11.0
 
@@ -106,8 +113,7 @@ This release reduces the time to the first result for large compiled
 models. The 98-class fulfillment benchmark took 2.86 seconds to produce
 its first result, down from 24.50 seconds in 0.10.1. Peak memory fell from
 725 to 190 MiB. Both builds used Numba 0.68.1 on the same Linux x86_64
-machine. See the [benchmark report](OVERHAUL.md) for all measurements,
-including the effect of run order on captured queues.
+machine.
 
 - Large models compile their methods and entry points together per class.
   Compatible inherited methods and generated callbacks can share code.
