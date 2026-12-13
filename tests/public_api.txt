@@ -172,9 +172,8 @@ cimba.inputs.dist
 cimba.inputs.fit(data: 'ArrayLike', candidates: 'Sequence[Callable[..., DistributionSource]] | None' = None) -> 'tuple[FitResult, ...]'
 cimba.inputs.fitted
 cimba.inputs.generated(generator: 'ScenarioGenerator | BatchScenarioGenerator', *, length: 'int | None' = None, columns: 'Sequence[str] | None' = None, tag: 'str | None' = None, metadata: 'Mapping[str, Any] | None' = None, prefix_stable: 'bool' = False, on_exhausted: 'str' = 'fail', record: 'bool' = False, max_length: 'int | None' = None) -> 'ScenarioSource | ScenarioColumns'
-cimba.inputs.onnx(model, *, output: 'str | None' = None, sessions: 'int | None' = None, metadata: 'Mapping[str, Any] | None' = None, record: 'bool' = False) -> 'OnnxSource'
 cimba.inputs.row_source(method: 'str', data: 'ArrayLike', draw: 'Callable[[np.random.Generator, int], NDArray[np.float64]]', *, parameters: 'dict[str, Any] | None' = None, tag: 'str | None' = None, prefix_stable: 'bool' = True, max_length: 'int | None' = None, length_hint: 'int | None' = None, on_exhausted: 'str' = 'extend') -> 'GeneratedRows'
-cimba.inputs.sklearn(estimator, *, method: "Literal['predict', 'predict_proba'] | None" = None, sessions: 'int | None' = None, metadata: 'Mapping[str, Any] | None' = None, record: 'bool' = False) -> 'OnnxSource'
+cimba.inputs.sklearn(estimator, *, method: "Literal['predict', 'predict_proba'] | None" = None, sessions: 'int | None' = None, metadata: 'Mapping[str, Any] | None' = None, record: 'bool' = False) -> 'PredictionSource'
 cimba.inputs.trace(data: 'ArrayLike', *, on_exhausted: 'str' = 'fail') -> 'TraceSource'
 cimba.inputs.trace_rng(seed: 'int', tag: 'str') -> 'np.random.Generator'
 cimba.inputs.dist.bernoulli(*, p: 'object', tag: 'str | None' = None) -> 'DistributionSource'

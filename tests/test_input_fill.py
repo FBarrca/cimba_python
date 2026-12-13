@@ -126,7 +126,7 @@ def test_feature_arguments_require_a_predictor_even_for_empty_arrays(vector, cal
     model = Reader()
     result = cb.Experiment(model).run(workers=1)
     reason = result.failure_reasons[0, 0]
-    assert "source: features require inputs.sklearn or inputs.onnx" in reason
+    assert "source: features require inputs.sklearn." in reason
     assert f"Use {call} for this sequence" in reason
     assert result[model].source.consumed[0, 0] == 0
 

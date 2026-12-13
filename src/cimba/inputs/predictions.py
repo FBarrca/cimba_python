@@ -1,4 +1,4 @@
-"""Predictions from an ONNX graph on features supplied by a running trial, and their recordings."""
+"""Fitted estimators evaluated in a running trial and their recorded predictions."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass, field
 from hashlib import sha256
-from os import PathLike
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -108,60 +106,35 @@ class PredictionTrace(TraceSource):
 
 
 @dataclass(frozen=True, eq=False)
-class OnnxSource(Input[Any]):
-    """A fixed ONNX graph and its provenance."""
+class PredictionSource(Input[Any]):
+    """A snapshot of a fitted estimator and its provenance."""
 
     _model: Model = field(repr=False)
     fingerprint: str
-    output: str | None
     sessions: int | None
     metadata: dict[str, Any]
     record: bool
     on_exhausted = "fail"
 
-    @property
-    def onnx_bytes(self) -> bytes:
-        """The serialized graph used by the workers, ready to save or inspect."""
-        return self._model.graph
-
     def describe(self) -> dict[str, Any]:
         return {
-            "version": 1, "method": "onnx", "features": self._model.features,
-            "output": self.output, "sessions": self.sessions, "sha256": self.fingerprint,
+            "version": 1, "method": "sklearn", "features": self._model.features,
+            "sessions": self.sessions, "sha256": self.fingerprint,
             "metadata": deepcopy(self.metadata), "record": self.record,
         }
 
 
-def onnx(model, *, output: str | None = None, sessions: int | None = None,
-         metadata: Mapping[str, Any] | None = None, record: bool = False) -> OnnxSource:
-    """Bind a self-contained ONNX graph to a prediction input.
-
-    Pass a ModelProto, serialized bytes or a file path. Each worker supplies
-    one row of numeric features to the CPU runtime. Use ``predict`` for a single
-    value, ``predict_into`` for a vector or ``predict_proba`` for class probabilities.
-    Choose ``output`` for a graph with several outputs. Set ``sessions`` to limit
-    how many copies of the graph are loaded.
-    """
-    return _bind(model, output, sessions, metadata, record, EstimatorKind.GRAPH)
-
-
-def _bind(model, output, sessions, metadata, record, kind, names=(), classes=None):
-    if output is not None and (not isinstance(output, str) or not output or "\0" in output):
-        raise InputError("output must be a nonempty ONNX output name")
-    if sessions is not None and (type(sessions) is not int or sessions < 1):
-        raise InputError("sessions must be a positive integer")
-    if metadata is not None and not isinstance(metadata, Mapping):
-        raise InputError("metadata must be a mapping")
-    if not isinstance(record, bool):
-        raise InputError("record must be a boolean")
-    if isinstance(model, (str, PathLike)):
-        model = Path(model).read_bytes()
-    elif callable(getattr(model, "SerializeToString", None)):
-        model = model.SerializeToString()
-    if not isinstance(model, bytes) or not model:
-        raise InputError("onnx expects an ONNX ModelProto, serialized bytes or a file path")
-
+def _bind(graph, kind: EstimatorKind, *, output: str | None, sessions: int | None,
+          record: bool, metadata: Mapping[str, Any] | None = None,
+          names=(), classes=None) -> PredictionSource:
+    """Freeze the converted estimator and load the native model once."""
     from cimba.engine.onnx import Model
+
+    data = graph.SerializeToString()
+    if not data:
+        raise InputError("inputs.sklearn received an empty model from the converter")
+    if output is not None and (not output or "\0" in output):
+        raise InputError("invalid output name from the estimator converter")
 
     # Keep training order when the estimator is discarded. User-supplied
     # display labels take precedence in provenance, including for boolean classes.
@@ -177,10 +150,10 @@ def _bind(model, output, sessions, metadata, record, kind, names=(), classes=Non
     if len(names):
         metadata.setdefault("features", tuple(str(name) for name in names))
     try:
-        native = Model(model, output, sessions, kind, tuple(names))
+        native = Model(data, output, sessions, kind, tuple(names))
     except ValueError as exc:
-        raise InputError(f"onnx: {exc}") from exc
-    return OnnxSource(native, sha256(model).hexdigest(), output, sessions, metadata, record)
+        raise InputError(f"inputs.sklearn: {exc}") from exc
+    return PredictionSource(native, sha256(data).hexdigest(), sessions, metadata, record)
 
 
 def _register_lightgbm(estimator_type, classification):
@@ -235,7 +208,8 @@ def _sklearn_graph(estimator):
 
     width = getattr(estimator, "n_features_in_", None)
     if not isinstance(width, (int, np.integer)) or width < 1:
-        raise InputError("inputs.sklearn expects a fitted estimator with n_features_in_")
+        raise InputError("inputs.sklearn expects a fitted estimator with n_features_in_ "
+                         "or a LightGBM Booster")
     classifier = is_classifier(estimator)
     if classifier and not callable(getattr(estimator, "predict_proba", None)):
         raise InputError("a classifier must support predict_proba")
@@ -250,22 +224,26 @@ def _sklearn_graph(estimator):
 
 def sklearn(estimator, *, method: Literal["predict", "predict_proba"] | None = None,
             sessions: int | None = None, metadata: Mapping[str, Any] | None = None,
-            record: bool = False) -> OnnxSource:
-    """Convert a fitted estimator or pipeline once and bind it as an ONNX input.
+            record: bool = False) -> PredictionSource:
+    """Bind a fitted scikit-learn or LightGBM model to an input.
 
-    Accepts scikit-learn estimators, pipelines ending in an LGBMRegressor or
-    LGBMClassifier, and LightGBM boosters.
+    Pass a fitted regressor, classifier, pipeline or LightGBM Booster.
+    PyCimba converts the fitted model once. Bind a new source after refitting.
 
     Pass numeric features in training order. A regressor supplies one value
     to ``predict`` or several to ``predict_into``. A classifier supplies probabilities
     to ``predict_proba`` in ``classes_`` order. The optional ``method`` checks
     that the estimator supports the requested operation. Available feature
     names and class labels populate missing ``features`` and ``classes`` metadata.
-    For other tensor types or converter options, export with skl2onnx and
-    pass the graph to ``inputs.onnx``.
     """
     if method not in (None, "predict", "predict_proba"):
         raise InputError('method must be "predict" or "predict_proba"')
+    if sessions is not None and (type(sessions) is not int or sessions < 1):
+        raise InputError("sessions must be a positive integer")
+    if metadata is not None and not isinstance(metadata, Mapping):
+        raise InputError("metadata must be a mapping")
+    if not isinstance(record, bool):
+        raise InputError("record must be a boolean")
     try:
         from onnx import ModelProto
 
@@ -275,18 +253,18 @@ def sklearn(estimator, *, method: Literal["predict", "predict_proba"] | None = N
     except InputError:
         raise
     except (RuntimeError, ValueError, TypeError) as exc:
-        raise InputError(f"skl2onnx could not convert {type(estimator).__name__}. "
-                         "For a custom export use inputs.onnx(graph).") from exc
+        raise InputError(f"inputs.sklearn could not convert {type(estimator).__name__}. "
+                         "Check that the estimator and all pipeline steps have converters.") from exc
 
     if not isinstance(graph, ModelProto):
-        raise InputError("expected an ONNX ModelProto from the converter")
+        raise InputError("invalid model returned by the estimator converter")
     if method == "predict_proba" and not classifier:
         raise InputError("predict_proba requires a classifier")
     if method == "predict" and classifier:
         raise InputError("predict requires a regressor. For classifiers use predict_proba")
     outputs = graph.graph.output
     if len(outputs) != (2 if classifier else 1):
-        raise InputError("unexpected number of ONNX outputs for this estimator")
+        raise InputError("unexpected number of outputs for this estimator")
     # Both converters emit labels first, followed by class probabilities.
     output = outputs[1].name if classifier else None
     kind = EstimatorKind.CLASSIFIER if classifier else EstimatorKind.REGRESSOR
@@ -294,4 +272,5 @@ def sklearn(estimator, *, method: Literal["predict", "predict_proba"] | None = N
     if names is None:
         names = estimator.feature_name() if hasattr(estimator, "feature_name") else ()
     classes = getattr(estimator, "classes_", None) if classifier else None
-    return _bind(graph, output, sessions, metadata, record, kind, names, classes)
+    return _bind(graph, kind, output=output, sessions=sessions, record=record,
+                 metadata=metadata, names=names, classes=classes)

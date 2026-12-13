@@ -52,8 +52,7 @@ Ask for probabilities
    :end-before: def main
 
 We pass the fitted classifier to ``cb.inputs.sklearn``. PyCimba
-recognizes the classifier and converts it to ONNX
-once. Each worker can now ask for both class probabilities as the
+recognizes the classifier and prepares it once. Each worker can now ask for both class probabilities as the
 route progresses.
 
 The order is the same as in ``classifier.classes_``, here

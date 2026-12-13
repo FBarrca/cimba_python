@@ -213,7 +213,7 @@ rows and their original seeds. Completed outputs, input records and captures
 go directly to their positions in :class:`~cimba.Results`. Worker count
 and chunk size leave simulation values unchanged.
 
-With :func:`~cimba.inputs.sklearn` or :func:`~cimba.inputs.onnx` each worker evaluates the graph
+With :func:`~cimba.inputs.sklearn` each worker evaluates the fitted model
 directly. The workers can predict independently even when the next
 prediction depends on the previous one.
 

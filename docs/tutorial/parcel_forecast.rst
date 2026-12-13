@@ -73,8 +73,7 @@ Compare booking rules
    :end-before: if __name__
 
 Give the fitted estimator to ``cb.inputs.sklearn`` once when setting up the
-experiment. PyCimba converts it to ONNX and the simulation workers evaluate
-it at noon in each trial. The default method is ``predict``.
+experiment. The simulation workers evaluate it at noon in each trial. The default method is ``predict``.
 
 The two tagged inputs give each threshold the same morning count and
 the same forecast error within a replication. We can then compare the

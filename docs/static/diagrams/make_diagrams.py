@@ -193,9 +193,9 @@ def pillar():
     # exhaustion note
     out.append(box(540, 345, 190, 56, "on exhaustion", ["fail · wrap · end_trial · extend"], "", "inputs.html#exhaustion-and-extension", True))
     out.append(arrow([(px + pw / 2, py + ph), (px + pw / 2, 343)], "dashed"))
-    # An ONNX input exchanges features and predictions during execution.
+    # A fitted estimator receives the current features during execution.
     out.append('<text class="band-label" x="15" y="437">Predictions during a trial</text>')
-    out.append(box(sx, 453, sw, sh, "inputs.sklearn · inputs.onnx", ["fitted model or exported graph",
+    out.append(box(sx, 453, sw, sh, "inputs.sklearn", ["scikit-learn or LightGBM",
                    "one value or a vector"],
                    "pillar-soft", "../reference/inputs.html#predictions-during-a-trial"))
     model_x = 706
@@ -210,7 +210,7 @@ def pillar():
         out.append(arrow([(left, 503), (right - 2, 503)], "pillar"))
     out.append(f'<text class="band-note" x="{W - 12}" y="{H - 10}" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>')
     return svg(W, H, "\n".join(out), ("pillar", "The input-modeling pillar"),
-               "Native draws and prepared rows feed a model directly. Workers evaluate ONNX graphs "
+               "Native draws and prepared rows feed a model directly. Workers evaluate fitted models "
                "locally on the features a running trial supplies.")
 
 

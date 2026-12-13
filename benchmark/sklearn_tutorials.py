@@ -33,7 +33,7 @@ def fit_lightgbm(classification):
     source = cb.inputs.sklearn(model)
     # Compare every possible feature value before timing. Binary Booster.predict
     # returns P(miss), the last column of the ONNX probability tensor.
-    session = ort.InferenceSession(source.onnx_bytes, providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(source._model.graph, providers=["CPUExecutionProvider"])
     rows = np.array(domain, dtype=np.float32)[:, None]
     name = session.get_inputs()[0].name
     actual = [session.run(None, {name: row[None, :]})[-1].flat[-1] for row in rows]

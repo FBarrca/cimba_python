@@ -103,7 +103,7 @@ jobs:
             package="${wheel[0]}"
             if [ "$extra" != core ]; then package+="[$extra]"; fi
             uv run --no-project --isolated --with "$package" \
-              python -m tests.check_forecasting_wheel "$extra" build/test-wheel/orders.onnx
+              python -m tests.check_forecasting_wheel "$extra"
           done
 
       - name: Check shipped native runtime with AddressSanitizer

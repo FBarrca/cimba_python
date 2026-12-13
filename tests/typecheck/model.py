@@ -105,11 +105,10 @@ class Joint:
         return np.stack([rng.random((length, 2)) for rng in rngs])
 
 
-def bind(station: Station, graph: bytes, estimator: object) -> None:
-    station.work = cb.inputs.onnx(graph)
+def bind(station: Station, estimator: object) -> None:
     forecast = cb.inputs.sklearn(estimator)
     station.work = forecast
-    assert_type(forecast.onnx_bytes, bytes)
+    assert_type(forecast.fingerprint, str)
     single = cb.inputs.generated(Single())
     panel = cb.inputs.generated(Joint(), columns=("demand", "work"), length=24)
     assert_type(single, cb.inputs.ScenarioSource)

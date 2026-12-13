@@ -1,8 +1,8 @@
 """Chapter 12. Accepting rush jobs with a late-delivery classifier.
 
 A repair shop can promise a job back within three hours for a fee. A
-scikit-learn classifier, trained on past jobs and exported to ONNX,
-estimates the risk of missing that promise from the state of the shop
+scikit-learn classifier trained on past jobs estimates the risk
+of missing that promise from the state of the shop
 when the customer arrives. Which risk should the shop accept?
 
 uv run --extra sklearn python -m tutorial.rush_orders
@@ -59,12 +59,25 @@ def risk_input(classifier, *, record=False):
 
 
 def check(risk, classifier, x):
-    """Largest difference from scikit-learn on the given rows."""
-    import onnxruntime as ort
+    """Compare the simulation worker with scikit-learn on held-out jobs."""
+    class Job(cb.Model):
+        risk: cb.Input[float]
+        features: cb.Array[float]
+        probabilities: cb.Array[float] = cb.Array(2)
+        on_time: cb.Output[float]
+        late: cb.Output[float]
 
-    session = ort.InferenceSession(risk.onnx_bytes, providers=["CPUExecutionProvider"])
-    name = session.get_inputs()[0].name
-    probabilities, = session.run([risk.output], {name: x.astype(np.float32)})
+        @cb.on_start
+        def score(self):
+            self.risk.predict_proba(self.probabilities, self.features)
+            self.on_time = self.probabilities[0]
+            self.late = self.probabilities[1]
+
+    job = Job()
+    job.risk = risk
+    job.features = cb.sweep([cb.Array(row) for row in x.tolist()])
+    out = cb.Experiment(job).run(on_failure="raise")[job]
+    probabilities = np.column_stack((out.on_time[:, 0], out.late[:, 0]))
     return float(np.abs(probabilities - classifier.predict_proba(x)).max())
 
 
@@ -134,7 +147,7 @@ def main():
     classifier = fit(x[:1000], late[:1000])
     risk = risk_input(classifier)
     print(f"{len(x)} past jobs, {late.mean():.0%} late. "
-          f"Largest ONNX difference on held-out jobs: {check(risk, classifier, x[1000:]):.1e}")
+          f"Largest probability difference on held-out jobs: {check(risk, classifier, x[1000:]):.1e}")
     days = simulate(risk)
     lower, upper = days.profit.summary().confidence_interval()
     print("Accept if risk <   Rush/day   Late/day   Profit/day      95% CI")

@@ -1,5 +1,9 @@
 # Unreleased
 
+- Use `cb.inputs.sklearn(fitted)` for scikit-learn and LightGBM, including
+  pipelines and native boosters. PyCimba manages ONNX conversion internally.
+  The dev1 graph loader and export attributes have been removed. See the
+  [migration guide](MIGRATION.md#upgrading-prediction-sources-from-0120dev1).
 - `Results.to_table()` uses full model paths for output columns so that
   instances of the same class keep separate values. See the
   [migration guide](MIGRATION.md#exporting-and-rerunning-trials).

@@ -83,8 +83,8 @@ uses the native samplers in ``distributions.c``. You can compare sources
 without changing or recompiling the model. :doc:`inputs` has the details.
 
 An ``Input`` can also ask for a prediction based on the trial's current
-state. The worker evaluates an exported ONNX graph directly, or answers
-from a recorded realization of one.
+state. The worker evaluates the fitted model converted by ``inputs.sklearn``
+or answers from a recorded realization.
 
 Reading order
 -------------

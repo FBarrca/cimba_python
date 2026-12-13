@@ -142,8 +142,8 @@ static const double *request(cpy_input_slot *slot, const cpy_features *features,
     const cpy_input_descriptor *field = &trial->descriptor->inputs[slot->binding];
     if (!cpy_input_predicted(slot)) {
         if (width < 0)
-            fail(field, "features require inputs.sklearn or inputs.onnx. Use next() for this sequence");
-        fail(field, "features require inputs.sklearn or inputs.onnx. Use fill(array) for this sequence");
+            fail(field, "features require inputs.sklearn. Use next() for this sequence");
+        fail(field, "features require inputs.sklearn. Use fill(array) for this sequence");
     }
     for (size_t i = 0; i < features->count; ++i)
         if (cpy_feature_at(features, i).length < 0)

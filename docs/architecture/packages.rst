@@ -72,19 +72,19 @@ the compiler.
 This package describes where the inputs to a simulation come from.
 
 * Source types include ``DistributionSource``, ``TraceSource``,
-  ``GeneratedRows``, ``ScenarioSource``, ``OnnxSource`` and
+  ``GeneratedRows``, ``ScenarioSource``, ``PredictionSource`` and
   ``PredictionTrace``. The source protocols are ``Source`` and ``RowSource``.
 * The catalogue includes ``dist.*``, ``trace``, ``bootstrap.*``,
-  ``generated`` and ``onnx``.
+  ``generated`` and ``sklearn``.
 * ``trace_rng`` derives stable streams and ``row_source`` defines custom
   sources.
 * Every source provides a versioned ``describe()``. Recorded data and
-  exported graphs have SHA-256 fingerprints.
+  converted models have SHA-256 fingerprints.
 
 Built-in sources subclass their supported field types so assignments
 type-check. The package uses NumPy and has no JIT or native code.
 ``predictions.py`` delegates loading the optional ONNX Runtime C library
-to ``engine.onnx`` when creating an ONNX source. The deprecated fitting
+to ``engine.onnx`` when binding a fitted estimator. The deprecated fitting
 helpers import SciPy and statsmodels inside the functions that use them
 (the ``analysis`` extra). The compiler never imports ``cimba.inputs``,
 so compiled code is independent of the bound sources.

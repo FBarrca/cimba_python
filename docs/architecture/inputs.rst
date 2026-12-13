@@ -50,7 +50,7 @@ Where values come from
      - On the host, one row per distinct request
      - ``trace_rng(trial seed, tag or path)``
      - Fixed or extended on demand for prefix-stable sources
-   * - ONNX graph
+   * - Fitted estimator (``inputs.sklearn``)
      - In the trial, by ``onnx.c``, through the ONNX Runtime C API
      - None
      - Never
@@ -112,14 +112,15 @@ prediction and report any failure directly from native code.
 Native predictions
 ------------------
 
-``inputs.sklearn`` calls skl2onnx once with a float32 row of the fitted
-estimator's width. For ``predict_proba`` it requests a dense tensor and
-selects the probability output. The resulting graph goes through the
-same ``inputs.onnx`` path as a graph supplied by the caller. The source
-keeps only the graph and its settings, so the estimator can be released.
+``inputs.sklearn`` converts fitted estimators and pipelines with
+``skl2onnx`` using one float32 row of the training width. LightGBM
+estimators use the ``onnxmltools`` converter. A native LightGBM
+``Booster`` goes through ``onnxmltools`` directly. For a classifier,
+PyCimba requests dense probabilities and selects that output.
+The source keeps the serialized graph and its settings so the estimator
+can be released.
 
-``inputs.onnx`` serializes the graph once or reads a self-contained
-ONNX file. ``engine.onnx`` locates the shared library in the optional
+``engine.onnx`` locates the shared library in the optional
 ONNX Runtime wheel and passes its versioned C API table to ``onnx.c``.
 The PyCimba library has no link-time dependency on ONNX Runtime. Neither
 the exporter nor the runtime's Python bindings are involved in a trial.

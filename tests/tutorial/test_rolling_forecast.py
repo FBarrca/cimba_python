@@ -26,7 +26,7 @@ def forecast(forecaster):
 
 def test_native_forecasts_match_skforecast_at_each_cutoff(forecaster, forecast):
     fixed, updated, known = compare(forecast, replications=12)
-    assert updated.forecast.source[0]["method"] == "onnx"
+    assert updated.forecast.source[0]["method"] == "sklearn"
     for r in range(12):
         orders = updated.demand.prefix(0, r)
         for other in (fixed, known):
@@ -65,10 +65,8 @@ def test_different_wednesdays_cannot_change_tuesdays_forecast(forecast):
     assert forecasts[0][2] != forecasts[1][2]
 
 
-def test_forecast_saves_freight_at_the_expense_of_service(forecast, tmp_path):
-    model = tmp_path / "orders.onnx"
-    model.write_bytes(forecast.onnx_bytes)
-    fixed, updated, known = compare(cb.inputs.onnx(model), replications=512)
+def test_forecast_saves_freight_at_the_expense_of_service(forecaster):
+    fixed, updated, known = compare(forecast_input(forecaster), replications=512)
     cost = cb.Samples(np.vstack((fixed.cost, updated.cost)))
     assert cost.compare(a=0, b=1).confidence_interval()[1] < 0
     assert updated.expedited.mean()[0] < fixed.expedited.mean()[0]
@@ -76,7 +74,7 @@ def test_forecast_saves_freight_at_the_expense_of_service(forecast, tmp_path):
     np.testing.assert_array_equal(known.lost, fixed.lost)
 
 
-def test_export_refuses_steps_the_graph_would_drop(forecaster):
+def test_forecast_input_refuses_steps_the_estimator_would_drop(forecaster):
     from skforecast.recursive import ForecasterRecursive
     from sklearn.linear_model import LinearRegression
 

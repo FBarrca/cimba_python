@@ -13,7 +13,7 @@ import numpy as np
 from cimba.engine.abi import DISTRIBUTIONS, POLICIES
 from cimba.engine.runtime import PackedDistribution
 from cimba.inputs import dist
-from cimba.inputs.predictions import OnnxSource, PredictionTrace
+from cimba.inputs.predictions import PredictionSource, PredictionTrace
 from cimba.inputs.scenarios import Scenario, ScenarioSource
 from cimba.inputs.sources import (
     DistributionSource, EmptySource, GeneratedRows, InputError, RowSource, Source, TraceSource,
@@ -26,7 +26,7 @@ from .design import Design, Key, _axes
 from .settings import Window
 
 # Sources that a running trial queries with features.
-_PREDICTED = (OnnxSource, PredictionTrace)
+_PREDICTED = (PredictionSource, PredictionTrace)
 
 
 @dataclass(frozen=True, eq=False)
@@ -78,7 +78,7 @@ class InputSpec:
 
     @property
     def record(self) -> bool:
-        if isinstance(self.source, OnnxSource):
+        if isinstance(self.source, PredictionSource):
             return self.source.record
         if isinstance(self.source, PredictionTrace):
             return True

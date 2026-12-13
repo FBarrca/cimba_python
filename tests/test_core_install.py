@@ -54,13 +54,12 @@ SCRIPT = textwrap.dedent("""
     from cimba import inputs
     import numpy as np
 
-    for factory, model in ((inputs.onnx, b"serialized model"), (inputs.sklearn, object())):
-        try:
-            factory(model)
-        except ImportError as exc:
-            assert "pycimba[sklearn]" in str(exc)
-        else:
-            raise AssertionError(f"inputs.{factory.__name__} requires the sklearn extra")
+    try:
+        inputs.sklearn(object())
+    except ImportError as exc:
+        assert "pycimba[sklearn]" in str(exc)
+    else:
+        raise AssertionError("inputs.sklearn requires the sklearn extra")
 
     cost = cb.Samples(np.array([[1., 2., np.nan], [3., 6., 8.]]))
     np.testing.assert_array_equal(cost.mean(), [1.5, 17/3])

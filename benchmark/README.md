@@ -108,8 +108,8 @@ the accumulation loop, while `replay_ms` measures `InputRecord.rows`.
 ## Forecasts during a trial
 
 [The prediction benchmark](onnx_inputs.py) fits a scikit-learn model
-once and passes it to `cb.inputs.sklearn`. The reference run uses
-`source.onnx_bytes` so both runtimes evaluate the same exported model.
+once and passes it to `cb.inputs.sklearn`. The benchmark reads the
+worker's internal graph so both runtimes evaluate the same converted model.
 The simulation draws weekly orders. Each `predict` passes current orders,
 previous orders and the day number to the graph. The 40,000 replications
 below each make 28 calls, for **1,120,000 individual predictions** per

@@ -2,7 +2,7 @@
 
 Run with python -m tutorial.dispatch_forecast. A van makes two round trips.
 The departure time of the second trip depends on the duration of the first.
-Requires pycimba[sklearn] for scikit-learn and ONNX.
+Requires pycimba[sklearn].
 """
 
 import numpy as np

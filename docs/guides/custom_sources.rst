@@ -9,7 +9,7 @@ When can you make the prediction?
 * **During the trial.** When a prediction needs current stock, departure
   time or other changing quantities, pass those numbers to ``predict``,
   ``predict_into`` or ``predict_proba``. Use :func:`cimba.inputs.sklearn`
-  for a fitted estimator and :func:`cimba.inputs.onnx` for an exported model.
+  for both scikit-learn and LightGBM models.
 * **In compiled model code.** If the calculation fits in a ``@cb.function``,
   bind the fitted coefficients as parameters or an array. This keeps even
   frequent updates entirely in the native trial.
@@ -19,7 +19,7 @@ of warehouse orders. In :doc:`../tutorial/joint_forecasting` we draw 20
 working days of orders for two depots and give each depot its own column.
 In :doc:`../tutorial/dispatch_forecast` each prediction uses the trip's
 departure time. In :doc:`../tutorial/rolling_forecast` we train with
-skforecast and supply the last two observations to an ONNX input.
+skforecast and pass the last two observations to the fitted estimator.
 
 One path per replication
 -------------------------
@@ -156,7 +156,7 @@ Install ``pycimba[sklearn]`` to fit and run the model.
 The first three columns in ``TRIPS`` give distance, stops and departure
 time. The fourth gives the observed duration. We'll fit a forest in
 Python and give it to ``cb.inputs.sklearn``. PyCimba reads the number of
-features from the fitted forest and converts it to ONNX once. The
+features from the fitted forest and converts it once. The
 process supplies their values at each departure.
 
 .. code-block:: python
@@ -170,8 +170,7 @@ process supplies their values at each departure.
    forest = RandomForestRegressor(min_samples_leaf=3, random_state=7).fit(x, minutes)
 
    van = Van()
-   duration = cb.inputs.sklearn(forest)
-   van.duration = duration
+   van.duration = cb.inputs.sklearn(forest)
    van.error = cb.inputs.bootstrap.iid(minutes - forest.predict(x), tag="trip-error")
    van.north_first = cb.sweep(True, False)
    study = cb.Experiment(van, replications=10_000, seed=42)
@@ -179,108 +178,63 @@ process supplies their values at each departure.
    print(result[van].cost.compare(a=0, b=1).difference)
 
 The first prediction and sampled error determine when the van returns.
-The second prediction uses that return time. Each worker calls ONNX
-Runtime directly. The result counts the 40,000 predictions in
-``result.meta.predictions.requests``.
-
-To train and simulate separately, save the graph once and pass its path
-when setting up the experiment.
-
-.. code-block:: python
-
-   from pathlib import Path
-
-   Path("trip_duration.onnx").write_bytes(duration.onnx_bytes)
-   van.duration = cb.inputs.onnx("trip_duration.onnx")
+The second prediction uses that return time. The two routes, 10,000
+replications and two trips per route give 40,000 predictions. Check
+the count with ``result.meta.predictions.requests``.
 
 Check the conversion
 ~~~~~~~~~~~~~~~~~~~~
 
 Keep the feature order used in training. If you fitted a pipeline,
-export the entire pipeline so the worker applies the same transformations.
-Check the `skl2onnx converter list <https://onnx.ai/sklearn-onnx/supported.html>`_
-for each step. Other exporters can also produce graphs that meet the
-:func:`cimba.inputs.onnx` tensor requirements.
+pass the entire pipeline so the worker applies the same transformations.
+Each step needs a converter. If a step is unsupported, compute the
+feature in compiled model code or refit on features the simulation can
+supply.
 
-Compare predictions on representative trips, including departures near
-decision thresholds. Here we use the example trips to show the calculation.
-Use held-out trips to assess forecast errors for an actual study.
+For a quick check, record a few trials. Give the same rows to the
+fitted estimator and compare the predictions. This checks both routes,
+including the actual departure time of each second trip.
 
 .. code-block:: python
 
    import numpy as np
-   import onnxruntime as ort
 
-   session = ort.InferenceSession(duration.onnx_bytes, providers=["CPUExecutionProvider"])
-   name = session.get_inputs()[0].name
-   converted = np.array([
-       session.run(None, {name: row[None].astype(np.float32)})[0].item()
-       for row in x
-   ])
-   print(np.max(np.abs(converted - forest.predict(x))))
+   van.duration = cb.inputs.sklearn(forest, record=True)
+   check = cb.Experiment(van, replications=10, seed=42).run(on_failure="raise")
+   record = check[van].duration
+   calls = [call for point in (0, 1) for r in range(10)
+            for call in record.requests(point, r)]
+   expected = forest.predict([call.features for call in calls])
+   actual = np.array([call.values[0] for call in calls])
+   print(np.max(np.abs(actual - expected)))
 
-Check whether any change affects a decision. For example, a small
-difference in duration can change the rounded return time and the
-€40 late charge. A tree can even take a different branch. The numbers
-16,777,216 and 16,777,217 have the same ``float32`` representation.
-A scaler applied after that conversion cannot distinguish them. One
-option is to center the features in double precision before converting
-them to the tree's input type. For example, a pipeline can place
-``skl2onnx.sklapi.CastTransformer(dtype=np.float32)`` between a
-``StandardScaler`` and a tree, and take a ``float64`` row at export.
-For a custom conversion, use ``skl2onnx`` directly.
+A small difference can change the rounded return time and the €40 late
+charge. Check predictions near decision thresholds, especially for trees.
+The numbers 16,777,216 and 16,777,217 have the same ``float32`` representation.
+If the difference matters, subtract a fixed reference value before
+training and apply the same subtraction in the process before calling
+``predict``. A scaler inside the pipeline sees the converted values.
 
-.. code-block:: python
+To check against held-out observations, see :doc:`../tutorial/rush_orders`.
 
-   from sklearn.pipeline import make_pipeline
-   from sklearn.preprocessing import StandardScaler
-   from sklearn.tree import DecisionTreeRegressor
-   from skl2onnx import to_onnx
-   from skl2onnx.sklapi import CastTransformer
-
-   fitted_pipeline = make_pipeline(
-       StandardScaler(), CastTransformer(dtype=np.float32), DecisionTreeRegressor(random_state=7)
-   ).fit(x, minutes)
-   graph = to_onnx(fitted_pipeline, x[:1].astype(np.float64), target_opset=18)
-   van.duration = cb.inputs.onnx(graph)
-
-Compare the simulation outcomes under the same seeds. See the
-`precision example in skl2onnx
-<https://onnx.ai/sklearn-onnx/auto_tutorial/plot_ebegin_float_double.html>`_.
-
-Every step of the pipeline must have a converter. If one doesn't,
-compute that feature in the model's compiled code and pass it to
-``predict``, or refit on features the simulation can supply.
-
-Train with skforecast and run the exported estimator
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Use a fitted skforecast estimator
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The warehouse in :doc:`../tutorial/rolling_forecast` uses a random
 forest to predict tomorrow's orders. The tutorial's ``forecast_input``
 checks the order of the lags and calls
-``cb.inputs.sklearn(forecaster.estimator)``. We can save the fitted
-forest for use in another simulation.
-
-.. code-block:: python
-
-   from pathlib import Path
-   from tutorial.rolling_forecast import HISTORY, fit, forecast_input
-
-   forecaster = fit(HISTORY)
-   forecast = forecast_input(forecaster)
-   Path("orders.onnx").write_bytes(forecast.onnx_bytes)
-
-The graph expects ``lag_1`` and ``lag_2``, in that order. The
-warehouse supplies today's orders and yesterday's orders. To check
-the saved graph, replay the first month from the tutorial.
+``cb.inputs.sklearn(forecaster.estimator)``. The warehouse supplies today's
+orders and yesterday's orders as ``lag_1`` and ``lag_2``, in that order.
+Run the first month from the tutorial to inspect Tuesday's prediction.
 
 .. code-block:: python
 
    import cimba as cb
-   from tutorial.rolling_forecast import RollingWarehouse, simulate
+   from tutorial.rolling_forecast import HISTORY, RollingWarehouse, fit, forecast_input, simulate
 
+   forecaster = fit(HISTORY)
    warehouse = RollingWarehouse()
-   warehouse.forecast = cb.inputs.onnx("orders.onnx", record=True)
+   warehouse.forecast = forecast_input(forecaster, record=True)
    orders = cb.inputs.trace([
        32, 30, 18, 19, 27, 22, 26,
        35, 27, 40, 25, 24, 28, 26,
@@ -302,8 +256,8 @@ Monday.
    window = pd.Series([32, 30])
    print(round(forecaster.predict(steps=1, last_window=window).iloc[0], 1))
 
-Only the fitted forest travels in the graph. Keep the latest observed
-counts with each warehouse. When starting from a different date, set
+The source holds the fitted forest. Each warehouse holds its own recent
+counts. When starting from a different date, set
 ``warehouse.lags`` to the last two counts before the simulated period,
 most recent first.
 
@@ -342,8 +296,8 @@ a reusable ``cb.Array`` in a single request.
 
 The same operation can return an entire seven-day forecast into
 ``cb.Array(7)``. The array length must match the number of values the
-graph returns. A graph with several output tensors, such as a
-classifier's labels and probabilities, selects one with ``output=``.
+regressor returns. For a classifier, use ``predict_proba`` with one
+floating-point entry per class.
 
 Recording a prediction
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -358,10 +312,10 @@ Recording a prediction
    buyer.lead_time = record.realization(0, 0)
    replay = cb.Experiment(buyer).run(on_failure="raise")
 
-The replay answers each request from the recording, without the graph.
+The replay answers each request directly from the recording.
 It checks that the trial makes the same requests, including their times
 and features. Changing ``size`` here would fail the replay. When
-comparing policies that can change the features, keep the graph bound
+comparing policies that can change the features, keep the estimator bound
 and reuse the trial seeds. A recorded response to one state needn't be
 valid in a different state.
 
@@ -371,9 +325,8 @@ Performance and state
 * Each worker evaluates one feature row per request. Use ``predict_into`` when
   one prediction returns several related values. For example, a model
   with seven outputs can supply a weekly forecast in one call.
-* The graph must be deterministic and stateless. PyCimba's seeds don't
-  control random operators inside it, so draw errors from a separate
-  input.
+* Use a deterministic predictor. Draw errors from a separate input so
+  the trial seed controls the variation.
 * Recording keeps every request's features and values in memory until
   the results are released. Leave it off for large studies.
 

@@ -12,7 +12,7 @@ from cimba.engine.abi import (
     INPUT_EMPTY, INPUT_ONNX, INPUT_REPLAY, INPUT_ROWS, PREDICTION_LOG, TRIAL_HEADER, TrialStatus,
 )
 from cimba.engine.runtime import release_prediction_logs, seed_inputs
-from cimba.inputs.predictions import OnnxSource, PredictionTrace
+from cimba.inputs.predictions import PredictionSource, PredictionTrace
 from cimba.inputs.sources import EmptySource, TraceSource
 from cimba.layout import TrialImageLayout
 
@@ -80,7 +80,7 @@ class InputBinding:
                                      for row in bound]
                     slots["length"] = [row.values.shape[-1] for row in bound]
             elif spec.predicted:
-                predictor = spec.source._model if isinstance(spec.source, OnnxSource) else None
+                predictor = spec.source._model if isinstance(spec.source, PredictionSource) else None
                 state = slots["prediction"]
                 predictions[predictor].append(state["requests"])
                 if predictor is None:

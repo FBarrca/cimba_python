@@ -39,7 +39,7 @@ chapters cover optimization and forecasting with Python.
   using the van's actual departure time for each prediction.
 - [Updating a replenishment forecast](rolling_forecast.py) trains a
   random forest with skforecast and passes `forecaster.estimator` to
-  `inputs.sklearn`. Each worker uses ONNX Runtime to forecast tomorrow's orders
+  `inputs.sklearn`. Each worker forecasts tomorrow's orders
   from the two latest observations in its own trial.
 - [Accepting rush jobs](rush_orders.py) trains a scikit-learn classifier
   pipeline on past jobs, checks its class probabilities, then compares
@@ -52,8 +52,7 @@ chapters cover optimization and forecasting with Python.
 Chapters 8 to 14 use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development
 environment includes both SciPy and statsmodels. Chapters 10 to 14 also use
-the `sklearn` extra for training,
-export and inference.
+the `sklearn` extra for training and inference.
 
 Run from the repository root, for example:
 

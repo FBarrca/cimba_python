@@ -13,7 +13,7 @@ know the C library you will recognize the models. Chapter 7 uses simulation
 optimization to tune policy parameters. Chapters 8 and 9 use forecasts
 and Monte Carlo simulation to decide when to expedite a delivery and
 where to base a spare van. Chapters 10 to 14 make predictions with
-exported scikit-learn models during a trial.
+fitted scikit-learn models during a trial.
 Every chapter has a matching script in the
 repository's ``tutorial/`` directory. The code on these pages is pulled
 straight from those scripts, so what you read is exactly what runs.

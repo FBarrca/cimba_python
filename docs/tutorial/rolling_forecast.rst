@@ -20,7 +20,7 @@ uses the last two observations in its trial to forecast tomorrow's orders.
 The script is :download:`tutorial/rolling_forecast.py <../../tutorial/rolling_forecast.py>`.
 It reuses the inventory model and the demand generator from
 :download:`tutorial/forecasting.py <../../tutorial/forecasting.py>`.
-The ``sklearn`` extra supplies the training tools and ONNX Runtime.
+The ``sklearn`` extra supplies the training and prediction tools.
 If you downloaded the scripts separately, install ``pycimba[sklearn]``
 and ``statsmodels`` for the demand generator. The checkout already
 includes statsmodels in the development environment.
@@ -192,7 +192,7 @@ Step 5. Compare costs and stockouts
 
 ``forecast_input`` converts the forest once, before the experiment.
 Whenever the warehouse calls ``predict``, the worker evaluates the
-forest using ONNX Runtime's C API. Over 10,000 months the workers
+forest directly. Over 10,000 months the workers
 make 280,000 predictions without calling Python for any of them.
 
 The three model classes have different names. The explicit tag
@@ -240,7 +240,7 @@ What you learned
 Where next
 ----------
 
-* :doc:`Chapter 12 <rush_orders>` exports a classifier pipeline, checks
+* :doc:`Chapter 12 <rush_orders>` binds a classifier pipeline, checks
   the conversion and audits a recorded day by replaying it.
 * :doc:`../guides/custom_sources` shows how to request a whole forecast
   in one call, record the inputs and replay a decision.

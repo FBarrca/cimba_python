@@ -165,15 +165,14 @@ to try the external modeling examples with SciPy and statsmodels installed.
 | Several values together | `forecast.predict_into(array, *features)` | Writes one vector into `array` |
 | Class probabilities | `risk.predict_proba(array, *features)` | Writes one float per class |
 
-If a prediction depends on the state of the simulation, pass the current
-values to an input. For example, the first trip determines when a van can
-start its next trip. Pass a fitted scikit-learn estimator to
-`cb.inputs.sklearn`. PyCimba converts it to ONNX once. Each worker uses
-the departure time reached in its own trial. Install `pycimba[sklearn]`
-for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime.
-If you train with LightGBM, install `lightgbm` separately. Pass an
-`LGBMRegressor`, `LGBMClassifier`, fitted pipeline or `Booster` to the
-[same API](docs/concepts/predictions.rst).
+Use **`cb.inputs.sklearn(fitted)` for both scikit-learn and LightGBM**.
+Install `pycimba[sklearn]` and, for LightGBM, install `lightgbm` too.
+Pass a fitted regressor, classifier, pipeline or LightGBM `Booster`.
+PyCimba converts the fitted model once.
+
+The process supplies the features when it asks for a prediction.
+For example, the first trip determines when a van can start its next
+trip. Each worker uses the departure time reached in its own trial.
 
 ```python
 import numpy as np
@@ -207,7 +206,7 @@ study = cb.Experiment(van, replications=1_000, seed=7)
 print(study.run()[van].finished.mean())
 ```
 
-The graph returns the expected duration. Adding resampled residuals
+The regression predicts the expected duration. Adding resampled residuals
 keeps the variation between trips. Without it, waiting times and late
 arrivals would be understated.
 
@@ -222,19 +221,17 @@ arrivals would be understated.
   one entry per class in `classifier.classes_` order.
 - `cb.inputs.sklearn` uses float32 features. Check predictions near decision
   thresholds after conversion.
-- With a saved graph use `cb.inputs.onnx("trip_duration.onnx")`. It also
-  accepts a ModelProto or serialized bytes.
 
-For a small formula, a compiled `@cb.function` avoids the graph entirely.
+For a small formula, use a compiled `@cb.function`.
 
 With `record=True` the results keep every request's time, features and
-prediction. A recorded realization replays without the graph and fails
+prediction. A recorded realization replays without the fitted model and fails
 if the simulation asks for anything different. See the
 [dispatch tutorial](docs/tutorial/dispatch_forecast.rst),
-[ONNX input requirements](docs/reference/inputs.rst) and
+[scikit-learn and LightGBM guide](docs/concepts/predictions.rst) and
 [prediction benchmarks](benchmark/README.md).
 
-Five logistics tutorials compare policies using 95% confidence
+Seven logistics tutorials compare policies using 95% confidence
 intervals for mean costs and paired cost differences.
 
 - [Inventory replenishment with demand forecasts](tutorial/forecasting.py)
@@ -243,13 +240,13 @@ intervals for mean costs and paired cost differences.
   uses 10,000 months per experiment to estimate how often two depots
   need the same van and how that affects where to base it.
 - [Dispatch order and delivery times](tutorial/dispatch_forecast.py)
-  predicts each trip's duration at departure with an exported
+  predicts each trip's duration at departure with a fitted
   scikit-learn model and compares the two orders.
 - [Updating a replenishment forecast](tutorial/rolling_forecast.py)
   trains a random forest with skforecast and passes `forecaster.estimator`
   to `cb.inputs.sklearn` to predict tomorrow's orders in each trial.
 - [Accepting rush jobs with a late-delivery classifier](tutorial/rush_orders.py)
-  scores each arrival with an exported classifier and replays a recorded day.
+  scores each arrival with a fitted classifier and replays a recorded day.
 - [Forecasting afternoon parcel volume](tutorial/parcel_forecast.py) trains a
   scikit-learn regressor and samples forecast errors to compare staffing rules.
 - [Classifying delivery attempts](tutorial/delivery_classifier.py) samples outcomes

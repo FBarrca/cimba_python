@@ -85,20 +85,20 @@ order of ``classifier.classes_``. Here the first value is the probability
 of an on-time return and the second is the probability of a late return.
 
 We pass the **whole pipeline** so the worker applies the fitted scaler
-before the regression. PyCimba converts the pipeline to ONNX once.
+before the regression. PyCimba converts the pipeline once.
 
-The graph computes in float32. Before trusting it, compare it with the
-original classifier on jobs it hasn't seen.
+The worker uses float32 features. To check the conversion, run one
+trial per held-out job and compare both probabilities with scikit-learn.
 
 .. literalinclude:: ../../tutorial/rush_orders.py
    :pyobject: check
 
 .. code-block:: text
 
-   1620 past jobs, 11% late. Largest ONNX difference on held-out jobs: 2.0e-07
+   1620 past jobs, 11% late. Largest probability difference on held-out jobs: 1.7e-07
 
-A difference of 2e-7 in a probability is harmless here. A tree model
-deserves more care: a feature that lies exactly on a split can take a
+A difference of 1.7e-7 in a probability is harmless here. With a tree
+model, a feature that lies exactly on a split can take a
 different branch in float32. See :doc:`../guides/custom_sources`.
 
 Step 3. Ask for a prediction at each arrival
@@ -117,8 +117,7 @@ calls
 The three features follow the order of the training columns. PyCimba
 checks that a call passes three features, but not which is which, so
 keep the order the same as in the job log. ``jobs`` is an integer and
-``backlog`` and ``quote`` are floats. The worker converts all three to
-the graph's float32 input.
+``backlog`` and ``quote`` are floats. The worker converts all three to float32.
 
 The classifier returns two probabilities, for on time and for late.
 ``predict_proba`` writes both into the ``probabilities`` array, which must have
@@ -137,7 +136,7 @@ Step 4. Compare thresholds
    :pyobject: simulate
 
 We keep the feature and class names in ``metadata``. PyCimba stores them in the
-results next to the graph's SHA-256 fingerprint, which documents what
+results next to the model's SHA-256 fingerprint, which documents what
 each prediction meant.
 
 The threshold is a ``cb.Param``, so a sweep compares six policies on
@@ -201,8 +200,8 @@ job, and the risk jumped to 0.75. The shop turned away four of the ten
 rush requests and earned €180.
 
 ``realization`` turns that record into a source we can bind again.
-The workers then answer each request from the recording without the
-graph. Here we replay the day with both thresholds.
+The workers then answer each request from the recording.
+Here we replay the day with both thresholds.
 
 .. code-block:: pycon
 
@@ -229,7 +228,7 @@ time, features and number of values. A different day doesn't match.
 
 Replays only make sense when the requests stay the same. Here that holds
 because the threshold doesn't change the queue. For policies that change
-the features, keep the graph bound and compare them with the same seeds.
+the features, keep the classifier bound and compare them with the same seeds.
 
 What you learned
 ----------------
@@ -241,7 +240,7 @@ What you learned
 * Pass the features in training order. Store their names in
   ``metadata``.
 * ``record=True`` keeps each request. ``requests(p, r)`` shows them and
-  ``realization(p, r)`` replays them without the graph, failing the trial
+  ``realization(p, r)`` replays them without the classifier, failing the trial
   if a request differs.
 
 Where next
@@ -252,4 +251,4 @@ to book extra sorting capacity for the afternoon shift.
 
 
 :doc:`../concepts/predictions` explains how predictions during a trial
-work, and :func:`cimba.inputs.onnx` lists every requirement for a graph.
+work, and :func:`cimba.inputs.sklearn` lists the supported estimators and options.

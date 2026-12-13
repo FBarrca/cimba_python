@@ -203,7 +203,7 @@ cpy_onnx *cpy_onnx_create(const void *api_base, const void *graph, size_t length
         goto fail;
     }
     if (outputs != 1 && !output) {
-        snprintf(error, capacity, "select one of the %zu model outputs with output=", outputs);
+        snprintf(error, capacity, "expected one prediction output, got %zu", outputs);
         goto fail;
     }
     if (!OK(SessionGetInputName(session, 0, model->allocator, &model->input_name)) ||

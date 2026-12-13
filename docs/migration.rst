@@ -77,25 +77,38 @@ reuse the compiled class.
 
 For paths known before the trial, bind ``inputs.generated``. When the
 predictor needs values from a running model, install ``pycimba[sklearn]``
-for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime. Bind a fitted
-regressor with ``model.duration = inputs.sklearn(fitted)`` or an existing
-graph with ``model.duration = inputs.onnx(graph)``. For class probabilities
+and bind a fitted regressor with ``model.duration = cb.inputs.sklearn(fitted)``.
+Use the same call for scikit-learn and LightGBM, including pipelines and
+native boosters. Install ``lightgbm`` separately to train with it. For class probabilities
 bind ``inputs.sklearn(classifier)`` and call
 ``self.risk.predict_proba(self.probabilities, *features)``. Declare ``risk`` as
 ``cb.Input[float]`` and ``probabilities`` as ``cb.Array[float]``. Integer and
 Boolean probability storage now fails at compilation. Pass regression features to
 ``self.duration.predict(*features)``, individually or as a ``cb.Array``.
 Use ``predict_into(array, *features)`` for a vector.
-The worker evaluates the graph locally. Verify predictions
+The worker evaluates the fitted model locally. Verify predictions
 near decision thresholds and bind a new source after refitting. See
 :doc:`guides/custom_sources` and :func:`cimba.inputs.sklearn`.
 
 Existing series stay unrestricted. Add ``available_after`` to the
 ``Series`` declaration to prevent premature reads. See
-:doc:`tutorial/rolling_forecast` for an exported skforecast estimator
+:doc:`tutorial/rolling_forecast` for a fitted skforecast estimator
 that uses each replication's own history. Replaying a recorded
 realization requires ``record=True`` and checks the features and timing
 of each request.
+
+Upgrading prediction sources from 0.12.0.dev1
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Replace ``cb.inputs.onnx(graph)`` with ``cb.inputs.sklearn(fitted)``.
+Pass the original fitted estimator, pipeline or LightGBM booster. A saved
+``.onnx`` file, graph object or serialized bytes alone are no longer sufficient.
+PyCimba handles conversion and output selection internally. The source's
+``onnx_bytes`` and ``output`` attributes have been removed.
+
+Source descriptions now report ``method="sklearn"`` for both libraries and
+omit the graph's ``output`` name. The ``sha256`` fingerprint is still available
+for comparing converted models.
 
 Prediction calls and recordings
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

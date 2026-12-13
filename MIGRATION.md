@@ -72,10 +72,10 @@ and return time-by-column arrays, with a leading replication axis for batches.
 A finite series window or an indexed size can supply the length.
 
 When a prediction depends on the state reached during the trial, install
-`pycimba[sklearn]` and bind a fitted scikit-learn estimator or pipeline
-to an existing `cb.Input[float]` with `model.duration = cb.inputs.sklearn(fitted)`.
-This converts the estimator to ONNX once. If you already have a graph,
-use `cb.inputs.onnx(graph)`. For class probabilities use
+`pycimba[sklearn]` and bind a fitted model to an existing `cb.Input[float]`
+with `model.duration = cb.inputs.sklearn(fitted)`. This works for
+scikit-learn and LightGBM, including fitted pipelines and native LightGBM
+boosters. Install `lightgbm` separately to train with it. For class probabilities use
 `cb.inputs.sklearn(classifier)` and call
 `self.risk.predict_proba(self.probabilities, *features)`. Declare `risk` as
 `cb.Input[float]` and `probabilities` as `cb.Array[float]`. Integer and
@@ -85,14 +85,26 @@ prediction on the worker. Use `self.forecast.predict_into(array, *features)`
 for a vector. A `cb.Array` can also be passed as features. Keep the feature order and
 check predictions near decision thresholds. Create a new input after
 refitting. Keep random errors in a separate input. See the
-[ONNX example](docs/guides/custom_sources.rst).
+[prediction examples](docs/guides/custom_sources.rst).
 
 For observed series, `cb.Series(step=1, available_after=0.5)` prevents
 reading a day's value before midday. Existing series remain unrestricted.
 See the [rolling forecast example](tutorial/rolling_forecast.py) for how
-to export a fitted skforecast estimator and supply lags from each trial.
+to bind a fitted skforecast estimator and supply lags from each trial.
 Recording is opt-in. Replaying a recorded realization checks each request,
-so keep the graph bound for policies that change the features.
+so keep the estimator bound for policies that change the features.
+
+### Upgrading prediction sources from 0.12.0.dev1
+
+Replace `cb.inputs.onnx(graph)` with `cb.inputs.sklearn(fitted)`, passing
+the original fitted estimator, pipeline or LightGBM booster. A saved
+`.onnx` file, graph object or serialized bytes alone are no longer sufficient.
+PyCimba handles conversion and output selection internally. The source's
+`onnx_bytes` and `output` attributes have been removed.
+
+Source descriptions now report `method="sklearn"` for both libraries
+and omit the graph's `output` name. The `sha256` fingerprint is still
+available for comparing converted models.
 
 ### Prediction calls and recordings
 

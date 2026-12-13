@@ -7,11 +7,9 @@ depends on how many jobs are already waiting. Those values can't be drawn
 before the trial starts, because the state they depend on only exists while
 it runs.
 
-Bind a fitted scikit-learn estimator to an input field with
-:func:`cimba.inputs.sklearn`. PyCimba converts it to `ONNX <https://onnx.ai>`_
-once. If you have an exported graph, bind it with :func:`cimba.inputs.onnx`.
-In both cases the simulation worker evaluates each request through the
-ONNX Runtime C API.
+Bind a fitted scikit-learn or LightGBM model with
+:func:`cimba.inputs.sklearn`. PyCimba converts the fitted model once.
+Each simulation worker evaluates the features its trial supplies.
 
 .. contents:: On this page
    :local:
@@ -31,7 +29,7 @@ Choosing where a prediction comes from
      - :func:`~cimba.inputs.generated`, a path drawn before the trial
      - Customer orders from a demand forecast (:doc:`../tutorial/forecasting`)
    * - The state reached in the trial, through a fitted model
-     - :func:`~cimba.inputs.sklearn` or :func:`~cimba.inputs.onnx`
+     - :func:`~cimba.inputs.sklearn`
      - Trip duration at the actual departure time (:doc:`../tutorial/dispatch_forecast`)
    * - The state, through a short formula
      - A ``@cb.function`` with fitted coefficients as parameters
@@ -80,13 +78,13 @@ uses that default unless you assign another source to ``van.duration``.
   and Boolean storage because it would discard fractional probabilities.
 
 Both methods that write to an array return ``None``. The array's length
-must equal the number of values the graph returns.
+must equal the number of values the model returns.
 
 The features are **positional**, in the order of the training columns.
 Each one can be an ``int``, ``float`` or ``bool``. A ``cb.Array`` passes
 its elements in order, so ``predict(self.lags)`` is the same as listing
 ``self.lags[0]``, ``self.lags[1]`` and so on. That's convenient for a row
-of lags. PyCimba checks the number of features against the graph, but it
+of lags. PyCimba checks the number of features against the estimator, but it
 can't check their order. ``inputs.sklearn`` copies feature names from
 ``feature_names_in_`` and class labels from ``classes_`` when available.
 For a classifier with labels ``("late", "on_time")``, the **first**
@@ -95,7 +93,7 @@ probability is the risk of a late delivery. Check the order in
 You can supply your own ``features`` and ``classes`` in ``metadata``.
 
 A prediction takes no simulation time and doesn't consume random numbers.
-The graph should be deterministic. To add variation, sample a residual
+Use a deterministic predictor. To add variation, sample a residual
 from a separate input, as in :doc:`../tutorial/dispatch_forecast`.
 
 Fitting and reusing a predictor
@@ -119,18 +117,14 @@ fit and run the model.
   in ``forecaster.estimator``. Either compute those features in the model
   or keep them out of the forecaster (:doc:`../tutorial/rolling_forecast`).
 * **Check the conversion.** The example uses float32 features.
-  Compare the graph with the original model on held-out rows before a study
+  Compare the worker's predictions with the fitted estimator on held-out rows
   (:doc:`../tutorial/rush_orders`). A tree can take a different branch when
   a feature lies exactly on a split.
 * **Bind the fitted model.** PyCimba detects whether it is a regressor
   or a classifier. Use ``predict`` for a scalar forecast and ``predict_proba``
   for class probabilities.
-* **Bind a new source after refitting.** An existing source keeps the
-  graph that was converted when you created it.
-
-You can also bind serialized bytes or a self-contained ``.onnx`` file.
-For other exporters, check the supported tensor types and shapes in
-:func:`cimba.inputs.onnx`.
+* **Bind a new source after refitting.** An existing source keeps a
+  snapshot of the fitted model as it was when you created the source.
 
 .. _lightgbm-inputs:
 
@@ -249,9 +243,7 @@ unnamed input, you can supply labels at binding time.
 
 The labels must match the model's feature count to appear in diagnostics.
 They describe the training order. PyCimba can't detect two numeric
-features passed in the wrong order. For a raw ONNX graph, the worker can
-check feature and output widths, but can't infer whether the selected
-output represents class probabilities.
+features passed in the wrong order.
 
 Recording and replay
 --------------------
@@ -276,7 +268,7 @@ When a trial restarts because another input
 needs a longer row, its recording contains only the final attempt.
 
 ``record.realization(p, r)`` turns one replication's requests into a source.
-Bind it in place of the graph to replay that trial without ONNX Runtime.
+Bind it in place of the fitted model to replay the trial without running inference.
 
 .. code-block:: python
 
@@ -292,7 +284,7 @@ Asking for more requests than were recorded, or fewer, also fails it.
 Use replay to check changes that should leave the requests unchanged.
 In :doc:`../tutorial/rush_orders` the acceptance threshold doesn't
 change the queue, so a recorded day replays under any threshold. To compare
-policies that change the features, keep the graph bound and reuse the seeds.
+policies that change the features, keep the estimator bound and reuse the seeds.
 
 Recording keeps every request in memory until the results are released.
 Leave it off for large studies and turn it on for the replications you want
@@ -301,11 +293,11 @@ to inspect.
 Provenance
 ----------
 
-The source's description, in ``record.source``, includes the feature count,
-the selected ``output``, the SHA-256 digest of the graph and a copy of
-``metadata``. A replayed realization describes itself as
-``prediction.trace`` with its number of requests. Together they tell you
-which model produced each prediction.
+The source description in ``record.source`` reports ``method="sklearn"``
+for both scikit-learn and LightGBM. It includes the feature count,
+a SHA-256 fingerprint of the converted model and a copy of ``metadata``.
+Use metadata to identify a training run or dataset. A replayed realization
+reports ``method="prediction.trace"`` and its number of requests.
 
 Further reading
 ---------------
@@ -318,5 +310,5 @@ Further reading
   on the parcel forecast and delivery classifier.
 * :doc:`../guides/custom_sources`: forests, float32 thresholds and
   multi-output models.
-* :func:`cimba.inputs.sklearn` and :func:`cimba.inputs.onnx` describe the
-  supported estimators, tensor shapes and recording options.
+* :func:`cimba.inputs.sklearn` describes the supported estimators,
+  feature order and recording options.

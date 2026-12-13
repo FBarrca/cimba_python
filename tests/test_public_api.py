@@ -62,6 +62,7 @@ def public_api():
 def test_public_api():
     expected = Path(__file__).with_name("public_api.txt").read_text().splitlines()
     assert list(public_api()) == expected
+    assert "onnx" not in inputs.__all__ and not hasattr(inputs, "onnx")
     assert cb.Optimization is optimize.Optimization
     assert {"analysis", "optimize", "Optimization"} <= set(dir(cb))
     assert issubclass(ExperimentConfigError, ValueError)

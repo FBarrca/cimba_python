@@ -161,8 +161,8 @@ Results
       ``chunks`` when replications were split. Each batch describes one
       physical call, including calls to retry adjacent exhausted trials.
 
-      Runs with ``inputs.sklearn``, ``inputs.onnx`` or a recorded prediction trace also report
-      ``meta.predictions``. ``requests`` counts successful graph
+      Runs with ``inputs.sklearn`` or a recorded prediction trace also report
+      ``meta.predictions``. ``requests`` counts successful model
       evaluations, including retried attempts. Each ``predict_into`` or
       ``predict_proba`` call counts as one request regardless of its width. Replayed
       requests are not evaluated, so a replay reports zero.
@@ -291,23 +291,23 @@ Results
       Return the read-only raw values up to ``consumed``, including skipped
       positions and any wraps. Repeated lookups add no entries. This is a
       positional prefix, so it does not encode the order of reads.
-      For a recorded ONNX input, values are flattened in request order.
+      For recorded predictions, values are flattened in request order.
 
    .. method:: requests(point, replication)
 
       Return an immutable tuple of successful predictions. Each
       :class:`cimba.inputs.InputRequest` gives the simulation time, operation,
       features, returned values and spawned binding number. Requires
-      ``record=True`` on the ONNX input, or a replayed realization.
+      ``record=True`` on ``inputs.sklearn``, or a replayed realization.
 
    .. method:: realization(point, replication)
 
       Return the prefix as a reusable trace. Rebinding a sparse or empty
       realization is valid. Asking for an additional position fails the
       trial. Reuse all relevant inputs and seeds to reproduce a full trial.
-      A recorded ONNX input checks the time, operation, feature types and
+      A recorded prediction checks the time, operation, feature types and
       values, output width and type, spawned binding and total number of requests.
-      A mismatch fails the trial. Replay never evaluates the graph.
+      A mismatch fails the trial. Replay never evaluates the fitted model.
 
    .. method:: rows(point, replication)
 

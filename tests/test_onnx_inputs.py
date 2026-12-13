@@ -1,4 +1,4 @@
-"""Exported ONNX graphs use native workers even with state feedback and recording."""
+"""Fitted predictors and the native runtime that evaluates converted models."""
 
 from copy import copy, deepcopy
 import ctypes
@@ -13,7 +13,9 @@ import pytest
 
 import cimba as cb
 from cimba.engine import runtime as engine_runtime
-from cimba.inputs import InputError, onnx
+from cimba.engine.abi import EstimatorKind
+from cimba.inputs import InputError
+from cimba.inputs.predictions import _bind
 from cimba.schema import ModelDefinitionError
 
 
@@ -31,11 +33,21 @@ svm = pytest.importorskip("sklearn.svm")
 gaussian = pytest.importorskip("sklearn.gaussian_process")
 
 
+def _native_source(model, *, output=None, record=False):
+    """Exercise native edge cases with synthetic graphs a fitted model cannot produce."""
+    return _bind(model, EstimatorKind.GRAPH, output=output, sessions=None, record=record)
+
+
+def _linear_source(slope=1., **options):
+    fitted = linear.LinearRegression(fit_intercept=False).fit([[1.]], [slope])
+    return cb.inputs.sklearn(fitted, **options)
+
+
 def predict(source, rows):
     options = runtime.SessionOptions()
     options.intra_op_num_threads = 1
     options.log_severity_level = 3
-    session = runtime.InferenceSession(source.onnx_bytes, options,
+    session = runtime.InferenceSession(source._model.graph, options,
                                        providers=["CPUExecutionProvider"])
     x, = session.get_inputs()
     dtype = np.float32 if x.type == "tensor(float)" else np.float64
@@ -183,7 +195,7 @@ def test_dynamic_column_vector_can_change_width_across_requests():
     ]
     one = h.make_tensor("one", t.INT64, [1], [1])
     model = Dynamic()
-    model.source = onnx(h.make_model(
+    model.source = _native_source(h.make_model(
         h.make_graph(nodes, "column", inputs, outputs, [one]),
         opset_imports=[h.make_opsetid("", 18)], ir_version=8), record=True)
     run = cb.Experiment(model, replications=10).run(workers=2, on_failure="raise")
@@ -205,12 +217,14 @@ def test_sklearn_captures_the_fitted_estimator_once(monkeypatch):
     x = [[0.], [1.]]
     estimator = tree.DecisionTreeRegressor().fit(x, [2., 4.])
     source = cb.inputs.sklearn(estimator, sessions=1, record=True, metadata={"unit": "hours"})
-    assert isinstance(source.onnx_bytes, bytes)
+    assert source.describe()["method"] == "sklearn"
+    assert not hasattr(source, "onnx_bytes") and not hasattr(source, "output")
+    assert "output" not in source.describe()
     assert source.describe()["metadata"] == {"unit": "hours"}
     assert source.describe()["sessions"] == 1
     estimator.fit(x, [3., 9.])
     model = Scalar()
-    model.source = cb.sweep(source, onnx(source.onnx_bytes), cb.inputs.sklearn(estimator))
+    model.source = cb.sweep(source, cb.inputs.sklearn(estimator))
 
     def unexpected(*args, **kwargs):
         pytest.fail("the simulation called Python for conversion or prediction")
@@ -220,36 +234,40 @@ def test_sklearn_captures_the_fitted_estimator_once(monkeypatch):
     study = cb.Experiment(model, replications=4)
     for workers in (1, 3):
         result = study.run(workers=workers, on_failure="raise")
-        np.testing.assert_array_equal(result[model].result[:, 0], [4., 4., 9.])
+        np.testing.assert_array_equal(result[model].result[:, 0], [4., 9.])
         assert result[model].source.requests(0, 0)[0].values == (4.,)
 
 
-def test_source_is_a_snapshot_shared_by_model_defaults(tmp_path):
-    graph_model = unary()
+def test_source_is_a_snapshot_shared_by_model_defaults():
     metadata = {"version": [1]}
-    data = graph_model.SerializeToString()
-    path = tmp_path / "model.onnx"
-    path.write_bytes(data)
-    source = onnx(path, metadata=metadata)
-    for value in (data, graph_model, str(path)):
-        assert onnx(value).describe()["sha256"] == source.describe()["sha256"]
-    path.unlink()
+    estimator = linear.LinearRegression().fit([[0.], [1.]], [0., 1.])
+    source = cb.inputs.sklearn(estimator, metadata=metadata)
     metadata["version"].append(2)
-    graph_model.graph.node[0].op_type = "Neg"
-    assert source.describe()["sha256"] != onnx(graph_model).describe()["sha256"]
+    estimator.coef_.fill(-1.)
+    assert source.fingerprint != cb.inputs.sklearn(estimator).fingerprint
     model = Scalar()
     model.source = deepcopy(source)
     assert model.source._model is copy(source._model)
-    points = [1., float(np.nextafter(1., 2.)), 1.00001]
+    points = [1., 1.5, 2.]
     model.x = cb.sweep(*points)
     result = cb.Experiment(model).run(workers=2, on_failure="raise")
     np.testing.assert_array_equal(result[model].result[:, 0], points)
     record = result[model].source
     assert record.source[0]["metadata"]["version"] == (1,)
-    assert record.source[0]["method"] == "onnx"
-    assert record.source[0]["sha256"] == source.describe()["sha256"]
+    assert record.source[0]["method"] == "sklearn"
+    assert record.source[0]["sha256"] == source.fingerprint
     with pytest.raises(InputError, match="record=True"):
         record.requests(0, 0)
+
+
+def test_sklearn_requires_a_fitted_model_even_for_valid_graphs(tmp_path):
+    model = unary()
+    data = model.SerializeToString()
+    path = tmp_path / "model.onnx"
+    path.write_bytes(data)
+    for value in (model, data, path, str(path)):
+        with pytest.raises(InputError, match="fitted estimator"):
+            cb.inputs.sklearn(value)
 
 
 def test_native_session_lifetime_and_results(monkeypatch):
@@ -265,7 +283,7 @@ def test_native_session_lifetime_and_results(monkeypatch):
 
     monkeypatch.setattr(library, "cpy_onnx_release", finalizer)
     model = Scalar()
-    model.source = onnx(unary(), record=True)
+    model.source = _linear_source(record=True)
     ref = weakref.ref(model.source._model)
     address = ref().address
     study = cb.Experiment(model, replications=10)
@@ -282,9 +300,7 @@ def test_native_session_lifetime_and_results(monkeypatch):
 def test_session_limit_and_repeated_sweep_bindings(monkeypatch):
     import cimba.engine.onnx as engine
 
-    graph_model = unary()
-    data = graph_model.SerializeToString()
-    monkeypatch.setattr(engine, "_EXTRA_GRAPH_BYTES", len(data))
+    monkeypatch.setattr(engine, "_EXTRA_GRAPH_BYTES", len(_linear_source()._model.graph))
     library = engine.load()
     prepare = library.cpy_onnx_prepare
     limits = []
@@ -294,9 +310,9 @@ def test_session_limit_and_repeated_sweep_bindings(monkeypatch):
         return prepare(address, workers, limit, *args)
 
     monkeypatch.setattr(library, "cpy_onnx_prepare", observe)
-    shared = onnx(data)
+    shared = _linear_source()
     model = Scalar()
-    model.source = cb.sweep(shared, onnx(data, sessions=5), shared, shared)
+    model.source = cb.sweep(shared, _linear_source(sessions=5), shared, shared)
     study = cb.Experiment(model, replications=1)
     run = study.run(workers=4, on_failure="raise")
     assert (run[model].result == 1.).all()
@@ -311,9 +327,7 @@ def test_session_limit_and_repeated_sweep_bindings(monkeypatch):
         assert result.meta.predictions.requests == 1
 
 
-def test_float32_export_can_change_a_split_before_the_simulation():
-    from skl2onnx.sklapi import CastTransformer
-
+def test_centering_before_conversion_preserves_a_split_lost_to_float32():
     # The two observed integers are distinct as doubles. Both have the
     # same float32 representation, before StandardScaler processes them.
     x = np.array([[2**24], [2**24 + 1]], dtype=float)
@@ -329,13 +343,11 @@ def test_float32_export_can_change_a_split_before_the_simulation():
     assert actual[0] == actual[1]
     np.testing.assert_array_equal(estimator.predict(x), [3., 9.])
 
-    # Keep the original precision until after centering. The tree itself
-    # still consumes floats and the exported pipeline accepts doubles.
-    centered = pipeline.make_pipeline(
-        preprocessing.StandardScaler(), CastTransformer(dtype=np.float32),
-        tree.DecisionTreeRegressor(random_state=7),
-    ).fit(x, [3., 9.])
-    model.source = onnx(converter.to_onnx(centered, x[:1], target_opset=18))
+    # Subtract the same reference before fitting and before passing the features.
+    centered = x - 2**24
+    fitted = tree.DecisionTreeRegressor(random_state=7).fit(centered, [3., 9.])
+    model.source = cb.inputs.sklearn(fitted)
+    model.x = cb.sweep(*centered[:, 0].tolist())
     result = cb.Experiment(model).run(workers=2, on_failure="raise")
     np.testing.assert_array_equal(result[model].result[:, 0], estimator.predict(x))
 
@@ -348,7 +360,7 @@ def test_native_prediction_leaves_room_for_another_openmp_runtime():
     if not library:
         pytest.skip("system OpenMP runtime is unavailable")
     model = Scalar()
-    model.source = onnx(unary())
+    model.source = _linear_source()
     CDLL(library)
     assert cb.Experiment(model).run(on_failure="raise")[model].result[0, 0] == 1.
 
@@ -367,7 +379,7 @@ def test_one_graph_across_runs_worker_counts_and_reused_bindings(limit):
             self.value += self.second.predict(cb.now())
 
     model = Two()
-    model.first = model.second = onnx(unary(), sessions=limit, record=True)
+    model.first = model.second = _linear_source(sessions=limit, record=True)
     study = cb.Experiment(model, replications=31)
     for workers in (1, 5, 2, 7, None):
         result = study.run(workers=workers, on_failure="raise")
@@ -382,7 +394,7 @@ def test_sweep_mixes_graphs_with_and_without_recording():
     model = Scalar()
     x, y = [[0.], [2.]], [0., 4.]
     regressor = linear.LinearRegression().fit(x, y)
-    model.source = cb.sweep(cb.inputs.sklearn(regressor, record=True), onnx(unary("Neg"), record=True),
+    model.source = cb.sweep(cb.inputs.sklearn(regressor, record=True), _linear_source(-1., record=True),
                             cb.inputs.sklearn(tree.DecisionTreeRegressor().fit(x, y)))
     regressor.coef_.fill(0)
     result = cb.Experiment(model, replications=11).run(workers=5, on_failure="raise")
@@ -409,7 +421,7 @@ def test_replay_checks_each_request_and_uses_the_whole_recording():
                 cb.hold(1)
 
     model = Steps()
-    model.source = onnx(unary(), record=True)
+    model.source = _linear_source(record=True)
     recorded = cb.Experiment(model).run(on_failure="raise")[model].source.realization(0, 0)
     assert recorded.describe()["method"] == "prediction.trace"
     assert recorded.describe()["requests"] == 3
@@ -510,7 +522,7 @@ def test_decoder_rejects_invalid_prediction_recordings():
     from cimba.inputs.predictions import decode
 
     model = Scalar()
-    model.source = onnx(unary(), record=True)
+    model.source = _linear_source(record=True)
     record = cb.Experiment(model).run(on_failure="raise")[model].source
     log = record.realization(0, 0).log
     first_type = PREDICTION.itemsize + np.dtype(np.float64).itemsize
@@ -687,7 +699,7 @@ def test_sequence_fill_on_predictors_suggests_the_matching_prediction_call():
 def test_wrong_operation_and_non_finite_scores():
     model = Scalar()
     model.source = cb.sweep(cb.inputs.sklearn(linear.Ridge().fit([[0], [1]], [[0., 1.], [1., 2.]])),
-                            onnx(unary("Sqrt")))
+                            _native_source(unary("Sqrt")))
     model.x = -1.
     result = cb.Experiment(model).run()
     assert "predict requires one value, got 2. Use predict_into(array, *features)" in result.failure_reasons[0, 0]
@@ -738,10 +750,10 @@ def test_boolean_inputs_convert_scalar_and_vector_outputs_after_recording():
     outputs = [h.make_tensor_value_info("total", t.DOUBLE, [])]
     reduce = h.make_node("ReduceSum", ["x"], ["total"], keepdims=0)
     model = Flags()
-    model.any_flag = onnx(h.make_model(
+    model.any_flag = _native_source(h.make_model(
         h.make_graph([reduce], "total", inputs, outputs),
         opset_imports=[h.make_opsetid("", 18)], ir_version=8), record=True)
-    model.flags = onnx(unary(shape=(3,)), record=True)
+    model.flags = _native_source(unary(shape=(3,)), record=True)
     run = cb.Experiment(model, replications=4).run(workers=2, on_failure="raise")
     assert (run[model].total == 3).all()
     assert run[model].flags.requests(0, 0)[0].values == (0., -0.5, 2.)
@@ -750,21 +762,21 @@ def test_boolean_inputs_convert_scalar_and_vector_outputs_after_recording():
     assert call.values == (2.,)
 
 
-def test_choose_a_prediction_tensor_by_name():
+def test_native_runtime_validates_the_selected_tensor():
     graph_model = unary()
     graph_model.graph.node.append(graph.helper.make_node("Neg", ["x"], ["negative"]))
     graph_model.graph.output.append(
         graph.helper.make_tensor_value_info("negative", graph.TensorProto.DOUBLE, [None, 1]))
-    with pytest.raises(InputError, match="select.*output="):
-        onnx(graph_model)
+    with pytest.raises(InputError, match="expected one prediction output"):
+        _native_source(graph_model)
     with pytest.raises(InputError, match="unknown model output"):
-        onnx(graph_model, output="missing")
+        _native_source(graph_model, output="missing")
     model = Scalar()
-    model.source = onnx(graph_model, output="negative")
+    model.source = _native_source(graph_model, output="negative")
     assert cb.Experiment(model).run(on_failure="raise")[model].result[0, 0] == -1.
 
 
-def test_classifier_can_select_a_numeric_probability_tensor():
+def test_classifier_selects_probabilities_automatically():
     class Risk(cb.Model):
         classifier: cb.Input[float]
         probabilities: cb.Array[float] = cb.Array(2)
@@ -779,14 +791,14 @@ def test_classifier_can_select_a_numeric_probability_tensor():
     fitted = linear.LogisticRegression().fit(x, np.where(y > 0, "late", "early"))
     source = cb.inputs.sklearn(fitted, method="predict_proba", record=True)
     model = Risk()
-    model.classifier = cb.sweep(source, onnx(source.onnx_bytes, output=source.output))
+    model.classifier = source
     result = cb.Experiment(model, replications=10).run(workers=3, on_failure="raise")
     expected = fitted.predict_proba([[.5, 2, 1]])[0]
     np.testing.assert_allclose(result[model].classifier.prefix(0, 0), expected, atol=1e-6)
     np.testing.assert_allclose(result[model].late, expected[1], atol=1e-6)
-    converted, raw = result[model].classifier.source
+    converted, = result[model].classifier.source
     assert converted["metadata"]["classes"] == ("early", "late")
-    assert raw["metadata"] == {}
+    assert converted["method"] == "sklearn"
 
 
 def test_classifier_provenance_keeps_training_order_and_respects_display_labels():
@@ -828,35 +840,43 @@ def test_sklearn_preserves_converter_diagnostics(monkeypatch):
         raise RuntimeError("no converter for an estimator step")
 
     monkeypatch.setattr(converter, "to_onnx", unsupported)
-    with pytest.raises(InputError, match="skl2onnx.*Ridge.*inputs.onnx") as caught:
+    with pytest.raises(InputError, match="inputs.sklearn.*Ridge.*pipeline steps") as caught:
         cb.inputs.sklearn(linear.Ridge().fit(*training()))
     assert "no converter" in str(caught.value.__cause__)
 
 
-def test_model_and_options_are_validated_when_creating_the_source():
-    with pytest.raises(InputError, match="ModelProto"):
-        onnx(linear.LinearRegression())
-    with pytest.raises(InputError, match="onnx"):
-        onnx(b"invalid model")
+def test_sklearn_validates_options_before_converting(monkeypatch):
+    def unexpected(*args, **kwargs):
+        pytest.fail("invalid options should fail before conversion")
+
+    monkeypatch.setattr(converter, "to_onnx", unexpected)
+    fitted = linear.LinearRegression().fit(*training())
     with pytest.raises(InputError, match="record"):
-        onnx(unary(), record=1)
+        cb.inputs.sklearn(fitted, record=1)
     with pytest.raises(InputError, match="metadata"):
-        onnx(unary(), metadata=[])
+        cb.inputs.sklearn(fitted, metadata=[])
     for bad in (0, -1, 1.5, True):
         with pytest.raises(InputError, match="sessions"):
-            onnx(unary(), sessions=bad)
-    for name in ("", "x\\0y", 1):
+            cb.inputs.sklearn(fitted, sessions=bad)
+
+
+def test_native_runtime_validates_converted_signatures():
+    with pytest.raises(InputError, match="empty model"):
+        _native_source(graph.ModelProto())
+    with pytest.raises(InputError, match="inputs.sklearn"):
+        _native_source(unary("UnknownTestOperator"))
+    for name in ("", "x\0y"):
         with pytest.raises(InputError, match="output"):
-            onnx(unary(), output=name)
+            _native_source(unary(), output=name)
     for shape in ((2, 1), (None, None), (1, 1, 1), ()):
         with pytest.raises(InputError, match="row|feature count"):
-            onnx(unary(shape=shape))
+            _native_source(unary(shape=shape))
     with pytest.raises(InputError, match="float32 or float64"):
-        onnx(unary(dtype=graph.TensorProto.INT64))
+        _native_source(unary(dtype=graph.TensorProto.INT64))
     model = unary()
     model.graph.input.append(graph.helper.make_tensor_value_info("second", graph.TensorProto.FLOAT, [1]))
     with pytest.raises(InputError, match="one feature tensor"):
-        onnx(model)
+        _native_source(model)
     matrix = unary(shape=(4,))
     shape = graph.helper.make_tensor("shape", graph.TensorProto.INT64, [2], [2, 2])
     matrix.graph.initializer.append(shape)
@@ -865,12 +885,12 @@ def test_model_and_options_are_validated_when_creating_the_source():
     matrix.graph.output[0].CopyFrom(
         graph.helper.make_tensor_value_info("y", graph.TensorProto.DOUBLE, [2, 2]))
     with pytest.raises(InputError, match="prediction vector"):
-        onnx(matrix)
+        _native_source(matrix)
 
 
 def test_worker_count_checked_before_reserving_inference_buffers():
     model = Scalar()
-    model.source = onnx(unary())
+    model.source = _linear_source()
     for bad in (0, -1, 2**32):
         with pytest.raises(ValueError, match="workers must be positive"):
             cb.Experiment(model).run(workers=bad)
@@ -885,7 +905,7 @@ def test_runtime_error_keeps_other_trials_and_the_next_run_usable():
     outputs = [helper.make_tensor_value_info("y", t.DOUBLE, [1])]
     values = helper.make_tensor("values", t.DOUBLE, [2], [14., 19.])
     model = Scalar()
-    model.source = onnx(helper.make_model(
+    model.source = _native_source(helper.make_model(
         helper.make_graph(nodes, "lookup", inputs, outputs, [values]),
         opset_imports=[helper.make_opsetid("", 18)], ir_version=8), record=True)
     model.x = cb.sweep(0., 2., 1.)
@@ -900,7 +920,7 @@ def test_runtime_error_keeps_other_trials_and_the_next_run_usable():
         np.testing.assert_array_equal(run[model].result[:, 0], [14., np.nan, 19.])
 
 
-def test_onnx_source_requires_a_sequence():
+def test_sklearn_source_requires_an_input_field():
     class Model(cb.Model):
         demand: cb.Series[float] = cb.Series(step=1)
 
@@ -969,7 +989,7 @@ def test_wide_and_empty_array_features():
         [h.make_tensor_value_info("y", t.DOUBLE, [None, 1])]),
         opset_imports=[h.make_opsetid("", 18)], ir_version=8)
     wide = Wide()
-    wide.forecast = onnx(total)
+    wide.forecast = _native_source(total)
     result = cb.Experiment(wide, replications=4).run(workers=2, on_failure="raise")
     assert (result[wide].value == 4999 * 5000 / 2).all()
 
@@ -982,7 +1002,7 @@ def test_runtime_library_can_be_chosen_explicitly(monkeypatch, tmp_path):
         monkeypatch.setenv(engine.LIBRARY_VARIABLE, found._name)
         engine._runtime.cache_clear()
         assert engine._runtime()._name == found._name
-        assert onnx(unary()).describe()["features"] == 1
+        assert _linear_source().describe()["features"] == 1
         monkeypatch.setenv(engine.LIBRARY_VARIABLE, str(tmp_path / "missing.so"))
         engine._runtime.cache_clear()
         with pytest.raises(ImportError, match=engine.LIBRARY_VARIABLE):
@@ -1008,7 +1028,7 @@ def test_in_place_predict_into_records_original_features_and_replays_scalar_argu
             self.total = self.row[0] + self.row[1] + self.row[2]
 
     model = Lags()
-    model.forecast = onnx(unary("Neg", shape=(1, 3)), record=True)
+    model.forecast = _native_source(unary("Neg", shape=(1, 3)), record=True)
     record = cb.Experiment(model).run(on_failure="raise")[model].forecast
     call, = record.requests(0, 0)
     assert call.features == (1.5, -2.0, 3.25)
@@ -1069,7 +1089,7 @@ def test_released_feature_array_fails_only_the_affected_trial():
             self.output = self.graph.predict(features)
 
     model = Reader()
-    model.graph = onnx(unary(), record=True)
+    model.graph = _linear_source(record=True)
     model.release = cb.sweep(True, False)
     result = cb.Experiment(model).run(workers=1)
     assert result.failed[:, 0].tolist() == [True, False]
@@ -1096,7 +1116,7 @@ def test_mixed_sweep_counts_only_graph_evaluations_across_retries():
 
     model = Plan()
     model.demand = cb.inputs.trace([1.] * 3)
-    model.source = onnx(unary(), record=True)
+    model.source = _linear_source(record=True)
     trace = cb.Experiment(model).run(on_failure="raise")[model].source.realization(0, 0)
     model.source, model.predict = cb.sweeps(
         [model.source, cb.inputs.dist.normal(), trace], [True, False, True])
@@ -1125,6 +1145,7 @@ def test_lightgbm_predictions_in_native_workers(kind, classes):
     predictor = fitted.booster_ if kind == "booster" else fitted
     method = "predict_proba" if classes else "predict"
     source = cb.inputs.sklearn(predictor, record=True)
+    assert source.describe()["method"] == "sklearn"
 
     class Score(cb.Model):
         prediction: cb.Input[float]
@@ -1276,12 +1297,13 @@ def test_prediction_method_and_output_errors_follow_the_bound_estimator():
         assert sum(f"warehouse.risk: {reason}" in message for message in errors) == 3
 
 
-def test_raw_graph_diagnostics_use_only_matching_feature_labels():
+def test_sklearn_diagnostics_use_only_matching_feature_labels():
     model = Scalar()
     labels = ["distance", "departure"]
-    named = onnx(unary(shape=(2,)), metadata={"features": labels})
+    fitted = linear.Ridge().fit([[0., 1.], [2., 3.]], [4., 5.])
+    named = cb.inputs.sklearn(fitted, metadata={"features": labels})
     labels[0] = "changed"
-    model.source = cb.sweep(named, onnx(unary(shape=(2,)), metadata={"features": ["only"]}))
+    model.source = cb.sweep(named, cb.inputs.sklearn(fitted, metadata={"features": ["only"]}))
     result = cb.Experiment(model, replications=2).run(workers=2)
     assert result.failed.all()
     assert "expected 2 features, received 1. Training order: distance, departure" in result.failure_reasons[0, 0]

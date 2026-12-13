@@ -31,7 +31,7 @@ def _wheel_library() -> str:
             for path in capi.glob(pattern):
                 if "providers" not in path.name:
                     return str(path)
-    raise ImportError("inputs.onnx requires the ONNX Runtime C library. "
+    raise ImportError("inputs.sklearn requires the ONNX Runtime C library. "
                       f'Run pip install "pycimba[sklearn]" or set {LIBRARY_VARIABLE} to its path.')
 
 

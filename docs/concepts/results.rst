@@ -61,7 +61,7 @@ InputRecord: what each input did
 
 Generated paths normally replay with the original seed and generation length.
 For an external scenario, ``record=True`` retains the numeric rows instead.
-For ``inputs.sklearn`` and ``inputs.onnx``, set ``record=True`` to
+For ``inputs.sklearn``, set ``record=True`` to
 inspect or replay predictions. The realization checks that the trial
 makes the same requests. See :doc:`inputs` for examples.
 
@@ -120,7 +120,7 @@ Run metadata
    * - ``meta.variants``
      - Present when a child model was swept: the number of model trees run.
    * - ``meta.predictions``
-     - ``requests``, the number of ONNX graph evaluations.
+     - ``requests``, the number of successful model evaluations, including retries.
 
 Tables
 ------

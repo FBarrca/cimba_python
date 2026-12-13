@@ -10,8 +10,8 @@ to choose a field and a source.
 * To draw values from a distribution, use ``inputs.dist``.
 * To replay data, use ``inputs.trace``. To resample it, use ``inputs.bootstrap``.
 * To supply your own paths before each trial, use ``inputs.generated``.
-* To predict from the running trial, use ``inputs.sklearn`` for a fitted
-  estimator or ``inputs.onnx`` for an exported graph.
+* To predict from the running trial, use ``inputs.sklearn`` with a fitted
+  scikit-learn or LightGBM model.
 
 Predictions require ``Input[T]``. The other sources also work with
 ``Series[T]`` and ``IndexedInput[T]``. Changing a source reuses the compiled
@@ -132,127 +132,84 @@ Predictions during a trial
 
    .. versionadded:: 0.12
 
-   Bind a fitted scikit-learn estimator or pipeline to a :class:`cimba.Input`.
-   Install ``pycimba[sklearn]``. PyCimba uses ``skl2onnx`` once when
-   creating the source. Workers run the resulting graph without calling
-   Python. Create a new source after refitting.
+   Bind a fitted **scikit-learn or LightGBM** model to a :class:`cimba.Input`.
+   Use the same function for a regressor, classifier, pipeline or LightGBM
+   ``Booster``. Install ``pycimba[sklearn]`` and, for LightGBM, also install
+   ``lightgbm``. See :ref:`lightgbm-inputs` for examples.
 
    .. code-block:: python
 
-      van.duration = inputs.sklearn(fitted)
+      van.duration = inputs.sklearn(regressor)
       warehouse.forecast = inputs.sklearn(forecaster.estimator)
-      shop.risk = inputs.sklearn(classifier)
+      shop.risk = inputs.sklearn(classifier, record=True)
 
-   PyCimba selects the method from the fitted model. You can explicitly
-   require ``method="predict"`` or ``method="predict_proba"`` at binding time.
+   PyCimba converts the fitted model once. Each worker evaluates one feature
+   row at a time without calling Python. Reuse the source across trials and
+   runs. Create a new source after refitting.
 
-   * For regression, call ``predict(*features)`` for one prediction or
-     ``predict_into(array, *features)`` for several targets.
-   * For classification, call ``predict_proba(array, *features)`` on a
-     ``cb.Input[float]`` with a ``cb.Array[float]`` holding one slot per class in
-     ``estimator.classes_`` order. The input returns probabilities.
-     Choose the decision threshold in the simulation.
+   **Calling the model**
 
-   PyCimba copies ``feature_names_in_`` and classifier ``classes_`` into
-   ``metadata["features"]`` and ``metadata["classes"]`` when available.
-   Explicit metadata takes precedence for each key. Labels describe
-   the original order of the features and probabilities. Changing labels
-   does not reorder either array. Inspect the labels with
-   ``results[shop].risk.source[0]["metadata"]`` even when recording is off.
-
-   The exporter uses one numeric ``float32`` row of width ``n_features_in_``
-   for scikit-learn models. See :ref:`lightgbm-inputs` for LightGBM. Supply the features in training order.
-   Every pipeline step needs a converter. Check representative predictions
-   near decision thresholds, especially for trees. For other input types or
-   conversion options, export the graph yourself and use :func:`onnx`.
-
-   Both factories return the same kind of source. The ``sessions``,
-   ``metadata`` and ``record`` options work as described below. Save the
-   converted graph with ``Path("model.onnx").write_bytes(source.onnx_bytes)``.
-   For a classifier, pass ``output=source.output`` when reloading the graph.
-
-.. function:: onnx(model, *, output=None, sessions=None, metadata=None, record=False)
-
-   .. versionadded:: 0.12
-
-   Bind an exported model to a :class:`cimba.Input`. Each simulation
-   worker evaluates one feature row at a time through the ONNX Runtime
-   C API on the CPU. Install ``pycimba[sklearn]`` to train, export
-   and run models.
-
-   Pass a trusted, self-contained ONNX ``ModelProto``, serialized ``bytes``
-   or a file path. PyCimba reads the graph once. Export a new graph and
-   bind a new source after refitting. Graphs with external data files
-   must be saved with the weights embedded first.
-
-   .. code-block:: python
-
-      van.duration = inputs.onnx("trip_duration.onnx")
-      # In the process, at the time the van leaves
-      minutes = self.duration.predict(distance, stops, cb.now())
-
-   * The graph must accept one ``float32`` or ``float64`` feature tensor of shape
-     ``[F]`` or ``[N, F]``. The number of features ``F`` must be fixed
-     and positive. The batch dimension ``N`` must accept one row.
-     Pass finite numbers or booleans in training column order. The
-     worker converts them to the graph's input type. A :class:`cimba.Array`
-     argument passes its elements in order, so ``predict(self.lags, orders)``
-     is the same request as ``predict(self.lags[0], self.lags[1], orders)``.
-     PyCimba checks the feature count, not the order. Keep the column names
-     in ``metadata`` to document what the graph expects.
-   * skl2onnx converts to ``float32`` unless told otherwise. Small rounding
-     differences are usual, but a tree split can change when a feature
-     lies on a threshold. Compare the graph with the fitted estimator on
-     representative rows before a study, as the tutorial tests do.
-   * Export the complete preprocessing pipeline. In skforecast,
-     ``forecaster.estimator`` excludes
-     ``transformer_y``, differentiation, window features and exogenous
-     transformers. Supply those features yourself or keep them out of
-     the forecaster.
-   * Select one ``float32`` or ``float64`` output tensor. For a graph with
-     several outputs, pass its name as ``output=``. Use ``predict(*features)``
-     for a single value. Use ``predict_into(array, *features)`` for a vector
-     of shape ``[M]``, ``[1, M]`` or ``[M, 1]``. The array must have length
-     ``M``. If the destination is also a feature, as in
-     ``self.forecast.predict_into(self.row, self.row)``, the graph and the
+   * For one regression target, use ``predict(*features)``.
+   * For several targets, use ``predict_into(array, *features)`` with one
+     slot per target. If the destination is also a feature, as in
+     ``self.forecast.predict_into(self.row, self.row)``, the prediction and
      recording both use the original row.
-   * For a probability tensor, call ``predict_proba(array, *features)``
-     to enforce floating-point storage. A raw graph does not tell
-     ``predict_into`` whether a numeric vector represents class probabilities.
-   * Use a deterministic, stateless graph. PyCimba's trial seeds do not
-     control random operators in the graph. Use a separate input for
-     residuals as in :doc:`../tutorial/dispatch_forecast`.
-   * Sessions are reused across trials and runs. By default PyCimba uses
-     up to one session per worker and limits additional copies to 16 MiB
-     of serialized graph data. The memory used by ONNX Runtime can be
-     larger. Set ``sessions=1`` to share one session across all workers,
-     or pass a positive integer to override the automatic limit. Workers
-     can run concurrently in a shared session and always have separate
-     input and output buffers.
+   * For classification, call ``predict_proba(array, *features)`` on a
+     ``cb.Input[float]``. Pass a ``cb.Array[float]`` with one slot per class
+     in training order (``estimator.classes_`` when available). Choose the
+     decision threshold in the simulation.
+
+   Pass finite numbers or booleans in training order. A :class:`cimba.Array`
+   contributes its elements in order, so for a two-element array,
+   ``predict(self.lags, orders)`` and
+   ``predict(self.lags[0], self.lags[1], orders)`` make the same request.
+   PyCimba checks the feature count. It cannot detect swapped columns.
+
+   **Options**
+
+   * ``method`` is inferred. Pass ``"predict"`` to require a regressor or
+     ``"predict_proba"`` to require a classifier when binding the source.
+   * ``metadata`` adds information to the source description. PyCimba copies
+     available feature names and class labels into ``metadata["features"]``
+     and ``metadata["classes"]``. Explicit labels take precedence and leave
+     the order unchanged. Inspect them with
+     ``results[shop].risk.source[0]["metadata"]`` even when recording is off.
+   * Set ``record=True`` to inspect each request with
+     :meth:`cimba.results.InputRecord.requests` and replay it with
+     :meth:`cimba.results.InputRecord.realization`. Replay checks the time,
+     spawned copy, operation, feature types and values, output count and
+     output element type. Missing, extra or changed requests fail the trial.
+   * ``sessions`` limits the number of copies of the converted model.
+     The default is at most one session per worker with a budget of 16 MiB
+     of serialized model data for additional copies. Actual memory use can
+     be higher. Pass a positive integer to override the limit, for example
+     ``sessions=1`` to share one session. Workers always have separate input
+     and output buffers.
+
+   The source description includes ``method="sklearn"`` for both libraries,
+   the feature count, session limit, recording setting, a SHA-256 fingerprint
+   of the converted model and a copy of the metadata.
+
+   **Conversion and precision**
+
+   Pass the complete preprocessing pipeline. Each step needs a converter.
+   In skforecast, ``forecaster.estimator`` excludes transformations such as
+   differentiation and window features. Supply those features yourself or
+   keep them out of the forecaster. See :doc:`../tutorial/rolling_forecast`.
+
+   Workers receive ``float32`` features. Check representative predictions
+   near decision thresholds, especially for trees. Use deterministic
+   predictors and draw residuals from a separate input as in
+   :doc:`../tutorial/dispatch_forecast`. See :doc:`../guides/custom_sources`
+   for a comparison with scikit-learn.
+
+   An unsupported estimator or conversion raises :class:`InputError` when
+   creating the source. A wrong feature count, non-finite result, output
+   size mismatch or runtime error fails the affected trial.
 
    PyCimba loads the ONNX Runtime C library from the ``onnxruntime`` wheel.
-   Set the environment variable ``CIMBA_ONNXRUNTIME_LIBRARY`` to the path of
-   another ``libonnxruntime`` build, version 1.20 or newer, before the first
-   call to either factory.
-
-   An invalid graph or unsupported input signature raises :class:`InputError`
-   when creating the source. A wrong feature count, non-finite result,
-   output size mismatch or runtime error fails the affected trial.
-
-   The source description includes the feature count, ``output`` and
-   ``sessions`` settings, SHA-256 digest of the graph and a copy of ``metadata``.
-   Set ``record=True`` to inspect requests with
-   :meth:`cimba.results.InputRecord.requests` and replay them with
-   :meth:`cimba.results.InputRecord.realization`. Recording stores every
-   request's features and results. A replay checks the original feature
-   types and values before any conversion to the graph's precision.
-   It also checks the time, spawned copy, operation, output count and
-   output element type.
-   Missing, extra or changed requests fail the trial.
-
-   See :doc:`../guides/custom_sources` for scikit-learn conversion with
-   ``skl2onnx`` and precision checks. :doc:`../tutorial/rolling_forecast` uses
-   the fitted estimator from skforecast with two lags per prediction.
+   Set ``CIMBA_ONNXRUNTIME_LIBRARY`` before the first call to ``inputs.sklearn``
+   to select another compatible ``libonnxruntime`` build, version 1.20 or newer.
 
 .. class:: InputRequest
 

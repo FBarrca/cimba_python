@@ -186,7 +186,8 @@ def run(args, name, operation, orders):
     start = perf_counter()
     source = cb.inputs.sklearn(estimator, sessions=args.sessions)
     setup_ms = (perf_counter() - start) * 1000
-    data = source.onnx_bytes
+    # Compare both runtimes against the exact bytes PyCimba gave the worker.
+    data = source._model.graph
     options = ort.SessionOptions()
     options.intra_op_num_threads = 1
     options.inter_op_num_threads = 1

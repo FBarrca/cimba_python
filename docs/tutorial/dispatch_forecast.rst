@@ -28,8 +28,7 @@ each time the van leaves the depot. The departure time for the second
 trip is the return time from the first, which varies across replications.
 
 The script is :download:`tutorial/dispatch_forecast.py <../../tutorial/dispatch_forecast.py>`.
-It needs ``pycimba[sklearn]``, which installs scikit-learn, skl2onnx
-and ONNX Runtime.
+Install ``pycimba[sklearn]`` to train and run the predictor.
 
 .. code-block:: console
 
@@ -104,11 +103,11 @@ that input.
    van.duration = cb.inputs.sklearn(fitted)
 
 PyCimba gets the feature count from the fitted regression and converts
-it to ONNX once. The worker checks that each ``predict`` passes three
+it once. The worker checks that each ``predict`` passes three
 features. Their order matters, so in the experiment below we keep their
-names in ``metadata``. They appear in the results with the graph's fingerprint.
+names in ``metadata``. They appear in the results with the model's fingerprint.
 
-The exported graph computes in float32, so its predictions can differ
+The worker uses float32 features, so its predictions can differ
 from ``fitted.predict`` in the sixth significant digit. Rounding can
 then change the time of the second departure and whether the van
 returns late. See :doc:`../guides/custom_sources` for how to check a

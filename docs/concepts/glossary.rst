@@ -114,7 +114,7 @@ Glossary
       What feeds an input: a distribution (``inputs.dist``), a recorded trace
       (``inputs.trace``), a bootstrap resample (``inputs.bootstrap``), a
       scenario produced by an external model (``inputs.generated``) or a
-      model evaluated during the trial (``inputs.sklearn`` or ``inputs.onnx``).
+      scikit-learn or LightGBM model evaluated during the trial (``inputs.sklearn``).
 
    Prediction
       A model evaluation using the current trial's features. Use ``predict``

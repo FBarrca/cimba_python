@@ -147,10 +147,8 @@ pass the features when you call the model.
      - ``cb.inputs.bootstrap.iid(gaps)``
    * - Generate paths before a trial
      - ``cb.inputs.generated(provider, length=100)``
-   * - Predict with a fitted estimator
+   * - Predict with scikit-learn or LightGBM
      - ``cb.inputs.sklearn(fitted)``
-   * - Predict with an exported graph
-     - ``cb.inputs.onnx("duration.onnx")``
 
 When customer orders are independent of the policy, draw a path with
 ``generated`` and reuse it across policies. When the prediction depends
@@ -164,7 +162,7 @@ fingerprints it with SHA-256. For an external generator, include identifying
 information such as the forecast origin or model version in ``metadata``.
 The generator remains your object. Keep its state fixed during the study.
 For a rolling forecast, each trial can store past observations on the
-model and pass them to an ONNX input as in :doc:`../tutorial/rolling_forecast`.
+model and pass them to the fitted estimator as in :doc:`../tutorial/rolling_forecast`.
 Pass the stored values as a ``cb.Array`` to send a row of lags in order.
 
 The full catalogue, with every parameter, is in
@@ -220,7 +218,7 @@ For external models bind related fields to members of one
 Each path is drawn jointly. A tag selects a stream, while the generator
 controls the dependence between columns.
 
-With ``cb.inputs.sklearn`` or ``cb.inputs.onnx`` use a deterministic predictor.
+With ``cb.inputs.sklearn`` use a deterministic predictor.
 To add uncertainty, draw
 a residual from a separate input. If a change of policy reorders jobs,
 use an ``IndexedInput`` for variation that needs to stay with each job.
@@ -316,7 +314,7 @@ spawner: ``cb.spawn(Order, lead_time=self.lead_time)``. The new model gets its
 own cursor and applies its declared time step, origin or index bound.
 A distribution gets a separate stream derived from the trial
 seed and spawn order. A row source replays the same row from the start.
-An ONNX input uses the same graph in every copy. The owner's
+A prediction input uses the same fitted model in every copy. The owner's
 record includes predictions by spawned copies, identified by ``spawn``.
 For shared job identity, pass a ``cb.Ref`` to the owner and read the owner's
 ``work[case_id]``. The owner's record then reflects the reads.
@@ -350,9 +348,9 @@ the results. A ``realization`` freezes just the prefix as a reusable trace.
 It fails on a new position beyond that prefix. To reproduce a whole trial,
 preserve the rest of the configuration and the original seed as well.
 
-With ``record=True`` on ``cb.inputs.sklearn`` or ``cb.inputs.onnx``, ``record.requests(p, r)``
+With ``record=True`` on ``cb.inputs.sklearn``, ``record.requests(p, r)``
 shows the features and values of each prediction. ``prefix`` flattens
-the returned values. A ``realization`` replays them without the graph,
+the returned values. A ``realization`` replays them without the fitted model,
 after checking that the trial makes the same requests at the same
 simulation times. Without recording, the
 counts and source descriptions remain available but a seed alone can't

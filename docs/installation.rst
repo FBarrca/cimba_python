@@ -70,7 +70,7 @@ may have its own dependencies. Optional PyCimba features come as extras.
      - ``cimba.Optimization``, ``cimba.optimize`` and intervals
    * - ``sklearn``
      - scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime
-     - Run a fitted estimator or a saved ONNX graph in native workers
+     - Run a fitted scikit-learn or LightGBM model in native workers
    * - ``analysis`` (deprecated)
      - SciPy, statsmodels
      - Legacy fitting and diagnostics through 0.12, removed in 0.13
@@ -92,8 +92,8 @@ imports SciPy when an interval is requested.
 Use ``pycimba[sklearn]`` to bind a fitted estimator with
 :func:`cimba.inputs.sklearn` as in the
 :doc:`rolling forecast tutorial <tutorial/rolling_forecast>`. It includes
-ONNX Runtime 1.23.2 or newer for CPU inference. If you already have
-a saved graph, see :doc:`guides/custom_sources` for how to load it.
+ONNX Runtime 1.23.2 or newer for CPU inference. PyCimba handles conversion
+when you bind the estimator.
 
 On Apple Silicon the ONNX Runtime wheels require macOS 13 or later
 for Python 3.10–3.13 and macOS 14 or later for Python 3.14. A source

@@ -24,8 +24,8 @@ that, read in any order.
      - Inputs and series, choosing a source, random streams,
        exhaustion, extension and provenance.
    * - :doc:`predictions`
-     - Predictions from an exported model during a trial: features,
-       preparing the graph, failures, recording and strict replay.
+     - How to bind fitted models, supply features, diagnose failures,
+       record predictions and replay them.
    * - :doc:`experiments`
      - Trials, replications, sweeps and design points, the measurement
        window, seeding and common random numbers, parallel execution.

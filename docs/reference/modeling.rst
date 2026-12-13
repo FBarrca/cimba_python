@@ -125,8 +125,8 @@ The wrappers below give a field a role on top of that.
       *Compiled.* Values left in a finite source. Returns ``-1`` for a
       distribution or a prediction input.
 
-   Bind :func:`cimba.inputs.sklearn` or :func:`cimba.inputs.onnx` for the
-   three prediction methods below. Each call needs at least one feature.
+   Bind a fitted scikit-learn or LightGBM model with :func:`cimba.inputs.sklearn`
+   for the three prediction methods below. Each call needs at least one feature.
    Pass positional ``int``, ``float`` or ``bool`` values in training order.
    A ``cb.Array`` contributes its elements in order.
 
@@ -146,8 +146,7 @@ The wrappers below give a field a role on top of that.
       *Compiled.* Write a classifier's probabilities into a reusable
       ``cb.Array[float]`` with one slot per class, in ``classes_`` order.
       Requires ``cb.Input[float]``. The compiler checks both types.
-      Returns ``None``. For a raw ONNX graph, select its probability
-      tensor when binding the source.
+      Returns ``None``.
 
 .. class:: Series(*, step, origin=0.0, available_after=None)
 

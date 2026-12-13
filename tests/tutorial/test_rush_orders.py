@@ -17,7 +17,7 @@ def trained():
     return x, classifier, risk_input(classifier, record=True)
 
 
-def test_exported_classifier_matches_scikit_learn(trained):
+def test_native_classifier_matches_scikit_learn(trained):
     x, classifier, risk = trained
     assert check(risk, classifier, x[1000:]) < 1e-6
 
