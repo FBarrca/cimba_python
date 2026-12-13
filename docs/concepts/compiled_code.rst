@@ -50,7 +50,7 @@ What you can use
   parameters can be typed with the enum: see :doc:`models`. Members of a
   plain ``enum.Enum`` only support ``==``, ``!=`` and ``.value``; converting
   one to a number is a compile error that says to use ``IntEnum``.
-* The Cimba verbs (``cb.hold``, ``cb.now``, ``cb.spawn``, …),
+* The PyCimba verbs (``cb.hold``, ``cb.now``, ``cb.spawn``, …),
   :mod:`cimba.random`, entity methods and input reads.
 * **Model functions**: methods decorated with ``@cb.function``, called
   like methods (``self.reorder(level)``, ``self.policy.quantity(x)``). They

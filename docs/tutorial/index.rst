@@ -5,7 +5,7 @@ Tutorial
 
 This tutorial is a guided tour. Each chapter builds one model, introduces a
 handful of new ideas, and explains *why* the code is shaped the way it is. By
-the end you will have used every major feature of Cimba Python on problems
+the end you will have used every major feature of PyCimba on problems
 that look like real work.
 
 The first six chapters follow the upstream `Cimba C tutorial`_, so if you
@@ -55,7 +55,7 @@ straight from those scripts, so what you read is exactly what runs.
        comparing input models head to head.
    * - :doc:`7 <optimization>`
      - Tuning a policy
-     - Letting Cimba find good parameter values, reading an honest estimate,
+     - Letting PyCimba find good parameter values, reading an honest estimate,
        comparing tuned policies, and searching a whole number of agents.
    * - :doc:`8 <forecasting>`
      - Inventory replenishment with demand forecasts

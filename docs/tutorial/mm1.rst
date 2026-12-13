@@ -42,7 +42,7 @@ Think about what the system *is* before thinking about code. There is:
 * the **line** itself. We don't care who the customers are, only how many are
   waiting, so a simple counter is enough.
 
-In Cimba Python, each of those becomes one line or one method of a
+In PyCimba, each of those becomes one line or one method of a
 :class:`cimba.Model` subclass:
 
 .. literalinclude:: ../../tutorial/tut_1_1.py
@@ -86,7 +86,7 @@ until the queue has a customer to hand over. While one process is suspended,
 the engine runs whichever event is next in time, maybe the other process
 waking up. When a process resumes, it continues on the very next line, with
 all its local variables intact. There is no ``yield``, no callback chain and
-no state machine. Cimba processes are *stackful coroutines*, so a blocking call
+no state machine. PyCimba processes are *stackful coroutines*, so a blocking call
 can happen anywhere, even deep inside a helper function.
 
 **A hook** (lines 19–21). ``@cb.on_end`` marks a method that runs once after
@@ -235,7 +235,7 @@ Without a warmup the window opens as the processes start, so samples they
 record at time 0 count, but samples recorded in ``@cb.on_start`` hooks do not.
 
 Summaries are often enough. When you want the full picture, a histogram or a
-plot of the queue over time, ask Cimba to **capture** the entity:
+plot of the queue over time, ask PyCimba to **capture** the entity:
 
 .. literalinclude:: ../../tutorial/tut_1_2.py
    :pyobject: main
@@ -316,13 +316,13 @@ at each: 390 independent trials, spread over all CPU cores.
 Results keep that shape. ``results[model].avg_queue_length.values`` is a
 ``(39, 10)`` array, one row per design point, and ``results.levels(axis)``
 tells you the swept value at each row. The command-line version prints
-standard errors by default. With ``cimba[stats]`` installed, pass
+standard errors by default. With ``pycimba[stats]`` installed, pass
 ``--intervals`` for exact Student's t intervals.
 
 .. code-block:: console
 
    $ uv run python tutorial/tut_1_7.py -n 10 -d 100000 -w 1000 -t --intervals
-   cimba 3.0.0
+   Cimba engine 3.0.0
         rho  simulated     +/-95%     theory
       0.025     0.0006     0.0001     0.0006
       ...
@@ -371,7 +371,7 @@ From distributions to data
 
 So far our arrivals come from a textbook exponential distribution. In a real
 study you would have *data*: timestamps from a door counter, log lines from a
-web server. This is where Cimba Python differs from most simulation
+web server. This is where PyCimba differs from most simulation
 libraries. The model doesn't change at all. Only the **source** bound to the
 input changes.
 
@@ -437,7 +437,7 @@ you recorded? You decide with ``on_exhausted``: ``"fail"`` (the default, which
 fails the trial with a message naming the input) or ``"wrap"`` (start again
 from the beginning). Use ``"end_trial"`` for a successful early stop.
 Empirical resamples can extend up to ``max_length``. When a trial needs
-more values, Cimba regenerates a longer row that starts with the same
+more values, PyCimba regenerates a longer row that starts with the same
 values and reruns the affected trial.
 
 Chapter 6 builds a full data-driven study on this idea. The concepts behind it

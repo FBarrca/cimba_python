@@ -1,7 +1,7 @@
 Run big experiments fast
 ========================
 
-Cimba Python runs model code natively and trials in parallel, so most models
+PyCimba runs model code natively and trials in parallel, so most models
 are fast without tuning. When experiments get large, these are the levers.
 
 Use all cores (the default)

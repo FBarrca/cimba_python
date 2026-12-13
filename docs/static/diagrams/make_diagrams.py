@@ -97,7 +97,7 @@ def layers():
             out.append(box(round(bx + i * (w + gap), 1), y + 13, round(w, 1), 58, title, subs, cls, href, plain))
         y += bh + 10
     out.append(f'<text class="band-note" x="{W - 20}" y="{y + 8}" text-anchor="end">Each layer builds on the layers below it. Click a box for details.</text>')
-    return svg(W, y + 16, "\n".join(out), ("layers", "Cimba Python system layers"),
+    return svg(W, y + 16, "\n".join(out), ("layers", "PyCimba system layers"),
                "Five layers from user code to the native runtime. The input-modeling pillar, "
                "cimba.inputs and inputs.c, is highlighted in orange.")
 

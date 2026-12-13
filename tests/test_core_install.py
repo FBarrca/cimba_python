@@ -127,7 +127,7 @@ SCRIPT = textwrap.dedent("""
         try:
             attempt()
         except ModuleNotFoundError as error:
-            assert f'cimba[{feature}]' in str(error), error
+            assert f'pycimba[{feature}]' in str(error), error
         else:
             raise AssertionError(f"{feature} imported without its extra")
     print("ok")

@@ -170,7 +170,7 @@ two separate means would include the unpaired 90. See :doc:`../guides/comparing`
 Confidence intervals
 ~~~~~~~~~~~~~~~~~~~~
 
-Install ``cimba[stats]`` for the optional SciPy dependency. A call to
+Install ``pycimba[stats]`` for the optional SciPy dependency. A call to
 ``confidence_interval`` uses the exact two-sided Student's t critical value
 with one fewer degree of freedom than the number of observations or pairs.
 

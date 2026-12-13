@@ -1,6 +1,6 @@
 # Build the Python-independent runtime against the unchanged Cimba submodule.
 project(
-    'cimba',
+    'pycimba',
     'c',
     version: '0.12.0.dev0',
     meson_version: '>=1.1.0',

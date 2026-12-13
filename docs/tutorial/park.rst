@@ -44,8 +44,8 @@ servers.
 A visitor is a model too
 ------------------------
 
-There is exactly one concept for "a thing with data and behavior" in Cimba
-Python, and that is :class:`~cimba.Model`. A visitor is declared the same way
+There is exactly one concept for "a thing with data and behavior" in PyCimba,
+and that is :class:`~cimba.Model`. A visitor is declared the same way
 as the park:
 
 .. literalinclude:: ../../tutorial/tut_3_1.py
@@ -158,7 +158,7 @@ pending alarms and resumes it when the ride is over:
 
 This pattern of *enqueue, arm timers, suspend, and let whoever finishes first
 decide* is how you model patience, timeouts and service-level deadlines in
-Cimba.
+PyCimba.
 
 Sharing logic with a function
 -----------------------------
@@ -222,7 +222,7 @@ statistics, such as a resource's utilization, stop at the end of
 .. code-block:: console
 
    $ uv run python tutorial/tut_3_1.py
-   cimba 3.0.0; 9 attractions, 11 queues, 14 ride servers
+   Cimba engine 3.0.0; 9 attractions, 11 queues, 14 ride servers
    20 trials in 1.88 s
    n_visitors: 476.350
    avg_rides: 2.493

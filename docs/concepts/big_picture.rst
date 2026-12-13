@@ -4,7 +4,7 @@ The big picture
 Two worlds
 ----------
 
-Everything in Cimba Python happens in one of two worlds, and knowing which
+Everything in PyCimba happens in one of two worlds, and knowing which
 one you are in explains almost every rule in the library.
 
 .. list-table::
@@ -27,7 +27,7 @@ one you are in explains almost every rule in the library.
      - once per trial, on a worker thread, with no interpreter.
    * - Can use…
      - anything in Python.
-     - numbers, NumPy, loops, Numba-compatible helpers, and the Cimba verbs
+     - numbers, NumPy, loops, Numba-compatible helpers, and the PyCimba verbs
        (``hold``, ``get``, ``next`` …).
    * - Time is…
      - wall-clock time.
@@ -59,7 +59,7 @@ blocks to the native engine.
 Five steps
 ----------
 
-Every Cimba Python program follows the same five steps:
+Every PyCimba program follows the same five steps:
 
 .. code-block:: text
 

@@ -138,7 +138,7 @@ External scenarios
    a model or dataset version when it matters for reproducibility.
 
    ``on_exhausted`` accepts ``"fail"``, ``"wrap"`` and ``"end_trial"``.
-   Use ``"extend"`` only with ``prefix_stable=True``. Cimba verifies the
+   Use ``"extend"`` only with ``prefix_stable=True``. PyCimba verifies the
    old prefix when retrying. ``record=True`` keeps the actual generated rows
    in the results. The default regenerates on demand with the same seed,
    stream and requested length. See :doc:`../guides/custom_sources`.
@@ -284,7 +284,7 @@ Custom sources
 
 .. function:: trace_rng(seed, tag)
 
-   The ``numpy.random.Generator`` Cimba would pass to a row source with
+   The ``numpy.random.Generator`` PyCimba would pass to a row source with
    ``tag`` for a trial seed. Useful for testing prefix stability.
 
 Source objects

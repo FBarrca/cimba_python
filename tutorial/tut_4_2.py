@@ -199,7 +199,7 @@ class Harbor(cb.Model):
 
 def main() -> None:
     start = time.perf_counter()
-    print(f"cimba {cb.engine_version()}: large-berth capacity comparison")
+    print(f"Cimba engine {cb.engine_version()}: large-berth capacity comparison")
     rows = []
     for berth_count in (1, 2):
         harbor = Harbor(num_berths_large=berth_count,

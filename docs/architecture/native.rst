@@ -21,8 +21,9 @@ every supported CPython version on a platform. Python reaches it two ways:
 The Cimba engine
 ----------------
 
-The `Cimba C engine <https://github.com/ambonvik/cimba>`_ is vendored as a
-git submodule and linked statically. It provides:
+Asbjørn M. Bonvik wrote the `Cimba C engine <https://github.com/ambonvik/cimba>`_.
+PyCimba includes it as a Git submodule and links it statically into
+``libcimba_py``. PyCimba uses the following engine features.
 
 * **stackful coroutines** with hand-written assembly context switches (hence
   NASM) for x86-64 and arm64, so a process can block at any call depth;

@@ -196,7 +196,7 @@ jobs:
     if: needs.validate.outputs.publish == 'true'
     environment:
       name: pypi
-      url: https://pypi.org/project/cimba/
+      url: https://pypi.org/project/pycimba/
     permissions:
       contents: read
       id-token: write

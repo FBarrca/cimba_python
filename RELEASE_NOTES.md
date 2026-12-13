@@ -1,4 +1,9 @@
-# Cimba Python 0.12 (unreleased)
+# PyCimba 0.12 (unreleased)
+
+- The distribution is now `pycimba`. Keep using `import cimba as cb`.
+  See the [upgrade instructions](MIGRATION.md#package-name) before replacing
+  an existing installation. PyCimba is independent of the Cimba C library
+  project and its author, Asbjørn M. Bonvik.
 
 - Use `cb.IndexedInput[T]` for values that belong to a case across changes
   in service order. Sequences, time series and indexed fields accept the
@@ -14,7 +19,7 @@
   `end_trial` stops scheduled callbacks and lifecycle hooks immediately.
 - `Samples` provides NumPy-only `mean`, `std`, `quantile`, `summary` and
   paired `compare`. Summaries give the finite count, mean, sample standard
-  deviation and standard error per design point. Install `cimba[stats]`
+  deviation and standard error per design point. Install `pycimba[stats]`
   for Student's t intervals. The optimizer uses the same calculations.
 - `cb.analysis`, including `check_input`, `InputCheck` and `JointInputCheck`,
   is deprecated in 0.12 and will be removed in 0.13. Check generated inputs
@@ -29,7 +34,7 @@
   package and runtime together. See the [benchmark results](benchmark/README.md)
   for timings on both large models and input-specific workloads.
 
-# Cimba Python 0.11.0
+# PyCimba 0.11.0
 
 Released 2026-12-12.
 
@@ -65,7 +70,7 @@ including the effect of run order on captured queues.
 - Fixed `cimba.__version__` to match the package metadata. Added
   [cold compilation, fulfillment and execution benchmarks](benchmark/README.md).
 
-# Cimba Python 0.10.1
+# PyCimba 0.10.1
 
 - Adds Python 3.10 support, including model references declared with forward
   annotations. Stable-ABI wheels now start at CPython 3.10 for Linux x86_64,
@@ -73,24 +78,24 @@ including the effect of run order on captured queues.
 - The queue quickstart now shows how to install the `analysis` extra before
   calling `cimba.analysis.summary`.
 
-# Cimba Python 0.10.0
+# PyCimba 0.10.0
 
 Released 2026-11-25.
 
-- SciPy and statsmodels are now optional. `pip install cimba` installs only
+- SciPy and statsmodels are now optional. The core package installs only
   Numba and typing_extensions (NumPy comes with Numba), which is enough to
   build models, run experiments and use every distribution, trace and
   bootstrap source. Statistics and fitting need the `analysis` extra
-  (`pip install "cimba[analysis]"`: `cimba.analysis`, `inputs.fit`,
+  (`cimba.analysis`, `inputs.fit`,
   `inputs.fitted.sieve` and fitted sources with a `period`), and
   optimization needs the `optimize` extra (`cimba.Optimization`,
-  `cimba.optimize`). `cimba[all]` installs everything. Without its extra, a
+  `cimba.optimize`). The `all` extra installs everything. Without its extra, a
   feature raises `ModuleNotFoundError` naming the extra to install.
   `cb.analysis`, `cb.optimize` and `cb.Optimization` now load on first
   access, and they are no longer in `cimba.__all__`, so
   `from cimba import *` doesn't bind them.
 
-# Cimba Python 0.9.6
+# PyCimba 0.9.6
 
 Released 2026-11-06.
 
@@ -108,7 +113,7 @@ Released 2026-11-06.
   tree, so a dangling reference fails there, naming its design point,
   rather than inside `run()`.
 
-# Cimba Python 0.9.5
+# PyCimba 0.9.5
 
 Released 2026-11-03.
 
@@ -127,7 +132,7 @@ Released 2026-11-03.
   self-releases with 50,000 processes alive drop from 16.6 s to 0.86 s.
   Results are unchanged.
 
-# Cimba Python 0.9.4
+# PyCimba 0.9.4
 
 Released 2026-11-03.
 
@@ -161,7 +166,7 @@ Released 2026-11-03.
   is an edge to the model holding the entity, and `acquire_any` over a list
   draws an edge from every referenced resource.
 
-# Cimba Python 0.9.3
+# PyCimba 0.9.3
 
 Released 2026-11-03.
 
@@ -212,7 +217,7 @@ Released 2026-11-03.
 - Spawning a model with an entity, child or list field explains that
   spawned models use `cb.Array` and `cb.Ref` fields instead.
 
-# Cimba Python 0.9.2
+# PyCimba 0.9.2
 
 Released 2026-11-03.
 
@@ -250,7 +255,7 @@ Released 2026-11-03.
   models are unchanged. `Container` and `FractionalContainer` keep the
   engine's behaviour, now documented: a partially served `get` or `put`
   rejoins the line behind waiting calls of equal priority.
-- `Resource` is now implemented in Cimba Python's own native layer
+- `Resource` is now implemented in PyCimba's own native layer
   (`resource.c`) on the engine's waiting-room and holding interfaces; the
   vendored Cimba engine is unmodified. Invalid amounts (`0`, negative) and
   releasing more than is held now fail the trial with a reason.
@@ -278,7 +283,7 @@ Released 2026-11-03.
   `initial_capacity`; `capacity` is now the model-code method. Assigning
   `resource.capacity` raises `AttributeError`.
 
-# Cimba Python 0.9.1
+# PyCimba 0.9.1
 
 Released 2026-10-27.
 
@@ -288,7 +293,7 @@ Released 2026-10-27.
 - `Param`, `Output`, and `Ref` use `typing_extensions.TypeAliasType` so the
   same declaration markers work on 3.11 without PEP 695 `type` aliases.
 
-# Cimba Python 0.9.0
+# PyCimba 0.9.0
 
 Released 2026-10-19.
 
@@ -313,7 +318,7 @@ Released 2026-10-19.
   models that spawn many short-lived processes allocate far less.
 - New tutorial chapter, concepts, guide and reference pages on optimization.
 
-# Cimba Python 0.8.0
+# PyCimba 0.8.0
 
 Released 2026-10-15.
 
@@ -348,7 +353,7 @@ Released 2026-10-15.
   container, such as `plant.silo: put(-1) is not a finite nonnegative amount`.
 - The native ABI version is now 4.
 
-# Cimba Python 0.7.6
+# PyCimba 0.7.6
 
 Released 2026-10-13.
 
@@ -363,7 +368,7 @@ Released 2026-10-13.
   interrupted. Check the return value against the amount requested if your
   model needs to detect either case.
 
-# Cimba Python 0.7.5
+# PyCimba 0.7.5
 
 Released 2026-10-13.
 
@@ -374,7 +379,7 @@ Released 2026-10-13.
   compile-time error.
 - The native ABI version is now 3.
 
-# Cimba Python 0.7.4
+# PyCimba 0.7.4
 
 Released 2026-10-03.
 
@@ -386,7 +391,7 @@ Released 2026-10-03.
 - Allow releasing static models while retaining their state and end hooks.
 - Add child attachment hooks and `cb.options()` for configuring model sweeps.
 
-# Cimba Python 0.7.3
+# PyCimba 0.7.3
 
 Released 2026-09-27.
 
@@ -394,7 +399,7 @@ Released 2026-09-27.
   instance was spawned, remains true after release, and removes the need for
   constructor flags when a class supports both static and dynamic instances.
 
-# Cimba Python 0.7.2
+# PyCimba 0.7.2
 
 Released 2026-09-27.
 
@@ -412,7 +417,7 @@ runtime is unchanged.
   at time 0 are kept. Positive warmups are unchanged. Samples recorded in
   `@cb.on_start` hooks are still cleared when the window opens.
 
-# Cimba Python 0.7.1
+# PyCimba 0.7.1
 
 Released 2026-09-26.
 
@@ -461,7 +466,7 @@ core; the Cimba engine is unchanged. Existing 0.6 models need migrating: see
 - Processes spawned during a trial are stopped at the end of the window, and
   their pending starts are cancelled.
 
-# Cimba Python 0.6.1
+# PyCimba 0.6.1
 
 Released 2026-09-06.
 
@@ -474,7 +479,7 @@ Released 2026-09-06.
   queue empties. Collectors and explicit sampling still run; this opt-in mode
   has no automatic recording window. Existing timed simulation defaults remain.
 
-# Cimba Python 0.6.0
+# PyCimba 0.6.0
 
 Released 2026-08-23.
 

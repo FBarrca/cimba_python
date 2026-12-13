@@ -8,16 +8,16 @@ properly, so you can skim now and dig in later.
 1. Install
 ----------
 
-Cimba Python needs Python 3.10 or newer. Wheels for Linux x86_64 and aarch64, Windows
+PyCimba needs Python 3.10 or newer. Wheels for Linux x86_64 and aarch64, Windows
 AMD64 and macOS arm64 contain the native engine, so there is nothing else to
 compile.
 
 .. code-block:: bash
 
-   pip install "cimba[stats]"
+   pip install "pycimba[stats]"
 
 The ``stats`` extra adds SciPy for the confidence intervals used below.
-``pip install cimba`` alone covers the model, summaries and paired comparisons.
+``pip install pycimba`` alone covers the model, summaries and paired comparisons.
 
 Check that the engine loads:
 
@@ -83,7 +83,7 @@ A few things to notice:
   doesn't know or care whether that value comes from a distribution or from a
   spreadsheet of real arrivals.
 * The methods are compiled to native code with Numba. They use a subset of
-  Python: numbers, NumPy, loops and the Cimba verbs. See
+  Python: numbers, NumPy, loops and the PyCimba verbs. See
   :doc:`concepts/compiled_code`.
 
 3. Run an experiment
@@ -169,8 +169,8 @@ Suppose you logged real inter-arrival gaps. Bind them to the same input:
    model.interarrival = inputs.bootstrap.stationary(gaps, mean_block=10)    # or resample it
 
 The class is not recompiled and its code is unchanged. Only the input's
-**source** changed. That is the central idea of Cimba Python; the
-:doc:`concepts/inputs` page explains it in full.
+**source** changed. The :doc:`concepts/inputs` page explains how PyCimba
+keeps the model independent of its data sources.
 
 Where next
 ----------

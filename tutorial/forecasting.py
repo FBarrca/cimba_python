@@ -33,7 +33,7 @@ class DemandForecast:
         self.errors = self.fitted.resid - self.fitted.resid.mean()
 
     def path(self, errors):
-        # Cimba uses one row per path. Statsmodels uses one column.
+        # PyCimba uses one row per path. Statsmodels uses one column.
         rows = np.atleast_2d(errors)
         count, length = rows.shape
         orders = self.fitted.simulate(length, repetitions=count, random_errors=rows.T)

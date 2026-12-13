@@ -1,19 +1,22 @@
-Cimba Python
+PyCimba
 ============
-
-.. image:: static/cimba_logo_large.jpg
-   :alt: Cimba logo
-   :width: 360px
 
 **Write discrete-event simulation models as Python classes. Run thousands of
 trials at native speed on every core. Drive the same model with distributions,
 recorded data, bootstrap resamples or your own forecast scenarios.**
 
-Cimba Python compiles your model classes with Numba and runs them on the
+PyCimba compiles your model classes with Numba and runs them on the
 `Cimba C engine <https://github.com/ambonvik/cimba>`_, a stackful-coroutine
 simulation kernel. You write ordinary-looking Python with blocking calls such
 as ``cb.hold(5.0)`` or ``queue.get()``. No ``yield``, no callbacks, no
 interpreter in the hot loop.
+
+**PyCimba is an independent project.** Its wheels bundle the Cimba C library
+written by Asbjørn M. Bonvik. PyCimba is not affiliated with or endorsed by
+Bonvik or the Cimba project.
+
+:doc:`Install PyCimba <installation>` with ``pip install pycimba`` and
+import it as ``cimba``.
 
 .. code-block:: python
 

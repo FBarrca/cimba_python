@@ -1,7 +1,7 @@
 Inputs and sources
 ==================
 
-This page covers the idea that sets Cimba Python apart:
+This page covers the idea that sets PyCimba apart:
 
    **A model declares what variability it consumes. Where the values come
    from is configuration.**
@@ -22,7 +22,7 @@ running out. It also ties every random draw to one shared stream, so drawing
 one extra number anywhere shifts every value after it. Comparisons between
 scenarios get noisier.
 
-Cimba splits the concern in two:
+PyCimba splits the concern in two:
 
 .. list-table::
    :widths: 25 75
@@ -132,7 +132,7 @@ The four kinds of source
      - one or several related series, optionally in batches
      - fixed by default, optionally extendable
 
-A source's ``describe()`` supplies provenance. Cimba copies recorded data and
+A source's ``describe()`` supplies provenance. PyCimba copies recorded data and
 fingerprints it with SHA-256. For an external generator, include identifying
 information such as the forecast origin or model version in ``metadata``.
 The generator remains your object. Keep its state fixed during the study.
@@ -248,9 +248,9 @@ have this property. External generators must explicitly request both
    including warm-up and cool-down. For ``IndexedInput`` it is the declared
    size. For an unbounded series or a sequence, pass ``length`` to
    ``inputs.generated``. Built-in bootstraps start those at 1,024 values.
-2. A read past the end stops the trial. Cimba identifies the exact binding,
+2. A read past the end stops the trial. PyCimba identifies the exact binding,
    even when the read occurred through a spawned copy.
-3. Cimba grows the row to twice its length or the required position,
+3. PyCimba grows the row to twice its length or the required position,
    whichever is larger, capped by ``max_length``. It checks the entire old
    prefix and retries the affected trial with the original seed.
 4. Requests over the limit fail with the input name and requested length.

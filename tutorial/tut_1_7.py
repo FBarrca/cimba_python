@@ -61,7 +61,7 @@ def print_sweep(rhos: np.ndarray, values: cb.Samples, *, intervals: bool) -> Non
     if intervals:
         lower, upper = summary.confidence_interval(.95)
         label, precision = "+/-95%", (upper - lower) / 2
-    print(f"cimba {cb.engine_version()}")
+    print(f"Cimba engine {cb.engine_version()}")
     print(f"{'rho':>8} {'simulated':>10} {label:>10} {'theory':>10}")
     for rho, mean, error in zip(rhos, summary.mean, precision):
         theory = rho * rho / (1.0 - rho)

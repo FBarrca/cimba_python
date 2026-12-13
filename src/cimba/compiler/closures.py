@@ -2,7 +2,7 @@
 
 Each entry still has its own symbol and supplies its own scalar constants.
 Only lift a captured value if every use is a conversion to a known scalar
-type or an index into a checked Cimba view. In particular, literal-dependent
+type or an index into a checked PyCimba view. In particular, literal-dependent
 overloads, Python tuple indexing and control flow retain full specialization.
 """
 

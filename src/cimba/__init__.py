@@ -1,4 +1,8 @@
-"""Object-addressed discrete-event models and source-agnostic inputs."""
+"""PyCimba runs discrete-event simulation models written as Python classes.
+
+PyCimba is an independent project that uses the Cimba C library written by
+Asbjørn M. Bonvik.
+"""
 
 from typing import TYPE_CHECKING
 

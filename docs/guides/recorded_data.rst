@@ -72,7 +72,7 @@ leak into the study.
      - The trial should simply stop when the data ends: the ``on_end`` hooks
        run and the trial succeeds, as with ``cb.end_trial()``.
 
-For a ``Series`` fed by a ``"fail"`` trace, Cimba checks the length against
+For a ``Series`` fed by a ``"fail"`` trace, PyCimba checks the length against
 the window when you create the ``Experiment`` and tells you how many rows are
 needed:
 
@@ -94,7 +94,7 @@ gets a new, plausible history with the data's shape:
    clinic.arrival_gap = inputs.bootstrap.iid(gaps)                       # independent values
    clinic.arrival_gap = inputs.bootstrap.stationary(gaps, mean_block=7)  # keeps autocorrelation
 
-Cimba can extend resamples up to a configurable ``max_length``.
+PyCimba can extend resamples up to a configurable ``max_length``.
 See :doc:`../concepts/inputs` and :doc:`input_models`.
 
 5. Check what was used

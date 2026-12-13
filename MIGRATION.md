@@ -1,5 +1,20 @@
 # Migrating from 0.11 to 0.12
 
+## Package name
+
+Starting with 0.12, install `pycimba` and keep using `import cimba as cb`.
+Replace `cimba` with `pycimba` in your dependencies, including extras such as
+`pycimba[stats]`. Both distributions install the same `cimba` module, so
+remove the old distribution before installing PyCimba in the same environment.
+
+```bash
+python -m pip uninstall cimba
+python -m pip install pycimba
+```
+
+For version checks, use `importlib.metadata.version("pycimba")` or
+`cb.__version__`. `cb.engine_version()` reports the bundled C library's version.
+
 ## Simulation statistics
 
 The `cb.analysis` namespace is deprecated in 0.12 and will be removed in 0.13.
@@ -24,10 +39,10 @@ Use `cb.Samples(array)` for a derived two-dimensional metric. NumPy functions
 like `np.mean(cost)` keep their usual axis and missing-value behavior.
 
 Summary and comparison methods run with the core install. For exact Student's t
-intervals, install `cimba[stats]` or use the SciPy supplied by `cimba[optimize]`.
+intervals, install `pycimba[stats]` or use the SciPy supplied by `pycimba[optimize]`.
 SciPy loads when an interval is requested. The `analysis` extra still installs
 statsmodels for deprecated modeling and diagnostic helpers in 0.12. Both the
-extra and dependency leave Cimba with those helpers in 0.13.
+extra and dependency leave PyCimba with those helpers in 0.13.
 
 ## Input sources
 
@@ -37,7 +52,7 @@ when service order can change but work belongs to the case. Dense IDs start at
 zero. Traces, distributions, empirical bootstraps and generators bind to all
 three field kinds. Source changes reuse compiled classes.
 
-Train forecasting and statistical models outside Cimba. Wrap a fitted model
+Train forecasting and statistical models outside PyCimba. Wrap a fitted model
 with `inputs.generated(provider, length=...)`. Implement `generate(rng, length)`
 or `generate_batch(rngs, length)`. For related series supply `columns=("a", "b")`
 and return time-by-column arrays, with a leading replication axis for batches.

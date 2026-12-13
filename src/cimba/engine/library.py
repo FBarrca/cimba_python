@@ -15,7 +15,7 @@ def _bind(library, name: str) -> None:
     try:
         symbol = getattr(library, name)
     except AttributeError as exc:
-        raise ImportError(f"Cimba native runtime missing required symbol {name}") from exc
+        raise ImportError(f"PyCimba native runtime missing required symbol {name}") from exc
     symbol.argtypes = tuple(arguments)
     symbol.restype = result
 
@@ -27,16 +27,16 @@ def load():
     path = next((directory / name for name in candidates
                  if (directory / name).is_file()), None)
     if path is None:
-        raise ImportError(f"standalone Cimba runtime missing from {directory}")
+        raise ImportError(f"standalone PyCimba runtime missing from {directory}")
     library = ctypes.CDLL(str(path))
     for name in PROBES:
         _bind(library, name)
     if library.cpy_abi_version() != ABI_VERSION:
-        raise ImportError("Cimba native ABI version mismatch")
+        raise ImportError("PyCimba native ABI version mismatch")
     if library.cpy_input_slot_sizeof() != INPUT_SLOT.itemsize:
-        raise ImportError("Cimba InputSlot size mismatch")
+        raise ImportError("PyCimba InputSlot size mismatch")
     if library.cpy_trial_header_sizeof() != TRIAL_HEADER.itemsize:
-        raise ImportError("Cimba TrialHeader size mismatch")
+        raise ImportError("PyCimba TrialHeader size mismatch")
     for name in SIGNATURES:
         if name not in PROBES:
             _bind(library, name)

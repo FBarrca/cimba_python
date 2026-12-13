@@ -207,7 +207,7 @@ def main() -> None:
     ).run()
     if results.failed.any():
         raise RuntimeError(f"{results.failed.sum()} harbor trials failed")
-    print(f"cimba {cb.engine_version()}: {results.failed.size} harbor trials "
+    print(f"Cimba engine {cb.engine_version()}: {results.failed.size} harbor trials "
           f"in {time.perf_counter() - start:.2f} s")
     for field in ("n_small", "n_large", "avg_time_small", "avg_time_large",
                   "tug_util", "berth_small_util", "berth_large_util"):

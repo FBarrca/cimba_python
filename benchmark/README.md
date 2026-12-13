@@ -144,7 +144,7 @@ medians. Keep each suite in a separate process.
 
 Measure complete outputs and a second grid with about 5% failed replications.
 The NumPy-only run times `mean`, sample `std`, the 95th percentile, `summary`
-and a paired `compare`. Request `--intervals` with `cimba[stats]` to include
+and a paired `compare`. Request `--intervals` with `pycimba[stats]` to include
 the cost of a new report and its Student's t interval. Imports, validation
 and generation of the input grid are outside the timed operations.
 
@@ -239,10 +239,10 @@ uv run --locked python benchmark/mm1.py --jobs 1000000 --reps 10
 uv run --locked python benchmark/mm1_multi.py --jobs 1000000 --trials 100
 ```
 
-The first command measures the time from importing Cimba through the first
+The first command measures the time from importing PyCimba through the first
 result, including configuration and compilation. Across seven alternating
 pairs, median total time was 362.2 ms on 0.11.0 and 336.1 ms on 0.12.
-Importing Cimba alone took 132.6 and 42.5 ms respectively. The experiment
+Importing PyCimba alone took 132.6 and 42.5 ms respectively. The experiment
 runner now loads on first access, so the total includes that deferred work.
 The spreadsheet
 `AMD_Ryzen_7_9700X_WSL.ods` contains additional machine-specific measurements.

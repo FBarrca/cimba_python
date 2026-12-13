@@ -3,15 +3,19 @@ requires = ["meson-python>=0.16"]
 build-backend = "mesonpy"
 
 [project]
-name = "cimba"
+name = "pycimba"
 version = "0.12.0.dev0"
-description = "Compiled Python models for the Cimba discrete-event simulation engine"
+description = "Independent Python interface to the Cimba discrete-event simulation engine"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license-files = [
+    "LICENSE",
+    "NOTICE",
+    "subprojects/cimba/NOTICE",
+]
 authors = [{ name = "Francisco Barragán Castro", email = "franbarragan87@gmail.com" }]
-keywords = ["simulation", "discrete-event-simulation", "cimba", "numba"]
+keywords = ["simulation", "discrete-event-simulation", "pycimba", "cimba", "numba"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Programming Language :: Python :: 3",
@@ -41,7 +45,7 @@ analysis = ["scipy>=1.15", "statsmodels>=0.14"]
 # cimba.optimize / cimba.Optimization.
 optimize = ["scipy>=1.15"]
 plot = ["matplotlib>=3.8"]
-all = ["cimba[stats,analysis,optimize,plot]"]
+all = ["pycimba[stats,analysis,optimize,plot]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"
@@ -60,7 +64,7 @@ build = ["meson-python>=0.16", "meson>=1.1", "ninja"]
 # meson-python editable installs rebuild on import using the tool paths baked
 # in at setup time; under build isolation those point into a deleted temp dir.
 # Build against the project venv so the recorded paths persist.
-no-build-isolation-package = ["cimba"]
+no-build-isolation-package = ["pycimba"]
 default-groups = ["dev", "build"]
 
 [tool.pytest.ini_options]

@@ -4,7 +4,7 @@ Optimization
 An experiment runs the configurations you list. An **optimization study**
 looks for the configuration that makes an objective as small (or as large)
 as possible. You say which parameters may change and how to score a trial;
-Cimba searches, then estimates the chosen configuration on fresh trials.
+PyCimba searches, then estimates the chosen configuration on fresh trials.
 
 :doc:`../tutorial/optimization` shows a complete study. This page explains
 the ideas behind it.
@@ -54,7 +54,7 @@ number per trial, shaped ``(candidates, replications)``:
 
 The study minimizes (``minimize=``) or maximizes (``maximize=``) the
 objective's **expected value**, estimated by the mean over replications.
-Per-trial values are what let Cimba compute confidence intervals, compare
+Per-trial values are what let PyCimba compute confidence intervals, compare
 candidates trial by trial and set failed trials aside.
 
 Every candidate sees the same scenarios
@@ -67,7 +67,7 @@ more here. When two candidates differ, the difference comes from their
 settings, not from one of them drawing easier scenarios.
 
 Because the seeds never change during the search, evaluating a candidate
-twice would give exactly the same trials. Cimba remembers every candidate it
+twice would give exactly the same trials. PyCimba remembers every candidate it
 has simulated and never runs it again.
 
 The search: differential evolution
@@ -78,7 +78,7 @@ it builds a challenger for every member by combining other members, and the
 better of each pair survives. While the population is spread out it takes
 large steps; as it converges, the steps shrink.
 
-All challengers of a generation are independent, so Cimba runs a generation
+All challengers of a generation are independent, so PyCimba runs a generation
 as **one batch**: every new candidate × every replication, in one native call
 across all cores. The population size sets how much work each batch holds.
 The search stops when the population has converged, when the evaluation
@@ -91,7 +91,7 @@ The best mean found during a search is too optimistic. The search picked it
 *because* it looked good on those particular scenarios, and part of looking
 good was luck. This is sometimes called the **optimizer's curse**.
 
-So after the search, Cimba uses two more sets of seeds that the search never
+So after the search, PyCimba uses two more sets of seeds that the search never
 saw:
 
 1. **Selection.** The best few candidates, the **finalists**, run on fresh

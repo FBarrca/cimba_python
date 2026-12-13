@@ -55,7 +55,7 @@ def sweep_rho(*, replications: int = 10, duration: float = 1.0e6,
 
 def print_sweep(rhos: np.ndarray, values: cb.Samples) -> None:
     summary = values.summary()
-    print(f"cimba {cb.engine_version()}")
+    print(f"Cimba engine {cb.engine_version()}")
     print(f"{'rho':>8} {'simulated':>10} {'std error':>10} {'theory':>10}")
     for rho, mean, error in zip(rhos, summary.mean, summary.standard_error):
         theory = rho * rho / (1.0 - rho)

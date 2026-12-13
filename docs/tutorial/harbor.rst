@@ -6,7 +6,7 @@
 Larger models are built from parts: the physical plant, the environment, the
 flow of work. Each part has its own fields and processes, and the parts need to
 see each other. This chapter builds a harbor from four cooperating models and
-introduces the most flexible way to wait in Cimba: **waiting for a
+introduces the most flexible way to wait in PyCimba: **waiting for a
 condition**.
 
 The scenario, from the C library's tutorial 4:
@@ -169,7 +169,7 @@ Running and reading the results
 .. code-block:: console
 
    $ uv run python tutorial/tut_4_1.py
-   cimba 3.0.0: 20 harbor trials in 2.24 s
+   Cimba engine 3.0.0: 20 harbor trials in 2.24 s
    n_small: 3273.900
    n_large: 1089.450
    avg_time_small: 10.861
@@ -186,7 +186,7 @@ Comparing designs fairly
 ------------------------
 
 The point of a model like this is to ask *what if*. Two kinds of change are
-possible, and Cimba handles them slightly differently.
+possible, and PyCimba handles them slightly differently.
 
 **Changing a parameter.** ``percent_large`` is a ``Param``, so it can be
 swept inside one experiment:
@@ -204,7 +204,7 @@ swept inside one experiment:
    times = results[harbor].avg_time_large
    print(times.mean().round(2))
    change = times.compare(a=0, b=2)
-   lower, upper = change.confidence_interval(.95)   # requires cimba[stats]
+   lower, upper = change.confidence_interval(.95)   # requires pycimba[stats]
    print(f"{change.count} pairs, {change.difference:.2f} h [{lower:.2f}, {upper:.2f}]")
 
 .. code-block:: text

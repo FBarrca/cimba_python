@@ -1,6 +1,22 @@
 Migration guide
 ===============
 
+Package name in 0.12
+--------------------
+
+Replace ``cimba`` with ``pycimba`` in your dependencies, including extras
+such as ``pycimba[stats]``. Keep using ``import cimba as cb``. Both
+distributions provide the same Python module, so remove the old one before
+installing PyCimba in the same environment.
+
+.. code-block:: bash
+
+   python -m pip uninstall cimba
+   python -m pip install pycimba
+
+Use ``importlib.metadata.version("pycimba")`` or ``cb.__version__`` for the
+Python package version. ``cb.engine_version()`` reports the C library's version.
+
 Simulation statistics in 0.12
 -----------------------------
 
@@ -33,7 +49,7 @@ array in ``cb.Samples``. Paired comparisons report ``b - a`` using only
 columns valid for both points. A single pair gives a difference and NaN
 uncertainty. The deprecated comparison keeps its original two-pair minimum.
 
-Install ``cimba[stats]`` for exact Student's t intervals. ``cimba[optimize]``
+Install ``pycimba[stats]`` for exact Student's t intervals. ``pycimba[optimize]``
 also supplies SciPy. Optimization reports keep their existing fields.
 The deprecated ``analysis`` extra includes statsmodels for the old input
 helpers until both are removed in 0.13.

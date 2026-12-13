@@ -3,7 +3,7 @@ Optimization API
 
 ``cb.decision`` and ``cb.Optimization`` are in ``cimba``. Settings and result
 types are in ``cimba.optimize``. Both need the ``optimize`` extra
-(``pip install "cimba[optimize]"``); ``cb.Optimization`` loads it on first
+(``pip install "pycimba[optimize]"``); ``cb.Optimization`` loads it on first
 access. For explanations see
 :doc:`../concepts/optimization`; for recipes, :doc:`../guides/optimizing`.
 
@@ -165,7 +165,7 @@ Differential evolution
    ``max(15, ceil(256 * W / (D * R)))`` for *W* workers and *R*
    replications, recorded in ``meta.optimizer.popsize``.
 
-   Cimba supplies the bounds, integrality, random generator, callback and a
+   PyCimba supplies the bounds, integrality, random generator, callback and a
    vectorized objective, and always uses ``updating="deferred"``,
    ``workers=1`` and ``polish=False``: each generation is evaluated as one
    native batch.

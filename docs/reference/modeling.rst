@@ -613,4 +613,4 @@ Engine utilities (host)
 
 .. data:: __version__
 
-   The Cimba Python version.
+   The PyCimba version.

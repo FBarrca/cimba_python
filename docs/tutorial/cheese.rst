@@ -135,7 +135,7 @@ priority. (A single request can also carry its own priority,
 :ref:`the Resource rules <concepts-resource-order>`.)
 
 Notice that ``acquire`` and ``preempt`` return a value. Every blocking call in
-Cimba returns a **signal** that tells you *why* the process resumed:
+PyCimba returns a **signal** that tells you *why* the process resumed:
 
 .. list-table::
    :header-rows: 1
@@ -240,7 +240,7 @@ trial, the mean cheese in use.
 .. code-block:: console
 
    $ uv run python tutorial/tut_2_1.py
-   cimba 3.0.0; 5 mice, 2 rats, 20 cheese cubes
+   Cimba engine 3.0.0; 5 mice, 2 rats, 20 cheese cubes
    10 trials in 1.69 s
    mice 371807.8 278260.2 68044.3 14415.4
    rats 359480.6 183410.5 16131.9 5545.6

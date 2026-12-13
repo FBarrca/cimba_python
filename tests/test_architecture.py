@@ -85,7 +85,7 @@ def test_installed_version_and_shipped_modules():
     from importlib.util import find_spec
     import cimba as cb
 
-    assert cb.__version__ == version("cimba")
+    assert cb.__version__ == version("pycimba")
     assert (files(cb) / "py.typed").is_file()
     assert (files(cb) / "random" / "__init__.pyi").is_file()
     for path in PACKAGE.rglob("*.py"):

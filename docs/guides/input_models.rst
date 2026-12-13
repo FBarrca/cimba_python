@@ -27,7 +27,7 @@ Fit once and sample in C
 -------------------------
 
 For positive service times, this example fixes the gamma location at zero
-and estimates shape and scale with SciPy. Pass those parameters to Cimba
+and estimates shape and scale with SciPy. Pass those parameters to PyCimba
 and each trial draws on its native input stream. SciPy is needed for this
 estimation step only.
 

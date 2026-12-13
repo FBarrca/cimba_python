@@ -292,7 +292,7 @@ def main() -> None:
     ).run()
     if results.failed.any():
         raise RuntimeError(f"{results.failed.sum()} park trials failed")
-    print(f"cimba {cb.engine_version()}; {NUM_ATTRACTIONS} attractions, "
+    print(f"Cimba engine {cb.engine_version()}; {NUM_ATTRACTIONS} attractions, "
           f"{TOTAL_QUEUES} queues, {NUM_SERVERS} ride servers")
     print(f"{results.failed.size} trials in {time.perf_counter() - start:.2f} s")
     for field in ("n_visitors", "avg_rides", "avg_time_in_park", "avg_riding",

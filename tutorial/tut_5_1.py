@@ -133,7 +133,7 @@ class AssemblyLine(cb.Model):
 
 def print_results(model: AssemblyLine, results: cb.Results) -> None:
     line = results[model]
-    print("--- Simulation Results Analysis (Cimba) ---")
+    print("--- Simulation Results Analysis (PyCimba) ---")
     print(f"Total parts produced: {int(line.total_parts_produced[0, 0])}")
     print(f"Average cycle time: {line.avg_cycle_time[0, 0]:.2f} minutes")
     print(f"Maximum cycle time: {line.max_cycle_time[0, 0]:.2f} minutes")

@@ -4,7 +4,7 @@ Find the best parameters
 **Goal:** search parameter values that minimize a cost (or maximize a
 reward), and get an honest estimate of how good the answer is.
 
-New to optimization in Cimba? Read :doc:`../tutorial/optimization` first.
+New to optimization in PyCimba? Read :doc:`../tutorial/optimization` first.
 
 The recipe
 ----------

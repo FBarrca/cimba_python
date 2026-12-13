@@ -3,7 +3,7 @@ Bring a forecast or simulator
 
 Use :func:`cimba.inputs.generated` when an external model produces input
 paths. Fit the model once in Python, then pass the fitted object or a small
-wrapper. Cimba supplies a NumPy random generator for each distinct trial seed
+wrapper. PyCimba supplies a NumPy random generator for each distinct trial seed
 and asks for values **before** running the native trials. A generator receives
 no simulation state. A decision that reacts to the live queue belongs in a
 compiled model method.
@@ -49,7 +49,7 @@ size. A fixed sequence of predicted means shared by every replication can
 also be bound directly with ``inputs.trace(baseline)``.
 
 Return exactly the requested shape, with finite real numeric or boolean
-values. Cimba converts the rows to ``float64`` before binding. Make any
+values. PyCimba converts the rows to ``float64`` before binding. Make any
 domain-specific decisions such as rounding counts or dealing with negative
 demand explicitly.
 
@@ -65,7 +65,7 @@ policies process jobs in different orders.
    :start-after: # service time and deadline
    :end-before: # A forecast provider
 
-Cimba calls ``generate_batch(rngs, length)`` when present, including on a
+PyCimba calls ``generate_batch(rngs, length)`` when present, including on a
 batch of one. Otherwise it calls ``generate(rng, length)`` once per missing
 seed. No inheritance or synthetic reference dataset is required.
 
@@ -127,7 +127,7 @@ centering a draw by its own mean breaks this property.
    long = source.generate([inputs.trace_rng(42, "check")], 128)[0]
    np.testing.assert_array_equal(short, long[:64])
 
-Cimba checks the entire old prefix during a retry and raises if the promise
+PyCimba checks the entire old prefix during a retry and raises if the promise
 is broken. ``max_length`` limits the number of positions per column. See
 :doc:`../concepts/inputs` for the default and other exhaustion policies.
 

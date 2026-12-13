@@ -161,7 +161,7 @@ def main() -> None:
     elapsed = time.perf_counter() - start
     if results.failed.any():
         raise RuntimeError(f"{results.failed.sum()} cheese trials failed")
-    print(f"cimba {cb.engine_version()}; {NUM_MICE} mice, {NUM_RATS} rats, "
+    print(f"Cimba engine {cb.engine_version()}; {NUM_MICE} mice, {NUM_RATS} rats, "
           f"{CHEESE_AMOUNT} cheese cubes")
     print(f"{results.failed.size} trials in {elapsed:.2f} s")
     for kind in ("mice", "rats"):

@@ -3,17 +3,29 @@
 PyCimba runs discrete-event simulations written as Python classes. Numba
 compiles the model methods, and the native Cimba engine runs independent
 trials in parallel. You can reuse the same compiled classes with different
-parameters, distributions, recorded traces, bootstrap samples or externally generated scenarios.
+parameters, distributions, recorded traces, bootstrap samples or externally
+generated scenarios.
+
+**PyCimba is an independent project.** Its wheels bundle
+[Cimba](https://github.com/ambonvik/cimba), a C library written by Asbjørn M. Bonvik.
+PyCimba is not affiliated with or endorsed by Bonvik or the Cimba project.
+
+## Installation
 
 PyCimba requires Python 3.10 or newer and Numba 0.68 or newer. Wheels for
 Linux x86_64 and aarch64, Windows AMD64, and macOS arm64 include the native
 engine. Numba 0.68 wheels require glibc 2.27 or newer on Linux and macOS 12
 or newer on Apple Silicon.
 
+Starting with 0.12, install `pycimba` and keep using `import cimba as cb`.
+If you're upgrading from the old `cimba` distribution, follow the
+[migration guide](https://github.com/FBarrca/cimba_python/blob/master/MIGRATION.md#package-name).
+While 0.12 is in development, you can [build from source](#development).
+
 ```bash
-pip install cimba             # models, inputs, experiments and sample statistics
-pip install "cimba[stats]"    # optional Student's t intervals
-pip install "cimba[optimize]" # optimization and intervals
+pip install pycimba                 # models, inputs, experiments and sample statistics
+pip install "pycimba[stats]"        # optional Student's t intervals
+pip install "pycimba[optimize]"     # optimization and intervals
 ```
 
 The core depends only on Numba and typing_extensions. Numba supplies NumPy.
@@ -162,6 +174,6 @@ uv sync --locked
 uv run pytest
 ```
 
-The Cimba C library is an unchanged submodule. Cimba Python uses the
-Apache-2.0 license. See [LICENSE](https://github.com/FBarrca/cimba_python/blob/master/LICENSE)
+PyCimba uses the Apache-2.0 license. See
+[LICENSE](https://github.com/FBarrca/cimba_python/blob/master/LICENSE)
 and [NOTICE](https://github.com/FBarrca/cimba_python/blob/master/NOTICE).

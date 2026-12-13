@@ -200,7 +200,7 @@ Step 5. Compare joint and independent sampling
 ----------------------------------------------
 
 For the second experiment, bind each fitted forecast separately.
-Cimba gives the two inputs independent random streams. This keeps
+PyCimba gives the two inputs independent random streams. This keeps
 the demand distribution at each depot and changes how the two series
 are paired. The network, policies and costs are unchanged.
 

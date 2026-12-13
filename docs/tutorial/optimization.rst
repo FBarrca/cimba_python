@@ -5,7 +5,7 @@
 
 In :doc:`../guides/policies` a store compared inventory policies with
 hand-picked settings: ``MinMax`` with a minimum of 40 and a maximum of 120.
-Why 40 and 120? They were guesses. This chapter lets Cimba find good values
+Why 40 and 120? They were guesses. This chapter lets PyCimba find good values
 instead. You'll mark the settings that may change, say what "better" means,
 and let a search try hundreds of candidates in parallel. Then you'll check
 the answer on trials the search never saw.
@@ -69,7 +69,7 @@ business.
 The function receives the results of many candidates at once.
 ``outputs.mean_stock`` is shaped ``(candidates, replications)``, and the
 arithmetic keeps that shape, so the function returns a cost **for every
-trial**. Don't average it yourself: Cimba needs the individual trials to
+trial**. Don't average it yourself: PyCimba needs the individual trials to
 compute confidence intervals and compare candidates fairly.
 
 Step 3: run the search
@@ -90,7 +90,7 @@ luck, which makes the comparison sharp.
 ``run()`` searches with **differential evolution**. It keeps a population of
 candidates (30 here, 15 per decision) and improves it generation by
 generation, combining good candidates into new ones. Each generation is
-handed to Cimba's native runner as one batch: 30 candidates × 32
+handed to PyCimba's native runner as one batch: 30 candidates × 32
 replications = 960 trials, spread over every core. ``evaluations=300`` caps
 how many distinct candidates are simulated.
 

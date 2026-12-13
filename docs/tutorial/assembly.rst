@@ -100,7 +100,7 @@ compiling or running it:
 
 The **structure** shows ownership (solid) and references (dotted). The
 labels, ``assemblyline.station_2`` and so on, are the **canonical paths**
-Cimba uses in error messages and provenance:
+PyCimba uses in error messages and provenance:
 
 .. cimba-diagram:: tutorial.tut_5_1:AssemblyLine
    :kind: structure
@@ -124,7 +124,7 @@ Reading the results
 .. code-block:: console
 
    $ uv run python tutorial/tut_5_1.py
-   --- Simulation Results Analysis (Cimba) ---
+   --- Simulation Results Analysis (PyCimba) ---
    Total parts produced: 1389
    Average cycle time: 3023.54 minutes
    Maximum cycle time: 5948.39 minutes
@@ -214,5 +214,5 @@ What you learned
 * Independent sweeps cross into a full factorial design, and sweeping input
   *sources* is as easy as sweeping parameters.
 
-The next chapter, :doc:`inventory`, turns to what makes Cimba Python
+The next chapter, :doc:`inventory`, turns to what makes PyCimba
 different: driving a model with real data.

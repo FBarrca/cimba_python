@@ -1,12 +1,12 @@
-# Cimba Python Tutorials
+# PyCimba Tutorials
 
 The first six chapters follow the upstream C tutorial. The remaining
 chapters cover optimization and forecasting with Python.
 
-- `hello.py` verifies the Python wrapper and native Cimba version.
+- `hello.py` prints the PyCimba version and the bundled Cimba engine version.
 - `tut_1_1.py` through `tut_1_7.py` follow the M/M/1 queue tutorial from first
   model to parallel parameter sweep. The last two print standard errors.
-  For Student's t intervals, install `cimba[stats]` and pass `--intervals`
+  For Student's t intervals, install `pycimba[stats]` and pass `--intervals`
   to `tut_1_7.py`.
 - `tut_2_1.py`, `tut_3_1.py`, and `tut_4_1.py` contain the resource-preemption,
   amusement-park, and harbor models.
@@ -24,9 +24,9 @@ chapters cover optimization and forecasting with Python.
   include the external SciPy and statsmodels examples.
 - `policy_comparison.py` compares four inventory policies in one experiment.
   It prints per-point means and paired differences with standard errors.
-  Add `--intervals` with `cimba[stats]` for Student's t intervals.
+  Add `--intervals` with `pycimba[stats]` for Student's t intervals.
 - `policy_optimization.py` tunes policies and wraps a derived cost array in
-  `cb.Samples` to compare the winners on fresh trials. It uses `cimba[optimize]`.
+  `cb.Samples` to compare the winners on fresh trials. It uses `pycimba[optimize]`.
 - [Inventory replenishment with demand forecasts](forecasting.py)
   uses statsmodels to compare three replenishment rules on the point
   forecast and on 100,000 sampled months. It shows how the confidence

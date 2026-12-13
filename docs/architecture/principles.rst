@@ -1,7 +1,7 @@
 Principles and decisions
 ========================
 
-This page records *why* Cimba Python is shaped the way it is: the principles
+This page records *why* PyCimba is shaped the way it is: the principles
 the design follows, the invariants every change must keep, and the main
 decisions with the alternatives that were rejected.
 
@@ -204,7 +204,7 @@ supports both real and integer domains. The public API therefore needs one
 settings object rather than a general optimizer plugin interface.
 
 **Evaluate generations together.** SciPy's vectorized objective and deferred
-updates deliver a full generation at once. Cimba runs the new distinct
+updates deliver a full generation at once. PyCimba runs the new distinct
 candidates as a batch and parallelizes their trials with native threads.
 No process pool or per-trial Python callback is needed.
 

@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))                    # tutorial models for diagrams
 sys.path.insert(0, str(ROOT / "docs" / "ext"))
 
-project = "cimba"
+project = "PyCimba"
 with (ROOT / "pyproject.toml").open("rb") as f:
     release = version = tomllib.load(f)["project"]["version"]
 

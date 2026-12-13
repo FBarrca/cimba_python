@@ -10,7 +10,7 @@ The recipe
 1. Put the alternatives in **one experiment** as a sweep, if you can.
 2. Keep the default ``seeding="common"``.
 3. Use :meth:`cimba.Samples.compare` for a paired comparison. Install
-   ``cimba[stats]`` for the optional confidence interval.
+   ``pycimba[stats]`` for the optional confidence interval.
 
 .. code-block:: python
 

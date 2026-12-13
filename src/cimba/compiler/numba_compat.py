@@ -46,7 +46,7 @@ class ClassLibrary(JITCodeLibrary):
 
     The caller holds Numba's compiler lock from the first lowering through
     finalization. Each method still uses the nopython pipeline and calling
-    convention. Only its entry point in Cimba needs to be callable from C.
+    convention. Only its entry point in PyCimba needs to be callable from C.
     """
 
     def __init__(self, context, name: str):
@@ -202,7 +202,7 @@ def dynamic_address(context, builder, owner, array):
     """Emit a process-local pointer and disable disk caching of this code."""
     owners = _dependencies.setdefault(context.active_code_library, {})
     owners[id(owner)] = owner
-    return context.add_dynamic_addr(builder, array.ctypes.data, info="Cimba class table")
+    return context.add_dynamic_addr(builder, array.ctypes.data, info="PyCimba class table")
 
 
 __all__ = [

@@ -9,7 +9,7 @@ or a log of delivery delays. The hard questions are about that data. Does a
 distribution fit it? Should we replay history or resample it? Does it matter
 that the sites' demands move together?
 
-Cimba Python treats these as first-class questions. This chapter builds a
+PyCimba treats these as first-class questions. This chapter builds a
 multi-echelon inventory network driven by recorded demand and lead times,
 **checks** the input model before trusting it, and then **compares input
 models head to head** in one experiment. The model code never changes along
@@ -53,7 +53,7 @@ The model consumes two very different kinds of real-world variability:
 * **Extra lead-time days** form a *sequence*. Each shipment takes the next
   value, whenever it happens.
 
-Cimba has a field type for each:
+PyCimba has a field type for each:
 
 .. list-table::
    :header-rows: 1
@@ -161,7 +161,7 @@ builds new histories from random runs of consecutive days, with an average
 run of 22 days, and uses the same runs for every member. Indexing it,
 ``joint[2]``, gives the source for node 2.
 
-Check the demand model outside Cimba. Recreate the same random stream for
+Check the demand model outside PyCimba. Recreate the same random stream for
 each member so all sites resample the same days. Compare distribution tails
 and cross-site correlations against the historical observations.
 
@@ -232,7 +232,7 @@ this costs nothing until you ask.
 How much data is enough?
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-We never said how many days of demand to generate. For a ``Series``, Cimba
+We never said how many days of demand to generate. For a ``Series``, PyCimba
 computes the number of buckets the window needs,
 ``ceil((warmup + duration + cooldown − origin) / step)``, and generates at
 least that many rows per replication. For sequence inputs like the lead
@@ -265,7 +265,7 @@ for:
    result = cb.Experiment(network, replications=50,
                           window=cb.Window(duration=360.0), seed=123).run()
 
-   # Student's t intervals use the optional cimba[stats] extra.
+   # Student's t intervals use the optional pycimba[stats] extra.
    for n in (1, 2, 4, 5):
        store = network.facilities[n]
        change = result[store].service_level.compare(a=0, b=1)

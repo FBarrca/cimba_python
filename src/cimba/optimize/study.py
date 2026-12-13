@@ -1,4 +1,4 @@
-"""Sample-average optimization over reusable Cimba trial batches."""
+"""Sample-average optimization over reusable PyCimba trial batches."""
 
 from __future__ import annotations
 

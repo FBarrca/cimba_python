@@ -1,13 +1,13 @@
 Architecture
 ============
 
-This section explains how Cimba Python is built: what each part is
+This section explains how PyCimba is built: what each part is
 responsible for, how a model class becomes native code, how input data
 reaches a running trial, and which design decisions hold it all together. You
 don't need any of this to *use* the library. It's for contributors, for the
 curious, and for anyone who wants to know why the API looks the way it does.
 
-In one sentence: Cimba Python is **a compiler for model classes, an
+In one sentence: PyCimba is **a compiler for model classes, an
 input-modeling layer, and a native trial runner, all in one library and one
 process**. There are no services, no plugins and no background processes.
 

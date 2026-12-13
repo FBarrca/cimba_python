@@ -41,7 +41,7 @@ Plot
 
 .. code-block:: python
 
-   import matplotlib.pyplot as plt       # pip install "cimba[plot]"
+   import matplotlib.pyplot as plt       # pip install "pycimba[plot]"
 
    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4))
    left.step(times, wip, where="post")

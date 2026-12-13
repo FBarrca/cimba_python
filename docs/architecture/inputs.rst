@@ -2,7 +2,7 @@ The input-modeling pillar
 =========================
 
 Input modeling, meaning where the variability in a simulation comes from, is
-one of the two pillars of Cimba Python, alongside the modeling language. It
+one of the two pillars of PyCimba, alongside the modeling language. It
 spans both sides of the native boundary: ``cimba.inputs`` describes sources
 in Python, and ``inputs.c`` serves their values to running trials.
 

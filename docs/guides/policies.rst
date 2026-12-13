@@ -6,7 +6,7 @@ it, and compare the alternatives fairly in one experiment.
 
 Many studies are about policies: how much to reorder, which job to serve
 next, where to route a part, when to call in extra staff. The process around
-the decision stays the same; only the decision changes. Cimba Python
+the decision stays the same; only the decision changes. PyCimba
 expresses this with two features working together:
 
 * **polymorphic functions:** the decision is a ``@cb.function`` on a policy
@@ -84,7 +84,7 @@ In diagrams, the options appear as ``policy (option i)`` edges to
 ``store.policy#i``. Inside a trial, each option is simply ``store.policy``.
 
 The core report shows means and paired standard errors. Add ``--intervals``
-with ``cimba[stats]`` installed to see 95% Student's t intervals.
+with ``pycimba[stats]`` installed to see 95% Student's t intervals.
 
 .. code-block:: python
 

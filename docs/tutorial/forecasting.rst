@@ -117,12 +117,12 @@ the resulting input source to that field.
    warehouse = Warehouse()
    warehouse.demand = cb.inputs.generated(forecast)
 
-The first line fits the forecast. The last line tells Cimba where to
+The first line fits the forecast. The last line tells PyCimba where to
 get the orders when the experiment runs. The forecast is an ordinary
 Python object. To supply one path at a time, all it needs is a
 ``generate(rng, length)`` method.
 
-* ``rng`` is the NumPy random generator Cimba supplies for this
+* ``rng`` is the NumPy random generator PyCimba supplies for this
   replication. Use it for all random draws so the experiment seed
   also controls the forecast.
 * ``length`` is the number of values the series needs. A 28-day
@@ -135,7 +135,7 @@ Wednesday and 24 on Thursday. If your forecasting library already
 samples complete paths, ``generate`` can return one directly.
 
 **Batching is optional.** When ``generate_batch(rngs, length)`` is
-available, Cimba uses it to prepare several replications in one call.
+available, PyCimba uses it to prepare several replications in one call.
 It supplies one generator per replication and expects one row per
 generator, in the same order. Statsmodels takes paths in columns, so
 ``path`` transposes the errors and the result. This lets us call
@@ -189,7 +189,7 @@ Prediction intervals and sample paths
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``record=True`` keeps the generated orders for inspection. By default
-Cimba can regenerate a path from its seed. ``months.demand.prefix(0, r)``
+PyCimba can regenerate a path from its seed. ``months.demand.prefix(0, r)``
 returns the orders read by design point 0 in replication ``r``.
 
 Stack the paths into an array with one row per replication and one

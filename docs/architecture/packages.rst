@@ -1,7 +1,7 @@
 Packages and dependencies
 =========================
 
-Cimba Python is one library in one process. Its packages are named after
+PyCimba is one library in one process. Its packages are named after
 their responsibility, and each has a narrow job. This page describes each one
 and the dependency rules between them.
 

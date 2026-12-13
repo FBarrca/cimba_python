@@ -10,10 +10,10 @@ EXTRAS = {
 
 
 def missing(extra: str, error: ImportError) -> ImportError:
-    """Explain which ``cimba[extra]`` provides the module that failed to import."""
+    """Explain which ``pycimba[extra]`` provides the module that failed to import."""
     name = error.name or "a dependency"
     return ModuleNotFoundError(
-        f"this cimba feature needs {name}, which is not installed; "
-        f"install {EXTRAS[extra]} with: pip install \"cimba[{extra}]\"",
+        f"This PyCimba feature requires {name}. "
+        f'Run pip install "pycimba[{extra}]" to enable {EXTRAS[extra]}.',
         name=error.name,
     )

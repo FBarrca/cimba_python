@@ -6,13 +6,17 @@ Installation
 From PyPI
 ---------
 
-Cimba Python requires **Python 3.10 or newer** and **Numba 0.68 or newer**.
+PyCimba requires **Python 3.10 or newer** and **Numba 0.68 or newer**.
+Starting with 0.12, install ``pycimba`` and keep using ``import cimba as cb``.
+If you have the old ``cimba`` distribution installed, follow the
+:doc:`migration guide <migration>` first. While 0.12 is in development,
+you can install it `from a source checkout`_.
 
 .. code-block:: bash
 
-   pip install cimba
+   pip install pycimba
    # or
-   uv add cimba
+   uv add pycimba
 
 Pre-built wheels are published for:
 
@@ -35,14 +39,14 @@ Pre-built wheels are published for:
      - arm64 (Apple Silicon)
      - macOS 12 or newer
 
-Each wheel embeds the native Cimba engine and the Cimba Python runtime as one
+Each wheel embeds the native Cimba engine and the PyCimba runtime as one
 C library that doesn't link against Python, so one wheel serves every supported
 CPython version on that platform.
 
 The core install depends only on Numba (which brings llvmlite and NumPy) and
 typing_extensions. That covers modeling, experiments, sample statistics, native
 sampling, empirical resampling and external generators. An external model
-may have its own dependencies. Optional Cimba features come as extras.
+may have its own dependencies. Optional PyCimba features come as extras.
 
 .. list-table::
    :header-rows: 1
@@ -68,7 +72,7 @@ may have its own dependencies. Optional Cimba features come as extras.
 
 .. code-block:: bash
 
-   pip install "cimba[stats]"
+   pip install "pycimba[stats]"
 
 ``Samples`` uses NumPy for all statistics except confidence intervals. It
 imports SciPy when an interval is requested. Missing optional dependencies

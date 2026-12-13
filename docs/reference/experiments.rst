@@ -212,7 +212,7 @@ Results
       Return ``(lower, upper)`` arrays for the point means. Uses the two-sided
       Student's t critical value with ``count - 1`` degrees of freedom at each
       point. Both bounds are NaN for counts below two. Requires SciPy
-      (``pip install "cimba[stats]"``) and a confidence strictly between 0 and 1.
+      (``pip install "pycimba[stats]"``) and a confidence strictly between 0 and 1.
 
 .. class:: PairedComparison
 
