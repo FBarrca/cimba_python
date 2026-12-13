@@ -88,7 +88,11 @@ jobs:
 
       - name: Type-check the package and public model example
         if: matrix.python == '3.11'
-        run: uv run --locked --extra sklearn --with lightgbm pyright
+        run: |
+          # Pyright resolves optional imports in the project .venv, not uv's --with overlay.
+          uv sync --locked --extra sklearn
+          uv pip install --python .venv/bin/python lightgbm
+          .venv/bin/pyright
 
       - name: Train and replay a forecast in isolated wheel installs
         if: matrix.python == '3.11'
