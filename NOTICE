@@ -1,6 +1,6 @@
 PyCimba
-Copyright (c) 2026 Francisco Barragán Castro
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+Required Notice: Copyright (c) 2026 Francisco Barragán Castro
+Licensed under the PolyForm Noncommercial License 1.0.0 (see LICENSE).
 
 PyCimba is independently developed and maintained. It is not affiliated
 with or endorsed by the Cimba project or its author, Asbjørn M. Bonvik.
@@ -11,9 +11,9 @@ PyCimba wheels bundle a compiled copy of his C library.
     Licensed under the Apache License, Version 2.0.
     https://github.com/ambonvik/cimba
 
-Cimba's NOTICE lists the third-party components used by the C library.
-It is included at subprojects/cimba/NOTICE in the source tree and under
-the same path in the wheel's licenses directory.
+The C library's license and third-party notices are in subprojects/cimba/LICENSE
+and subprojects/cimba/NOTICE in the source tree and under the same paths
+in the wheel's licenses directory.
 
 The source distribution includes the unmodified ONNX Runtime 1.20.1 C API
 header from Microsoft, used to call an optional, separately installed

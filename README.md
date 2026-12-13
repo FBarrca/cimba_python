@@ -325,6 +325,7 @@ uv sync --locked
 uv run pytest
 ```
 
-PyCimba uses the Apache-2.0 license. See
+PyCimba uses the PolyForm Noncommercial License 1.0.0. The bundled Cimba
+C library remains under Apache 2.0. See
 [LICENSE](https://github.com/FBarrca/cimba_python/blob/master/LICENSE)
 and [NOTICE](https://github.com/FBarrca/cimba_python/blob/master/NOTICE).
