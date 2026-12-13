@@ -21,8 +21,11 @@ that, read in any order.
      - Containers, stores, priority stores, resources, conditions and
        datasets, and what they measure.
    * - :doc:`inputs`
-     - Inputs and series, the four kinds of source, random streams,
+     - Inputs and series, choosing a source, random streams,
        exhaustion, extension and provenance.
+   * - :doc:`predictions`
+     - Predictions from an exported model during a trial: features,
+       preparing the graph, failures, recording and strict replay.
    * - :doc:`experiments`
      - Trials, replications, sweeps and design points, the measurement
        window, seeding and common random numbers, parallel execution.
@@ -45,6 +48,7 @@ that, read in any order.
    processes
    entities
    inputs
+   predictions
    experiments
    results
    optimization

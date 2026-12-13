@@ -102,7 +102,7 @@ How inputs reach model code
      - i.i.d. only, realistically
      - yes
    * - Speed
-     - one C call
+     - one C call for native draws and prepared rows
      - one C call
      - one C call
      - a GIL round trip per value
@@ -111,6 +111,10 @@ How inputs reach model code
      - silent
      - n/a
      - n/a
+
+For a prediction that depends on the running model, a worker evaluates
+an ONNX graph directly. See :doc:`inputs` for how requests are recorded
+and replayed.
 
 Runtime data model
 ~~~~~~~~~~~~~~~~~~
@@ -133,11 +137,11 @@ Generating C code was rejected as a second compiler to maintain.
 Native binding
 ~~~~~~~~~~~~~~
 
-**ctypes plus direct symbol calls** (chosen) versus Cython or cffi. The host
-needs about ten calls, so ctypes costs nothing measurable. It keeps the C
-library free of the Python C API, which gives one wheel per platform instead
-of one per CPython version. Model code calls the same library directly
-through registered symbols.
+**ctypes plus direct symbol calls** (chosen) versus Cython or cffi.
+The host runs batches via ctypes.
+The C library has no Python C API dependency, so a single wheel serves
+every supported CPython version on the platform. Model code calls the
+same library directly through registered symbols.
 
 Isolation
 ~~~~~~~~~
@@ -199,14 +203,14 @@ confidence intervals remain available after evaluation.
 **Reuse the experiment runner.** The ``optimize`` package supplies candidate
 values and seeds to a reusable experiment snapshot. Compilation and native
 execution stay in their existing layers; experiments have no dependency on
-the search package. SciPy is already a core dependency, and its DE solver
+the search package. The optional SciPy dependency provides a DE solver that
 supports both real and integer domains. The public API therefore needs one
 settings object rather than a general optimizer plugin interface.
 
 **Evaluate generations together.** SciPy's vectorized objective and deferred
 updates deliver a full generation at once. PyCimba runs the new distinct
 candidates as a batch and parallelizes their trials with native threads.
-No process pool or per-trial Python callback is needed.
+The workers reuse ONNX sessions across candidates.
 
 **Keep search samples fixed; estimate the choice independently.** Common
 search seeds make comparisons paired and cached evaluations exact. Fresh

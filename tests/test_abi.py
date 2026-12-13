@@ -12,6 +12,8 @@ from cimba.engine import abi
 
 
 STRUCTS = (
+    "feature_type", "array_slot", "argument",
+    "prediction", "prediction_log", "prediction_state",
     "input_slot", "input_retry", "trial_failure", "trial_header",
     "entity_descriptor", "capture_series",
     "process_descriptor", "hook_descriptor", "input_descriptor",
@@ -31,9 +33,11 @@ def _assertions():
             yield f"sizeof(((cpy_{name} *)0)->{field}) == {member.itemsize}"
 
     yield f"CPY_ABI_VERSION == {abi.ABI_VERSION}"
-    for name in ("INPUT_DISTRIBUTION", "INPUT_ROWS", "INPUT_EMPTY"):
+    for name in ("INPUT_DISTRIBUTION", "INPUT_ROWS", "INPUT_EMPTY", "INPUT_ONNX",
+                 "INPUT_REPLAY"):
         yield f"CPY_{name} == {getattr(abi, name)}"
-    for prefix, enum in (("INPUT", abi.InputStatus), ("TRIAL", abi.TrialStatus),
+    for prefix, enum in (("INPUT", abi.InputStatus), ("ELEMENT", abi.InputElement),
+                         ("ESTIMATOR", abi.EstimatorKind), ("TRIAL", abi.TrialStatus),
                          ("ENTITY", abi.EntityKind)):
         for member in enum:
             yield f"CPY_{prefix}_{member.name} == {member.value}"

@@ -28,7 +28,8 @@ Short, focused recipes. Each one assumes you know the basics from the
    * - :doc:`custom_sources`
      - Write your own resampling or generative input source.
    * - :doc:`performance`
-     - Make big experiments fast and memory-friendly.
+     - Tune large experiments and compare scikit-learn and LightGBM timings
+       with SimPy.
 
 .. toctree::
    :hidden:

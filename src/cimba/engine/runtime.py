@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import operator
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -15,13 +16,31 @@ SamplePair = tuple[np.ndarray, np.ndarray]
 Captured = dict[int, list[SamplePair | None]]
 
 
-def run_blocks(blocks: np.ndarray, *, workers: int | None = None) -> int:
+def worker_limit(workers: int | None) -> int:
+    """Resolve the requested limit once under the experiment execution lock."""
+    if workers is None:
+        # Reset the process-wide limit and ask the engine for its default.
+        return int(load().cimba_threads_use(0))
+    count = operator.index(workers)
+    if not 0 < count < 2**32:
+        raise ValueError("workers must be positive and fit in uint32")
+    return count
+
+
+def run_blocks(blocks: np.ndarray, *, workers: int) -> int:
     if not blocks.flags.c_contiguous:
         raise ValueError("trial blocks must be contiguous")
-    if workers is not None and workers < 1:
-        raise ValueError("workers must be positive")
-    return int(load().cpy_run(blocks.ctypes.data, len(blocks),
-                              blocks.dtype.itemsize, workers or 0))
+    return int(load().cpy_run(blocks.ctypes.data, len(blocks), blocks.dtype.itemsize, workers))
+
+
+def prediction_bytes(logs: np.ndarray) -> list[bytes]:
+    """Copy the final recordings while their native buffers are still live."""
+    return [ctypes.string_at(int(address), int(size)) if size else b""
+            for address, size in zip(logs["data"], logs["bytes"])]
+
+
+def release_prediction_logs(logs: np.ndarray) -> None:
+    load().cpy_prediction_logs_release(logs.ctypes.data, len(logs))
 
 
 def seed_input(address: int, seed: int) -> None:

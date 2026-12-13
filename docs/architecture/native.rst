@@ -1,16 +1,17 @@
 The native runtime
 ==================
 
-Everything that happens inside a trial happens in one C shared library,
+The trial scheduler and model operations run in one C shared library,
 ``libcimba_py``. It has no Python C-API dependency, so a single wheel serves
 every supported CPython version on a platform. Python reaches it two ways:
 
-* the **host** (``cimba.engine``) calls about ten functions through
-  ``ctypes``: run blocks, seed an input slot, release captures, set log
-  flags, read versions;
+* the **host** (``cimba.engine``) uses ``ctypes`` to run blocks, seed
+  input slots, release captures and prediction logs, set log flags and
+  read versions.
 * **compiled model code** calls verbs directly. ``cimba.engine.symbols``
   registers each native symbol's address with llvmlite, and Numba emits
-  plain C calls to it. No Python is involved at run time.
+  plain C calls to it. Workers never call the Python C API. They evaluate
+  ONNX graphs directly as described in :doc:`inputs`.
 
 .. contents::
    :local:
@@ -337,14 +338,24 @@ The ABI
 ``cimba.engine.abi`` mirrors them as NumPy dtypes. A compiled test checks
 sizes, alignments, offsets, field widths and numeric tags. The queue
 reservation uses the same word that stores a container's initial level.
-Both names refer to the same offset in ABI 6.
+Both names refer to the same offset. ABI 9 passes the estimator kind and
+optional feature labels when creating the native ONNX model. The Python
+owner keeps the UTF-8 labels alive alongside the graph. The compiled
+array call distinguishes probability requests from general vector reads.
+Workers format diagnostic messages only on failed requests.
 
 The loader checks the ABI version and input-slot and trial-header sizes
 before binding the functions in ``cimba.engine.signatures``. Tests verify
-that these functions are exported in ``cimba.def`` for Windows and that
+that these functions are exported in ``cimba.def`` for Windows and Linux and that
 every listed name exists in the built library. Linux CI reads the debug
 information in the compiled library to check each return type and argument
 against the Python declarations, including integer widths and signedness.
+
+On Linux the linker uses the same export list to drop unused engine
+routines and their thread-local buffers. The x86-64 engine uses static
+thread-local storage. Libraries loaded after Python starts share a small
+reserve for this storage, including the OpenMP runtimes that some machine
+learning packages load.
 
 Building
 --------
@@ -360,4 +371,5 @@ package directory where ``cimba.engine.library`` finds it.
 The package requires Numba 0.68 or newer. The development lock uses
 Numba 0.68.1 and llvmlite 0.50.0. CI checks binary dependency resolution
 for Python 3.10 through 3.14 on all four targets, using glibc 2.28 on
-Linux and macOS 12 on Apple Silicon.
+Linux and macOS 12 on Apple Silicon. The separate check for the optional
+ONNX Runtime wheels uses macOS 14 on Apple Silicon.

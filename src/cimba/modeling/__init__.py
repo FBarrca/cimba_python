@@ -46,25 +46,45 @@ Ref = TypeAliasType("Ref", M, type_params=(M,))
 
 
 class Input(Generic[T]):
-    """A sequence input. In model code, consume it with ``next()``."""
+    """Draw from a sequence or predict from the current simulation state."""
 
-    def next(self) -> T:
+    def predict(self, *features: float | Array[Any]) -> T:
+        """Return one prediction for a row of features in training order."""
+        raise NotInCompiledCode("Input.predict() is available in compiled model code")
+
+    def predict_proba(self, destination: Array[T], *features: float | Array[Any]) -> None:
+        """Write one probability per class into a reusable trial array."""
+        raise NotInCompiledCode("Input.predict_proba() is available in compiled model code")
+
+    def next(self, *features: float | Array[Any]) -> T:
+        """Read one value, passing numeric features (or cb.Array rows) to a predictor."""
         raise NotInCompiledCode("Input.next() is available in compiled model code")
+
+    def fill(self, destination: Array[T], *features: float | Array[Any]) -> None:
+        """Fill a trial array with a prediction or successive sequence values."""
+        raise NotInCompiledCode("Input.fill() is available in compiled model code")
 
     def remaining(self) -> int:
         raise NotInCompiledCode("Input.remaining() is available in compiled model code")
 
 
 class Series(Generic[T]):
-    """A time-indexed input. ``step`` and ``origin`` define its buckets."""
+    """Time buckets with an optional delay until each value is observable."""
 
-    def __init__(self, *, step: float, origin: float = 0.0):
+    def __init__(self, *, step: float, origin: float = 0.0,
+                 available_after: float | None = None):
         if not isfinite(step) or step <= 0:
             raise ValueError("Series.step must be positive and finite")
         if not isfinite(origin):
             raise ValueError("Series.origin must be finite")
         self.step = float(step)
         self.origin = float(origin)
+        if available_after is not None and (
+            isinstance(available_after, bool) or not isinstance(available_after, Real)
+            or not isfinite(available_after) or available_after < 0
+        ):
+            raise ValueError("Series.available_after must be finite and nonnegative")
+        self.available_after = None if available_after is None else float(available_after)
 
     def now(self) -> T:
         raise NotInCompiledCode("Series.now() is available in compiled model code")

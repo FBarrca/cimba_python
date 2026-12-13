@@ -55,16 +55,19 @@ The class path
    null check that abandons the trial. Optional references become Numba
    optionals. Lists become bounds-checked (pointer, length) views. A NumPy
    dtype title tags each single-pointer entity handle without taking space
-   in the record. All inputs share one physical slot layout. Opaque handles
-   carry the access kind and element type for compiled reads.
+   in the record. Arrays and inputs both compile to pointers to their slots
+   in the record. The Numba type determines the element type and which
+   operations are available.
    This lets Numba resolve ``put``, ``get``, ``next`` and ``now`` without
    claiming methods on models or arrays with similarly named fields.
 
 4. **Compile.** ``compiler.ensure(schema)`` uses Numba's nopython pipeline
    for processes, hooks, predicates, events and functions. It checks each
    method separately and emits the new code and its native entry points
-   together in one LLVM library for the class. Classes with no new code
-   need no library. The compiler lock covers the cache lookup through
+   together in one LLVM library for the class. The engine calls only the
+   entry points. LLVM can discard a method body after inlining it into
+   those entries. Classes with no new code need no library.
+   The compiler lock covers the cache lookup through
    publication of a complete ``CompiledClass``. A ``ModelCompileError``
    identifies the failing method, file and line.
 
@@ -208,8 +211,9 @@ The same flow as a sequence diagram:
 
 A few properties fall out of this design:
 
-* **Workers never touch Python.** Everything a trial needs is in its block
-  or in shared read-only tables. Trials run in any order on any thread.
+* **Workers never touch Python.** The block and shared tables contain
+  native values and addresses. Workers evaluate ONNX graphs through the
+  runtime's C API.
 * **Stable coordinates.** Explicit seeds take precedence. Common seeding
   derives one ``SeedSequence([seed, replication])`` per replication.
   Independent seeding appends the original point index. Reordering the

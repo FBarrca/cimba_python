@@ -55,10 +55,15 @@ InputRecord: what each input did
        skipped positions and wraps. Repeated reads stay at the same position.
    * - ``realization(point, replication)``
      - A reusable trace of that prefix. An additional position fails the trial.
+   * - ``requests(point, replication)``
+     - Recorded predictions with their simulation times, features
+       and values.
 
 Generated paths normally replay with the original seed and generation length.
 For an external scenario, ``record=True`` retains the numeric rows instead.
-See :doc:`inputs` for examples.
+For ``inputs.sklearn`` and ``inputs.onnx``, set ``record=True`` to
+inspect or replay predictions. The realization checks that the trial
+makes the same requests. See :doc:`inputs` for examples.
 
 Signal: captured histories
 --------------------------
@@ -112,6 +117,8 @@ Run metadata
      - Present when replications were processed in several memory chunks.
    * - ``meta.variants``
      - Present when a child model was swept: the number of model trees run.
+   * - ``meta.predictions``
+     - ``requests``, the number of ONNX graph evaluations.
 
 Tables
 ------

@@ -22,8 +22,7 @@ from .numba_compat import (
     models, register_model, signature, typeof_impl,
 )
 from .enums import member_type
-from .inputs import input_type
-from .views import model_class_of, register_reachable_views
+from .views import SCALAR_TYPES, input_type, model_class_of, register_reachable_views
 
 
 class ModelClassType(types.Type):
@@ -208,6 +207,7 @@ def lower_spawn(context, builder, sig, arguments):
                 builder.bitcast(location, pointer), builder.bitcast(argument[1], pointer),
                 context.get_constant(types.float64, field.step or 0.0),
                 context.get_constant(types.float64, field.origin),
+                context.get_constant(types.float64, field.available_after),
                 context.get_constant(types.uint64, field.size or 0),
             ])
             continue
@@ -237,8 +237,7 @@ def lower_spawn(context, builder, sig, arguments):
                                 "expected a model reference")
         else:
             target_type = (types.int64 if is_int_enum(field.value_type) else
-                           {float: types.float64, int: types.int64,
-                            bool: types.boolean}.get(field.value_type))
+                           SCALAR_TYPES.get(field.value_type))
             if target_type is None:
                 raise TypeError(f"{schema.cls.__name__}.{field.name}: "
                                 "unsupported dynamic scalar type")

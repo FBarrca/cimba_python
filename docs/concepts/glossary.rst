@@ -112,8 +112,19 @@ Glossary
 
    Source
       What feeds an input: a distribution (``inputs.dist``), a recorded trace
-      (``inputs.trace``), a bootstrap resample (``inputs.bootstrap``) or a
-      scenario produced by an external model (``inputs.generated``).
+      (``inputs.trace``), a bootstrap resample (``inputs.bootstrap``), a
+      scenario produced by an external model (``inputs.generated``) or a
+      model evaluated during the trial (``inputs.sklearn`` or ``inputs.onnx``).
+
+   Prediction
+      A value an ``Input`` returns from an exported ONNX model, given
+      features the process passes to ``next`` or ``fill``. See
+      :doc:`predictions`.
+
+   Realization
+      One replication's consumed values, or recorded predictions, frozen as
+      a source by ``InputRecord.realization``. A replayed prediction must
+      match its recorded request exactly.
 
    Input stream
       The independent random stream one input uses in one trial, derived

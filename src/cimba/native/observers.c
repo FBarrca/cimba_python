@@ -62,7 +62,6 @@ static uint64_t observed_guards(uint32_t kind, void *entity,
 void cpy_observers_subscribe(cpy_observers *observers,
                              const cpy_trial_descriptor *descriptor, void **entities)
 {
-    if (descriptor->observation_count == 0) return;
     observers->relays = calloc(descriptor->observation_count,
                                sizeof(*observers->relays));
     if (observers->relays == NULL) cimba_trial_abandon();

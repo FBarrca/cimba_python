@@ -1,10 +1,10 @@
-<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" aria-labelledby="t-pillar d-pillar">
-<title id="t-pillar">The input-modeling pillar</title><desc id="d-pillar">Distribution, trace, bootstrap and fitted sources all feed the same input field. Distributions are drawn in the trial. Traces are replayed. Trials with the same source, stream, seed and length share generated rows. inputs.c maintains each stream and applies its exhaustion policy.</desc>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 565" role="img" aria-labelledby="t-pillar d-pillar">
+<title id="t-pillar">The input-modeling pillar</title><desc id="d-pillar">Native draws and prepared rows feed a model directly. Workers evaluate ONNX graphs locally on the features a running trial supplies.</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
 <marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
 </defs>
-<text class="band-label" x="15" y="24">Four interchangeable sources</text>
+<text class="band-label" x="15" y="24">Native draws and prepared rows</text>
 <a href="../reference/inputs.html#distributions-inputs-dist" aria-label="inputs.dist.*"><title>inputs.dist.*</title>
 <rect class="box pillar-soft" x="15" y="40" width="250" height="76" rx="6" ry="6"/>
 <text class="title" x="140.0" y="68.0" text-anchor="middle">inputs.dist.*</text>
@@ -58,12 +58,11 @@
 </a>
 <a href="../concepts/inputs.html#declaring-inputs" aria-label="model code"><title>model code</title>
 <rect class="box " x="770" y="150" width="118" height="130" rx="6" ry="6"/>
-<text class="title" x="829.0" y="184.0" text-anchor="middle">model code</text>
-<text class="sub" x="829.0" y="200.0" text-anchor="middle">x.next()</text>
-<text class="sub" x="829.0" y="214.0" text-anchor="middle">d.now()  d.at(t)</text>
-<text class="sub" x="829.0" y="228.0" text-anchor="middle">work[case_id]</text>
-<text class="sub" x="829.0" y="242.0" text-anchor="middle">identical for</text>
-<text class="sub" x="829.0" y="256.0" text-anchor="middle">every source</text>
+<text class="title" x="829.0" y="191.0" text-anchor="middle">model code</text>
+<text class="sub" x="829.0" y="207.0" text-anchor="middle">x.next()</text>
+<text class="sub" x="829.0" y="221.0" text-anchor="middle">x.fill(a)</text>
+<text class="sub" x="829.0" y="235.0" text-anchor="middle">d.now()  d.at(t)</text>
+<text class="sub" x="829.0" y="249.0" text-anchor="middle">work[case_id]</text>
 </a>
 <path class="edge pillar" d="M 265 78.0 L 538 150" marker-end="url(#arrow-pillar)"/>
 <text class="edge-label pillar" x="420" y="82" text-anchor="middle">parameters</text>
@@ -80,5 +79,28 @@
 <text class="sub" x="635.0" y="386.0" text-anchor="middle">fail · wrap · end_trial · extend</text>
 </a>
 <path class="edge dashed" d="M 635.0 320 L 635.0 343" marker-end="url(#arrow)"/>
-<text class="band-note" x="888" y="460" text-anchor="end">Swap or sweep sources without touching the model or recompiling. Click a box for details.</text>
+<text class="band-label" x="15" y="437">Predictions during a trial</text>
+<a href="../reference/inputs.html#predictions-during-a-trial" aria-label="inputs.onnx"><title>inputs.onnx</title>
+<rect class="box pillar-soft" x="15" y="453" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="481.0" text-anchor="middle">inputs.onnx</text>
+<text class="sub" x="140.0" y="497.0" text-anchor="middle">exported graph</text>
+<text class="sub" x="140.0" y="511.0" text-anchor="middle">one value or a vector</text>
+</a>
+<a href="inputs.html#native-predictions" aria-label="onnx.c · predictions.c"><title>onnx.c · predictions.c</title>
+<rect class="box pillar" x="305" y="453" width="425" height="76" rx="6" ry="6"/>
+<text class="title pillar-text" x="517.5" y="481.0" text-anchor="middle">onnx.c · predictions.c</text>
+<text class="sub pillar-text" x="517.5" y="497.0" text-anchor="middle">ONNX Runtime C API</text>
+<text class="sub pillar-text" x="517.5" y="511.0" text-anchor="middle">one feature row on the worker</text>
+</a>
+<a href="../concepts/inputs.html#declaring-inputs" aria-label="model code"><title>model code</title>
+<rect class="box " x="770" y="453" width="118" height="76" rx="6" ry="6"/>
+<text class="title" x="829.0" y="481.0" text-anchor="middle">model code</text>
+<text class="sub" x="829.0" y="497.0" text-anchor="middle">x.next(t)</text>
+<text class="sub" x="829.0" y="511.0" text-anchor="middle">x.fill(a, t)</text>
+</a>
+<path class="edge " d="M 305 479 L 267 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 265 503 L 303 503" marker-end="url(#arrow-pillar)"/>
+<path class="edge " d="M 770 479 L 732 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 730 503 L 768 503" marker-end="url(#arrow-pillar)"/>
+<text class="band-note" x="888" y="555" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>
 </svg></div>

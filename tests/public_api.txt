@@ -35,7 +35,10 @@ cimba.FractionalContainer.round(self, amount: 'float') -> 'float'
 cimba.IndexedInput(*, size: 'int')
 cimba.IndexedInput.__getitem__(self, index: 'int') -> 'T'
 cimba.Input
-cimba.Input.next(self) -> 'T'
+cimba.Input.fill(self, destination: 'Array[T]', *features: 'float | Array[Any]') -> 'None'
+cimba.Input.next(self, *features: 'float | Array[Any]') -> 'T'
+cimba.Input.predict(self, *features: 'float | Array[Any]') -> 'T'
+cimba.Input.predict_proba(self, destination: 'Array[T]', *features: 'float | Array[Any]') -> 'None'
 cimba.Input.remaining(self) -> 'int'
 cimba.Model
 cimba.Model.attached(self, owner: 'Model', field: 'str') -> 'None'
@@ -87,7 +90,7 @@ cimba.Samples.summary(self) -> 'SampleSummary'
 cimba.Scheduled
 cimba.Scheduled.cancel(self) -> 'bool'
 cimba.Scheduled.pending(self) -> 'bool'
-cimba.Series(*, step: 'float', origin: 'float' = 0.0)
+cimba.Series(*, step: 'float', origin: 'float' = 0.0, available_after: 'float | None' = None)
 cimba.Series.at(self, time: 'float') -> 'T'
 cimba.Series.now(self) -> 'T'
 cimba.Signal(trials: 'tuple[tuple[tuple[np.ndarray, np.ndarray], ...], ...]') -> None
@@ -137,6 +140,7 @@ cimba.inputs.GeneratedRows(method: 'str', data: 'NDArray[np.float64]', fingerpri
 cimba.inputs.GeneratedRows.describe(self) -> 'dict[str, Any]'
 cimba.inputs.GeneratedRows.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
 cimba.inputs.InputError
+cimba.inputs.InputRequest(time: 'float', operation: "Literal['next', 'fill']", features: 'tuple[float | int | bool, ...]', values: 'tuple[float, ...]', spawn: 'int') -> None
 cimba.inputs.RowSource
 cimba.inputs.RowSource.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
 cimba.inputs.RowSource.length_hint
@@ -166,7 +170,9 @@ cimba.inputs.dist
 cimba.inputs.fit(data: 'ArrayLike', candidates: 'Sequence[Callable[..., DistributionSource]] | None' = None) -> 'tuple[FitResult, ...]'
 cimba.inputs.fitted
 cimba.inputs.generated(generator: 'ScenarioGenerator | BatchScenarioGenerator', *, length: 'int | None' = None, columns: 'Sequence[str] | None' = None, tag: 'str | None' = None, metadata: 'Mapping[str, Any] | None' = None, prefix_stable: 'bool' = False, on_exhausted: 'str' = 'fail', record: 'bool' = False, max_length: 'int | None' = None) -> 'ScenarioSource | ScenarioColumns'
+cimba.inputs.onnx(model, *, output: 'str | None' = None, sessions: 'int | None' = None, metadata: 'Mapping[str, Any] | None' = None, record: 'bool' = False) -> 'OnnxSource'
 cimba.inputs.row_source(method: 'str', data: 'ArrayLike', draw: 'Callable[[np.random.Generator, int], NDArray[np.float64]]', *, parameters: 'dict[str, Any] | None' = None, tag: 'str | None' = None, prefix_stable: 'bool' = True, max_length: 'int | None' = None, length_hint: 'int | None' = None, on_exhausted: 'str' = 'extend') -> 'GeneratedRows'
+cimba.inputs.sklearn(estimator, *, method: "Literal['predict', 'predict_proba'] | None" = None, sessions: 'int | None' = None, metadata: 'Mapping[str, Any] | None' = None, record: 'bool' = False) -> 'OnnxSource'
 cimba.inputs.trace(data: 'ArrayLike', *, on_exhausted: 'str' = 'fail') -> 'TraceSource'
 cimba.inputs.trace_rng(seed: 'int', tag: 'str') -> 'np.random.Generator'
 cimba.inputs.dist.bernoulli(*, p: 'object', tag: 'str | None' = None) -> 'DistributionSource'
@@ -278,6 +284,7 @@ cimba.analysis.summary(samples: 'Samples | ArrayLike', *, confidence: 'float' = 
 cimba.results.InputRecord(source: 'tuple[Mapping[str, Any] | None, ...]', consumed: 'np.ndarray', extended: 'np.ndarray', rows_by_trial: 'Any') -> None
 cimba.results.InputRecord.prefix(self, point: 'int', replication: 'int') -> 'np.ndarray'
 cimba.results.InputRecord.realization(self, point: 'int', replication: 'int') -> 'TraceSource'
+cimba.results.InputRecord.requests(self, point: 'int', replication: 'int') -> 'tuple[InputRequest, ...]'
 cimba.results.InputRecord.rows(self, point: 'int', replication: 'int') -> 'np.ndarray'
 cimba.results.RunMeta(values: 'Mapping')
 cimba.results.RunMeta.__getitem__(self, name) -> 'Any'

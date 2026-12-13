@@ -159,7 +159,7 @@ def pipeline():
 
 # ---------------------------------------------------------------- input pillar
 def pillar():
-    W, H = 900, 470
+    W, H = 900, 565
     out = []
     sx, sw, sh = 15, 250, 76
     sources = [
@@ -169,7 +169,7 @@ def pillar():
         ("inputs.generated", ["External model generates", "one or several series"], "../reference/inputs.html#external-scenarios"),
     ]
     ys = [40, 135, 230, 325]
-    out.append('<text class="band-label" x="15" y="24">Four interchangeable sources</text>')
+    out.append('<text class="band-label" x="15" y="24">Native draws and prepared rows</text>')
     for (t, s, href), y in zip(sources, ys):
         out.append(box(sx, y, sw, sh, t, s, "pillar-soft", href))
     # row buffer
@@ -183,7 +183,7 @@ def pillar():
     out.append(box(px, py, pw, ph, "inputs.c", ["one InputSlot per input field", "in the trial record", "", "kind · policy · parameters", "stream state · data · cursor", "series step · origin · history", "", "own random stream", "exhaustion policy"], "pillar", "native.html#arch-native-inputs"))
     # model code
     mx, mw = 770, 118
-    out.append(box(mx, 150, mw, 130, "model code", ["x.next()", "d.now()  d.at(t)", "work[case_id]", "identical for", "every source"], "", "../concepts/inputs.html#declaring-inputs"))
+    out.append(box(mx, 150, mw, 130, "model code", ["x.next()", "x.fill(a)", "d.now()  d.at(t)", "work[case_id]"], "", "../concepts/inputs.html#declaring-inputs"))
     # arrows
     out.append(arrow([(sx + sw, ys[0] + sh / 2), (px - 2, py + 40)], "pillar", label="parameters", lx=420, ly=ys[0] + 42))
     for y in ys[1:]:
@@ -193,11 +193,21 @@ def pillar():
     # exhaustion note
     out.append(box(540, 345, 190, 56, "on exhaustion", ["fail · wrap · end_trial · extend"], "", "inputs.html#exhaustion-and-extension", True))
     out.append(arrow([(px + pw / 2, py + ph), (px + pw / 2, 343)], "dashed"))
-    out.append(f'<text class="band-note" x="{W - 12}" y="{H - 10}" text-anchor="end">Swap or sweep sources without touching the model or recompiling. Click a box for details.</text>')
+    # An ONNX input exchanges features and predictions during execution.
+    out.append('<text class="band-label" x="15" y="437">Predictions during a trial</text>')
+    out.append(box(sx, 453, sw, sh, "inputs.onnx", ["exported graph", "one value or a vector"],
+                   "pillar-soft", "../reference/inputs.html#predictions-during-a-trial"))
+    out.append(box(rx, 453, px + pw - rx, sh, "onnx.c · predictions.c", ["ONNX Runtime C API",
+                   "one feature row on the worker"], "pillar", "inputs.html#native-predictions"))
+    out.append(box(mx, 453, mw, sh, "model code", ["x.next(t)", "x.fill(a, t)"],
+                   "", "../concepts/inputs.html#declaring-inputs"))
+    for left, right in ((sx + sw, rx), (px + pw, mx)):
+        out.append(arrow([(right, 479), (left + 2, 479)]))
+        out.append(arrow([(left, 503), (right - 2, 503)], "pillar"))
+    out.append(f'<text class="band-note" x="{W - 12}" y="{H - 10}" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>')
     return svg(W, H, "\n".join(out), ("pillar", "The input-modeling pillar"),
-               "Distribution, trace, bootstrap and fitted sources all feed the same input field. Distributions "
-               "are drawn in the trial. Traces are replayed. Trials with the same source, stream, seed and "
-               "length share generated rows. inputs.c maintains each stream and applies its exhaustion policy.")
+               "Native draws and prepared rows feed a model directly. Workers evaluate ONNX graphs "
+               "locally on the features a running trial supplies.")
 
 
 # ---------------------------------------------------------------- timeline

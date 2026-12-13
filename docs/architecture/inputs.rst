@@ -24,8 +24,8 @@ The design goals
 4. **Explicit horizons.** Finite windows and dense case IDs supply a
    horizon. An external generator serving a sequence or an unbounded
    series requires a length. Every finite source has an exhaustion policy.
-5. **No Python in the hot loop.** Reading an input in a trial is one C
-   call, whatever the source.
+5. **Native workers.** Compiled methods call C directly. ONNX inference
+   and the replay of recorded predictions run on each worker.
 
 Where values come from
 ----------------------
@@ -50,6 +50,14 @@ Where values come from
      - On the host, one row per distinct request
      - ``trace_rng(trial seed, tag or path)``
      - Fixed or extended on demand for prefix-stable sources
+   * - ONNX graph
+     - In the trial, by ``onnx.c``, through the ONNX Runtime C API
+     - None
+     - Never
+   * - prediction replay
+     - In the trial, by ``predictions.c``, from a recorded log
+     - None
+     - Yes: an extra request fails the trial
 
 Each generated row is identified by its source object, resolved stream tag,
 trial seed and length. Common seeding lets points share rows. Independent
@@ -70,12 +78,10 @@ shape and finiteness checks, each cached row owns contiguous storage in
 that storage. The budget counts each joint row once, including unused
 columns. The provider and its training data stay on the host.
 
-Why not resample inside the trial? Block, joint and model-based resampling
-need structure (blocks, shared indices, fitted AR models) that is natural in
-NumPy and awkward in compiled trial code. Generating rows outside the trial
-and replaying them inside keeps both sides simple, and the results are exact
-and reproducible either way. Distributions are the one kind of source drawn
-inside the trial: they're cheap, infinite and need no data.
+Block and joint resampling can prepare all the values in NumPy before
+execution. Native distributions draw values as they are consumed.
+Conditional predictions depend on trial state, so they cannot share
+cached rows even when the seeds match.
 
 The input slot
 --------------
@@ -89,17 +95,84 @@ model's record:
    :end-at: } cpy_input_slot;
 
 A distribution slot may own a history. A finite row can request extension.
-These two kinds share storage for the history capacity or required row
-length. Similarly, a trial header stores a retry request on exhaustion and
-an error message on failure. The status identifies which one to read.
+The history capacity and required row length share one word. A predicted
+input uses the four words reserved for a distribution's random stream
+to hold its model handle, log pointer, spawned stream number and evaluation
+count. The input kind determines which fields are active.
 
 The compiler exposes a typed opaque handle whose access kind determines
 which operations are legal. ``next()``, ``now()``, ``at(t)`` and ``x[i]``
 lower to ``cpy_input_next``, ``cpy_series_now``, ``cpy_series_at`` and
-``cpy_indexed_get``. ``remaining()`` reads slot fields directly. The compiled code is
-identical whatever source is bound. After the call, the handle checks the
-slot's status. Anything other than OK abandons the trial, and the runner
-reads the slot to decide what happened.
+``cpy_indexed_get``. ``remaining()`` reads slot fields directly. The compiled code
+is identical for all sources. Ordinary reads report errors in the slot.
+The compiled caller then abandons the trial and the runner checks the slot
+to decide whether to retry or report a failure. Calls with features run a
+prediction and report any failure directly from native code.
+
+Native predictions
+------------------
+
+``inputs.sklearn`` calls skl2onnx once with a float32 row of the fitted
+estimator's width. For ``predict_proba`` it requests a dense tensor and
+selects the probability output. The resulting graph goes through the
+same ``inputs.onnx`` path as a graph supplied by the caller. The source
+keeps only the graph and its settings, so the estimator can be released.
+
+``inputs.onnx`` serializes the graph once or reads a self-contained
+ONNX file. ``engine.onnx`` locates the shared library in the optional
+ONNX Runtime wheel and passes its versioned C API table to ``onnx.c``.
+The PyCimba library has no link-time dependency on ONNX Runtime. Neither
+the exporter nor the runtime's Python bindings are involved in a trial.
+
+The source owns the bytes and a native handle. The first session loads
+and checks the tensor signature at binding time. Before a native batch,
+the host prepares worker buffers and grows the session pool if needed.
+All sessions use one thread per operator. The workers parallelize trials.
+Small graphs can have a session per worker to reduce contention. By
+default the additional sessions together account for at most 16 MiB of
+serialized graph data. This estimate excludes the runtime's internal
+representation. An explicit ``sessions`` setting overrides the limit.
+
+The worker converts each argument directly into its input tensor.
+The first request determines the output shape. Where the signature
+permits, the worker binds the output tensor for reuse. The caller can
+read a float64 result directly until the worker's next prediction.
+Float32 results use a reusable conversion buffer. Inference from a process uses a
+separate guarded coroutine stack per worker because inference kernels
+can need more stack space than a simulation process. The scheduler
+resumes the same process at the same simulation time.
+
+Dropping the last reference to the graph releases its tensors and
+sessions. Input records retain the graph's fingerprint.
+
+Requests and replay
+-------------------
+
+1. The compiler emits a constant signature describing each argument's
+   element type and whether it is an array. At run time it passes one
+   word per argument, either the scalar value or the address of the
+   array's slot. The worker reads both as sequences of typed elements.
+   A scalar has length one. A ``cb.Array`` lends its buffer for the call.
+   ``cpy_input_predict`` requests one value and ``cpy_input_fill`` requests
+   the length of the target array. Ordinary ``fill`` reads a sequence in C.
+2. ``predictions.c`` evaluates the graph through ``onnx.c`` or reads
+   the next recorded request. It checks the entire result for size,
+   finiteness and integer range before writing to the destination.
+3. With ``record=True``, a successful request appends an entry to the
+   trial's log before ``fill`` writes any values. The header records the
+   simulation time, spawned binding, operation and sizes. The results
+   come first so ``prefix()`` can skip the feature data. One type byte
+   per feature and the original packed values follow. This preserves
+   integers exactly even when the graph uses float32.
+4. A retry resets only the affected trials' logs and reuses their
+   allocated space. The host copies each final recording once and
+   releases the native buffers when the chunk ends, including on failure.
+   The original input counts values returned to all spawned copies.
+   The run counts successful graph requests across all attempts.
+5. A replay borrows the recorded bytes. It calculates the expected
+   entry size from the live arguments and checks the bounds, header
+   and features before consuming the result. Unused entries fail an
+   otherwise successful trial.
 
 Streams
 -------
@@ -130,7 +203,9 @@ Time buckets and case indices
 
 A series maps time to bucket ``floor((t - origin) / step)``. An indexed
 field validates an integer against its declared size. Both share the same
-native positional reader.
+native positional reader. With ``available_after`` set, a series first
+checks the release time against the simulation clock. An early read
+fails before drawing or extending a row.
 
 * for **rows**, bucket *k* is ``data[k]``, and the cursor records the
   highest bucket read plus one (reported as ``consumed``);
@@ -210,3 +285,10 @@ uses retained numeric rows and makes no generator call.
 ``prefix(p, r)`` always returns the positional prefix. ``rows(p, r)``
 retains the full array for a trace. ``realization(p, r)`` returns a
 fingerprinted prefix as a trace for another experiment.
+
+For predicted sources a seed alone cannot reconstruct the features.
+With ``record=True``, the input record keeps the time, operation,
+features, returned values and spawned binding for each successful
+prediction. Rebinding that realization replays a response only if the
+request matches, including its width. After the run the host also checks
+that each successful replay consumed the entire recording.

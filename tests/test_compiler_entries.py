@@ -6,6 +6,7 @@ import sys
 from threading import Barrier
 import weakref
 
+from llvmlite.binding import Linkage
 from numba import TypingError, from_dtype, njit
 import numpy as np
 import pytest
@@ -348,6 +349,16 @@ class Channels(cb.Model):
     def report(self):
         for i in range(len(self.samples)):
             self.weighted += (i + 1) * self.samples[i]
+
+
+def test_only_native_entries_require_external_definitions():
+    code = compiled(Channels)
+    library, = code.libraries
+    # A separate exported Numba function would keep a second copy of an
+    # inlined loop. The optimizer is free to retain a shared implementation.
+    exported = {library.get_pointer_to_function(fn.name)
+                for fn in library.get_defined_functions() if fn.linkage == Linkage.external}
+    assert exported == set(code.entries.values())
 
 
 def test_generated_methods_use_one_body_and_supply_their_own_arguments(lowerings):

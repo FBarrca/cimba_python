@@ -63,6 +63,28 @@ the IID, stationary and joint bootstraps remain available. Use
 Change the field only if its access semantics change. Source changes alone
 reuse the compiled class.
 
+For paths known before the trial, bind ``inputs.generated``. When the
+predictor needs values from a running model, install ``pycimba[sklearn]``
+for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime. Bind a fitted
+regressor with ``model.duration = inputs.sklearn(fitted)`` or an existing
+graph with ``model.duration = inputs.onnx(graph)``. For class probabilities
+bind ``inputs.sklearn(classifier)`` and call
+``self.risk.predict_proba(self.probabilities, *features)``. Pass regression features to
+``self.duration.predict(*features)``, individually or as a ``cb.Array``.
+Use ``fill(array, *features)`` for a vector. Existing ``next()`` calls
+are unchanged. The worker evaluates the graph locally. Verify predictions
+near decision thresholds and bind a new source after refitting. See
+:doc:`guides/custom_sources` and :func:`cimba.inputs.sklearn`.
+
+Existing series stay unrestricted. Add ``available_after`` to the
+``Series`` declaration to prevent premature reads. See
+:doc:`tutorial/rolling_forecast` for an exported skforecast estimator
+that uses each replication's own history. Replaying a recorded
+realization requires ``record=True`` and checks the features and timing
+of each request.
+
+When upgrading from source, rebuild the native runtime for ABI 9.
+
 Input model fitting moves to the application. The following helpers are
 deprecated in 0.12 and scheduled for removal in 0.13. Their existing
 behavior remains available during the transition. The examples describe

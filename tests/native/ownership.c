@@ -9,6 +9,7 @@
 
 typedef struct {
     cpy_trial_header header;
+    cpy_input_slot input;
     void *buffer;
     void *queue;
     void *condition;
@@ -19,6 +20,62 @@ typedef struct {
     double *elements;
     int64_t length;
 } child;
+
+/* One recorded request: next(0) at time zero, answered with 7. */
+typedef struct {
+    cpy_prediction header;
+    double value;
+    char format;
+    unsigned char feature[8];
+    unsigned char padding[7];
+} recorded_request;
+
+static void predict(void *record)
+{
+    trial *model = record;
+    const cpy_feature_type type = { .element = CPY_ELEMENT_UINT };
+    cpy_argument arg = { .unsigned_integer = model->header.trial_index % 2 };
+    assert(cpy_input_predict(&model->input, &type, &arg, 1, CPY_ELEMENT_FLOAT) == 7.0);
+}
+
+/* Replay borrows its log. Only matching requests with a complete entry
+ * may consume a value. Alternate these with mismatched and truncated logs. */
+static void replay(unsigned workers)
+{
+    const cpy_input_descriptor input = { .field_offset = offsetof(trial, input), .name = "input" };
+    const cpy_hook_descriptor start = { .callback = predict };
+    const cpy_trial_descriptor descriptor = {
+        .inputs = &input, .input_count = 1, .starts = &start, .start_count = 1,
+    };
+    const recorded_request saved = {
+        .header = { .width = -1, .features = 1, .bytes = sizeof(saved) },
+        .value = 7.0, .format = CPY_ELEMENT_UINT,
+    };
+    /* A separate allocation ends right after the header. ASan will catch
+     * a decoder that reads the payload before checking its length. */
+    const cpy_prediction truncated = saved.header;
+    enum { COUNT = 32 };
+    trial trials[COUNT] = {0};
+    cpy_prediction_log logs[COUNT];
+    for (unsigned i = 0; i < COUNT; ++i) {
+        logs[i] = (cpy_prediction_log){ .data = (void *)&saved, .bytes = sizeof(saved) };
+        if (i % 4 == 2)
+            logs[i] = (cpy_prediction_log){ .data = (void *)&truncated, .bytes = sizeof(truncated) };
+        trials[i].header = (cpy_trial_header){
+            .trial_index = i, .seed = i + 1, .descriptor = &descriptor, .duration = INFINITY
+        };
+        trials[i].input.kind = CPY_INPUT_REPLAY;
+        trials[i].input.prediction.log = &logs[i];
+    }
+    assert(cpy_run(trials, COUNT, sizeof(trial), workers) == COUNT * 3 / 4);
+    for (unsigned i = 0; i < COUNT; ++i) {
+        assert(logs[i].read == (i % 4 ? 0 : sizeof(saved)));
+        assert(logs[i].count == (i % 4 == 0));
+        assert(trials[i].input.cursor == logs[i].count);
+        if (i % 4) assert(strstr(trials[i].header.failure.error, "replay mismatch at request 0"));
+    }
+    cpy_prediction_logs_release(logs, COUNT);
+}
 
 static void *run(struct cmb_process *process, void *record)
 {
@@ -54,6 +111,7 @@ int main(void)
     cpy_logger_flags_off(UINT32_MAX);
     enum { COUNT = 32 };
     for (unsigned workers = 1; workers <= 4; workers *= 4) {
+        replay(workers);
         trial trials[COUNT] = {0};
         for (unsigned i = 0; i < COUNT; ++i) {
             trials[i].header = (cpy_trial_header){

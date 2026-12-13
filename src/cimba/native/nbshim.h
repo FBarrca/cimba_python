@@ -18,7 +18,7 @@
 /* Fails this thread's trial with reason as its error; defined in trial.c.
  * The reason lives in the trial, not in thread-local storage: the library's
  * static TLS must fit glibc's small surplus for dlopen'd modules. */
-void cpy_trial_fail(const char *reason);
+_Noreturn void cpy_trial_fail(const char *reason);
 
 /* Fails the trial with "<entity>: <what> outside a process" unless a process
  * is running. Hooks and events run on the dispatcher, which cannot wait: the

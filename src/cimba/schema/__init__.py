@@ -164,6 +164,7 @@ class Field:
     origin: float = 0.0
     optional: bool = False
     size: int | None = None
+    available_after: float = -1.0  # Native sentinel for unrestricted reads.
 
 
 _SCALARS = (float, int, bool)
@@ -332,7 +333,7 @@ class ClassSchema:
                         default = (default.map(lambda value: enum_member(scalar, value, where))
                                    if isinstance(default, Sweep) else
                                    enum_member(scalar, default, where))
-                step, initial_origin, size = None, 0.0, None
+                step, initial_origin, size, available_after = None, 0.0, None, -1.0
                 value_type = annotation if kind == "entity" else (
                     args[0] if args else annotation)
                 if kind in INPUT_KINDS:
@@ -344,6 +345,8 @@ class ClassSchema:
                         if type(default) is not Series:
                             raise ModelDefinitionError(f"{where}: Series step missing")
                         step, initial_origin = default.step, default.origin
+                        if default.available_after is not None:
+                            available_after = float(default.available_after)
                     elif kind == "indexed":
                         if type(default) is not IndexedInput:
                             raise ModelDefinitionError(f"{where}: IndexedInput size missing")
@@ -364,7 +367,7 @@ class ClassSchema:
                             f"cannot resolve annotations of {declaring_class.__name__}: {exc}"
                         ) from exc
                 fields[name] = Field(name, kind, value_type,
-                                     default, step, initial_origin, optional, size)
+                                     default, step, initial_origin, optional, size, available_after)
                 if kind == "array" and default is not None:
                     check_array(fields[name], default, f"{model_class.__name__}.{name}")
         roles: dict[str, dict[str, Any]] = {

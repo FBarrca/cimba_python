@@ -34,10 +34,26 @@ chapters cover optimization and forecasting with Python.
 - [Vehicle positioning with joint demand forecasts](joint_forecasting.py)
   compares joint and independent demand sampling for two depots over
   10,000 months per experiment.
+- [Dispatch order and delivery times](dispatch_forecast.py) fits a
+  scikit-learn regression, binds it with `inputs.sklearn` and compares two routes
+  using the van's actual departure time for each prediction.
+- [Updating a replenishment forecast](rolling_forecast.py) trains a
+  random forest with skforecast and passes `forecaster.estimator` to
+  `inputs.sklearn`. Each worker uses ONNX Runtime to forecast tomorrow's orders
+  from the two latest observations in its own trial.
+- [Accepting rush jobs](rush_orders.py) trains a scikit-learn classifier
+  pipeline on past jobs, checks its class probabilities, then compares
+  acceptance thresholds and replays a recorded day.
+- [Forecasting afternoon parcel volume](parcel_forecast.py) trains a
+  scikit-learn regressor and samples forecast errors to compare staffing rules.
+- [Classifying delivery attempts](delivery_classifier.py) samples outcomes
+  from a scikit-learn classifier to compare van departure times.
 
-Both forecasting examples use SciPy for 95% Student's t confidence
-intervals on mean monthly costs and paired differences. The development
-environment includes both SciPy and statsmodels.
+Chapters 8 to 14 use SciPy for 95% Student's t confidence
+intervals on mean costs and paired differences. The development
+environment includes both SciPy and statsmodels. Chapters 10 to 14 also use
+the `sklearn` extra for training,
+export and inference.
 
 Run from the repository root, for example:
 
@@ -49,4 +65,9 @@ uv run python -m tutorial.policy_comparison --intervals
 uv run python -m tutorial.policy_optimization
 uv run python -m tutorial.forecasting
 uv run python -m tutorial.joint_forecasting
+uv run --extra sklearn python -m tutorial.dispatch_forecast
+uv run --extra sklearn python -m tutorial.rolling_forecast
+uv run --extra sklearn python -m tutorial.rush_orders
+uv run --extra sklearn python -m tutorial.parcel_forecast
+uv run --extra sklearn python -m tutorial.delivery_classifier
 ```

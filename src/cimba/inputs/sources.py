@@ -39,19 +39,24 @@ def validate_length(name: str, length: int | None, *, optional: bool = True) -> 
         raise InputError(f"{name} must be a positive, addressable integer")
 
 
-def checked_array(values, shape: tuple[int, ...], method: str) -> NDArray[np.float64]:
-    """Reject coercions that silently lose data, before exposing a native pointer."""
+def numeric_array(values, shape: tuple[int, ...], method: str) -> NDArray[np.float64]:
+    """Validate shape and numeric type before converting a provider response."""
     try:
         raw = np.asarray(values)
         if raw.shape != shape or raw.dtype.kind not in "biuf":
             raise InputError(
                 f"{method}: generator returned invalid rows, expected numeric {shape}, "
                 f"got {raw.dtype} {raw.shape}")
-        result = np.asarray(raw, dtype=np.float64)
+        return np.asarray(raw, dtype=np.float64)
     except InputError:
         raise
     except (TypeError, ValueError, OverflowError) as exc:
         raise InputError(f"{method}: generator returned invalid rows, expected {shape}") from exc
+
+
+def checked_array(values, shape: tuple[int, ...], method: str) -> NDArray[np.float64]:
+    """Validate a whole response before exposing its data to native code."""
+    result = numeric_array(values, shape, method)
     if not np.isfinite(result).all():
         raise InputError(f"{method}: generator returned invalid rows with non-finite values")
     return result

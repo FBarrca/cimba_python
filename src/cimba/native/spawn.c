@@ -138,9 +138,8 @@ void *cpy_model_allocate(size_t size, const void *class_descriptor)
 /* Writes the array's (elements, length) pair at offset of the record */
 static void array_slot_set(void *record, uint64_t offset, void *elements, int64_t length)
 {
-    void **slot = (void **)((char *)record + offset);
-    slot[0] = elements;
-    ((int64_t *)slot)[1] = length;
+    cpy_array_slot *slot = (cpy_array_slot *)((char *)record + offset);
+    *slot = (cpy_array_slot){elements, length};
 }
 
 static void free_spawned_arrays(spawned_model *node, int64_t length)
@@ -194,7 +193,8 @@ void cpy_model_array(void *record, uint64_t offset, int64_t length,
 }
 
 void cpy_model_input_bind(cpy_input_slot *slot, const cpy_input_slot *source,
-                          double step, double origin, uint64_t indexed_size)
+                          double step, double origin, double available_after,
+                          uint64_t indexed_size)
 {
     cpy_models *models = cpy_current_models();
     if (models == NULL || slot == NULL || source == NULL) cimba_trial_abandon();
@@ -202,10 +202,18 @@ void cpy_model_input_bind(cpy_input_slot *slot, const cpy_input_slot *source,
     *slot = *source;
     slot->step = step;
     slot->origin = origin;
-    slot->indexed_size = indexed_size;
+    slot->available_after = available_after;
     slot->history = NULL;
     slot->history_capacity = 0;
     const uint64_t stream = ++models->next_input_stream;
+    if (cpy_input_predicted(slot)) {
+        if (step > 0 || indexed_size) cpy_trial_fail("predicted sources require an Input");
+        slot->prediction.spawn = stream;
+        slot->prediction.requests = 0;
+        slot->cursor = 0;
+        return;
+    }
+    slot->indexed_size = indexed_size;
     const uint64_t seed = models->header->seed ^
         (stream * UINT64_C(0x9e3779b97f4a7c15)) ^
         UINT64_C(0xd1b54a32d192ed03);
@@ -442,8 +450,10 @@ void cpy_models_clear(cpy_models *models, cpy_cleanup how)
             cmb_process_destroy(models->processes[i]);
         }
     }
-    free_spawned_nodes(models, how);
-    cpy_retired_clear(models, how);
+    if (models->spawned || models->spawned_index)
+        free_spawned_nodes(models, how);
+    if (models->retired)
+        cpy_retired_clear(models, how);
     free_released_static_models(models);
     models->processes = NULL;
     models->process_count = 0;

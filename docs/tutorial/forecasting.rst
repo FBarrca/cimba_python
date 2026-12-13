@@ -66,7 +66,11 @@ keeps every delivery on its original schedule.
 
 * **Demand** is a ``Series`` with one value per day. Time 0 is Monday
   morning and 0.5 is Monday's order cut-off. The process reads
-  ``self.demand.now()`` at each cut-off.
+  ``self.demand.now()`` at each cut-off. ``available_after=0.5``
+  keeps the day's orders unavailable until then.
+* **Replenishment** uses the same fixed threshold every day. In
+  :doc:`chapter 11 <rolling_forecast>` we'll change ``reorder_point``
+  to use an updated estimate of tomorrow's orders.
 * **Deliveries** are scheduled events. Expediting cancels the event
   for one pallet and reschedules it half a day after the cut-off.
   Every policy receives the same 240 cases a week.

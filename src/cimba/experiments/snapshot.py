@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from threading import RLock
+
 import numpy as np
 
 from cimba.engine.runtime import run_blocks
@@ -13,6 +15,11 @@ from .execution import Group, execute
 from .plan import PreparedTree, TrialPlan
 from .rows import RowCache
 from .settings import ExperimentConfigError, Window
+
+
+# The native worker limit is process-wide. Serialize its configuration as
+# well as execution, including the mutable row cache and prepared tables.
+_execution_lock = RLock()
 
 
 class Snapshot:
@@ -44,9 +51,10 @@ class Snapshot:
 
     def execute(self, design: Design, seeds: np.ndarray, groups: tuple[Group, ...], *,
                 workers, on_failure, input_memory, captures=True, structural=False) -> Results:
-        return execute(self.assembly, design, seeds, groups, self._rows, run_blocks,
-                       workers=workers, on_failure=on_failure, input_memory=input_memory,
-                       captures=captures, structural=structural)
+        with _execution_lock:
+            return execute(self.assembly, design, seeds, groups, self._rows, run_blocks,
+                           workers=workers, on_failure=on_failure, input_memory=input_memory,
+                           captures=captures, structural=structural)
 
     def run(self, design: Design, seeds: np.ndarray, *, workers=None,
             on_failure='record', input_memory=1 << 30, captures=True) -> Results:

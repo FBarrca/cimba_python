@@ -69,23 +69,25 @@ the compiler.
 ``cimba.inputs``: the input-modeling catalogue
 ----------------------------------------------
 
-Everything about *where variability comes from*, and one of the two parts of
-the input-modeling pillar:
+This package describes where the inputs to a simulation come from.
 
-* source value types: ``DistributionSource``, ``TraceSource``,
-  ``GeneratedRows``, ``ScenarioSource`` and the ``Source``/``RowSource`` protocols;
-* the catalogue: ``dist.*``, ``trace``, ``bootstrap.*`` and ``generated``;
-* fitting (``fit``), stable stream derivation (``trace_rng``) and custom
-  sources (``row_source``);
-* provenance: every source's versioned ``describe()``, with SHA-256
-  fingerprints of the reference data.
+* Source types include ``DistributionSource``, ``TraceSource``,
+  ``GeneratedRows``, ``ScenarioSource``, ``OnnxSource`` and
+  ``PredictionTrace``. The source protocols are ``Source`` and ``RowSource``.
+* The catalogue includes ``dist.*``, ``trace``, ``bootstrap.*``,
+  ``generated`` and ``onnx``.
+* ``trace_rng`` derives stable streams and ``row_source`` defines custom
+  sources.
+* Every source provides a versioned ``describe()``. Recorded data and
+  exported graphs have SHA-256 fingerprints.
 
-Built-in sources subclass the three input field types so that assigning one to a
-field type-checks. Otherwise the package is pure NumPy, with no JIT and no
-native code. The deprecated fitting helpers import SciPy and
-statsmodels inside the functions that use them (the ``analysis`` extra), so
-the core install never loads them. The compiler never imports it,
-so compiled code can't depend on sources.
+Built-in sources subclass their supported field types so assignments
+type-check. The package uses NumPy and has no JIT or native code.
+``predictions.py`` delegates loading the optional ONNX Runtime C library
+to ``engine.onnx`` when creating an ONNX source. The deprecated fitting
+helpers import SciPy and statsmodels inside the functions that use them
+(the ``analysis`` extra). The compiler never imports ``cimba.inputs``,
+so compiled code is independent of the bound sources.
 
 .. _arch-pkg-schema:
 
@@ -207,8 +209,9 @@ use a common execution path.
   ``descriptors.py`` validates observations and constructs native tables.
 * ``inputs.py`` resolves sources, stream names and lengths. ``rows.py``
   schedules chunks and caches rows by bytes across the experiment.
-* ``execution.py`` coordinates preparation, native calls and timing.
-  ``bindings.py`` initializes blocks at their final addresses.
+* ``execution.py`` prepares ONNX sessions and coordinates native calls and timing.
+  ``bindings.py`` initializes blocks at their final addresses, owns prediction
+  logs and checks that replays used their whole recording.
   ``retries.py`` extends exhausted slots and reruns contiguous ranges.
 * ``collect.py`` writes outputs to their destination cells, detaches
   replay information and constructs immutable results.
@@ -298,9 +301,9 @@ The dependency graph
    compiler    ──► layout, schema, modeling, engine          (never inputs/experiments/results)
    layout      ──► schema, modeling, engine.abi
    schema      ──► modeling, inputs
-   inputs      ──► modeling                                  (input field types only)
+   inputs      ──► modeling, engine.onnx                      (field types and optional inference)
    analysis    ──► inputs, results, experiments.inputs
-   results     ──► inputs.sources, features
+   results     ──► inputs.sources, inputs.predictions, features
    diagrams    ──► schema, modeling
    random      ──► engine
    engine      ──► (nothing in cimba)

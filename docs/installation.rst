@@ -3,14 +3,22 @@
 Installation
 ============
 
-From PyPI
----------
+Development release
+-------------------
 
 PyCimba requires **Python 3.10 or newer** and **Numba 0.68 or newer**.
 Starting with 0.12, install ``pycimba`` and keep using ``import cimba as cb``.
 If you have the old ``cimba`` distribution installed, follow the
-:doc:`migration guide <migration>` first. While 0.12 is in development,
-you can install it `from a source checkout`_.
+:doc:`migration guide <migration>` first. The `0.12.0.dev1 prerelease
+<https://github.com/FBarrca/cimba_python/releases/tag/0.12.0.dev1>`_
+is distributed through GitHub only. Download the wheel for your platform
+and run ``python -m pip install path/to/downloaded.whl``, or install
+`from a source checkout`_.
+
+From PyPI
+---------
+
+For versions published to PyPI, install the package with pip or uv.
 
 .. code-block:: bash
 
@@ -60,6 +68,9 @@ may have its own dependencies. Optional PyCimba features come as extras.
    * - ``optimize``
      - SciPy
      - ``cimba.Optimization``, ``cimba.optimize`` and intervals
+   * - ``sklearn``
+     - scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime
+     - Run a fitted estimator or a saved ONNX graph in native workers
    * - ``analysis`` (deprecated)
      - SciPy, statsmodels
      - Legacy fitting and diagnostics through 0.12, removed in 0.13
@@ -73,10 +84,28 @@ may have its own dependencies. Optional PyCimba features come as extras.
 .. code-block:: bash
 
    pip install "pycimba[stats]"
+   pip install "pycimba[sklearn]"
 
 ``Samples`` uses NumPy for all statistics except confidence intervals. It
-imports SciPy when an interval is requested. Missing optional dependencies
-raise ``ModuleNotFoundError`` naming the extra to install.
+imports SciPy when an interval is requested.
+
+Use ``pycimba[sklearn]`` to bind a fitted estimator with
+:func:`cimba.inputs.sklearn` as in the
+:doc:`rolling forecast tutorial <tutorial/rolling_forecast>`. It includes
+ONNX Runtime 1.23.2 or newer for CPU inference. If you already have
+a saved graph, see :doc:`guides/custom_sources` for how to load it.
+
+On Apple Silicon the ONNX Runtime wheels require macOS 13 or later
+for Python 3.10–3.13 and macOS 14 or later for Python 3.14. A source
+checkout using ``uv.lock`` selects ONNX Runtime 1.32 on Python 3.11
+and newer, which requires macOS 14 or later.
+
+For :ref:`LightGBM models <lightgbm-inputs>`, install the training library
+alongside the extra. The extra includes the converter.
+
+.. code-block:: bash
+
+   pip install "pycimba[sklearn]" lightgbm
 
 Verify the installation:
 
@@ -99,6 +128,7 @@ engine's coroutine context switch is written in assembly), plus
    uv sync --locked                            # builds the native library
    uv run python -c "import cimba; print(cimba.engine_version())"
    uv run pytest
+   uv run --extra sklearn python -m tutorial.rolling_forecast
 
 Platform notes:
 

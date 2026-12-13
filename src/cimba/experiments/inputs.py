@@ -12,6 +12,7 @@ import numpy as np
 from cimba.engine.abi import DISTRIBUTIONS, POLICIES
 from cimba.engine.runtime import PackedDistribution
 from cimba.inputs import dist
+from cimba.inputs.predictions import OnnxSource, PredictionTrace
 from cimba.inputs.scenarios import Scenario, ScenarioSource
 from cimba.inputs.sources import (
     DistributionSource, EmptySource, GeneratedRows, InputError, RowSource, Source, TraceSource,
@@ -22,6 +23,9 @@ from cimba.schema import Field, Instance, ModelDefinitionError
 
 from .design import Design, Key, _axes
 from .settings import Window
+
+# Sources that a running trial queries with features.
+_PREDICTED = (OnnxSource, PredictionTrace)
 
 
 @dataclass(frozen=True, eq=False)
@@ -68,7 +72,15 @@ class InputSpec:
     member: int = 0
 
     @property
+    def predicted(self) -> bool:
+        return isinstance(self.source, _PREDICTED)
+
+    @property
     def record(self) -> bool:
+        if isinstance(self.source, OnnxSource):
+            return self.source.record
+        if isinstance(self.source, PredictionTrace):
+            return True
         return isinstance(self.source, ScenarioSource) and self.source.scenario.record
 
     def describe(self) -> dict:
@@ -130,12 +142,15 @@ def _pack(source: DistributionSource, label: str) -> PackedDistribution:
     return PackedDistribution(code, tuple(parameters.values()))
 
 
+def _nonce(tag: str) -> int:
+    return int.from_bytes(sha256(tag.encode()).digest()[:8], "little")
+
+
 def distribution_spec(source: DistributionSource, label: str) -> InputSpec:
     """Resolve the same native sampler and stream for trials and diagnostics."""
     tag = source.tag or label
-    nonce = int.from_bytes(sha256(tag.encode()).digest()[:8], "little")
     return InputSpec(source, POLICIES[source.on_exhausted], distribution=_pack(source, label),
-                     nonce=nonce, stream=tag)
+                     nonce=_nonce(tag), stream=tag)
 
 
 @dataclass(frozen=True)
@@ -158,6 +173,7 @@ class InputField:
         value = instance.values[field.name]
         self.varied = any(_axes(value))
         self.is_series = field.kind == "series"
+        self.sequential = field.kind == "input"
         self.required = field.size
         if self.is_series and isfinite(window.duration):
             assert field.step is not None
@@ -218,7 +234,13 @@ class InputField:
         if not isinstance(source.on_exhausted, str) or source.on_exhausted not in POLICIES:
             raise ModelDefinitionError(f"{self.label}: invalid exhaustion policy")
         policy = POLICIES[source.on_exhausted]
-        if isinstance(source, DistributionSource):
+        if isinstance(source, _PREDICTED):
+            if not self.sequential:
+                raise ModelDefinitionError(f"{self.label}: predicted sources require cb.Input")
+            if isinstance(source, PredictionTrace):
+                source.verify()
+            spec = InputSpec(source, policy)
+        elif isinstance(source, DistributionSource):
             spec = distribution_spec(source, self.label)
         elif isinstance(source, (GeneratedRows, ScenarioSource, RowSource)):
             request = self._row_request(source)

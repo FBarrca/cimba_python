@@ -51,7 +51,7 @@ class ClassLibrary(JITCodeLibrary):
 
     def __init__(self, context, name: str):
         super().__init__(context.codegen(), name)
-        self._environments: dict[str, Any] = {}
+        self._methods: dict[str, tuple[str, Any]] = {}
 
     def _optimize_functions(self, ll_module):
         # Numba normally builds an early pass manager for every LLVM function
@@ -72,15 +72,20 @@ class ClassLibrary(JITCodeLibrary):
             cpu_target.typing_context, context, method if body is None else body,
             sig.args, sig.return_type,
             flags, {}, library=self)
-        self._environments[context.get_env_name(result.fndesc)] = result.environment
+        self._methods[result.fndesc.llvm_func_name] = (
+            context.get_env_name(result.fndesc), result.environment)
         return result.fndesc
 
     def finalize(self):
+        # All entry points have now been linked. Only they call these
+        # implementations, so LLVM can drop a body once it has been inlined.
+        for symbol in self._methods:
+            self.get_function(symbol).linkage = "internal"
         super().finalize()
         # The usual Python dispatcher installs the environment and owns its
         # Python constants. Native entries have no dispatcher, so do both here.
         codegen: Any = self.codegen
-        for name, environment in self._environments.items():
+        for name, environment in self._methods.values():
             codegen.set_env(name, environment)
 
 

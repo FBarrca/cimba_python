@@ -106,25 +106,56 @@ The wrappers below give a field a role on top of that.
 
 .. class:: Input[T]
 
-   A sequence input of ``float``, ``int`` or ``bool``. Bind a source on the
+   A sequence or prediction input of ``float``, ``int`` or ``bool``. Bind a source on the
    class (default) or the instance.
    ``Input[T] | None`` allows no binding: ``remaining()`` is zero, while
    ``next()`` fails the trial.
 
-   .. method:: next()
+   .. method:: predict(*features)
 
-      *Compiled.* Return the next value and advance the cursor. If the source
-      is exhausted, the exhaustion policy applies.
+      *Compiled.* Return a scalar prediction for the current state.
+      Pass at least one numeric feature or ``cb.Array`` in training order.
+
+   .. method:: predict_proba(destination, *features)
+
+      *Compiled.* Write a classifier's probabilities into a reusable
+      ``cb.Array[float]`` with one slot per class, in ``classes_`` order.
+      Returns ``None``. For a raw ONNX graph, select its probability
+      tensor when binding the source.
+
+   .. method:: next(*features)
+
+      *Compiled.* Return the next value and advance the cursor. With
+      :func:`cimba.inputs.sklearn` or :func:`cimba.inputs.onnx`, pass
+      positional ``int``, ``float`` or ``bool`` features in training order.
+      A ``cb.Array`` passes its elements
+      in order. Other sources take no features and follow their
+      exhaustion policy.
+
+   .. method:: fill(destination, *features)
+
+      *Compiled.* Write a vector into a ``cb.Array[T]`` of the same
+      element type. A fitted model or ONNX graph makes one prediction with the
+      given features. Its result must have length ``len(destination)``.
+      On an ordinary input, ``fill(destination)`` makes successive
+      ``next()`` reads. Returns ``None``.
 
    .. method:: remaining()
 
-      *Compiled.* Values left in a finite source; ``-1`` for a distribution.
+      *Compiled.* Values left in a finite source. Returns ``-1`` for a
+      distribution or a prediction input.
 
-.. class:: Series(*, step, origin=0.0)
+.. class:: Series(*, step, origin=0.0, available_after=None)
 
    A time-indexed input. Declare it as
    ``x: cb.Series[float] = cb.Series(step=1.0, origin=0.0)``; ``step`` must be
    positive and finite. The origin must be finite. Time *t* maps to bucket ``floor((t - origin) / step)``.
+
+   By default, all buckets can be read at any simulation time. To model
+   observations, set ``available_after`` to a finite nonnegative delay
+   in simulation time units. Bucket *k* becomes readable at
+   ``origin + k * step + available_after``. Both methods fail the trial
+   on an earlier read, before consuming a value.
 
    .. method:: now()
 

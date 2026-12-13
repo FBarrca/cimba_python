@@ -105,6 +105,201 @@ sum against the trial, compares the full arrays between repetitions and
 hashes the bytes across versions. `native_ms` measures the trial including
 the accumulation loop, while `replay_ms` measures `InputRecord.rows`.
 
+## Forecasts during a trial
+
+[The prediction benchmark](onnx_inputs.py) fits a scikit-learn model
+once and passes it to `cb.inputs.sklearn`. The reference run uses
+`source.onnx_bytes` so both runtimes evaluate the same exported model.
+The simulation draws weekly orders. Each `next` passes current orders,
+previous orders and the day number to the graph. The 40,000 replications
+below each make 28 calls, for **1,120,000 individual predictions** per
+run. The workers evaluate every request, including repeated feature
+rows. No predictions are cached or batched.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --locked --extra sklearn python -m benchmark.onnx_inputs \
+    --methods onnx --workers 1 4 8 16 --replications 40000 --repeats 5 \
+    --estimators linear forest --operations next
+```
+
+Millions of scalar predictions per second, computed from median warm
+wall time on a Ryzen 7 9700X, Linux x86-64 under WSL2, Python 3.11.13,
+Numba 0.68.1 and NumPy 2.4.6, running ONNX Runtime
+1.32.0, scikit-learn 1.9.1 and skl2onnx 1.21.0. Recording is off.
+
+| Model | 1 worker | 4 workers | 8 workers | 16 workers |
+| --- | ---: | ---: | ---: | ---: |
+| Linear regression | 1.27 | 4.51 | 7.86 | 10.89 |
+| Forest, 32 trees, depth 6 | 1.04 | 3.63 | 6.42 | 8.29 |
+
+These measurements include simulation, sampling and collecting results.
+At one worker that comes to 0.79 µs per linear prediction and 0.96 µs
+per forest prediction. Each case runs once before timing. The driver
+checks every result against the reference runtime and the first run,
+counts the predictions and rejects recompilation during a timed run.
+
+### Forecasting and classification tutorials with SimPy
+
+```bash
+OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  uv run --locked --extra sklearn --with simpy==4.1.2 python -m benchmark.sklearn_tutorials \
+    --workers 1 8 16 --replications 10000 --repeats 3
+```
+
+[The benchmark](sklearn_tutorials.py) runs each of the three decisions in
+chapters 13 and 14 for 10,000 replications. The depot calls `predict` once
+per day. The van calls `predict_proba` at each of 12 stops, using the
+arrival time in that trial. PyCimba runs the converted estimator through
+ONNX Runtime. SimPy runs one environment per trial and calls the same
+fitted scikit-learn estimator directly in Python.
+
+SimPy receives the random draws from PyCimba in advance. PyCimba generates
+them during each timed run. The benchmark checks all three outputs for
+every trial against the single-worker PyCimba run. Times include result
+collection and, for parallel SimPy, sending work to and receiving results
+from a warm process pool. They exclude training, conversion, compilation,
+pool startup and correctness checks. This measures the cost of the full
+simulation with one prediction per event. Batch prediction and caching
+repeated feature values would be separate experiments.
+
+Median warm times in milliseconds over three runs on an AMD Ryzen 7
+9700X (Linux, Python 3.11.13, scikit-learn 1.9.1, ONNX Runtime 1.32.0,
+SimPy 4.1.2). All trial outputs matched exactly.
+
+| Example | Workers | PyCimba | SimPy | Speedup |
+| --- | ---: | ---: | ---: | ---: |
+| Parcel forecast | 1 | 51.21 | 1,439.64 | 28.1× |
+| Parcel forecast | 8 | 19.45 | 242.30 | 12.5× |
+| Parcel forecast | 16 | 18.27 | 187.38 | 10.3× |
+| Delivery classifier | 1 | 400.78 | 18,457.04 | 46.1× |
+| Delivery classifier | 8 | 64.49 | 3,077.75 | 47.7× |
+| Delivery classifier | 16 | 47.70 | 2,333.73 | 48.9× |
+
+For the same experiments with a 50-tree LightGBM regressor and binary
+classifier, see the [performance guide](../docs/guides/performance.rst).
+The script checks predictions across the full input range before timing.
+
+```bash
+OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  uv run --locked --extra sklearn --with simpy==4.1.2 \
+  --with lightgbm==4.7.0 \
+  python -m benchmark.sklearn_tutorials --lightgbm --workers 1 8 16 \
+  --replications 10000 --repeats 3
+```
+
+### Longer delivery routes
+
+```bash
+OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  uv run --locked --extra sklearn --with simpy==4.1.2 \
+  --with lightgbm==4.7.0 \
+  python -m benchmark.long_routes --days 168 --replications 1024 --workers 1 16 --repeats 3
+```
+
+[The long-run benchmark](long_routes.py) runs the 16:00 route for 168 days
+per replication. It compares calling the exported LightGBM classifier at
+every stop with indexing a table of 361 probabilities computed in Python
+before timing. The arrival minute remains a function of earlier simulation
+outcomes. Each timed run checks total misses and overtime per replication
+against the first live run. See the [performance guide](../docs/guides/performance.rst)
+for the measurements and assumptions.
+
+### Comparing the same predictions
+
+```bash
+uv run --locked --extra sklearn --with simpy python -m benchmark.onnx_inputs \
+    --methods onnx simpy-onnx simpy --workers 16 --replications 1024 --repeats 5
+uv run --locked --extra sklearn python -m benchmark.onnx_inputs \
+    --methods onnx --workers 1 4 8 16 --replications 1024 --repeats 11 \
+    --estimators linear forest tree boosting hist mlp
+```
+
+Median warm milliseconds for 28,672 values. The one-worker PyCimba
+column uses the second command. Each row compares the same fitted
+estimator and the same order histories. The `fill` rows use a separate
+fit with seven target columns, making 4,096 predictions of one week
+each. Use a vector only when the necessary features are known together.
+
+| Model | Call | PyCimba ONNX, 1 worker | PyCimba ONNX, 16 workers | SimPy ONNX | SimPy scikit-learn |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Linear regression | `next` | 23.22 | 4.60 | 94.3 | 1,025 |
+| Linear regression | `fill` | 4.20 | 2.09 | 20.5 | 170 |
+| Random forest | `next` | 29.31 | 4.70 | 106.8 | 22,986 |
+| Random forest | `fill` | 8.49 | 2.64 | 24.6 | 3,344 |
+
+PyCimba draws orders during the run and uses the ONNX Runtime C API in
+each worker. SimPy 4.1.2 runs one environment per replication on a single thread
+and receives the histories in advance. It calls either the Python ONNX
+Runtime API on the same graph or `estimator.predict` for each request.
+These timings include both prediction and simulation. They exclude
+training, export, initial setup and compilation.
+
+`setup_ms` measures the call to `cb.inputs.sklearn`, including conversion,
+loading the C library on first use and creating the first session.
+`first_ms` covers experiment construction and the first run, including
+compilation and additional sessions. Switching to a different fitted
+model on the same input reuses the compiled class.
+
+The driver checks each distinct feature row outside the timed run
+against single-row inference in Python. It reports the largest absolute
+change from scikit-learn as `max_abs_delta`. Each simulation must match
+its own reference totals for every replication. Native reruns must
+agree exactly. The [tests](../tests/test_onnx_inputs.py) also compare
+individual predictions when earlier predictions affect the next request.
+Check your own inputs near decision thresholds before trusting a conversion.
+
+#### Large graphs and session sharing
+
+```bash
+uv run --locked --extra sklearn python -m benchmark.onnx_inputs \
+    --methods onnx --workers 16 --replications 8192 --repeats 7 \
+    --estimators forest --trees 256 --depth 12 --operations next
+```
+
+Repeat with `--sessions 16` to force one session per worker for this
+workload. Each command runs in a fresh process and makes 229,376 scalar
+predictions per simulation. The exported graph is 43.4 MiB.
+
+| Session setting | First run | Warm run | Peak process memory |
+| --- | ---: | ---: | ---: |
+| Automatic, one shared session | 435 ms | 384 ms | 1,458 MiB |
+| 16 sessions | 7,375 ms | 734 ms | 5,131 MiB |
+
+The peak includes training, conversion and the reference runtime. The
+automatic setting allows additional sessions for up to 16 MiB of
+serialized graph data per source. Actual runtime memory depends on the
+operators. Each worker always has its own tensors and can predict
+concurrently. Sharing also has a cost on small graphs. Repeating the
+million-call run with `--workers 16 --sessions 1` gave 2.81 million
+linear and 2.76 million forest predictions per second.
+
+Keep small arithmetic expressions in a compiled `@cb.function`.
+When all inputs are available before a trial, `inputs.generated` can
+prepare a whole path in advance.
+
+### Existing models
+
+Neither model below uses predicted inputs. We compared the installed
+builds before (`26694d5`) and after the change on the same machine with
+identical dependencies. Each row uses 12 alternating pairs of fresh
+processes, pinned to one logical CPU, with one simulation worker and
+31 warm runs per process. The output hashes matched in every pair.
+Times are medians in milliseconds.
+
+| Model | Compile before | Compile after | Warm before | Warm after |
+| --- | ---: | ---: | ---: | ---: |
+| 512 sensors | 590.5 | 598.7 | 4.64 | 4.59 |
+| Fulfillment, 48 zones | 2,566.8 | 2,576.5 | 7.75 | 7.78 |
+
+These differences were smaller than the variation between pairs.
+To repeat a single measurement, run either command in each environment.
+
+```bash
+python -m benchmark.compilation sensors --size 512 --repeats 31
+python -m benchmark.compilation fulfillment --size 48 --repeats 31
+```
+
 ## Execution and replay
 
 Run all four suites in alternating build order to reproduce the execution

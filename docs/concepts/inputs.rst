@@ -66,9 +66,19 @@ Declaring inputs
      - ``x.next()``
      - Returns the next value of the sequence and advances the cursor.
    * -
+     - ``x.predict(*features)``
+     - Requests a prediction based on current model state.
+   * -
+     - ``x.predict_proba(array, *features)``
+     - Writes one probability per class into a trial array.
+   * -
+     - ``x.fill(array, *features)``
+     - Fills a ``cb.Array`` with one prediction vector or successive
+       sequence values when called without features.
+   * -
      - ``x.remaining()``
-     - Values left before the end of a finite source; ``-1`` for a
-       distribution (never runs out).
+     - Values left in a finite source, or ``-1`` for a distribution
+       or an ONNX input.
    * - ``Series[T]``
      - ``x.now()``
      - The value of the bucket containing ``cb.now()``.
@@ -85,6 +95,13 @@ returns the same value. Skipping buckets doesn't shift later ones. A
 distribution-fed series draws buckets in order and remembers them, so
 ``at()`` can look back at any earlier bucket. Reading before ``origin`` is an
 error.
+
+For a timetable, reading next week's departures today makes sense.
+For orders received over the course of a day, specify when they
+become known. With ``cb.Series(step=1, available_after=0.5)``, bucket 0
+is readable from time 0.5 and bucket 1 from time 1.5. An early read
+fails the trial. Omitting ``available_after`` leaves the whole series
+accessible.
 
 The default after ``=`` is optional for ``Input`` (a class default source)
 and required for ``Series`` (its ``step``/``origin``). A ``Series`` declared
@@ -104,8 +121,8 @@ It behaves as an empty source: ``remaining()`` is zero and ``next()`` fails
 the trial. Bind a source to consume values normally, or include ``None``
 in a source sweep.
 
-The four kinds of source
-------------------------
+Choosing a source
+-----------------
 
 .. list-table::
    :header-rows: 1
@@ -131,11 +148,25 @@ The four kinds of source
      - ``inputs.generated(generator)``
      - one or several related series, optionally in batches
      - fixed by default, optionally extendable
+   * - fitted model
+     - ``inputs.sklearn(fitted)`` or ``inputs.onnx(graph)``
+     - a prediction in the native worker
+     - on demand
+
+When customer orders are independent of the policy, draw a path with
+``generated`` and reuse it across policies. When the prediction depends
+on the policy's actions, pass the relevant state to ``predict``. For
+example, ``duration.predict(distance, stops, cb.now())`` uses the time
+the van actually leaves. :doc:`predictions` explains how these requests
+work, and :doc:`../tutorial/dispatch_forecast` shows one.
 
 A source's ``describe()`` supplies provenance. PyCimba copies recorded data and
 fingerprints it with SHA-256. For an external generator, include identifying
 information such as the forecast origin or model version in ``metadata``.
 The generator remains your object. Keep its state fixed during the study.
+For a rolling forecast, each trial can store past observations on the
+model and pass them to an ONNX input as in :doc:`../tutorial/rolling_forecast`.
+Pass the stored values as a ``cb.Array`` to send a row of lags in order.
 
 The full catalogue, with every parameter, is in
 :doc:`../reference/inputs`.
@@ -188,6 +219,11 @@ For external models bind related fields to members of one
 ``inputs.generated(provider, columns=("north", "south"))`` group.
 Each path is drawn jointly. A tag selects a stream, while the generator
 controls the dependence between columns.
+
+With ``inputs.sklearn`` or ``inputs.onnx`` use a deterministic predictor.
+To add uncertainty, draw
+a residual from a separate input. If a change of policy reorders jobs,
+use an ``IndexedInput`` for variation that needs to stay with each job.
 
 .. note::
 
@@ -280,6 +316,8 @@ spawner: ``cb.spawn(Order, lead_time=self.lead_time)``. The new model gets its
 own cursor and applies its declared time step, origin or index bound.
 A distribution gets a separate stream derived from the trial
 seed and spawn order. A row source replays the same row from the start.
+An ONNX input uses the same graph in every copy. The owner's
+record includes predictions by spawned copies, identified by ``spawn``.
 For shared job identity, pass a ``cb.Ref`` to the owner and read the owner's
 ``work[case_id]``. The owner's record then reflects the reads.
 
@@ -310,5 +348,13 @@ length. ``inputs.generated(..., record=True)`` retains the actual rows in
 the results. A ``realization`` freezes just the prefix as a reusable trace.
 It fails on a new position beyond that prefix. To reproduce a whole trial,
 preserve the rest of the configuration and the original seed as well.
+
+With ``record=True`` on ``inputs.sklearn`` or ``inputs.onnx``, ``record.requests(p, r)``
+shows the features and values of each prediction. ``prefix`` flattens
+the returned values. A ``realization`` replays them without the graph,
+after checking that the trial makes the same requests at the same
+simulation times. Without recording, the
+counts and source descriptions remain available but a seed alone can't
+reconstruct the features.
 
 :doc:`../guides/input_models` shows how to select, check and compare sources.

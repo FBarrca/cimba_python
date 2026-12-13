@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 from types import MappingProxyType
 
 import numpy as np
 
 from cimba.engine.abi import TrialStatus
-from cimba.engine.runtime import Captured
+from cimba.engine.runtime import Captured, prediction_bytes
+from cimba.inputs.predictions import InputRequest, PredictionTrace, decode, read_outputs
+from cimba.inputs.sources import InputError, TraceSource
 from cimba.results import InputRecord, InstanceResults, Samples, Signal
 from cimba.schema import INPUT_KINDS, Assembly
 
@@ -33,29 +36,57 @@ class _Recording:
 
 
 @dataclass(frozen=True, eq=False)
+class _PredictionRecording:
+    """Each replication's native log, never the graph or its sessions."""
+
+    logs: list[bytes] | None
+
+    def log(self, replication: int) -> bytes:
+        if self.logs is None:
+            raise InputError("replaying predictions requires record=True")
+        return self.logs[replication]
+
+
+@dataclass(frozen=True, eq=False)
 class Replay:
     """No snapshot, trial blocks or generated row cache survive through this callable."""
 
-    choices: tuple[InputSpec | _Recording | None, ...]
+    choices: tuple[InputSpec | _Recording | _PredictionRecording | None, ...]
     label: str
     seeds: np.ndarray
     consumed: np.ndarray
     structural: bool
     lengths: dict[tuple[int, int], int]
 
-    def __call__(self, point: int, replication: int, *, prefix: bool = False) -> np.ndarray:
+    def _choice(self, point: int, replication: int):
         if self.structural and not -len(self.choices) <= point < len(self.choices):
             raise KeyError(f"{self.label} is not part of design point {point}")
         spec = self.choices[point]
         if spec is None:
             raise KeyError(f"{self.label} is not part of design point {point}")
-        # Check bounds before normalizing negative NumPy indices for sparse data.
+        # Sparse recordings use nonnegative keys. Keep NumPy indexing semantics.
+        return spec, range(len(self.choices))[point], range(self.seeds.shape[1])[replication]
+
+    def requests(self, point: int, replication: int) -> tuple[InputRequest, ...]:
+        spec, _, replication = self._choice(point, replication)
+        if not isinstance(spec, _PredictionRecording):
+            raise InputError("requests are only available for predicted inputs")
+        return decode(spec.log(replication))
+
+    def realization(self, point: int, replication: int) -> TraceSource:
+        spec, _, rep = self._choice(point, replication)
+        if isinstance(spec, _PredictionRecording):
+            return PredictionTrace.from_log(spec.log(rep))
+        values = self(point, replication, prefix=True).copy()
+        return TraceSource(values, sha256(values.data).hexdigest(), partial=True)
+
+    def __call__(self, point: int, replication: int, *, prefix: bool = False) -> np.ndarray:
+        spec, point, replication = self._choice(point, replication)
+        if isinstance(spec, _PredictionRecording):
+            values, _ = read_outputs(spec.log(replication))
+            return values
         seed = int(self.seeds[point, replication])
         count = int(self.consumed[point, replication])
-        if point < 0:
-            point += self.seeds.shape[0]
-        if replication < 0:
-            replication += self.seeds.shape[1]
         if isinstance(spec, _Recording):
             return spec.prefix(replication, count)
         return spec.replay(seed, count, length=self.lengths.get((point, replication)),
@@ -68,7 +99,7 @@ class _Input:
         self.consumed = np.zeros(shape, dtype=np.uint64)
         self.extended = np.zeros(shape, dtype=np.int64)
         self.lengths: dict[tuple[int, int], int] = {}
-        self.recorded: dict[int, _Recording] = {}
+        self.recorded: dict[int, _Recording | _PredictionRecording] = {}
 
     def write(self, binding: InputBinding, trials: TrialBlocks,
               positions: slice | np.ndarray, reps: slice) -> None:
@@ -83,15 +114,31 @@ class _Input:
                     point = i if isinstance(positions, slice) else int(positions[i])
                     self.lengths[point, reps.start + j] = int(binding.slots["length"][index])
 
-        if not any(spec.record for spec in binding.column.specs):
+        if not any(spec.predicted or spec.record for spec in binding.column.specs):
             return
         points = range(shape[0]) if isinstance(positions, slice) else positions
         for i, point in enumerate(points):
             spec = binding.column.at(i)
+            if spec.predicted:
+                # Drop the predictor from results even when recording is off.
+                saved = self.recorded.setdefault(
+                    int(point), _PredictionRecording([] if spec.record else None))
+                assert isinstance(saved, _PredictionRecording)
+                if saved.logs is None:
+                    continue
+                assert binding.logs is not None
+                start = i * trials.reps
+                logs = binding.logs[start:start + trials.reps]
+                if isinstance(spec.source, PredictionTrace):
+                    saved.logs[reps] = [spec.source.log[:int(n)] for n in logs["read"]]
+                else:
+                    saved.logs[reps] = prediction_bytes(logs)
+                continue
             if not spec.record:
                 continue
             assert spec.request is not None
             recording = self.recorded.setdefault(int(point), _Recording({}))
+            assert isinstance(recording, _Recording)
             for j, rep in enumerate(range(reps.start, reps.stop)):
                 index = i * trials.reps + j
                 row = binding.current(index, spec.request, int(trials.seeds[index]))
@@ -165,12 +212,13 @@ class Collector:
         dest = positions, reps
         self.failed[dest] = failed
         if failed.any():
-            reasons = trials.headers["failure"]["error"].reshape(shape).astype(str)
+            # Native buffers can end in the middle of a UTF-8 character.
+            messages = trials.headers["failure"]["error"].reshape(shape)
+            reasons = np.char.decode(messages, "utf-8", errors="replace")
             if on_failure == "raise":
                 raise TrialsFailed(f"{int(failed.sum())} trials failed: {reasons[failed][0]}")
             if self._reasons is None:
-                self._reasons = np.full(self.seeds.shape, "",
-                                        dtype=object if self.structural else reasons.dtype)
+                self._reasons = np.full(self.seeds.shape, "", dtype=object)
             self._reasons[dest] = reasons
         for key in plan.outputs:
             self._samples[key][dest] = trials.field(key).reshape(shape)
@@ -205,8 +253,6 @@ class Collector:
             outcomes[instance.model] = InstanceResults(fields)
         if self._reasons is None:
             reasons = np.full(self.seeds.shape, "", dtype="<U1")
-        elif self.structural:
-            reasons = self._reasons.astype(str)
         else:
-            reasons = self._reasons
+            reasons = self._reasons.astype(str)
         return MappingProxyType(outcomes), reasons

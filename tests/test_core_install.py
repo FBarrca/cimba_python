@@ -12,7 +12,7 @@ PACKAGE = ROOT / "src" / "cimba"
 
 # Loading the SciPy optimizer explicitly opts into its dependency.
 FEATURE_MODULES = set((PACKAGE / "optimize").glob("*.py"))
-OPTIONAL = {"scipy", "statsmodels", "matplotlib"}
+OPTIONAL = {"scipy", "statsmodels", "matplotlib", "sklearn", "skforecast", "skl2onnx", "onnxmltools", "lightgbm", "onnx", "onnxruntime"}
 
 
 def test_optional_dependencies_stay_out_of_core_module_imports():
@@ -40,7 +40,7 @@ SCRIPT = textwrap.dedent("""
     import importlib.abc
     import sys
 
-    BLOCKED = {"scipy", "statsmodels"}
+    BLOCKED = {"scipy", "statsmodels", "sklearn", "skforecast", "skl2onnx", "onnxmltools", "lightgbm", "onnx", "onnxruntime"}
 
     class Block(importlib.abc.MetaPathFinder):
         def find_spec(self, name, path=None, target=None):
@@ -53,6 +53,14 @@ SCRIPT = textwrap.dedent("""
     import cimba as cb
     from cimba import inputs
     import numpy as np
+
+    for factory, model in ((inputs.onnx, b"serialized model"), (inputs.sklearn, object())):
+        try:
+            factory(model)
+        except ImportError as exc:
+            assert "pycimba[sklearn]" in str(exc)
+        else:
+            raise AssertionError(f"inputs.{factory.__name__} requires the sklearn extra")
 
     cost = cb.Samples(np.array([[1., 2., np.nan], [3., 6., 8.]]))
     np.testing.assert_array_equal(cost.mean(), [1.5, 17/3])

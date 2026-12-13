@@ -2,7 +2,7 @@
 project(
     'pycimba',
     'c',
-    version: '0.12.0.dev0',
+    version: '0.12.0.dev1',
     meson_version: '>=1.1.0',
     # Fast wheels by default. Use -Dbuildtype=debugoptimized for native INFO logs.
     default_options: ['buildtype=release'],
@@ -10,6 +10,26 @@ project(
 
 py = import('python').find_installation(pure: false)
 cc = meson.get_compiler('c')
+
+# On Linux the engine uses initial-exec TLS. Export only the PyCimba
+# ABI so the linker can drop unused engine routines and their thread-local
+# buffers. This leaves room for OpenMP runtimes loaded by other packages.
+module_defs = files('src/cimba/native/cimba.def')[0]
+native_link_args = []
+native_link_deps = []
+if host_machine.system() == 'linux'
+    add_global_arguments('-ffunction-sections', '-fdata-sections', language: 'c')
+    names = import('fs').read(module_defs).replace('EXPORTS', '').split()
+    native_link_deps += configure_file(
+        input: 'src/cimba/native/cimba.map.in',
+        output: 'cimba.map',
+        configuration: {'SYMBOLS': ';\n        '.join(names)},
+    )
+    native_link_args += [
+        '-Wl,--version-script=' + (meson.current_build_dir() / 'cimba.map'),
+        '-Wl,--gc-sections',
+    ]
+endif
 
 cimba_default_options = [
     'default_library=static',
@@ -38,12 +58,6 @@ if m_dep.found()
     native_dependencies += m_dep
 endif
 
-# Numba resolves these functions by name through LLVM. Unlike ELF/Mach-O,
-# PE/COFF does not expose symbols pulled from the static library unless the
-# extension DLL exports them explicitly. Meson ignores this Microsoft module
-# definition file when using non-Windows linkers.
-windows_module_defs = files('src/cimba/native/cimba.def')[0]
-
 py.install_sources(
     'src/cimba/__init__.py',
     'src/cimba/features.py',
@@ -68,6 +82,7 @@ py.install_sources(
     'src/cimba/inputs/__init__.py',
     'src/cimba/inputs/sources.py',
     'src/cimba/inputs/scenarios.py',
+    'src/cimba/inputs/predictions.py',
     'src/cimba/inputs/dist.py',
     'src/cimba/inputs/bootstrap.py',
     'src/cimba/inputs/decompose.py',
@@ -97,6 +112,7 @@ py.install_sources('src/cimba/experiments/__init__.py',
 py.install_sources('src/cimba/engine/__init__.py',
                    'src/cimba/engine/abi.py',
                    'src/cimba/engine/library.py',
+                   'src/cimba/engine/onnx.py',
                    'src/cimba/engine/random_symbols.py',
                    'src/cimba/engine/runtime.py',
                    'src/cimba/engine/signatures.py',
@@ -154,6 +170,8 @@ cimba_native_lib = shared_library(
     'src/cimba/native/entities.c',
     'src/cimba/native/fractional.c',
     'src/cimba/native/inputs.c',
+    'src/cimba/native/onnx.c',
+    'src/cimba/native/predictions.c',
     'src/cimba/native/nbshim.c',
     'src/cimba/native/observers.c',
     'src/cimba/native/resource.c',
@@ -166,7 +184,9 @@ cimba_native_lib = shared_library(
     override_options: native_options,
     dependencies: native_dependencies,
     link_whole: cimba_lib,
-    vs_module_defs: windows_module_defs,
+    link_args: native_link_args,
+    link_depends: native_link_deps,
+    vs_module_defs: module_defs,
     install: true,
     install_dir: py.get_install_dir() / 'cimba',
 )

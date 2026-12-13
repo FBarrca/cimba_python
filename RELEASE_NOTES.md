@@ -1,4 +1,4 @@
-# PyCimba 0.12 (unreleased)
+# PyCimba 0.12.0.dev1
 
 - The distribution is now `pycimba`. Keep using `import cimba as cb`.
   See the [upgrade instructions](MIGRATION.md#package-name) before replacing
@@ -6,11 +6,33 @@
   project and its author, Asbjørn M. Bonvik.
 
 - Use `cb.IndexedInput[T]` for values that belong to a case across changes
-  in service order. Sequences, time series and indexed fields accept the
-  same sources. Replacing a source reuses the compiled class.
+  in service order. Sequences, time series and indexed fields accept
+  distributions, traces, resamples and generated paths. Replacing a
+  source reuses the compiled class.
 - `inputs.generated` adapts an external sampler or fitted forecast. Return
   one series or named columns, optionally batched across replications.
   `record=True` keeps actual rows for replay without the provider.
+- `inputs.sklearn(fitted)` converts a fitted regressor or pipeline once.
+  Classifiers are detected automatically. Save the graph with
+  `source.onnx_bytes` or supply a ModelProto, serialized bytes or a path
+  to `inputs.onnx`. Both sources evaluate the features a running trial
+  passes to `predict`, `predict_proba` or `fill`, for example the time a van actually leaves.
+  Workers call ONNX Runtime's C API directly. Install `pycimba[sklearn]`
+  for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime.
+  The same API accepts LightGBM regressors, classifiers, pipelines
+  ending in either estimator and raw boosters. Install `lightgbm` separately
+  to train them. No manual converter registration is needed.
+  A `cb.Array` argument passes its elements as features, for
+  example a row of lags. `record=True` keeps each request's time, features
+  and prediction. A recorded realization replays in the workers without
+  the graph and fails the trial if a request differs. Check converted
+  predictions near decision thresholds. `result.meta.predictions.requests`
+  counts successful graph evaluations, including retries. Replays
+  make no graph evaluations.
+- `Series(available_after=...)` sets when observations become readable
+  relative to each bucket's start. The default allows unrestricted reads.
+- Experiments started from several threads take turns using the engine.
+  Trials still run in parallel within an experiment.
 - `InputRecord.prefix` returns the values through the furthest position read.
   `realization` turns them into a reusable trace. `rows` retains the complete
   reference for traces.
@@ -30,7 +52,7 @@
   until 0.13. See the [migration guide](MIGRATION.md) and
   [runnable examples](tutorial/input_scenarios.py) for external replacements.
   The core still requires only Numba 0.68 or newer and typing_extensions.
-- The internal native ABI is now version 6. Install the matching Python
+- The internal native ABI is now version 9. Install the matching Python
   package and runtime together. See the [benchmark results](benchmark/README.md)
   for timings on both large models and input-specific workloads.
 

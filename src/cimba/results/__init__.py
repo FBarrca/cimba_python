@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from cimba.inputs.predictions import InputRequest
 from cimba.inputs.sources import TraceSource
 from .samples import (
     PairedComparison as PairedComparison, SampleSummary as SampleSummary, Samples as Samples,
@@ -62,11 +63,13 @@ class InputRecord:
         values.flags.writeable = False
         return values
 
+    def requests(self, point: int, replication: int) -> tuple[InputRequest, ...]:
+        """Recorded predictions, including any made by spawned copies."""
+        return self.rows_by_trial.requests(point, replication)
+
     def realization(self, point: int, replication: int) -> TraceSource:
-        """Freeze this prefix for another experiment, failing on any new reads."""
-        from hashlib import sha256
-        values = self.prefix(point, replication)
-        return TraceSource(values, sha256(values.data).hexdigest(), partial=True)
+        """Freeze this prefix, preserving prediction boundaries for replay."""
+        return self.rows_by_trial.realization(point, replication)
 
 
 @dataclass(frozen=True)

@@ -4,7 +4,7 @@ build-backend = "mesonpy"
 
 [project]
 name = "pycimba"
-version = "0.12.0.dev0"
+version = "0.12.0.dev1"
 description = "Independent Python interface to the Cimba discrete-event simulation engine"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,6 +13,7 @@ license-files = [
     "LICENSE",
     "NOTICE",
     "subprojects/cimba/NOTICE",
+    "src/cimba/native/vendor/onnxruntime/LICENSE",
 ]
 authors = [{ name = "Francisco Barragán Castro", email = "franbarragan87@gmail.com" }]
 keywords = ["simulation", "discrete-event-simulation", "pycimba", "cimba", "numba"]
@@ -38,6 +39,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Fit a scikit-learn model, export it and run it in native workers.
+sklearn = [
+    "onnxruntime>=1.23.2",
+    "onnxmltools>=1.16",
+    "scikit-learn>=1.6",
+    "skforecast>=0.19",
+    "skl2onnx>=1.21",
+]
 # Exact Student's t confidence intervals.
 stats = ["scipy>=1.15"]
 # Deprecated input diagnostics and statistical modeling helpers, through 0.12.
@@ -45,7 +54,7 @@ analysis = ["scipy>=1.15", "statsmodels>=0.14"]
 # cimba.optimize / cimba.Optimization.
 optimize = ["scipy>=1.15"]
 plot = ["matplotlib>=3.8"]
-all = ["pycimba[stats,analysis,optimize,plot]"]
+all = ["pycimba[stats,analysis,optimize,plot,sklearn]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"
@@ -54,7 +63,7 @@ Issues = "https://github.com/FBarrca/cimba_python/issues"
 "Upstream C library" = "https://github.com/ambonvik/cimba"
 
 [dependency-groups]
-# The test suite covers every feature, so the dev group installs the extras.
+# Training and inference tests run separately with --extra sklearn.
 dev = ["pytest>=8", "pyright>=1.1", "scipy>=1.15", "statsmodels>=0.14"]
 # Build tools in the project venv for the no-build-isolation editable install
 # below. (build-system.requires covers isolated wheel builds.)

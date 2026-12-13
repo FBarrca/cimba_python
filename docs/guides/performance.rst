@@ -97,3 +97,155 @@ Many structural variants
 Because compiled code depends only on classes, building 50 differently wired
 networks from the same classes compiles nothing new after the first. Loop
 over variants freely.
+
+.. _sklearn-simpy-benchmark:
+
+Scikit-learn and LightGBM in PyCimba and SimPy
+----------------------------------------------
+
+How long does it take to simulate 30,000 routes with a prediction at
+each stop? In :doc:`../tutorial/delivery_classifier`, the van visits
+12 stops per route. With 16 workers, the full experiment
+took **47.7 ms in PyCimba and 2.33 s in SimPy**. Both implementations
+produced identical missed deliveries, overtime and cost for every route.
+
+We also measured :doc:`../tutorial/parcel_forecast`. Both experiments
+compare three decisions with 10,000 replications each. The depot makes
+one linear regression prediction at noon, for 30,000 calls in total.
+The van makes 360,000 logistic regression predictions. Each delivery
+outcome changes the arrival time used for the next prediction.
+
+.. csv-table:: Median time for the full experiment over three warm runs
+   :header: "Example", "Workers", "PyCimba + ONNX", "SimPy + scikit-learn", "Speedup"
+   :widths: 24 12 23 26 15
+
+   Parcel forecast, 1, 51.21 ms, 1439.64 ms, 28.1×
+   Parcel forecast, 8, 19.45 ms, 242.30 ms, 12.5×
+   Parcel forecast, 16, 18.27 ms, 187.38 ms, 10.3×
+   Delivery classifier, 1, 400.78 ms, 18457.04 ms, 46.1×
+   Delivery classifier, 8, 64.49 ms, 3077.75 ms, 47.7×
+   Delivery classifier, 16, 47.70 ms, 2333.73 ms, 48.9×
+
+For the depot, doubling PyCimba's worker count from 8 to 16 saved
+about 1 ms. For the van it saved nearly 17 ms. When choosing a worker
+count, measure a representative experiment with the number of predictions
+you expect to make in each trial.
+
+LightGBM regression and classification
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+We repeated both experiments with 50 boosted trees per model and at most
+seven leaves per tree. The regressor uses the same morning counts as the
+linear model. We recompute its forecast errors on the same held-out days.
+The binary classifier estimates the probability of a missed delivery
+from the arrival time.
+
+.. csv-table:: LightGBM median time over three warm runs
+   :header: "Example", "Workers", "PyCimba + ONNX", "SimPy + LightGBM", "Speedup"
+   :widths: 24 12 23 26 15
+
+   Parcel forecast, 1, 54.13 ms, 935.53 ms, 17.3×
+   Parcel forecast, 8, 19.03 ms, 178.08 ms, 9.4×
+   Parcel forecast, 16, 18.82 ms, 156.70 ms, 8.3×
+   Delivery classifier, 1, 617.90 ms, 8585.82 ms, 13.9×
+   Delivery classifier, 8, 103.59 ms, 1441.84 ms, 13.9×
+   Delivery classifier, 16, 79.99 ms, 1155.20 ms, 14.4×
+
+SimPy calls LightGBM's Python ``Booster.predict`` with one thread per
+worker. For PyCimba we pass the same booster to
+:ref:`cb.inputs.sklearn <lightgbm-inputs>`, which exports it with
+``onnxmltools``. Before timing, the benchmark
+checks predictions against LightGBM for every possible morning count
+and arrival minute. Small floating-point differences in predictions
+didn't change any simulated outcome in these runs.
+
+These are small, single-feature models. The timings measure simulation
+speed with these models. Larger trees, additional features and other
+prediction APIs can change the comparison.
+
+What the timings include
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+PyCimba workers evaluate the converted estimator through ONNX Runtime's
+C API. SimPy runs one environment per trial and calls the same fitted
+estimator's ``predict`` or ``predict_proba`` method in Python. Both make
+individual predictions without batching or caching. The speedup compares
+the two complete implementations, so it includes differences in both
+simulation and inference.
+
+PyCimba generates random draws during the run. SimPy receives those
+same draws in advance. The timer includes collecting results and, for
+parallel SimPy runs, sending work to and receiving results from a running
+process pool. Training, conversion, compilation, pool startup and result
+checks are outside the timer. All three outputs matched exactly for
+every trial in both examples.
+
+Reproduce the comparison
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Run the :download:`benchmark script <../../benchmark/sklearn_tutorials.py>`
+from the repository root with the following command.
+
+.. code-block:: bash
+
+   OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+     uv run --locked --extra sklearn --with simpy==4.1.2 \
+     python -m benchmark.sklearn_tutorials --workers 1 8 16 \
+     --replications 10000 --repeats 3
+
+These measurements used an AMD Ryzen 7 9700X (8 cores, 16 threads)
+on Linux with Python 3.11.13, scikit-learn 1.9.1, ONNX Runtime 1.32.0
+and SimPy 4.1.2. Other estimators and hardware can give different results.
+
+
+To repeat the LightGBM comparison, include the training library
+and select ``--lightgbm``.
+
+.. code-block:: bash
+
+   OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+     uv run --locked --extra sklearn --with simpy==4.1.2 \
+     --with lightgbm==4.7.0 \
+     python -m benchmark.sklearn_tutorials --lightgbm --workers 1 8 16 \
+     --replications 10000 --repeats 3
+
+When a lookup table can replace repeated predictions
+----------------------------------------------------
+
+In :doc:`../tutorial/delivery_classifier` every arrival is an integer
+number of minutes after 14:00. Even with the latest departure and the
+longest possible service at every stop, the route ends before 20:00.
+The classifier uses just that minute, so we can evaluate the entire
+range once. For the fitted scikit-learn classifier, prepare the table
+before the experiment.
+
+.. code-block:: python
+
+   minutes = np.arange(361)[:, None]
+   probabilities = classifier.predict_proba(minutes)[:, 1]
+   van.table = cb.Array(probabilities.tolist())
+
+Declare ``table: cb.Array[float] = cb.Array(361)`` on the model. In the
+process, read ``self.table[minute]`` at each arrival and compare it with
+a fresh uniform draw. The driver still reaches the next stop earlier
+after a missed delivery. Only the probabilities are precomputed.
+
+We tested this approach with the LightGBM classifier above. Its binary
+``Booster.predict(minutes)`` returns the positive-class probabilities
+directly. The :download:`long-run benchmark <../../benchmark/long_routes.py>`
+runs 1,024 replications of 168 days with 12 stops per day. The van
+leaves at 16:00 every day. Across 2,064,384 stops, total misses and
+overtime matched in every replication.
+
+.. csv-table:: Median time over three warm runs, excluding table preparation
+   :header: "Workers", "Live ONNX", "Table lookup", "Speedup"
+
+   1, 3424.22 ms, 121.97 ms, 28.1×
+   16, 447.86 ms, 11.88 ms, 37.7×
+
+Use this approach when the model stays fixed and the possible inputs
+form a small, known set. If arrival times are continuous, rounding to
+the nearest minute changes the model. If the classifier also uses
+other features, the table must cover every possible combination.
+Keep live inference when that would require too much memory or when
+you need to record prediction requests for replay.

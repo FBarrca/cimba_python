@@ -17,6 +17,7 @@ class Station(cb.Model):
     by_case: cb.IndexedInput[float] = cb.IndexedInput(size=3)
     demand: cb.Series[int] = cb.Series(step=1)
     visits: cb.Array[int] = cb.Array(3)
+    predictions: cb.Array[float] = cb.Array(3)
     buffer: cb.Store[int] = cb.Store()
     service: cb.Resource = cb.Resource(capacity=1)
 
@@ -46,6 +47,10 @@ def simulate(model: Plant) -> cb.Results:
     assert_type(model.selected.count, int)
     if TYPE_CHECKING:
         assert_type(model.selected.work.next(), float)
+        assert_type(model.selected.work.predict(3, 0.5, True), float)
+        assert_type(model.selected.work.predict_proba(model.selected.predictions, 1), None)
+        assert_type(model.selected.work.predict(model.selected.visits, 0.5), float)
+        assert_type(model.selected.work.fill(model.selected.predictions, model.selected.visits), None)
         assert_type(model.selected.by_case[0], float)
         assert_type(model.selected.demand.now(), int)
         assert_type(model.selected.buffer.get(), int)
@@ -62,6 +67,7 @@ def check_replay(record: InputRecord) -> None:
     assert_type(record.rows(0, 0), np.ndarray)
     assert_type(record.prefix(0, 0), np.ndarray)
     assert_type(record.realization(0, 0), cb.inputs.TraceSource)
+    assert_type(record.requests(0, 0), tuple[cb.inputs.InputRequest, ...])
 
 
 def check_statistics(cost: cb.Samples) -> None:
@@ -91,7 +97,11 @@ class Joint:
         return np.stack([rng.random((length, 2)) for rng in rngs])
 
 
-def bind(station: Station) -> None:
+def bind(station: Station, graph: bytes, estimator: object) -> None:
+    station.work = cb.inputs.onnx(graph)
+    forecast = cb.inputs.sklearn(estimator)
+    station.work = forecast
+    assert_type(forecast.onnx_bytes, bytes)
     single = cb.inputs.generated(Single())
     panel = cb.inputs.generated(Joint(), columns=("demand", "work"), length=24)
     assert_type(single, cb.inputs.ScenarioSource)

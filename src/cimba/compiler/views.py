@@ -17,10 +17,10 @@ from numba.extending import make_attribute_wrapper
 from cimba.layout import HANDLE_ENTITIES, MODEL_RECORD_CLASSES, RecordLayout, entity_handle
 from cimba.modeling import Model, Ref
 from cimba.schema import INPUT_KINDS, ClassSchema, is_entity_reference, is_int_enum
-from .arrays import ArrayViewType, array_view
+from .arrays import ArrayViewType
 from .enums import member_type
 from .handles import handle_field
-from .inputs import input_type, register_input_view
+from .inputs import InputView
 from .numba_compat import (
     AbstractTemplate, AttributeTemplate, NumbaTypeError, cgutils, cpu_target, infer_getattr,
     infer_global, lower_builtin, lower_cast, lower_getattr, native_function,
@@ -28,7 +28,21 @@ from .numba_compat import (
 )
 
 
-_ARRAY_ELEMENTS = {int: types.int64, float: types.float64, bool: types.boolean}
+SCALAR_TYPES = {int: types.int64, float: types.float64, bool: types.boolean}
+_INPUT_VIEWS = {(kind, scalar): InputView(kind, element)
+                for kind in INPUT_KINDS for scalar, element in SCALAR_TYPES.items()}
+
+
+def input_type(field):
+    return _INPUT_VIEWS[field.kind, field.value_type]
+
+
+def _register_slot_view(parent, name, offset):
+    """Arrays and inputs both hold the address of their slot in the model record."""
+    @lower_getattr(parent, name)
+    def lower(context, builder, typ, value):
+        base = builder.bitcast(value, ir.IntType(8).as_pointer())
+        return builder.gep(base, [ir.Constant(ir.IntType(32), offset)])
 
 
 def model_class_of(record):
@@ -301,39 +315,27 @@ def register_views(schema: ClassSchema) -> None:
                                 "identical native records have incompatible enum fields")
             _view_fields[key] = entry
             continue
-        if field.kind in INPUT_KINDS:
-            key = parent_type, field.name
-            if key not in _view_fields:
-                offset = parent_layout.offset(field.name)
-                _view_fields[key] = (input_type(field), offset, None)
-                register_input_view(parent_type, field.name, offset)
-                _register_structure_assignment(
-                    parent_type, field.name, f"{schema.cls.__name__}.{field.name}: "
-                    "bind input sources before the experiment")
-            continue
-        if field.kind == "array":
+        if field.kind == "array" or field.kind in INPUT_KINDS:
             label = f"{schema.cls.__name__}.{field.name}"
-            view_type = ArrayViewType(_ARRAY_ELEMENTS[field.value_type], label)
-            entry = (view_type, parent_layout.offset(field.name), None)
+            if field.kind == "array":
+                view_type = ArrayViewType(SCALAR_TYPES[field.value_type], label)
+                message = (f"{label} is an array field: assign its elements ({field.name}[i] = value); "
+                           "its length is configuration (cb.Array(n), or a spawn argument)")
+            else:
+                view_type = input_type(field)
+                message = f"{label}: bind input sources before the experiment"
+            offset = parent_layout.offset(field.name)
+            entry = (view_type, offset, None)
             key = (parent_type, field.name)
             previous = _view_fields.get(key)
             if previous is not None:
-                if previous[1:] != entry[1:] or previous[0] != view_type:
+                if previous != entry:
                     raise TypeError(f"{label}: model classes with identical native "
-                                    "records have incompatible array fields")
+                                    f"records have incompatible {field.kind} fields")
                 continue
             _view_fields[key] = entry
-
-            def register_array_lowering(record_type, name, result_type, field_offset):
-                @lower_getattr(record_type, name)
-                def lower(context, builder, typ, value):
-                    return array_view(context, builder, result_type, value, field_offset)
-
-            register_array_lowering(parent_type, field.name, view_type, entry[1])
-            _register_structure_assignment(
-                parent_type, field.name,
-                f"{label} is an array field: assign its elements ({field.name}[i] = value); "
-                "its length is configuration (cb.Array(n), or a spawn argument)")
+            _register_slot_view(parent_type, field.name, offset)
+            _register_structure_assignment(parent_type, field.name, message)
             continue
         if field.kind not in {"child", "ref", "collection"}:
             continue

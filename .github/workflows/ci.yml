@@ -47,23 +47,40 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --locked
 
-      - name: Check binary wheels for core dependencies and optional statistics
+      - name: Check binary wheels for core dependencies, statistics and sklearn
         if: matrix.python == '3.11'
         env:
           MACOSX_DEPLOYMENT_TARGET: "12.0"
         run: |
           uv export --locked --no-default-groups --extra stats --extra optimize \
             --no-emit-project --no-hashes > build/runtime-dependencies.txt
+          uv export --locked --no-default-groups --extra sklearn \
+            --no-emit-project --no-hashes > build/sklearn-dependencies.txt
           for platform in x86_64-manylinux_2_28 aarch64-manylinux_2_28 \
                           x86_64-pc-windows-msvc aarch64-apple-darwin; do
             for python in 3.10 3.11 3.12 3.13 3.14; do
               uv pip install --dry-run --only-binary=:all: --target build/wheel-check \
                 --python-platform "$platform" --python-version "$python" -r build/runtime-dependencies.txt
+              # ONNX Runtime has a newer macOS target than core PyCimba.
+              MACOSX_DEPLOYMENT_TARGET=14.0 uv pip install --dry-run --only-binary=:all: \
+                --target build/wheel-check --python-platform "$platform" --python-version "$python" \
+                -r build/sklearn-dependencies.txt
             done
           done
 
       - name: Run tests
         run: uv run --locked pytest
+
+      - name: Compare native predictions with ONNX Runtime, scikit-learn and skforecast
+        run: |
+          uv run --locked --extra sklearn python -m tutorial.dispatch_forecast
+          uv run --locked --extra sklearn python -m tutorial.rolling_forecast
+          uv run --locked --extra sklearn python -m tutorial.rush_orders
+          uv run --locked --extra sklearn python -m tutorial.parcel_forecast
+          uv run --locked --extra sklearn python -m tutorial.delivery_classifier
+          uv run --locked --extra sklearn --with lightgbm python -m pytest -q tests/test_onnx_inputs.py \
+            tests/tutorial/test_dispatch_forecast.py tests/tutorial/test_rolling_forecast.py \
+            tests/tutorial/test_rush_orders.py tests/tutorial/test_sklearn_examples.py
 
       - name: Test the minimum supported Numba release
         if: matrix.python == '3.10'
@@ -71,7 +88,19 @@ jobs:
 
       - name: Type-check the package and public model example
         if: matrix.python == '3.11'
-        run: uv run --locked pyright
+        run: uv run --locked --extra sklearn --with lightgbm pyright
+
+      - name: Train and replay a forecast in isolated wheel installs
+        if: matrix.python == '3.11'
+        run: |
+          uv build --wheel --no-build-isolation --out-dir build/test-wheel
+          wheel=(build/test-wheel/*.whl)
+          for extra in core sklearn all; do
+            package="${wheel[0]}"
+            if [ "$extra" != core ]; then package+="[$extra]"; fi
+            uv run --no-project --isolated --with "$package" \
+              python -m tests.check_forecasting_wheel "$extra" build/test-wheel/orders.onnx
+          done
 
       - name: Check shipped native runtime with AddressSanitizer
         if: matrix.python == '3.11'
@@ -82,22 +111,23 @@ jobs:
           uv run ninja -C build/asan cimba_ext
           uv run --locked --with pyelftools python tests/native/check_signatures.py build/asan/libcimba_py.so
           # Isolate native leak detection from the interpreter and JIT caches.
-          cc -std=c11 -g -O1 -fsanitize=address -fno-omit-frame-pointer -no-pie \
+          cc -std=c11 -g -O1 -fsanitize=address -fno-omit-frame-pointer -no-pie -pthread \
             -Isrc/cimba/native tests/native/ownership.c -Lbuild/asan \
             -Wl,-rpath,"$PWD/build/asan" -lcimba_py -o build/asan/ownership
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 build/asan/ownership
 
-          uv build --wheel --no-build-isolation --out-dir build/asan-wheel
           mkdir -p build/asan-wheel-unpacked
-          uv run python -m zipfile -e build/asan-wheel/*.whl build/asan-wheel-unpacked
+          uv run python -m zipfile -e build/test-wheel/*.whl build/asan-wheel-unpacked
           cp build/asan/libcimba_py.so build/asan-wheel-unpacked/cimba/libcimba_py.so
-          PY_MM="$(.venv/bin/python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          TEST_PATH="$(uv run --locked --extra sklearn python -c \
+            "import os, sys; print(os.pathsep.join(p for p in sys.path if p.endswith('site-packages')))")"
           # The RSS limit assumes a normal allocator. The regular job covers it.
-          LD_PRELOAD="$(gcc -print-file-name=libasan.so)" \
-          PYTHONPATH="$PWD/build/asan-wheel-unpacked:$PWD/.venv/lib/python${PY_MM}/site-packages" \
+          LD_PRELOAD="$(gcc -print-file-name=libasan.so):$(g++ -print-file-name=libstdc++.so)" \
+          PYTHONPATH="$PWD/build/asan-wheel-unpacked:$TEST_PATH" \
           .venv/bin/python -S -m pytest -q \
             tests/test_{capture,execution,compiled_lifetime,compiler_entries,fulfillment}.py \
             tests/test_{indexed_inputs,generated_inputs,input_exhaustion,samples}.py \
+            tests/test_{input_fill,onnx_inputs,series_availability}.py \
             tests/test_{condition_observe,arrays}.py \
             tests/test_{spawn,spawn_inputs,spawn_retirement,static_release,stores}.py \
             tests/test_{native_inputs,resource_native,resource_requests,resource_capacity}.py \
@@ -142,7 +172,7 @@ jobs:
           uv run meson test -C build/native-arm embedding coroutine --print-errorlogs
 
       - name: Run tests
-        run: uv run pytest
+        run: uv run --locked --extra sklearn python -m pytest
 
   test-windows:
     name: Test Windows
@@ -176,7 +206,7 @@ jobs:
       - name: Run tests
         shell: pwsh
         run: |
-          uv run pytest 2>&1 | Tee-Object -FilePath ci-pytest.log
+          uv run --locked --extra sklearn python -m pytest 2>&1 | Tee-Object -FilePath ci-pytest.log
           $pytestExit = $LASTEXITCODE
           if ($pytestExit -ne 0) {
             $message = (Get-Content ci-pytest.log -Tail 100) -join "`n"
@@ -230,7 +260,7 @@ jobs:
           uv run meson test -C build/native-macos embedding coroutine --print-errorlogs
 
       - name: Run tests
-        run: uv run pytest
+        run: uv run --locked --extra sklearn python -m pytest
 
   build:
     name: Build distributions

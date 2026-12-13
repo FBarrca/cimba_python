@@ -5,7 +5,6 @@ on the point forecast and on 100,000 sampled months of daily orders.
 """
 
 import numpy as np
-from statsmodels.tsa.holtwinters import SimpleExpSmoothing
 
 import cimba as cb
 
@@ -27,6 +26,8 @@ class DemandForecast:
     """Fit once, then let statsmodels simulate a path from each draw of errors."""
 
     def __init__(self, history):
+        from statsmodels.tsa.holtwinters import SimpleExpSmoothing
+
         self.fitted = SimpleExpSmoothing(
             history, initialization_method="known", initial_level=history[0],
         ).fit()
@@ -48,7 +49,7 @@ class DemandForecast:
 
 
 class Warehouse(cb.Model):
-    demand: cb.Series[int] = cb.Series(step=1)
+    demand: cb.Series[int] = cb.Series(step=1, available_after=0.5)
     threshold: cb.Param[int] = 0
     stock: cb.Output[int] = 100
     expedited: cb.Output[int] = 0
@@ -62,6 +63,10 @@ class Warehouse(cb.Model):
     @cb.event
     def receive_truck(self):
         self.stock += 7 * 30
+
+    @cb.function
+    def reorder_point(self, day: int, orders: int) -> float:
+        return float(self.threshold)
 
     @cb.process
     def ship_orders(self):
@@ -77,7 +82,8 @@ class Warehouse(cb.Model):
                 self.stock -= shipped
                 self.lost += orders - shipped
 
-                if day < 2 and not early and self.stock < self.threshold:
+                threshold = self.reorder_point(day, orders)
+                if day < 2 and not early and self.stock < threshold:
                     pallet.cancel()
                     cb.schedule(self.receive_pallet, 0.5)
                     early = True

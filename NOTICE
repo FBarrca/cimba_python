@@ -14,3 +14,9 @@ PyCimba wheels bundle a compiled copy of his C library.
 Cimba's NOTICE lists the third-party components used by the C library.
 It is included at subprojects/cimba/NOTICE in the source tree and under
 the same path in the wheel's licenses directory.
+
+The source distribution includes the unmodified ONNX Runtime 1.20.1 C API
+header from Microsoft, used to call an optional, separately installed
+runtime. Its MIT license accompanies the header in
+src/cimba/native/vendor/onnxruntime/LICENSE.
+https://github.com/microsoft/onnxruntime/tree/v1.20.1/include/onnxruntime/core/session

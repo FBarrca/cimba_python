@@ -70,7 +70,7 @@ through each step.
 How sources feed an input
 -------------------------
 
-The same model field accepts four kinds of sources.
+Distributions and prepared rows can feed all three field kinds.
 
 .. raw:: html
    :file: ../static/diagrams/input_pillar.svg.html
@@ -81,6 +81,10 @@ same source, stream, seed and length share a row. The native runtime in
 ``inputs.c`` enforces bounds and exhaustion policies. Each distribution
 uses the native samplers in ``distributions.c``. You can compare sources
 without changing or recompiling the model. :doc:`inputs` has the details.
+
+An ``Input`` can also ask for a prediction based on the trial's current
+state. The worker evaluates an exported ONNX graph directly, or answers
+from a recorded realization of one.
 
 Reading order
 -------------

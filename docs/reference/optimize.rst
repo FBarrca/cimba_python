@@ -96,7 +96,8 @@ Optimization
       :param finalists: Maximum candidates re-run for selection (≥ 1).
       :param validation: Replications for selection and for the estimate
          (≥ 2). Default ``max(100, 4 * replications)``.
-      :param workers: Worker threads; ``None`` uses every logical CPU.
+      :param workers: Maximum worker threads. ``None`` uses all logical CPUs
+         up to the number of trials in the batch.
       :param input_memory: Byte limit for generated input rows, as in
          :meth:`Experiment.run`.
       :param on_failure: ``"reject"``, ``"ignore"`` or ``"raise"`` (below).

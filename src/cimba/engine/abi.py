@@ -6,12 +6,14 @@ from enum import IntEnum
 
 import numpy as np
 
-ABI_VERSION = 6
+ABI_VERSION = 9
 POINTER = np.uintp
 
 INPUT_DISTRIBUTION = 1
 INPUT_ROWS = 2
 INPUT_EMPTY = 3
+INPUT_ONNX = 4
+INPUT_REPLAY = 5
 
 DISTRIBUTIONS = {
     "exponential": 1, "normal": 2, "gamma": 3, "lognormal": 4,
@@ -24,6 +26,21 @@ DISTRIBUTIONS = {
     "hyperexponential": 26, "hypoexponential": 27,
 }
 POLICIES = {"fail": 1, "wrap": 2, "end_trial": 3, "extend": 4}
+
+
+class EstimatorKind(IntEnum):
+    GRAPH = 0
+    REGRESSOR = 1
+    CLASSIFIER = 2
+
+
+class InputElement(IntEnum):
+    """Scalar storage and struct format codes for prediction logs."""
+
+    FLOAT = ord("d")
+    INT = ord("q")
+    UINT = ord("Q")
+    BOOL = ord("?")
 
 
 class InputStatus(IntEnum):
@@ -50,13 +67,35 @@ class EntityKind(IntEnum):
     FRACTIONAL = 7
 
 
+FEATURE_TYPE = np.dtype([("element", np.uint8), ("is_array", np.uint8)], align=True)
+ARRAY_SLOT = np.dtype([("data", POINTER), ("length", np.int64)], align=True)
+ARGUMENT = np.dtype({
+    "names": ["number", "integer", "unsigned_integer", "boolean", "array"],
+    "formats": [np.float64, np.int64, np.uint64, np.uint8, POINTER],
+    "offsets": [0, 0, 0, 0, 0],
+}, align=True)
+
+PREDICTION = np.dtype([
+    ("time", np.float64), ("spawn", np.uint64), ("width", np.int64),
+    ("features", np.uint64), ("bytes", np.uint64),
+], align=True)
+
+PREDICTION_LOG = np.dtype([
+    ("data", POINTER), ("count", np.uint64), ("bytes", np.uint64), ("capacity", np.uint64),
+    ("read", np.uint64),
+], align=True)
+
+PREDICTION_STATE = np.dtype([
+    ("model", POINTER), ("log", POINTER), ("spawn", np.uint64), ("requests", np.uint64),
+], align=True)
+
 INPUT_SLOT = np.dtype([
     ("kind", np.uint32), ("policy", np.uint32),
     ("distribution", np.uint32), ("status", np.uint32),
     ("parameters", np.float64, (4,)),
-    ("stream_state", np.uint64, (4,)),
+    (("stream_state", "prediction"), PREDICTION_STATE),
     ("data", POINTER), ("length", np.uint64), ("cursor", np.uint64),
-    ("step", np.float64), ("origin", np.float64),
+    ("step", np.float64), ("origin", np.float64), ("available_after", np.float64),
     ("binding", np.uint64), ("indexed_size", np.uint64),
     ("history", POINTER), (("required_length", "history_capacity"), np.uint64),
 ], align=True)

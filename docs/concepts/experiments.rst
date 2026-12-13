@@ -13,7 +13,7 @@ independent **trials** and runs them in parallel.
        seed=7,                      # the whole experiment is reproducible from this
        seeding="common",            # or "independent"
    )
-   results = experiment.run(workers=None)   # None = every core
+   results = experiment.run()
 
 Creating an ``Experiment`` takes a **snapshot** of the tree, values, sources
 and sweeps. It checks for missing parameters or sources, dangling references
@@ -195,7 +195,7 @@ Running
 .. code-block:: python
 
    results = experiment.run(
-       workers=None,           # None: all cores; an int limits worker threads
+       workers=None,           # limit the number of workers with a positive integer
        on_failure="record",    # or "raise": raise TrialsFailed if any trial fails
        input_memory=1 << 30,   # bytes of host-generated input rows per chunk
    )
@@ -205,11 +205,21 @@ model tree and splits replications into chunks that fit the input budget.
 It reuses compiled classes and generated rows where possible. Each trial
 gets its own block of initial values, references and input slots.
 
-The native runner executes each chunk on worker threads with the GIL
-released. Trials that exhaust an extendable input run again with longer
+The native runner releases the GIL and runs the trials in parallel.
+The default worker limit is the number of logical CPUs. A batch starts
+at most one worker per trial, so rerunning one trial uses one worker.
+Trials that exhaust an extendable input run again with longer
 rows and their original seeds. Completed outputs, input records and captures
 go directly to their positions in :class:`~cimba.Results`. Worker count
 and chunk size leave simulation values unchanged.
+
+With :func:`~cimba.inputs.sklearn` or :func:`~cimba.inputs.onnx` each worker evaluates the graph
+directly. The workers can predict independently even when the next
+prediction depends on the previous one.
+
+The native engine has a process-wide worker limit. Experiments started
+from several threads take turns, and the trials of the active experiment
+run in parallel.
 
 Reproducing a single trial
 --------------------------

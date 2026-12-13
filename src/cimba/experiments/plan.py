@@ -160,6 +160,7 @@ class TrialPlan:
                     slot = record[name]
                     slot["step"] = field.step or 0.0
                     slot["origin"] = field.origin
+                    slot["available_after"] = field.available_after
                     slot["indexed_size"] = field.size or 0
                     slot["binding"] = binding
                     binding += 1

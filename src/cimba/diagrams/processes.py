@@ -47,7 +47,7 @@ _ENTITY_METHODS: dict[tuple[type, str], tuple[str, str]] = {
     (Condition, "signal"): ("out", "signal"),
     (Dataset, "record"): ("out", "record"),
 }
-_INPUT_METHODS = {"next", "now", "at"}
+_INPUT_METHODS = {"next", "fill", "predict", "predict_proba", "now", "at"}
 _VERBS = {name: getattr(modeling, name) for name in (
     "spawn", "schedule", "release", "hold", "now", "suspend", "end_trial",
     "this_process", "log", "acquire_any")}

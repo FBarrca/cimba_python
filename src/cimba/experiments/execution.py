@@ -9,7 +9,7 @@ from time import monotonic, process_time
 import numpy as np
 
 from cimba.compiler import Compilation
-from cimba.engine.runtime import CaptureBatch
+from cimba.engine.runtime import CaptureBatch, worker_limit
 from cimba.results import Results, RunMeta
 from cimba.schema import Assembly
 
@@ -35,6 +35,7 @@ class Group:
 class _Accounting:
     def __init__(self, workers: int | None, run_blocks: Callable):
         self.workers = workers
+        self.worker_limit = worker_limit(workers)
         self.run_blocks = run_blocks
         self.chunks = 0
         self.compilation = Compilation()
@@ -43,6 +44,7 @@ class _Accounting:
         self.native_cpu = 0.0
         self.native_failed = 0
         self.extensions = 0
+        self.predictions: int | None = None
         self.batches = []
         self.started = monotonic()
 
@@ -53,10 +55,17 @@ class _Accounting:
         self.compile_wall += monotonic() - started
         return prepared
 
-    def native(self, trials: TrialBlocks, start: int, stop: int, *, retrying=False) -> None:
-        workers = 1 if retrying and stop - start == 1 else self.workers
+    def native(self, trials: TrialBlocks, start: int, stop: int) -> None:
+        # Prepare tensors and launch threads for the same set of active workers.
+        workers = min(self.worker_limit, stop - start)
         started, cpu_started = monotonic(), process_time()
+        for model, counters in trials.predictions.items():
+            if model is not None:
+                model.prepare(workers, sum(map(len, counters)))
         self.native_failed += self.run_blocks(trials.blocks[start:stop], workers=workers)
+        if trials.predictions:
+            requests = sum(int(a.sum()) for counters in trials.predictions.values() for a in counters)
+            self.predictions = (self.predictions or 0) + requests
         elapsed, cpu = monotonic() - started, process_time() - cpu_started
         self.native_wall += elapsed
         self.native_cpu += cpu
@@ -74,6 +83,8 @@ class _Accounting:
             "compile": {"misses": self.compilation.misses, "wall_time": self.compile_wall},
         }
         totals = {"extensions": self.extensions, "native_failed": self.native_failed}
+        if self.predictions is not None:
+            timing["predictions"] = {"requests": self.predictions}
         if variants:
             return RunMeta({"workers": self.workers, **timing, **totals, "variants": variants})
         native = {
@@ -91,7 +102,7 @@ class _Accounting:
 
 def _run_chunk(trials: TrialBlocks, cache: RowCache, memory: int, stats: _Accounting):
     def rerun(start: int, stop: int) -> None:
-        stats.native(trials, start, stop, retrying=True)
+        stats.native(trials, start, stop)
 
     stats.chunks += 1
     tables = trials.tables
@@ -124,9 +135,13 @@ def execute(assembly: Assembly, design: Design, seeds: np.ndarray,
             trials = TrialBlocks(group.plan.layout, prepared, group.columns,
                                  local[:, chunk.replications], rows, tables)
             del rows
-            captured = _run_chunk(trials, cache, input_memory, stats)
-            collector.write(group.plan, trials, captured, group.positions,
-                            chunk.replications, on_failure)
+            try:
+                captured = _run_chunk(trials, cache, input_memory, stats)
+                stats.native_failed += trials.check_replays()
+                collector.write(group.plan, trials, captured, group.positions,
+                                chunk.replications, on_failure)
+            finally:
+                trials.release_logs()
             # Keep only the smallest sample count per queue across the group.
             # Failed trials invalidate the hint. Focused runs own separate groups.
             if captured is not None:

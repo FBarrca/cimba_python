@@ -240,6 +240,12 @@ EXPORTS
     cpy_input_seed
     cpy_inputs_seed
     cpy_input_next
+    cpy_input_predict
+    cpy_input_fill
+    cpy_onnx_create
+    cpy_onnx_prepare
+    cpy_onnx_release
+    cpy_prediction_logs_release
     cpy_distribution_fill
     cpy_series_at
     cpy_series_now

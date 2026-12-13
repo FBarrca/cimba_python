@@ -20,12 +20,18 @@ or newer on Apple Silicon.
 Starting with 0.12, install `pycimba` and keep using `import cimba as cb`.
 If you're upgrading from the old `cimba` distribution, follow the
 [migration guide](https://github.com/FBarrca/cimba_python/blob/master/MIGRATION.md#package-name).
-While 0.12 is in development, you can [build from source](#development).
+The [0.12.0.dev1 prerelease](https://github.com/FBarrca/cimba_python/releases/tag/0.12.0.dev1)
+is distributed through GitHub only. Download the wheel for your platform
+and run `python -m pip install path/to/downloaded.whl`, or
+[build from source](#development).
+
+For a PyPI release, choose the installation that fits your model.
 
 ```bash
 pip install pycimba                 # models, inputs, experiments and sample statistics
 pip install "pycimba[stats]"        # optional Student's t intervals
 pip install "pycimba[optimize]"     # optimization and intervals
+pip install "pycimba[sklearn]"      # train and run scikit-learn models
 ```
 
 The core depends only on Numba and typing_extensions. Numba supplies NumPy.
@@ -145,19 +151,101 @@ how to generate related series together and batch across replications.
 Run `python -m tutorial.input_scenarios` with the core install. Add `--fitting`
 to try the external modeling examples with SciPy and statsmodels installed.
 
-Two logistics tutorials use statsmodels and `cb.inputs.generated` to
-sample four-week demand paths. Both report 95% confidence intervals
-for mean monthly costs and paired cost differences.
+If a prediction depends on the state of the simulation, pass the current
+values to an input. For example, the first trip determines when a van can
+start its next trip. Pass a fitted scikit-learn estimator to
+`cb.inputs.sklearn`. PyCimba converts it to ONNX once. Each worker uses
+the departure time reached in its own trial. Install `pycimba[sklearn]`
+for scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime.
+If you train with LightGBM, install `lightgbm` separately. Pass an
+`LGBMRegressor`, `LGBMClassifier`, fitted pipeline or `Booster` to the
+[same API](docs/concepts/predictions.rst).
+
+```python
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+import cimba as cb
+
+# Past trips: distance in km, departure in minutes after 07:00, duration.
+X = np.array([[8, 0], [18, 0], [10, 45], [16, 30], [18, 50], [8, 55], [10, 0], [16, 60]])
+y = np.array([27, 52, 50, 55, 63, 53, 42, 63])
+fitted = LinearRegression().fit(X, y)
+
+
+class Van(cb.Model):
+    duration: cb.Input[float]
+    error: cb.Input[float]
+    finished: cb.Output[float]
+
+    @cb.process
+    def deliver(self):
+        # The second departure depends on how long the first trip took.
+        cb.hold(self.duration.predict(18, cb.now()) + self.error.next())
+        cb.hold(self.duration.predict(8, cb.now()) + self.error.next())
+        self.finished = cb.now()
+
+
+van = Van()
+van.duration = cb.inputs.sklearn(fitted)
+van.error = cb.inputs.bootstrap.iid(y - fitted.predict(X))
+study = cb.Experiment(van, replications=1_000, seed=7)
+print(study.run()[van].finished.mean())
+```
+
+The graph returns the expected duration. Adding resampled residuals
+keeps the variation between trips. Without it, waiting times and late
+arrivals would be understated.
+
+- Features are positional and must follow the training columns. Pass a
+  `cb.Array` to send its elements in order, for example a row of lags.
+- Use `fill(array, *features)` for multi-output regression. Bind a classifier
+  with `cb.inputs.sklearn(classifier)` and call
+  `self.risk.predict_proba(self.probabilities, distance, cb.now())` with
+  one entry per class in `classifier.classes_` order.
+- `inputs.sklearn` uses float32 features. Check predictions near decision
+  thresholds after conversion.
+- With a saved graph use `cb.inputs.onnx("trip_duration.onnx")`. It also
+  accepts a ModelProto or serialized bytes.
+
+For a small formula, a compiled `@cb.function` avoids the graph entirely.
+
+With `record=True` the results keep every request's time, features and
+prediction. A recorded realization replays without the graph and fails
+if the simulation asks for anything different. See the
+[dispatch tutorial](docs/tutorial/dispatch_forecast.rst),
+[ONNX input requirements](docs/reference/inputs.rst) and
+[prediction benchmarks](benchmark/README.md).
+
+Five logistics tutorials compare policies using 95% confidence
+intervals for mean costs and paired cost differences.
 
 - [Inventory replenishment with demand forecasts](tutorial/forecasting.py)
   compares three rules for expediting a delivery over 100,000 simulated months.
 - [Vehicle positioning with joint demand forecasts](tutorial/joint_forecasting.py)
   uses 10,000 months per experiment to estimate how often two depots
   need the same van and how that affects where to base it.
+- [Dispatch order and delivery times](tutorial/dispatch_forecast.py)
+  predicts each trip's duration at departure with an exported
+  scikit-learn model and compares the two orders.
+- [Updating a replenishment forecast](tutorial/rolling_forecast.py)
+  trains a random forest with skforecast and passes `forecaster.estimator`
+  to `cb.inputs.sklearn` to predict tomorrow's orders in each trial.
+- [Accepting rush jobs with a late-delivery classifier](tutorial/rush_orders.py)
+  scores each arrival with an exported classifier and replays a recorded day.
+- [Forecasting afternoon parcel volume](tutorial/parcel_forecast.py) trains a
+  scikit-learn regressor and samples forecast errors to compare staffing rules.
+- [Classifying delivery attempts](tutorial/delivery_classifier.py) samples outcomes
+  from a scikit-learn classifier to compare van departure times.
 
 ```bash
 uv run python -m tutorial.forecasting
 uv run python -m tutorial.joint_forecasting
+uv run --extra sklearn python -m tutorial.dispatch_forecast
+uv run --extra sklearn python -m tutorial.rolling_forecast
+uv run --extra sklearn python -m tutorial.rush_orders
+uv run --extra sklearn python -m tutorial.parcel_forecast
+uv run --extra sklearn python -m tutorial.delivery_classifier
 ```
 
 See the [documentation](https://fbarrca.github.io/cimba_python/),

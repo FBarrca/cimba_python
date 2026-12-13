@@ -1,7 +1,8 @@
 """Rebuild the tutorial figures from the seeded simulations.
 
-Run ``uv run python -m docs.static.diagrams.make_forecast_diagrams`` from the
-repository root. The SVGs are self-contained so Sphinx needn't run the models.
+Run ``uv run --extra sklearn python -m docs.static.diagrams.make_forecast_diagrams``
+from the repository root.
+The SVGs are self-contained so Sphinx needn't run the models.
 """
 
 from html import escape
@@ -10,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from cimba import Samples, inputs
-from tutorial import forecasting, joint_forecasting
+from tutorial import dispatch_forecast, forecasting, joint_forecasting, rolling_forecast
 
 
 OUT = Path(__file__).resolve().parents[1]
@@ -349,6 +350,90 @@ def decision(joint, independent):
          "with joint sampling and €1.47 with independent sampling.", plot)
 
 
+def departures():
+    fitted = dispatch_forecast.fit(dispatch_forecast.TRIPS)
+    days = dispatch_forecast.simulate(fitted, dispatch_forecast.TRIPS, replications=4, record=True)
+
+    def clock(minutes):
+        return f"{7 + minutes // 60:02d}:{minutes % 60:02d}"
+
+    def x(minutes):
+        return 52 + minutes * 5.1
+
+    plot = []
+    routes = {18: ("North", BLUE, 95), 8: ("South", TEAL, 105)}
+    for point, y in enumerate((79, 238)):
+        first, second = days.duration.requests(point, 3)
+        cost = days.cost[point, 3]
+        finish = round((cost - 40 * days.late[point, 3]) / 0.50)
+        start = round(second.time)
+        name, _, _ = routes[first.features[0]]
+        _, _, due = routes[second.features[0]]
+        status = "late" if finish > due else "early"
+        plot.extend([
+            label(10, y - 54, f"{name} first · €{cost:.2f}", style="heading"),
+            label(630, y - 54, f"Due {clock(due)} · {abs(finish - due)} min {status}",
+                  ORANGE if finish > due else TEAL, "end", "name"),
+        ])
+        for trip, end in [(first, start), (second, finish)]:
+            route, color, _ = routes[trip.features[0]]
+            left, right = x(trip.time), x(end)
+            plot.extend([rect(left, y - 22, right - left, 44, color),
+                         label((left + right) / 2, y, route, "white", "middle", "name")])
+        plot.extend([line(x(start), y - 22, x(start), y + 22, "white", 2),
+                     line(x(due), y - 32, x(due), y + 32, INK, 2.5)])
+        for minute in (0, start, finish):
+            plot.append(label(x(minute), y + 52, clock(minute), MUTED, "middle"))
+    plot.append(line(10, 158, 630, 158))
+    save("tut_10_dispatch", 315, "Departure and return times on the same simulated morning",
+         "With North first, the second trip departs at 07:54 and returns a minute early. "
+         "With South first it departs at 07:33 and returns two minutes late.", plot)
+
+
+def updates():
+    forecaster = rolling_forecast.fit(forecasting.HISTORY)
+    forecast = rolling_forecast.forecast_input(forecaster, record=True)
+    _, month, _ = rolling_forecast.compare(forecast, replications=1)
+    orders = month.demand.prefix(0, 0)
+    # Monday's first update predicts Tuesday. The last update is for next month.
+    forecasts = month.forecast.prefix(0, 0)[:-1]
+    days = np.arange(len(orders))
+
+    def x(day):
+        return 69 + day * 20
+
+    def y(cases):
+        return 365 - (cases - 10) * 9.5
+
+    plot = [label(8, 24, "Cases per day", style="heading"),
+            line(280, 24, 317, 24, MUTED, 2), dot(298, 24, MUTED),
+            label(328, 24, "Orders", MUTED),
+            line(456, 24, 493, 24, BLUE, 3.5), label(504, 24, "Forecast", BLUE)]
+    for tick in (10, 20, 30, 40):
+        plot.extend([line(x(-0.5), y(tick), x(27.5), y(tick)),
+                     label(43, y(tick), tick, MUTED, "end")])
+    for week in range(4):
+        start = x(week * 7 - 0.5)
+        if week:
+            plot.append(line(start, y(42), start, y(10), GRID, 1, "4 4"))
+        plot.append(label(start + 70, 401, f"Week {week + 1}", MUTED, "middle"))
+    plot.append(curve(x(days), y(orders), MUTED, 1.8))
+    for i, value in enumerate(orders):
+        plot.append(dot(x(i), y(value), MUTED, 4))
+    plot.extend([
+        curve(x(days[1:]), y(forecasts), BLUE, 3.5),
+        line(x(2), y(forecasts[1]) - 36, x(2), y(forecasts[1]) - 8, BLUE, 1.2),
+        line(x(2), y(orders[2]), x(2), y(forecasts[1]), MUTED, 1.5, "4 4"),
+    ])
+    for value, color, offset in [(forecasts[1], BLUE, -55), (orders[2], INK, 27)]:
+        plot.extend([dot(x(2), y(value), color, 6),
+                     label(x(2), y(value) + offset, f"{value:.3g}", color, "middle", "name")])
+    save("tut_11_rolling", 429, "Orders and one-day forecasts updated at each daily cut-off",
+         f"Tuesday's forecast for Wednesday is {forecasts[1]:.1f} cases. "
+         f"After {orders[2]:.0f} orders on Wednesday, the forecast for Thursday "
+         f"is {forecasts[2]:.1f} cases.", plot)
+
+
 def main():
     demand = forecasting.DemandForecast(forecasting.HISTORY)
     months = forecasting.simulate(inputs.generated(demand, record=True))
@@ -367,6 +452,8 @@ def main():
     depot_forecast(paired_orders)
     coincidence(paired_orders, separate_orders)
     decision(joint, independent)
+    departures()
+    updates()
 
 
 if __name__ == "__main__":

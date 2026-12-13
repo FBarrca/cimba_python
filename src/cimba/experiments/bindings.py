@@ -2,23 +2,29 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterator
-from typing import TypeVar
+from typing import TYPE_CHECKING, TypeVar
 
 import numpy as np
 
-from cimba.engine.abi import INPUT_EMPTY, INPUT_ROWS, TRIAL_HEADER
-from cimba.engine.runtime import seed_inputs
+from cimba.engine.abi import (
+    INPUT_EMPTY, INPUT_ONNX, INPUT_REPLAY, INPUT_ROWS, PREDICTION_LOG, TRIAL_HEADER, TrialStatus,
+)
+from cimba.engine.runtime import release_prediction_logs, seed_inputs
+from cimba.inputs.predictions import OnnxSource, PredictionTrace
 from cimba.inputs.sources import EmptySource, TraceSource
 from cimba.layout import TrialImageLayout
 
 from .descriptors import Descriptors
 from .design import Key
-from .inputs import InputColumn, RowRequest
+from .inputs import InputColumn, InputSpec, RowRequest
 from .plan import Columns, PreparedTree
 from .rows import Row, Rows
 from .settings import ExperimentConfigError
 
+if TYPE_CHECKING:
+    from cimba.engine.onnx import Model
 
 T = TypeVar("T")
 
@@ -42,13 +48,15 @@ class InputBinding:
         self.extended: np.ndarray | None = None
         self._initial = rows
         self._overrides: dict[int, Row] = {}
+        self.logs: np.ndarray | None = None
 
     def current(self, index: int, request: RowRequest, seed: int) -> Row:
         if index in self._overrides:
             return self._overrides[index]
         return self._initial[request][seed]
 
-    def bind(self, seeds: np.ndarray, reps: int, start: int, stop: int) -> None:
+    def bind(self, seeds: np.ndarray, reps: int, start: int, stop: int,
+             predictions: defaultdict[Model | None, list[np.ndarray]]) -> None:
         for region, spec in _segments(self.column.specs, reps, start, stop):
             slots = self.slots[region]
             slots["policy"] = spec.policy
@@ -71,6 +79,17 @@ class InputBinding:
                     slots["data"] = [row.address + spec.member * row.values.strides[0]
                                      for row in bound]
                     slots["length"] = [row.values.shape[-1] for row in bound]
+            elif spec.predicted:
+                predictor = spec.source._model if isinstance(spec.source, OnnxSource) else None
+                state = slots["prediction"]
+                predictions[predictor].append(state["requests"])
+                if predictor is None:
+                    slots["kind"] = INPUT_REPLAY
+                else:
+                    slots["kind"] = INPUT_ONNX
+                    state["model"] = predictor.address
+                if spec.record:
+                    self._bind_log(region, spec)
             elif isinstance(spec.source, TraceSource):
                 slots["kind"] = INPUT_ROWS
                 slots["data"] = spec.source.values.ctypes.data
@@ -79,6 +98,21 @@ class InputBinding:
                 slots["kind"] = INPUT_EMPTY
             else:
                 raise ExperimentConfigError("unsupported input source")
+
+    def _bind_log(self, region: slice, spec: InputSpec) -> None:
+        if self.logs is None:
+            self.logs = np.zeros(len(self.slots), dtype=PREDICTION_LOG)
+        logs = self.logs[region]
+        # A retry starts at the beginning and can reuse the existing allocation.
+        logs["count"] = 0
+        if isinstance(spec.source, PredictionTrace):
+            logs["data"] = np.frombuffer(spec.source.log, np.uint8).ctypes.data
+            logs["bytes"] = len(spec.source.log)
+            logs["read"] = 0
+        else:
+            logs["bytes"] = 0
+        self.slots["prediction"]["log"][region] = (
+            logs.ctypes.data + np.arange(len(logs), dtype=np.uintp) * logs.itemsize)
 
     def replace_row(self, index: int, row: Row) -> None:
         if self.extended is None:
@@ -117,7 +151,10 @@ class TrialBlocks:
             self._members[key] = pointers
         self.inputs = tuple(InputBinding(column, self.field(column.key), rows)
                             for column in columns.inputs)
+        # Request counters grouped by graph for this attempt. None denotes replay.
+        self.predictions: defaultdict[Model | None, list[np.ndarray]] = defaultdict(list)
         self._initialize(0, count)
+        self._recorded = tuple((b, b.logs) for b in self.inputs if b.logs is not None)
 
     def field(self, key: Key) -> np.ndarray:
         model, name = key
@@ -159,5 +196,23 @@ class TrialBlocks:
                         buffer=self.blocks, offset=part.start * stride + array.offset,
                         strides=(stride, dtype.itemsize))
                     elements[:] = option.values
+        self.predictions.clear()
         for binding in self.inputs:
-            binding.bind(self.seeds, self.reps, start, stop)
+            binding.bind(self.seeds, self.reps, start, stop, self.predictions)
+
+    def check_replays(self) -> int:
+        """Fail otherwise successful trials that left recorded requests unused."""
+        failed = 0
+        for binding, logs in self._recorded:
+            unused = ((binding.slots["kind"] == INPUT_REPLAY) &
+                      (logs["read"] != logs["bytes"]) & (self.headers["status"] == TrialStatus.OK))
+            if unused.any():
+                self.headers["status"][unused] = TrialStatus.FAILED
+                reason = f"{binding.column.label}: unused recorded predictions"
+                self.headers["failure"]["error"][unused] = reason.encode()
+                failed += int(unused.sum())
+        return failed
+
+    def release_logs(self) -> None:
+        for _, logs in self._recorded:
+            release_prediction_logs(logs)

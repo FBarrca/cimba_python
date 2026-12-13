@@ -12,7 +12,9 @@ The first six chapters follow the upstream `Cimba C tutorial`_, so if you
 know the C library you will recognize the models. Chapter 7 uses simulation
 optimization to tune policy parameters. Chapters 8 and 9 use forecasts
 and Monte Carlo simulation to decide when to expedite a delivery and
-where to base a spare van. Every chapter has a matching script in the
+where to base a spare van. Chapters 10 to 14 make predictions with
+exported scikit-learn models during a trial.
+Every chapter has a matching script in the
 repository's ``tutorial/`` directory. The code on these pages is pulled
 straight from those scripts, so what you read is exactly what runs.
 
@@ -65,6 +67,27 @@ straight from those scripts, so what you read is exactly what runs.
      - Vehicle positioning with joint demand forecasts
      - Sampling related demand series together and measuring how
        dependence affects the cost of sharing delivery capacity.
+   * - :doc:`10 <dispatch_forecast>`
+     - Dispatch order and delivery times
+     - Predicting trip durations with a fitted scikit-learn model at
+       the van's actual departure time, and pairing route-specific errors
+       across dispatch orders.
+   * - :doc:`11 <rolling_forecast>`
+     - Updating a replenishment forecast as orders arrive
+     - Fitting a forest with skforecast, binding the fitted estimator
+       and updating each trial's forecast as orders become visible.
+   * - :doc:`12 <rush_orders>`
+     - Accepting rush jobs with a late-delivery classifier
+     - Binding a classifier pipeline, checking the conversion, reading
+       class probabilities with ``predict_proba``, and recording and replaying a day.
+   * - :doc:`13 <parcel_forecast>`
+     - Forecasting afternoon parcel volume with scikit-learn
+     - Forecasting demand at noon and sampling forecast errors to
+       compare when to book extra sorting capacity.
+   * - :doc:`14 <delivery_classifier>`
+     - Classifying delivery attempts with scikit-learn
+     - Sampling a delivery outcome from a class probability and using
+       the new arrival time to predict the next stop.
 
 If you only have half an hour, read chapter 1 and then chapter 6.
 
@@ -81,3 +104,8 @@ If you only have half an hour, read chapter 1 and then chapter 6.
    optimization
    forecasting
    joint_forecasting
+   dispatch_forecast
+   rolling_forecast
+   rush_orders
+   parcel_forecast
+   delivery_classifier

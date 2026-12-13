@@ -90,7 +90,7 @@ cpy_models *cpy_current_models(void)
     return active_trial == NULL ? NULL : &active_trial->models;
 }
 
-void cpy_trial_fail(const char *reason)
+_Noreturn void cpy_trial_fail(const char *reason)
 {
     if (active_trial != NULL) {
         cpy_trial_header *header = active_trial->header;
@@ -139,16 +139,19 @@ static void clear_trial(trial_resources *trial, cpy_cleanup how)
 {
     const cpy_trial_descriptor *descriptor = trial->descriptor;
     cpy_models_clear(&trial->models, how);
-    cpy_observers_clear(&trial->observers);
+    if (trial->observers.relays)
+        cpy_observers_clear(&trial->observers);
     if (how == CPY_COMPLETED) {
-        cpy_entities_destroy(trial->entities, descriptor);
+        if (descriptor->entity_count)
+            cpy_entities_destroy(trial->entities, descriptor);
     } else {
         /* The engine registry will tear down all registered entities and the
          * event queue. A partially transferred capture still belongs to us. */
         cpy_capture_release(trial->header->capture, descriptor->entity_count);
         trial->header->capture = NULL;
     }
-    cpy_inputs_clear(trial->header, descriptor->inputs, descriptor->input_count);
+    if (descriptor->input_count)
+        cpy_inputs_clear(trial->header, descriptor->inputs, descriptor->input_count);
     if (trial->random_initialized) {
         trial->random_initialized = false;
         cmb_random_terminate();
@@ -175,6 +178,7 @@ static void record_start(void *subject, void *object)
 {
     (void)object;
     trial_resources *trial = subject;
+    if (!trial->descriptor->entity_count) return;
     trial->recording = true;
     cpy_recording_set(trial->descriptor, trial->entities, true);
 }
@@ -260,14 +264,17 @@ static void run_trial(void *block)
     trial->random_initialized = true;
     if (descriptor->entity_count != 0)
         cpy_entities_create(trial->entities, descriptor, block);
-    cpy_observers_subscribe(&trial->observers, descriptor, trial->entities);
+    if (descriptor->observation_count)
+        cpy_observers_subscribe(&trial->observers, descriptor, trial->entities);
     run_callbacks(trial);
     for (uint64_t i = 0; i < descriptor->end_count; ++i) {
         const cpy_hook_descriptor *hook = &descriptor->ends[i];
         cpy_run_end_hook((cpy_hook_callback)hook->callback, (char *)block + hook->record_offset);
     }
-    cpy_models_finish(&trial->models);
-    cpy_capture_finish(header, descriptor, trial->entities);
+    if (trial->models.spawned)
+        cpy_models_finish(&trial->models);
+    if (descriptor->entity_count)
+        cpy_capture_finish(header, descriptor, trial->entities);
 
     cpy_models_stop(&trial->models);
     clear_trial(trial, CPY_COMPLETED);
@@ -281,7 +288,6 @@ size_t cpy_trial_header_sizeof(void) { return sizeof(cpy_trial_header); }
 
 uint64_t cpy_run(void *blocks, uint64_t count, size_t block_size, uint32_t workers)
 {
-    /* Zero restores one worker per core after an explicit process-wide limit. */
     cimba_threads_use(workers);
     return cimba_run(blocks, count, block_size, run_trial);
 }

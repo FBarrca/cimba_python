@@ -58,6 +58,30 @@ or `generate_batch(rngs, length)`. For related series supply `columns=("a", "b")
 and return time-by-column arrays, with a leading replication axis for batches.
 A finite series window or an indexed size can supply the length.
 
+When a prediction depends on the state reached during the trial, install
+`pycimba[sklearn]` and bind a fitted scikit-learn estimator or pipeline
+to an existing `cb.Input[float]` with `model.duration = cb.inputs.sklearn(fitted)`.
+This converts the estimator to ONNX once. If you already have a graph,
+use `cb.inputs.onnx(graph)`. For class probabilities use
+`cb.inputs.sklearn(classifier)` and call
+`self.risk.predict_proba(self.probabilities, *features)`.
+Calling `self.duration.predict(km, stops, cb.now())` evaluates it on the
+worker. Existing `next()` calls keep their meaning. For a vector, use
+`self.duration.fill(array, *features)` with a matching `cb.Array`. A
+`cb.Array` can also be passed as features. Keep the feature order and
+check predictions near decision thresholds. Create a new input after
+refitting. Keep random errors in a separate input. See the
+[ONNX example](docs/guides/custom_sources.rst).
+
+For observed series, `cb.Series(step=1, available_after=0.5)` prevents
+reading a day's value before midday. Existing series remain unrestricted.
+See the [rolling forecast example](tutorial/rolling_forecast.py) for how
+to export a fitted skforecast estimator and supply lags from each trial.
+Recording is opt-in. Replaying a recorded realization checks each request,
+so keep the graph bound for policies that change the features.
+
+Rebuild the native runtime when upgrading from source to match ABI 9.
+
 The following helpers are deprecated in 0.12 and scheduled for removal in 0.13.
 
 | Old API | Replacement in [the runnable examples](tutorial/input_scenarios.py) |

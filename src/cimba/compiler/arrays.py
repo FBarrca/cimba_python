@@ -1,12 +1,10 @@
 """``cb.Array`` fields in compiled model code.
 
-A record holds an array field as two words: the address of its element
-buffer and its length (-1 once a spawned model is released and its buffer
-freed). ``model.field`` is typed as an ``ArrayView``: the address of those two
-words, never a copy of them, so every access reads the current buffer and a
-view kept across ``release()`` can't reach freed memory. Every index is
-checked against the length; a bad one fails the trial with a reason naming
-the field, the index and the length.
+An array view points to the buffer address and length in the model record.
+Each access reads both words again. Releasing a spawned model clears the
+address and sets the length to -1, so even a saved view cannot reach the
+freed memory. A bounds error fails the trial and names the field, index
+and length.
 """
 
 from __future__ import annotations
@@ -48,30 +46,18 @@ class ArrayIteratorType(types.SimpleIteratorType):
         super().__init__(f"iter({view})", view.element)
 
 
-@register_model(ArrayViewType)
-class ArrayViewModel(models.StructModel):
-    def __init__(self, dmm, fe_type):
-        super().__init__(dmm, fe_type, [("slot", types.intp)])
+register_model(ArrayViewType)(models.OpaqueModel)
 
 
 @register_model(ArrayIteratorType)
 class ArrayIteratorModel(models.StructModel):
     def __init__(self, dmm, fe_type):
-        super().__init__(dmm, fe_type, [("slot", types.intp),
+        super().__init__(dmm, fe_type, [("slot", fe_type.view),
                                         ("index", types.EphemeralPointer(types.int64))])
 
 
-def array_view(context, builder, view_type: ArrayViewType, record, offset: int):
-    """The view of the array field at ``offset`` of the record pointer ``record``."""
-    base = builder.bitcast(record, ir.IntType(8).as_pointer())
-    slot = builder.gep(base, [ir.Constant(ir.IntType(32), offset)])
-    view = cgutils.create_struct_proxy(view_type)(context, builder)
-    view.slot = builder.ptrtoint(slot, context.get_value_type(types.intp))
-    return view._getvalue()
-
-
 def _words(builder, slot):
-    words = builder.inttoptr(slot, _I64.as_pointer())
+    words = builder.bitcast(slot, _I64.as_pointer())
     return builder.load(words), builder.load(builder.gep(words, [ir.Constant(_I64, 1)]))
 
 
@@ -80,11 +66,10 @@ def _element(context, builder, view_type, data, index):
     return builder.gep(pointer, [index])
 
 
-def _checked_element(context, builder, view_type, view_value, index_value, index_type):
+def _checked_element(context, builder, view_type, slot, index_value, index_type):
     """Pointer to element ``index``, failing the trial when it is out of range."""
-    view = cgutils.create_struct_proxy(view_type)(context, builder, value=view_value)
     index = context.cast(builder, index_value, index_type, types.int64)
-    data, length = _words(builder, view.slot)
+    data, length = _words(builder, slot)
     outside = builder.or_(builder.icmp_signed("<", index, ir.Constant(_I64, 0)),
                           builder.icmp_signed(">=", index, length))
     with builder.if_then(outside, likely=False):
@@ -157,8 +142,7 @@ class ArrayLength(AbstractTemplate):
 
 @lower_builtin(len, ArrayViewType)
 def array_length(context, builder, sig, args):
-    proxy = cgutils.create_struct_proxy(sig.args[0])(context, builder, value=args[0])
-    _, length = _words(builder, proxy.slot)
+    _, length = _words(builder, args[0])
     # A released model has length -1 and no accessible elements.
     negative = builder.icmp_signed("<", length, ir.Constant(_I64, 0))
     return builder.select(negative, ir.Constant(_I64, 0), length)
@@ -166,10 +150,8 @@ def array_length(context, builder, sig, args):
 
 @lower_builtin("getiter", ArrayViewType)
 def array_getiter(context, builder, signature, arguments):
-    view = cgutils.create_struct_proxy(signature.args[0])(context, builder,
-                                                           value=arguments[0])
     iterator = cgutils.create_struct_proxy(signature.return_type)(context, builder)
-    iterator.slot = view.slot
+    iterator.slot = arguments[0]
     iterator.index = cgutils.alloca_once_value(builder, ir.Constant(_I64, 0))
     return iterator._getvalue()
 
@@ -191,4 +173,4 @@ def array_iternext(context, builder, signature, arguments, result):
         builder.store(builder.add(index, ir.Constant(_I64, 1)), iterator.index)
 
 
-__all__ = ["ArrayViewType", "array_view"]
+__all__ = ["ArrayViewType"]

@@ -76,7 +76,8 @@ Experiment
 
       Compile (if needed) and run every trial; return :class:`Results`.
 
-      :param workers: Worker threads; ``None`` uses all cores.
+      :param workers: Maximum worker threads. ``None`` uses the engine's core count.
+         Each batch starts at most one worker per trial.
       :param on_failure: ``"record"``, or ``"raise"`` to raise
          ``TrialsFailed`` if any trial fails.
       :param input_memory: Byte budget for distinct initial generated rows
@@ -148,6 +149,12 @@ Results
       ``native_cpu_time``, ``host_wall_time`` and ``native_batches``, plus
       ``chunks`` when replications were split. Each batch describes one
       physical call, including calls to retry adjacent exhausted trials.
+
+      Runs with ``inputs.sklearn``, ``inputs.onnx`` or a recorded prediction trace also report
+      ``meta.predictions``. ``requests`` counts successful graph
+      evaluations, including retried attempts. One ``fill`` counts as one
+      request regardless of the number of values returned. Replayed
+      requests are not evaluated, so a replay reports zero.
 
    .. method:: levels(sweep)
 
@@ -233,7 +240,7 @@ Results
 
       Read-only ``(times, values)`` arrays for one trial.
 
-.. py:class:: cimba.results.InputRecord
+.. py:class:: results.InputRecord
 
    An input's record in the results.
 
@@ -247,6 +254,7 @@ Results
 
       Array of shape ``(points, replications)``. Counts successful sequential
       draws, or one plus the highest bucket or index read. Zero if unused.
+      A predicted ``fill`` counts the values returned by one request.
 
    .. attribute:: extended
 
@@ -257,18 +265,31 @@ Results
       Return the read-only raw values up to ``consumed``, including skipped
       positions and any wraps. Repeated lookups add no entries. This is a
       positional prefix, so it does not encode the order of reads.
+      For a recorded ONNX input, values are flattened in request order.
+
+   .. method:: requests(point, replication)
+
+      Return an immutable tuple of successful predictions. Each
+      :class:`cimba.inputs.InputRequest` gives the simulation time, operation,
+      features, returned values and spawned binding number. Requires
+      ``record=True`` on the ONNX input, or a replayed realization.
 
    .. method:: realization(point, replication)
 
       Return the prefix as a reusable trace. Rebinding a sparse or empty
       realization is valid. Asking for an additional position fails the
       trial. Reuse all relevant inputs and seeds to reproduce a full trial.
+      A recorded ONNX input checks the time, operation, feature types and
+      values, output width, spawned binding and total number of requests.
+      A mismatch fails the trial. Replay never evaluates the graph.
 
    .. method:: rows(point, replication)
 
       Return a read-only array. Distributions and generated inputs replay
       the consumed prefix. Traces return the entire reference array.
       An input absent from this design point raises ``KeyError``.
+      Conditional inputs require ``record=True`` for ``rows``, ``prefix``,
+      ``requests`` and ``realization``.
 
 Errors
 ------

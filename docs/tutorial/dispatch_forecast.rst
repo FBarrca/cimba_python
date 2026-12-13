@@ -1,0 +1,184 @@
+.. _tut_10:
+
+10. Dispatch order and delivery times
+=====================================
+
+A van makes two round trips each morning. North has more stops and
+an earlier deadline. South is closer to the depot. Which trip should
+leave first?
+
+In :doc:`chapter 9 <joint_forecasting>` we could draw all the orders
+before the simulation started. Here the duration of a trip depends on
+when the van leaves. We only know the second departure time once the
+van has returned from its first trip.
+
+.. figure:: ../static/tut_10_dispatch.svg
+   :alt: On day 3, North first finishes at 08:44, a minute before
+         South's deadline. South first finishes at 08:37, two minutes
+         after North's deadline.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The same deliveries in a different order. The shorter working day
+   incurs a late return charge.
+
+We'll fit a model of trip duration with scikit-learn and bind it with
+``cb.inputs.sklearn``. The process asks that model for a prediction
+each time the van leaves the depot. The departure time for the second
+trip is the return time from the first, which varies across replications.
+
+The script is :download:`tutorial/dispatch_forecast.py <../../tutorial/dispatch_forecast.py>`.
+It needs ``pycimba[sklearn]``, which installs scikit-learn, skl2onnx
+and ONNX Runtime.
+
+.. code-block:: console
+
+   $ uv run --extra sklearn python -m tutorial.dispatch_forecast
+
+.. contents:: In this chapter
+   :local:
+   :depth: 1
+
+The two trips
+-------------
+
+The van leaves at 07:00. It starts the second trip as soon as it
+returns. We measure time in minutes from 07:00.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Trip
+     - Round trip
+     - Stops
+     - Return by
+   * - North
+     - 18 km
+     - 8 to 16
+     - 08:35 (95 minutes)
+   * - South
+     - 8 km
+     - 6 to 12
+     - 08:45 (105 minutes)
+
+The van costs €0.50 per minute. Each late return costs a further €40.
+We draw each route's number of stops uniformly from its range.
+
+Step 1. Estimate the duration of a trip
+---------------------------------------
+
+Each row in the example data describes a completed trip. The first
+three columns give distance, number of stops and departure time.
+The last column gives the number of minutes the trip took.
+
+.. literalinclude:: ../../tutorial/dispatch_forecast.py
+   :start-at: import numpy
+   :end-before: class Van
+
+``LinearRegression`` estimates a mean duration, with an intercept.
+With these data, leaving ten minutes later adds about three minutes to
+the predicted trip time, holding distance and the number of stops fixed.
+
+The fitted mean alone would give the same duration for every trip
+with the same inputs. To sample a duration, we'll add one of the
+**residuals** from the fit, drawn with replacement. This assumes the
+spread of the errors is much the same across trips and that an
+unusually slow trip doesn't make the next one unusually slow too.
+
+Step 2. Pass the departure time to the model
+--------------------------------------------
+
+.. literalinclude:: ../../tutorial/dispatch_forecast.py
+   :pyobject: Van
+
+``duration`` is an ordinary ``cb.Input[float]``. The arguments to
+``predict`` are the model's features, in the order we fitted them. For the
+North trip the process passes 18, the day's number of stops at North,
+and the current simulation time. Here's how we bind the fitted model to
+that input.
+
+.. code-block:: python
+
+   fitted = fit(TRIPS)
+   van = Van()
+   van.duration = cb.inputs.sklearn(fitted)
+
+PyCimba gets the feature count from the fitted regression and converts
+it to ONNX once. The worker checks that each ``predict`` passes three
+features. Their order matters, so in the experiment below we keep their
+names in ``metadata``. They appear in the results with the graph's fingerprint.
+
+The exported graph computes in float32, so its predictions can differ
+from ``fitted.predict`` in the sixth significant digit. Rounding can
+then change the time of the second departure and whether the van
+returns late. See :doc:`../guides/custom_sources` for how to check a
+converted model.
+
+The prediction takes no simulation time. The process adds the sampled
+error, rounds to whole minutes and calls ``cb.hold``. When the process
+resumes, ``cb.now()`` gives the departure time for the next trip.
+
+Step 3. Compare the two orders on the same days
+-----------------------------------------------
+
+.. literalinclude:: ../../tutorial/dispatch_forecast.py
+   :pyobject: simulate
+
+Each replication is one morning. We use the same North and South
+stop counts for both dispatch orders. The error for North is always
+``self.error[0]``, even when North is the second trip. A sequential
+draw would assign the first error to whichever route leaves first.
+
+We can inspect the predictions for one replication with ``record=True``.
+
+.. code-block:: pycon
+
+   >>> fitted = fit(TRIPS)
+   >>> days = simulate(fitted, TRIPS, record=True, replications=4)
+   >>> for point in (0, 1):
+   ...     calls = days.duration.requests(point, 3)
+   ...     print([call.features for call in calls])
+   [(18, 13, 0.0), (8, 7, 54.0)]
+   [(8, 7, 0.0), (18, 13, 33.0)]
+
+On this morning the van leaves for South at 07:54 if it serves North
+first. The two trips take 104 minutes in total, costing €52. Going
+to South first saves seven minutes but puts North two minutes past
+its deadline. The cost rises to €88.50.
+
+Step 4. Run 10,000 mornings
+---------------------------
+
+.. literalinclude:: ../../tutorial/dispatch_forecast.py
+   :pyobject: main
+
+.. code-block:: text
+
+   First trip     Late      Cost          95% CI
+   North         35.4%     65.34    [64.90, 65.78]
+   South         53.3%     69.38    [68.93, 69.84]
+   South first minus North first  +4.05 euros (95% CI [+3.73, +4.36])
+
+Only the second trip can be late in this example. Over 10,000
+simulated mornings, sending North first reduces the percentage of
+mornings with a late return from 53.3% to 35.4%. The paired comparison
+estimates a saving of **€4.05 per morning**. The interval measures
+Monte Carlo uncertainty for this fit. More replications won't tell
+us whether the 20 example trips represent next month's traffic.
+
+What you learned
+----------------
+
+* Pass the quantities the forecast needs to ``Input.predict``, in the
+  order the model was fitted.
+* Bind a fitted scikit-learn model with ``cb.inputs.sklearn`` and keep
+  the feature names in ``metadata``.
+* Use ``IndexedInput`` for a random effect that belongs to a route
+  whichever trip goes first.
+
+Where next
+----------
+
+In :doc:`chapter 11 <rolling_forecast>` we train a random forest with
+skforecast and pass its estimator to PyCimba. Each replication uses its own
+order history to forecast demand for the next day.

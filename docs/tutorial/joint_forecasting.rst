@@ -341,6 +341,10 @@ What you learned
 Where next
 ----------
 
+In :doc:`chapter 10 <dispatch_forecast>` the first trip determines
+when the second starts. We use that departure time to predict how
+long the second trip will take.
+
 * :doc:`../guides/custom_sources` shows how to draw a whole batch of
   replications at a time and replay a particular path.
 * :doc:`../guides/input_models` shows how to check the inputs.

@@ -7,6 +7,7 @@
 #include "cimba.h"
 #include "inputs.h"
 #include "models.h"
+#include "nbshim.h"
 
 uint32_t cpy_abi_version(void) { return CPY_ABI_VERSION; }
 size_t cpy_input_slot_sizeof(void) { return sizeof(cpy_input_slot); }
@@ -32,6 +33,8 @@ double cpy_input_next(cpy_input_slot *slot)
         return cpy_sample_distribution(slot);
     }
     if (slot->kind != CPY_INPUT_ROWS || slot->data == NULL || slot->length == 0) {
+        if (cpy_input_predicted(slot))
+            return cpy_input_predict(slot, NULL, NULL, 0, CPY_ELEMENT_FLOAT);
         slot->status = CPY_INPUT_FAILED;
         return NAN;
     }
@@ -105,18 +108,36 @@ static double positional_read(cpy_input_slot *slot, uint64_t bucket)
     return slot->history[bucket];
 }
 
+/* Keep the clock lookup and the diagnostic buffer off the unrestricted path. */
+static __attribute__((noinline)) double observed_read(cpy_input_slot *slot, uint64_t bucket)
+{
+    const cpy_models *models = cpy_current_models();
+    const double release = slot->origin + (double)bucket * slot->step + slot->available_after;
+    if (models != NULL && cmb_time() < release) {
+        const cpy_trial_descriptor *layout = models->header->descriptor;
+        char error[256];
+        snprintf(error, sizeof(error), "%s: bucket %llu unavailable at time %g until %g",
+                 layout->inputs[slot->binding].name, (unsigned long long)bucket, cmb_time(), release);
+        cpy_trial_fail(error);
+    }
+    return positional_read(slot, bucket);
+}
+
 double cpy_series_at(cpy_input_slot *slot, double time)
 {
     if (slot->status != CPY_INPUT_OK || !(slot->step > 0) || !isfinite(time)) {
         slot->status = CPY_INPUT_FAILED;
         return NAN;
     }
-    const double position = floor((time - slot->origin) / slot->step);
+    const double position = (time - slot->origin) / slot->step;
     if (!(position >= 0 && position < 0x1p63)) {
         slot->status = CPY_INPUT_FAILED;
         return NAN;
     }
-    return positional_read(slot, (uint64_t)position);
+    /* For the validated nonnegative range, truncation is floor. */
+    const int64_t bucket = (int64_t)position;
+    return slot->available_after < 0 ? positional_read(slot, (uint64_t)bucket)
+                                     : observed_read(slot, (uint64_t)bucket);
 }
 
 double cpy_indexed_get(cpy_input_slot *slot, int64_t index)
@@ -147,18 +168,13 @@ void cpy_input_release(cpy_input_slot *slot)
     slot->history_capacity = 0;
 }
 
-static cpy_input_slot *input_at(void *base, const cpy_input_descriptor *item)
-{
-    return (cpy_input_slot *)((char *)base + item->record_offset + item->field_offset);
-}
-
 /* Static and spawned records report exhaustion and unbound inputs identically. */
 bool cpy_inputs_check(cpy_trial_header *header, void *base,
                       const cpy_input_descriptor *inputs, uint64_t count)
 {
     for (uint64_t i = 0; i < count; ++i) {
         const cpy_input_descriptor *item = &inputs[i];
-        const cpy_input_slot *slot = input_at(base, item);
+        const cpy_input_slot *slot = cpy_input_at(base, item);
         if (slot->status == CPY_INPUT_OK) continue;
         if (slot->status == CPY_INPUT_EXHAUSTED) {
             header->status = CPY_TRIAL_EXHAUSTED;
@@ -182,5 +198,5 @@ bool cpy_inputs_check(cpy_trial_header *header, void *base,
 void cpy_inputs_clear(void *base, const cpy_input_descriptor *inputs, uint64_t count)
 {
     for (uint64_t i = 0; i < count; ++i)
-        cpy_input_release(input_at(base, &inputs[i]));
+        cpy_input_release(cpy_input_at(base, &inputs[i]));
 }
