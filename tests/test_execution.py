@@ -313,6 +313,95 @@ def test_budget_deduplicates_seeds_and_handles_unequal_chunks():
         assert small[model].values.rows(0, r)[0] == small[model].total[0, r]
 
 
+@pytest.mark.parametrize("common", [True, False])
+@pytest.mark.parametrize("copies", [1, 32])
+def test_generated_assignments_follow_seed_order_and_skip_repeated_lookups(monkeypatch, common, copies):
+    model = Reader()
+    model.count = cb.sweep(1, 2)
+    seeds = np.tile(np.array([2**64 - 1, 9, 0, 9, 1], dtype=np.uint64), copies)
+    grid = seeds if common else np.stack((seeds, seeds[::-1]))
+    study = cb.Experiment(model, replications=len(seeds), seeds=grid)
+    cache = study.snapshot._rows
+    fetch = Mock(wraps=cache._fetch)
+    monkeypatch.setattr(cache, "_fetch", fetch)
+    original = study.run(workers=1)[model]
+    repeat = study.run(workers=4)[model]
+    assert fetch.call_count == 1
+    np.testing.assert_array_equal(repeat.total, original.total)
+
+    # Same set of seeds, different trial order. A set comparison would
+    # silently give each replication the previous replication's input.
+    study.seeds[...] = np.roll(grid, 1, axis=-1)
+    changed = study.run(workers=2)[model]
+    np.testing.assert_array_equal(changed.total, np.roll(original.total.values, 1, axis=1))
+    np.testing.assert_array_equal(study.run(workers=1)[model].total, changed.total)
+    assert fetch.call_count == 2
+    focused = study.only(trials=[(1, 3), (0, 2), (1, 3)])[model]
+    np.testing.assert_array_equal(focused.total[:, 0], changed.total.values[[1, 0, 1], [3, 2, 3]])
+
+
+def test_focused_runs_with_the_same_seeds_keep_different_sources_separate():
+    model = Reader()
+    model.values = cb.sweep(
+        cb.inputs.generated(lambda rng, n: np.ones(n), length=1, tag="shared"),
+        cb.inputs.generated(lambda rng, n: np.zeros(n), length=1, tag="shared"),
+    )
+    study = cb.Experiment(model, replications=2)
+    for point in (0, 0, 1, 1, 0):
+        result = study.only(trials=[(point, 1), (point, 0)])
+        np.testing.assert_array_equal(result[model].total.values, 1 - point)
+
+
+def test_partial_hits_preserve_eviction_order_when_the_row_budget_shrinks():
+    calls = []
+
+    def draw(rng, n):
+        calls.append(n)
+        return rng.random(n)
+
+    model = Reader()
+    model.values = cb.inputs.generated(draw, length=1, record=True)
+    study = cb.Experiment(model, replications=3, seeds=np.array([3, 1, 2]))
+    study.run(input_memory=24)
+    study.seeds[1] = 0
+    mixed = study.run(input_memory=24)[model]
+    assert len(calls) == 4  # Only seed 0 was missing.
+    for _ in range(2):
+        np.testing.assert_array_equal(study.run(input_memory=24)[model].total, mixed.total)
+
+    # The repeated request visits 0, 2, 3 in sorted order. Shrinking the
+    # budget must keep seed 2 even though seed 0 was generated most recently.
+    study.only(trials=[2], input_memory=16)
+    assert study.snapshot._row_bytes == 16
+    assert len(calls) == 4
+    restored = study.run(input_memory=24)[model]
+    assert len(calls) == 5
+    np.testing.assert_array_equal(restored.total, mixed.total)
+    for i in range(3):
+        assert mixed.values.prefix(0, i)[0] == restored.total[0, i]
+
+
+def test_replacing_a_full_assignment_releases_each_evicted_row(monkeypatch):
+    model = Reader()
+    model.values = source(1)
+    study = cb.Experiment(model, replications=4, seeds=np.arange(4))
+    study.run(input_memory=32)
+    cache = study.snapshot._rows
+    old = [weakref.ref(row.values) for row in cache._rows.values()]
+    store = cache._store
+    alive = []
+
+    def observe(*args):
+        row = store(*args)
+        alive.append(sum(ref() is not None for ref in old))
+        return row
+
+    monkeypatch.setattr(cache, "_store", observe)
+    study.seeds += 4
+    study.run(input_memory=32)
+    assert alive == [3, 2, 1, 0]
+
+
 def test_structural_variants_use_the_same_cached_rows_for_the_same_stream():
     draw = Mock(side_effect=lambda rng, n: rng.random(n))
     shared = cb.inputs.row_source("shared", [0.0], draw, tag="demand", length_hint=8)
@@ -404,6 +493,32 @@ def test_sparse_ranges_keep_successful_captures_and_count_candidates():
         values = result[model].values.rows(p, r)
         np.testing.assert_array_equal(result[model].history.trial(p, r)[1], values)
         assert sum(values) == result[model].total[p, r]
+
+
+def test_partial_retries_keep_other_generated_inputs_alive_through_eviction():
+    class Retry(cb.Model):
+        x: cb.Input[float]
+        y: cb.Input[float]
+        total: cb.Output[float]
+
+        @cb.process
+        def read(self):
+            self.total = self.x.next() + self.y.next()
+            if self.total < 1:
+                self.total += self.y.next()
+
+    model = Retry()
+    model.x, model.y = source(1), source(1)
+    short = cb.Experiment(model, replications=32, seed=73)
+    model.y = source(2)
+    expected = cb.Experiment(model, replications=32, seed=73).run(workers=1)[model]
+    budget = 32 * 2 * 8
+    for workers in (1, 4):
+        result = short.run(workers=workers, input_memory=budget, on_failure="raise")
+        assert 0 < result.meta.extensions < 32
+        assert short.snapshot._row_bytes <= budget
+        np.testing.assert_array_equal(result[model].total, expected.total)
+        np.testing.assert_array_equal(result[model].y.consumed, expected.y.consumed)
 
 
 def test_earliest_trial_error_wins_even_if_it_requires_more_extensions():

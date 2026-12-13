@@ -53,7 +53,7 @@ class InputBinding:
     def current(self, index: int, request: RowRequest, seed: int) -> Row:
         if index in self._overrides:
             return self._overrides[index]
-        return self._initial[request][seed]
+        return self._initial[request].by_seed[seed]
 
     def bind(self, seeds: np.ndarray, reps: int, start: int, stop: int,
              predictions: defaultdict[Model | None, list[np.ndarray]]) -> None:
@@ -64,21 +64,7 @@ class InputBinding:
                 spec.distribution.bind(slots)
                 seed_inputs(slots, seeds[region] ^ np.uint64(spec.nonce))
             elif spec.request is not None:
-                slots["kind"] = INPUT_ROWS
-                keys = seeds[region].tolist()
-                if self.extended is None:
-                    initial = self._initial[spec.request]
-                    # A joint row stores contiguous columns, shared by every
-                    # member and policy. Resolve the column offset once.
-                    offset = spec.member * spec.request.length * np.dtype(np.float64).itemsize
-                    slots["data"] = [initial[seed].address + offset for seed in keys]
-                    slots["length"] = spec.request.length
-                else:
-                    bound = [self.current(i, spec.request, seed)
-                             for i, seed in enumerate(keys, start=region.start)]
-                    slots["data"] = [row.address + spec.member * row.values.strides[0]
-                                     for row in bound]
-                    slots["length"] = [row.values.shape[-1] for row in bound]
+                self._bind_rows(region, spec.request, spec.member, seeds, reps)
             elif spec.predicted:
                 predictor = spec.source._model if isinstance(spec.source, PredictionSource) else None
                 state = slots["prediction"]
@@ -98,6 +84,34 @@ class InputBinding:
                 slots["kind"] = INPUT_EMPTY
             else:
                 raise ExperimentConfigError("unsupported input source")
+
+    def _bind_rows(self, region: slice, request: RowRequest, member: int,
+                   seeds: np.ndarray, reps: int) -> None:
+        slots = self.slots[region]
+        slots["kind"] = INPUT_ROWS
+        if self.extended is not None:
+            # Extended rows can have different lengths and column strides.
+            bound = [self.current(i, request, seed)
+                     for i, seed in enumerate(seeds[region].tolist(), start=region.start)]
+            slots["data"] = [row.address + member * row.values.strides[0] for row in bound]
+            slots["length"] = [row.values.shape[-1] for row in bound]
+            return
+
+        initial = self._initial[request]
+        offset = member * request.length * np.dtype(np.float64).itemsize
+        slots["length"] = request.length
+        data = slots["data"]
+        addresses = initial.addresses
+        if addresses is None or region.start % reps or region.stop % reps:
+            # Sparse requests and retries covering only part of a point.
+            data[:] = [initial.by_seed[seed].address + offset for seed in seeds[region].tolist()]
+            return
+        if len(addresses) == reps:
+            # Broadcast one vector across all points with common seeds.
+            data = data.reshape(-1, reps)
+        else:
+            addresses = addresses[region]
+        data[:] = addresses + offset if offset else addresses
 
     def _bind_log(self, region: slice, spec: InputSpec) -> None:
         if self.logs is None:

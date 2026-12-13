@@ -67,6 +67,15 @@ limit across the experiment's trees. An active chunk pins its rows even if
 the cache evicts them. Larger rows needed during retries, temporary
 generator matrices, trial blocks and result arrays also consume memory.
 
+When all requests use the same seed sequence and the full batch fits the
+budget, the cache also keeps the last assignment of rows to trials.
+It generates rows in sorted seed order, then builds an address vector
+in trial order, including duplicates. Each vector stays with its row owners.
+Common seeds need just one address per replication across all points.
+Reuse requires matching requests and the same seeds in the same order.
+Evictions and extensions invalidate the assignment. A retry can still
+read the original rows pinned by its active chunk.
+
 A joint external scenario is one request for all columns. It accepts a
 matrix per seed or a batch in (replication, position, column) order. After
 shape and finiteness checks, each cached row owns contiguous storage in
