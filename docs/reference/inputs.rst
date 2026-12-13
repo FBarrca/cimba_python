@@ -1,109 +1,242 @@
-Input sources: cimba.inputs
-===========================
+.. _input-sources-cimba-inputs:
+
+Input sources in ``cimba.inputs``
+=================================
 
 .. module:: cimba.inputs
 
-Use ``cb.inputs`` after ``import cimba as cb``. The examples below use
-``from cimba import inputs`` for brevity. See :doc:`../concepts/inputs`
-to choose a field and a source.
-
-* To draw values from a distribution, use ``inputs.dist``.
-* To reuse the same observations across replications, use ``inputs.trace``.
-* To generate replication-specific paths in Python, use ``inputs.generated``.
-* To predict from the running trial, use ``inputs.sklearn`` with a fitted
-  scikit-learn or LightGBM model.
-
-Predictions require ``Input[T]``. The other sources also work with
-``Series[T]`` and ``IndexedInput[T]``. Changing a source reuses the compiled
-class. Stream tags must be nonblank strings or ``None``.
-
-Distributions: ``inputs.dist``
-------------------------------
-
-Drawn inside the trial on the input's own random stream. Never exhausted.
-Numeric parameters may be :func:`cimba.sweep` objects (or ``sweep.map(...)``);
-fixed values are validated when the source is built, swept values when the
-experiment is created.
-Every constructor accepts keyword-only ``tag: str | None = None``. A tag
-replaces the input's tree path when deriving its random stream, preserving
-draws across renames and moves. Equal tags intentionally share a stream
-identity; the default retains path-based seeding.
+Use ``import cimba as cb``. A source specifies where an input gets its
+values. See :doc:`../concepts/inputs` for a worked example using all four
+sources.
 
 .. list-table::
    :header-rows: 1
-   :widths: 34 66
+   :widths: 38 62
+   :class: input-choices
 
-   * - Function
-     - Distribution
-   * - ``exponential(mean)``
-     - Exponential with the given mean (not rate).
-   * - ``erlang(k, mean)``
-     - Sum of ``k`` exponentials; overall ``mean``.
+   * - What you need
+     - Example
+   * - :ref:`A native draw <input-distributions>`
+     - ``cb.inputs.dist.normal()``
+   * - :ref:`A fixed path <recorded-data>`
+     - ``cb.inputs.trace([6, 8, 10])``
+   * - :ref:`A path per replication <external-scenarios>`
+     - ``cb.inputs.generated(draw, length=3)``
+   * - :ref:`A live prediction <predictions-during-a-trial>`
+     - ``cb.inputs.sklearn(fitted)``
+
+Bind ``dist``, ``trace`` or ``generated`` to :class:`cimba.Input`,
+:class:`cimba.Series` or :class:`cimba.IndexedInput`. Bind ``sklearn`` to
+:class:`cimba.Input` and supply features with a prediction call. Assign a
+source on the model instance before constructing the experiment. You can
+sweep compatible sources without recompiling the model.
+
+.. _distributions-inputs-dist:
+.. _input-distributions:
+
+``dist`` for native distributions
+---------------------------------
+
+Each constructor in ``cb.inputs.dist`` returns a :class:`DistributionSource`.
+The native worker draws on demand from the field's random stream. The
+source has no length limit.
+
+.. code-block:: python
+
+   import cimba as cb
+
+   gaps = cb.inputs.dist.exponential(mean=2)
+   work = cb.inputs.dist.gamma(shape=5, scale=3, tag="service")
+   sizes = cb.inputs.dist.categorical([1, 5, 10], [0.6, 0.3, 0.1])
+
+Pass parameters after ``*`` by name. Every constructor also accepts the
+keyword ``tag=None``, omitted below. A nonblank tag replaces the field
+path when deriving the stream. Equal tags and identical distributions
+give the same draws for the same trial seed.
+
+Scalar parameters accept :func:`cimba.sweep` and ``axis.map(f)``.
+PyCimba checks fixed values at construction and swept values when it
+creates the experiment. The three constructors with array arguments
+accept fixed sequences.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 55 45
+   :class: input-choices
+
+   * - Constructor in ``cb.inputs.dist``
+     - Interpretation
+   * - ``exponential(*, mean)``
+     - Mean time between events. For rate λ use ``mean=1 / λ``.
+   * - ``erlang(*, k, mean)``
+     - Sum of ``k`` exponentials with total mean ``mean``.
    * - ``hypoexponential(means)``
-     - Sum of exponentials with the given means (positional list).
+     - Sum of exponentials with the given means.
    * - ``hyperexponential(means, probabilities)``
-     - Mixture of exponentials (positional lists).
-   * - ``gamma(shape, scale=1.0)``
-     - Gamma; mean ``shape * scale``.
-   * - ``weibull(shape, scale=1.0)``
-     - Weibull.
-   * - ``lognormal(mean=0.0, sigma=1.0)``
-     - ``exp(N(mean, sigma))``: parameters of the underlying normal.
-   * - ``normal(mean=0.0, sd=1.0)``
-     - Normal.
-   * - ``logistic(mean=0.0, scale=1.0)``
-     - Logistic.
-   * - ``cauchy(mode=0.0, scale=1.0)``
-     - Cauchy.
-   * - ``student_t(df, mean=0.0, scale=1.0)``
-     - Location-scale Student *t*.
-   * - ``chi_squared(df)``
-     - Chi-squared.
-   * - ``f_dist(df1, df2)``
-     - F.
-   * - ``rayleigh(scale)``
-     - Rayleigh.
-   * - ``pareto(shape, mode=1.0)``
+     - Mixture of exponentials with the given weights.
+   * - ``gamma(*, shape, scale=1.0)``
+     - Mean ``shape * scale``.
+   * - ``weibull(*, shape, scale=1.0)``
+     - Weibull shape and scale.
+   * - ``lognormal(*, mean=0.0, sigma=1.0)``
+     - Mean and standard deviation of the underlying normal.
+   * - ``normal(*, mean=0.0, sd=1.0)``
+     - Mean and standard deviation.
+   * - ``logistic(*, mean=0.0, scale=1.0)``
+     - Logistic location and scale.
+   * - ``cauchy(*, mode=0.0, scale=1.0)``
+     - Cauchy location and scale.
+   * - ``student_t(*, df, mean=0.0, scale=1.0)``
+     - Student's *t* with location and scale.
+   * - ``chi_squared(*, df)``
+     - Chi-squared with ``df`` degrees of freedom.
+   * - ``f_dist(*, df1, df2)``
+     - F with numerator and denominator degrees of freedom.
+   * - ``rayleigh(*, scale)``
+     - Rayleigh scale.
+   * - ``pareto(*, shape, mode=1.0)``
      - Pareto with minimum ``mode``.
-   * - ``uniform(low=0.0, high=1.0)``
+   * - ``uniform(*, low=0.0, high=1.0)``
      - Continuous uniform.
-   * - ``triangular(low, mode, high)``
-     - Triangular.
-   * - ``pert(low, mode, high)``
-     - PERT (scaled beta, weight 4).
-   * - ``pert_mod(low, mode, high, weight)``
-     - Modified PERT with custom weight.
-   * - ``beta(a, b, low=0.0, high=1.0)``
+   * - ``triangular(*, low, mode, high)``
+     - Lower limit, most likely value and upper limit.
+   * - ``pert(*, low, mode, high)``
+     - PERT with weight 4.
+   * - ``pert_mod(*, low, mode, high, weight)``
+     - PERT with a custom weight.
+   * - ``beta(*, a, b, low=0.0, high=1.0)``
      - Beta scaled to ``[low, high]``.
-   * - ``bernoulli(p)``
-     - 1 with probability ``p``, else 0.
-   * - ``binomial(n, p)``
-     - Binomial.
-   * - ``geometric(p)``
-     - Trials until first success (≥ 1).
-   * - ``negative_binomial(successes, p)``
-     - Failures before ``successes`` successes.
-   * - ``poisson(mean)``
-     - Poisson.
-   * - ``dice(low, high)``
-     - Integer uniform on ``low..high`` inclusive.
+   * - ``bernoulli(*, p)``
+     - 1 with probability ``p``, otherwise 0.
+   * - ``binomial(*, n, p)``
+     - Successes in ``n`` trials.
+   * - ``geometric(*, p)``
+     - Trials up to and including the first success.
+   * - ``negative_binomial(*, successes, p)``
+     - Failures before the requested number of successes.
+   * - ``poisson(*, mean)``
+     - Count with the given mean.
+   * - ``dice(*, low, high)``
+     - Uniform integer from ``low`` through ``high`` inclusive.
    * - ``categorical(values, probabilities)``
-     - ``values[i]`` with probability ``probabilities[i]`` (positional lists,
-       summing to 1).
+     - Draw ``values[i]`` with probability ``probabilities[i]``.
 
-Integer-valued distributions work well with ``cb.Input[int]``.
+For ``categorical`` and ``hyperexponential``, supply a nonnegative probability
+for each entry. The probabilities must sum to one. For integer counts use
+a field such as ``cb.Input[int]``.
 
-Recorded data
--------------
+.. _recorded-data:
+
+``trace`` for a fixed path
+--------------------------
 
 .. function:: trace(data, *, on_exhausted="fail")
 
-   Replay the same precomputed 1-D array from the start in every replication. ``data`` is copied and
-   fingerprinted (SHA-256). ``on_exhausted`` is ``"fail"``, ``"wrap"`` or
-   ``"end_trial"``.
+   Return a :class:`TraceSource`. Every replication sees the same sequence
+   of values from the beginning. Pass a nonempty one-dimensional array
+   or list of finite real numbers or booleans. PyCimba copies the data
+   into a read-only ``float64`` array and fingerprints it with SHA-256.
 
-Predictions during a trial
---------------------------
+   .. code-block:: python
+
+      import cimba as cb
+
+      trip_log = cb.inputs.trace([12, 18])
+      weekly = cb.inputs.trace([8, 9, 8, 9, 12, 6, 4], on_exhausted="wrap")
+
+   On exhaustion, ``"fail"`` fails the trial, ``"wrap"`` repeats the path and
+   ``"end_trial"`` ends the trial successfully. A finite ``Series`` window
+   requires enough values up front for ``"fail"``. See
+   :ref:`exhaustion policies <when-a-finite-source-runs-out>`.
+
+   To draw a new sample of observations per replication, use
+   :func:`generated`. See :doc:`../guides/recorded_data` for a comparison.
+
+.. _external-scenarios:
+
+``generated`` for paths prepared in Python
+------------------------------------------
+
+.. function:: generated(generator, *, length=None, columns=None, tag=None, metadata=None, prefix_stable=False, on_exhausted="fail", record=False, max_length=None)
+
+   Pass a function ``generator(rng, n)`` that returns exactly ``n`` values.
+   PyCimba supplies a seeded NumPy ``Generator`` and runs the function in
+   Python before the trial. Use the supplied ``rng`` for all draws.
+
+   .. code-block:: python
+
+      import cimba as cb
+
+      history = [12, 18, 15, 11]
+
+      def trips(rng, n):
+          return rng.choice(history, size=n)
+
+      durations = cb.inputs.generated(trips, length=2)
+
+   **Length**
+
+   * For ``cb.Input`` and a ``Series`` without a finite window, pass a
+     positive integer ``length``. This also applies to a column in a group.
+   * For a finite ``Series``, the default length covers all buckets in the
+     window, including warm-up and cool-down. For ``IndexedInput`` it is
+     the field's ``size``. A group uses the largest inferred length.
+   * An explicit ``length`` sets the initial number of values per column.
+     With ``on_exhausted="wrap"``, this is the period.
+
+   **Return values**
+
+   Return finite real numbers or booleans. PyCimba stores them as
+   ``float64``. Without ``columns``, return shape ``(n,)`` and bind the
+   resulting :class:`ScenarioSource` directly.
+
+   For related series, pass unique, nonblank names in ``columns`` and
+   return shape ``(n, len(columns))`` in that order. Even a single named
+   column requires shape ``(n, 1)``. The result is a :class:`ScenarioColumns`
+   mapping. Bind its members by name.
+
+   .. code-block:: python
+
+      import numpy as np
+      import cimba as cb
+
+      jobs = np.array([[1, 4], [3, 10], [4, 12], [8, 24]])
+
+      def sample_jobs(rng, n):
+          return jobs[rng.integers(len(jobs), size=n)]
+
+      paths = cb.inputs.generated(sample_jobs, columns=("work", "due"), length=12)
+      work = paths["work"]
+      due = paths["due"]
+
+   Each sampled row keeps one job's work and deadline together. See
+   :ref:`generated-columns` for a complete model and the batch interface.
+
+   **Streams, recording and exhaustion**
+
+   * ``tag`` overrides the stream name. For a group, the default is the
+     first bound field's path. Use a stable tag to preserve draws when
+     renaming that field.
+   * ``metadata`` is copied into the source description. Include a dataset
+     or model version to identify the inputs to your function.
+   * ``record=True`` retains the generated rows. By default, replay calls
+     the generator again with the original seed, stream and length. Keep
+     the function and its data unchanged.
+   * ``on_exhausted`` accepts the same policies as :func:`trace`. To allow
+     ``"extend"``, set ``prefix_stable=True``. A longer draw with the same
+     seed must reproduce every earlier value. PyCimba checks this during
+     retries. See :ref:`generated-extension`.
+   * ``max_length`` limits the number of values per column. The initial
+     length must fit within this limit. See :data:`DEFAULT_MAX_LENGTH`.
+
+   An object can provide ``generate_batch(rngs, n)`` or ``generate(rng, n)``.
+   PyCimba tries those methods in that order before calling the object
+   itself. See :ref:`generator-protocols` for the expected shapes.
+
+.. _predictions-during-a-trial:
+
+``sklearn`` for predictions during a trial
+------------------------------------------
 
 .. function:: sklearn(estimator, *, method=None, sessions=None, metadata=None, record=False)
 
@@ -116,10 +249,13 @@ Predictions during a trial
 
    .. code-block:: python
 
-      van.duration = inputs.sklearn(regressor)
-      warehouse.forecast = inputs.sklearn(forecaster.estimator)
-      shop.risk = inputs.sklearn(classifier, record=True)
+      import cimba as cb
+      from sklearn.linear_model import LinearRegression
 
+      fitted = LinearRegression().fit([[0], [12], [24]], [12, 18, 24])
+      duration = cb.inputs.sklearn(fitted, record=True)
+
+   Bind the source to a field such as ``duration: cb.Input[float]``.
    PyCimba converts the fitted model once. Each worker evaluates one feature
    row at a time without calling Python. Reuse the source across trials and
    runs. Create a new source after refitting.
@@ -129,7 +265,7 @@ Predictions during a trial
    * For one regression target, use ``predict(*features)``.
    * For several targets, use ``predict_into(array, *features)`` with one
      slot per target. If the destination is also a feature, as in
-     ``self.forecast.predict_into(self.row, self.row)``, the prediction and
+     ``forecast.predict_into(row, row)``, the prediction and
      recording both use the original row.
    * For classification, call ``predict_proba(array, *features)`` on a
      ``cb.Input[float]``. Pass a ``cb.Array[float]`` with one slot per class
@@ -152,8 +288,8 @@ Predictions during a trial
      the order unchanged. Inspect them with
      ``results[shop].risk.source[0]["metadata"]`` even when recording is off.
    * Set ``record=True`` to inspect each request with
-     :meth:`cimba.results.InputRecord.requests` and replay it with
-     :meth:`cimba.results.InputRecord.realization`. Replay checks the time,
+     :meth:`~cimba.results.InputRecord.requests` and replay it with
+     :meth:`~cimba.results.InputRecord.realization`. Replay checks the time,
      spawned copy, operation, feature types and values, output count and
      output element type. Missing, extra or changed requests fail the trial.
    * ``sessions`` limits the number of copies of the converted model.
@@ -197,36 +333,15 @@ Predictions during a trial
    ``spawn`` is zero on the original binding and a positive stream number
    on a spawned copy.
 
-External scenarios
-------------------
+.. _custom-sources:
 
-.. function:: generated(generator, *, length=None, columns=None, tag=None, metadata=None, prefix_stable=False, on_exhausted="fail", record=False, max_length=None)
+Advanced interfaces
+-------------------
 
-   Pass a function ``generator(rng, n)`` returning a finite numeric array of
-   shape ``(n,)`` or ``(n, len(columns))``. Use the supplied NumPy RNG.
-   For example, ``inputs.generated(lambda rng, n: rng.choice(history, size=n))``
-   samples a new path for each replication seed.
+.. _generator-protocols:
 
-   Returns a :class:`ScenarioSource`, or a :class:`ScenarioColumns` mapping
-   for an ordered sequence of unique, nonblank column names. Objects with
-   ``generate_batch`` or ``generate`` methods remain supported in that
-   priority order, ahead of calling the object itself.
-
-   ``length`` sets the initial horizon and, with ``"wrap"``, the period.
-   Omit it for a finite ``Series`` window or an ``IndexedInput`` with a
-   declared size. A group uses the largest inferred length. A sequence
-   or unbounded series requires an explicit length. A bounded forecast
-   may use ``max_length`` to reject excessive requests.
-
-   ``tag`` selects the random stream. By default a group uses its first
-   bound field's path. ``metadata`` is copied into the provenance. Include
-   a model or dataset version when it matters for reproducibility.
-
-   ``on_exhausted`` accepts ``"fail"``, ``"wrap"`` and ``"end_trial"``.
-   Use ``"extend"`` only with ``prefix_stable=True``. PyCimba verifies the
-   old prefix when retrying. ``record=True`` keeps the actual generated rows
-   in the results. The default regenerates on demand with the same seed,
-   stream and requested length. See :doc:`../guides/custom_sources`.
+Generator protocols
+~~~~~~~~~~~~~~~~~~~
 
 .. class:: ScenarioGenerator
 
@@ -260,12 +375,12 @@ External scenarios
    supply a higher ``max_length``. The experiment's ``input_memory`` governs
    initial rows and cache space separately.
 
-Custom sources
---------------
+Low-level row sources
+~~~~~~~~~~~~~~~~~~~~~
 
-Use :func:`generated` for a generator that produces paths from a random
-stream. Use :func:`row_source` for a custom resampling method when you
-also want PyCimba to fingerprint the reference data.
+For most generators, pass a function to :func:`generated`. The
+:func:`row_source` adapter also fingerprints a one-dimensional reference
+dataset and supports custom sampling methods.
 
 .. function:: row_source(method, data, draw, *, parameters=None, tag=None, prefix_stable=True, max_length=None, length_hint=None, on_exhausted="extend")
 
@@ -277,8 +392,10 @@ also want PyCimba to fingerprint the reference data.
    The ``numpy.random.Generator`` PyCimba would pass to a row source with
    ``tag`` for a trial seed. Useful for testing prefix stability.
 
-Source objects
---------------
+.. _source-objects:
+
+Source objects and errors
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 All sources have ``describe() -> dict`` (versioned provenance) and an
 ``on_exhausted`` attribute.
@@ -295,7 +412,7 @@ All sources have ``describe() -> dict`` (versioned provenance) and an
 .. class:: GeneratedRows
 
    A row source. ``generate(rngs, length)`` returns a
-   ``(len(rngs), length)`` array; also has ``prefix_stable``,
+   ``(len(rngs), length)`` array. It also has ``prefix_stable``,
    ``max_length``, ``length_hint`` and ``tag``. Built by :func:`row_source`.
 
 .. class:: RowSource

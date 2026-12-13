@@ -1,58 +1,103 @@
 Choose and check an input model
 ===============================
 
-Choose the input by asking what assumptions the experiment needs to preserve.
-Timing, case identity and cross-series dependence are separate decisions.
+Start with the decision your simulation will support. Would it change
+if arrivals clustered together, two sites had a busy day at once, or
+a late departure made a trip slower? Check the property that matters
+before comparing policies.
 
 .. list-table::
    :header-rows: 1
-   :widths: 42 58
+   :widths: 30 70
+   :class: input-choices
 
-   * - What needs to be preserved?
-     - Source
-   * - A specific observed or forecast path
-     - ``inputs.trace(values)``
-   * - A parametric family
-     - Estimate externally and bind ``inputs.dist.*``
-   * - The empirical frequency of each observation
-     - ``inputs.generated(demand)``
-   * - Local serial dependence
-     - ``inputs.generated(stationary(history, 7))``
-   * - Co-movement across several observed series
-     - ``inputs.generated(stationary(panel, 7), columns=names)``
-   * - Predictions based on the current state
-     - ``inputs.sklearn(fitted)``
-   * - Forecast paths, custom resampling or an external simulator
-     - ``inputs.generated(provider)`` with optional named columns
+   * - Source
+     - What to check
+   * - :ref:`dist <input-dist>`
+     - Does the fitted distribution give plausible typical and extreme values?
+   * - :ref:`trace <input-trace>`
+     - Are the observations in the right order, units and time window?
+   * - :ref:`generated <input-generated>`
+     - Does a new path preserve the timing and dependence you need?
+   * - :ref:`sklearn <input-sklearn>`
+     - Are all features available at prediction time, in training order?
 
-.. _bootstrap-recipes:
+Use :doc:`../concepts/inputs` for a first example of each source.
+Replay and resampling use the core package. The fitting and statistical
+checks use SciPy and statsmodels. For older input helpers, see the
+:doc:`migration guide <../migration>`.
 
-External bootstrap recipes
---------------------------
+.. _fit-once-and-sample-in-c:
 
-Keep the sampling rule in your application. These examples assume a
-nonempty, finite NumPy history. Copy it before binding if the original
-data may change. The examples use a finite daily series, so PyCimba
-supplies the number of days.
+Fit a distribution for ``dist``
+-------------------------------
 
-**Independent draws** preserve empirical frequencies in expectation and
-discard time order. A trace would replay the same observations every time.
+For positive service times, fix the gamma location at zero and estimate
+shape and scale with SciPy. Pass those parameters to PyCimba. Each worker
+draws service times on the input's own stream.
 
 .. code-block:: python
 
-   import numpy as np
    from cimba import inputs
+
+.. literalinclude:: ../../tutorial/input_scenarios.py
+   :language: python
+   :pyobject: gamma_service
+
+.. code-block:: python
+
+   service_times = [1.8, 2.7, 2.4, 3.9, 1.1, 2.2, 4.5, 2.1]
+   service = gamma_service(service_times)
+   print(service.describe()["parameters"])
+
+Check the units and parameterization. For example, ``inputs.dist.exponential``
+takes a mean and ``inputs.dist.lognormal`` takes the mean and standard
+deviation of the underlying normal. See the
+:ref:`distribution catalogue <input-distributions>`.
+
+.. _external-bootstrap-recipes:
+.. _bootstrap-recipes:
+
+Replay with ``trace`` or resample with ``generated``
+----------------------------------------------------
+
+A fixed trace makes a useful baseline. Replaying a known week should
+reproduce its total. To vary demand between replications, decide which
+properties of the history to preserve. Keep the observations fixed
+while the study runs.
+
+.. code-block:: python
+
+   from dataclasses import dataclass
+
+   import numpy as np
+   import cimba as cb
+   from cimba import inputs
+
+.. literalinclude:: ../../tutorial/input_scenarios.py
+   :pyobject: Week
+
+**Independent draws** reproduce empirical frequencies in expectation
+and discard time order. Compare them with the original week. The daily
+series and the seven-day window supply the path length.
+
+.. code-block:: python
 
    history = np.array([14, 11, 12, 9, 15, 20, 17])
 
    def demand(rng, n):
        return rng.choice(history, size=n)
 
-   shop.demand = inputs.generated(demand)
+   shop = Week()
+   shop.demand = cb.sweep(inputs.trace(history), inputs.generated(demand))
+   week = cb.Window(duration=7)
+   results = cb.Experiment(shop, window=week, replications=32, seed=8).run()
+   assert np.all(results[shop].total[0] == history.sum())
+   print(results[shop].total[1])
 
-**Stationary bootstrap** draws a random starting day and a geometric block
-length, wrapping at the end of the history. Choose the mean block length
-using domain knowledge and checks on held-out data.
+**Stationary bootstrap** keeps stretches of consecutive days. Draw a
+random starting day and a geometric block length, wrapping at the end of
+the history. Check the choice of mean block length on held-out data.
 
 .. literalinclude:: ../../tutorial/multi_echelon_inventory.py
    :pyobject: stationary
@@ -61,54 +106,46 @@ using domain knowledge and checks on held-out data.
 
    shop.demand = inputs.generated(stationary(history, mean_block=3))
 
-**Joint bootstrap** uses that same function on a matrix with one row per
-date. Align dates first. Sampling entire rows preserves the association
-between sites within each day. Bind both columns from one call.
+**Joint bootstrap** keeps observations from the same day together.
+Align dates before building the matrix. Use the same sampler on whole
+rows, then bind the columns from one call.
 
 .. code-block:: python
 
-   panel = np.column_stack((north_history, south_history))
-   names = ("north", "south")
-   paths = inputs.generated(stationary(panel, 7), columns=names, tag="regions")
-   north.demand, south.demand = paths["north"], paths["south"]
+   south_history = [9, 6, 8, 4, 7, 14, 11]
+   panel = np.column_stack((history, south_history))
+   paths = inputs.generated(stationary(panel, mean_block=3),
+                            columns=("north", "south"), tag="regions")
+   north, south = Week(), Week()
+   north.demand = paths["north"]
+   south.demand = paths["south"]
 
-For independent sites bind separate single-column generators with distinct
-streams. For a sequential input or unbounded window, set an initial length.
-These recipes preserve the prefix when asked for a longer path from the
-same seed, so you can also opt into extension.
+The :doc:`inventory tutorial <../tutorial/inventory>` runs a network
+with several sites. To make sites independent, use separate generators
+with distinct streams.
 
-.. code-block:: python
-
-   clinic.gaps = inputs.generated(stationary(gaps, 7), length=1024,
-                                  prefix_stable=True, on_exhausted="extend")
-
-Pass a dataset version and sampling parameters in ``metadata`` for provenance.
-Use ``record=True`` to keep generated rows independently of the source data.
-See :doc:`custom_sources` for batching and replay.
-
-Fit once and sample in C
--------------------------
-
-For positive service times, this example fixes the gamma location at zero
-and estimates shape and scale with SciPy. Pass those parameters to PyCimba
-and each trial draws on its native input stream. SciPy is needed for this
-estimation step only.
-
-.. literalinclude:: ../../tutorial/input_scenarios.py
-   :language: python
-   :start-at: def gamma_service(
-   :end-before: def seasonal(
+For a sequence or an unbounded series, choose an initial length. The
+sampler above preserves the prefix when asked for a longer path from
+the same random stream. This lets you opt into extension.
 
 .. code-block:: python
 
-   from cimba import inputs
+   gaps = np.array([2, 1, 3, 4])
+   arrivals = inputs.generated(stationary(gaps, mean_block=2), length=64,
+                               prefix_stable=True, on_exhausted="extend")
 
-   model.service_time = gamma_service(service_times)
+Pass a dataset version and sampling parameters in ``metadata`` for
+provenance. Set ``record=True`` to keep generated rows independently of the
+source data. See :doc:`custom_sources` for batching and replay.
 
-Check the parameterization. For example, ``inputs.dist.exponential`` takes a
-mean, and ``inputs.dist.lognormal`` takes the mean and standard deviation of
-the underlying normal. Use :doc:`custom_sources` when a fitted distribution
-has no matching native sampler.
+Choosing block lengths
+~~~~~~~~~~~~~~~~~~~~~~
+
+Block bootstraps keep the dependence *within* a block and break it between
+blocks. Longer blocks keep more structure but give less variety. A common
+starting point is a mean block of about *n*\ :sup:`1/3` for *n* observations
+(22 for 10,000 days). Then check that the sample autocorrelation matches
+at the lags that matter to your model.
 
 Forecast new paths
 ------------------
@@ -121,6 +158,10 @@ The examples below use statsmodels. The first repeats the last seasonal
 cycle, holds the trend level fixed, and resamples centered residuals. The
 second conditions an AR(1) forecast on the last observation and resamples
 innovations one step at a time. Both fit once before the simulation.
+Continue with the imports and ``Week`` model above.
+
+.. literalinclude:: ../../tutorial/input_scenarios.py
+   :pyobject: Forecast
 
 .. literalinclude:: ../../tutorial/input_scenarios.py
    :language: python
@@ -129,16 +170,19 @@ innovations one step at a time. Both fit once before the simulation.
 
 .. code-block:: python
 
-   seasonal_source = inputs.generated(seasonal(history, period=7, horizon=28),
-                                      length=28, tag="next-month")
-   ar_source = inputs.generated(Autoregression(history), tag="ar1", length=28)
+   days = np.arange(70)
+   noise = np.random.default_rng(42).normal(size=len(days))
+   training = 15 + np.sin(2 * np.pi * days / 7) + noise
+   seasonal_source = inputs.generated(seasonal(training, period=7, horizon=7))
+   ar_source = inputs.generated(Autoregression(training))
    shop.demand = cb.sweep(seasonal_source, ar_source)
+   forecasts = cb.Experiment(shop, window=week, replications=32, seed=8).run()
+   print(forecasts[shop].total.mean())
 
-``Forecast`` is defined in :doc:`custom_sources`. Run
-``python -m tutorial.input_scenarios --fitting`` with SciPy and statsmodels
-installed in your project to compare these generators. Choose the forecast origin, trend,
-season and any constraints on the output for your own data. Evaluate on
-held-out observations, especially if policies react to extreme values.
+Run ``python -m tutorial.input_scenarios --fitting`` from a checkout with
+SciPy and statsmodels installed to compare these generators. Choose the
+forecast origin, trend, season and any constraints on the output for
+your data. Evaluate on held-out observations at the relevant horizon.
 
 Custom resampling
 -----------------
@@ -154,8 +198,9 @@ fixed-block, circular, wild and intermittent helpers. Each object implements
 
 .. code-block:: python
 
-   moving = inputs.generated(Blocks(history, block=7), length=28)
-   circular = inputs.generated(Blocks(history, block=7, circular=True), length=28)
+   moving = inputs.generated(Blocks(history, block=3), length=28)
+   circular = inputs.generated(Blocks(history, block=3, circular=True), length=28)
+   fitted = np.full(history.shape, history.mean())
    wild = inputs.generated(Wild(fitted, history - fitted), length=len(history))
    intermittent = inputs.generated(Intermittent(history), length=28)
 
@@ -177,7 +222,7 @@ the last position used by that trial.
    import numpy as np
 
    record = results[shop].demand
-   observed = record.prefix(0, 0)
+   observed = record.prefix(1, 0)  # First resampled week
    for path in (history, observed):
        print(np.mean(path), np.quantile(path, [.5, .95, .99]))
 
@@ -215,18 +260,17 @@ policies. It counts the shared inputs only once.
    print(job_correlation(out))
    print(out.late.compare(a=0, b=1).difference)
 
-See :doc:`../tutorial/inventory` for a joint bootstrap example. Input
-checks belong in your application, where you can select the right targets
-and diagnostics for your data.
+Check predictions from ``sklearn``
+----------------------------------
 
-Choosing block lengths
-----------------------
+When a prediction depends on the state reached during the trial, use
+``inputs.sklearn(fitted, record=True)``. Inspect the feature rows with
+``record.requests(point, replication)`` and give those rows to the same
+fitted estimator. Compare results near decision thresholds, where a small
+rounding difference can change a policy's action.
 
-Block bootstraps keep the dependence *within* a block and break it between
-blocks. Longer blocks keep more structure but give less variety. A common
-starting point is a mean block of about *n*\ :sup:`1/3` for *n* observations
-(22 for 10,000 days). Then check that the sample autocorrelation matches
-at the lags that matter to your model.
+See :ref:`the conversion check <input-prediction-check>` for a worked
+regression example and :doc:`../tutorial/rush_orders` for class probabilities.
 
 Let the study decide
 --------------------

@@ -314,8 +314,9 @@ Results
       Return a read-only array. Distributions and generated inputs replay
       the consumed prefix. Traces return the entire reference array.
       An input absent from this design point raises ``KeyError``.
-      Conditional inputs require ``record=True`` for ``rows``, ``prefix``,
-      ``requests`` and ``realization``.
+      For :func:`cimba.inputs.sklearn`, set ``record=True`` to use ``rows``,
+      ``prefix``, ``requests`` and ``realization``. For :func:`cimba.inputs.generated`,
+      ``record=True`` stores the rows so replay can use them directly.
 
 Errors
 ------

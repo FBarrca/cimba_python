@@ -1,18 +1,22 @@
 Bring a forecast or simulator
 =============================
 
-When can you make the prediction?
+Choose a source by when you know the values. See
+:doc:`../concepts/inputs` for all four sources.
 
-* **Before the trial.** Use :func:`cimba.inputs.generated` for a path of
+* **A fixed forecast.** Use :func:`cimba.inputs.trace` when all
+  replications should see the same point forecasts.
+* **A path per replication.** Use :func:`cimba.inputs.generated` for a path of
   orders, prices or other inputs that the simulated decisions can't affect.
   PyCimba prepares these paths in Python before running the native trials.
 * **During the trial.** When a prediction needs current stock, departure
   time or other changing quantities, pass those numbers to ``predict``,
   ``predict_into`` or ``predict_proba``. Use :func:`cimba.inputs.sklearn`
   for both scikit-learn and LightGBM models.
-* **In compiled model code.** If the calculation fits in a ``@cb.function``,
-  bind the fitted coefficients as parameters or an array. This keeps even
-  frequent updates entirely in the native trial.
+
+For a known distribution, select a :ref:`native sampler <input-distributions>`.
+For a small formula you can also bind coefficients as parameters or an
+array and implement the calculation in a ``@cb.function``.
 
 In :doc:`../tutorial/forecasting`, a statsmodels forecast supplies 28 days
 of warehouse orders. In :doc:`../tutorial/joint_forecasting` we draw 20
@@ -62,6 +66,8 @@ values. PyCimba converts the rows to ``float64`` before binding. Make any
 domain-specific decisions such as rounding counts or dealing with negative
 demand explicitly.
 
+.. _generated-columns:
+
 Related columns and batches
 ----------------------------
 
@@ -76,20 +82,23 @@ policies process jobs in different orders.
 
 PyCimba calls ``generate_batch(rngs, length)`` when present, including on a
 batch of one. Next it tries the object's ``generate(rng, length)`` method.
-Otherwise it calls the function itself once per missing seed. No inheritance or synthetic reference dataset is required.
+Otherwise it calls the function itself once per missing seed. For
+``n`` positions, ``k`` named columns and a batch of ``b`` seeds, return
+one of these shapes.
 
 .. list-table::
    :header-rows: 1
+   :class: input-choices
 
-   * - Method
+   * - Generator
      - One series
      - Named columns
-   * - Function or ``generate``
-     - ``(length,)``
-     - ``(length, columns)``
-   * - ``generate_batch``
-     - ``(len(rngs), length)``
-     - ``(len(rngs), length, columns)``
+   * - Single path
+     - ``(n,)``
+     - ``(n, k)``
+   * - Batch
+     - ``(b, n)``
+     - ``(b, n, k)``
 
 Column order matches the supplied names. An explicit one-name sequence still
 requires a column dimension. Keep the returned replication axis in the order
@@ -115,6 +124,8 @@ pass ``record=True``. Results retain the actual numeric rows for replay
 at an additional memory cost. This does not make a stateful or nondeterministic
 generator reproducible across separate runs. Use
 ``record.realization(p, r)`` to bind a particular path to a new study.
+
+.. _generated-extension:
 
 Extending a generated row
 --------------------------
@@ -182,6 +193,8 @@ The second prediction uses that return time. The two routes, 10,000
 replications and two trips per route give 40,000 predictions. Check
 the count with ``result.meta.predictions.requests``.
 
+.. _input-prediction-check:
+
 Check the conversion
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -222,8 +235,8 @@ Use a fitted skforecast estimator
 
 The warehouse in :doc:`../tutorial/rolling_forecast` uses a random
 forest to predict tomorrow's orders. The tutorial's ``forecast_input``
-checks the order of the lags and calls
-``cb.inputs.sklearn(forecaster.estimator)``. The warehouse supplies today's
+checks the order of the lags and passes ``forecaster.estimator`` to
+``cb.inputs.sklearn``. The warehouse supplies today's
 orders and yesterday's orders as ``lag_1`` and ``lag_2``, in that order.
 Run the first month from the tutorial to inspect Tuesday's prediction.
 

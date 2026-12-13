@@ -16,6 +16,41 @@
     font-weight: bold;
 }
 
+/* Keep the input tables readable without scrolling across the page. */
+.wy-table-responsive table.input-choices th,
+.wy-table-responsive table.input-choices td {
+    white-space: normal;
+    overflow-wrap: normal;
+}
+.rst-content table.input-choices code.literal,
+.rst-content table.input-choices code.literal .pre {
+    max-width: 100%;
+    white-space: normal;
+    vertical-align: baseline;
+    line-height: 1.3;
+}
+.wy-table-responsive table.input-names td:first-child {
+    white-space: nowrap;
+}
+.rst-content dt[id^="cimba.inputs."] .pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 560px), (min-width: 769px) and (max-width: 900px) {
+    .wy-table-responsive table.input-choices th,
+    .wy-table-responsive table.input-choices td {
+        padding: .55em;
+    }
+    .rst-content table.input-choices code.literal {
+        font-size: .75rem;
+    }
+}
+@media (max-width: 385px) {
+    .rst-content table.input-choices code.literal .pre {
+        overflow-wrap: anywhere;
+    }
+}
+
 /* ---- Architecture diagrams (inline SVG) ---- */
 .cdiag {
     margin: 1.2em 0 1.6em;

@@ -157,28 +157,33 @@ difference between points 2 and 0 within each shared replication.
 5. Swap in real data
 --------------------
 
-Suppose you logged real inter-arrival gaps. Bind them to the same input:
+The queue draws inter-arrival gaps with ``inputs.dist.exponential``.
+Suppose you now have four measured gaps. Compare a repeating cycle
+of those gaps with independent samples from the same observations.
 
 .. code-block:: python
 
-   import numpy as np
-
-   gaps = np.loadtxt("observed_gaps.csv")
-
-   model.interarrival = inputs.trace(gaps, on_exhausted="wrap")              # replay as recorded
+   gaps = [1.0, 1.5, 1.0, 2.0]
 
    def arrivals(rng, n):
        return rng.choice(gaps, size=n)
 
-   model.interarrival = inputs.generated(
-       arrivals, length=1024, prefix_stable=True, on_exhausted="extend")
+   model.interarrival = cb.sweep(
+       inputs.trace(gaps, on_exhausted="wrap"),
+       inputs.generated(arrivals, length=64),
+   )
+   study = cb.Experiment(model, replications=50,
+                         window=cb.Window(duration=50), seed=2026)
+   print(study.run()[model].mean_line.mean())
 
-The trace repeats the same observations across replications. The function
-resamples gaps independently using the replication's random stream.
+The first mean uses the gaps in order. The second uses a path sampled
+for each replication. The shortest gap is one time unit, so 64 gaps
+cover the 50-unit window. Both sources use the same compiled
+``self.interarrival.next()`` call.
 
-The class is not recompiled and its code is unchanged. Only the input's
-**source** changed. The :doc:`concepts/inputs` page explains how PyCimba
-keeps the model independent of its data sources.
+For a prediction that depends on the current queue, use
+``inputs.sklearn(fitted)`` and supply features with ``predict``.
+:doc:`Inputs and sources <concepts/inputs>` walks through all four choices.
 
 Where next
 ----------

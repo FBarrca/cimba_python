@@ -13,8 +13,8 @@ else is internal and may change between releases.
      - ``cimba``: ``Model``, field types, entities, decorators, verbs and
        handles.
    * - :doc:`inputs`
-     - ``cimba.inputs``: native distributions, traces, empirical resampling,
-       external scenarios and custom sources.
+     - The ``dist`` catalogue, ``trace``, ``generated`` and ``sklearn``,
+       plus the interfaces for custom generators.
    * - :doc:`experiments`
      - ``Experiment``, ``Window``, sweeps, ``Results``, ``Samples``,
        ``SampleSummary``, ``PairedComparison``, ``InputRecord``, ``Signal`` and errors.

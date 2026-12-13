@@ -18,26 +18,21 @@ Each simulation worker evaluates the features its trial supplies.
 Choosing where a prediction comes from
 --------------------------------------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 34 33 33
+A fitted model can supply a forecast before or during a trial. The
+decision depends on when its features become available.
 
-   * - The value depends on
-     - Use
-     - Example
-   * - Nothing the simulated decisions can change
-     - :func:`~cimba.inputs.generated`, a path drawn before the trial
-     - Customer orders from a demand forecast (:doc:`../tutorial/forecasting`)
-   * - The state reached in the trial, through a fitted model
-     - :func:`~cimba.inputs.sklearn`
-     - Trip duration at the actual departure time (:doc:`../tutorial/dispatch_forecast`)
-   * - The state, through a short formula
-     - A ``@cb.function`` with fitted coefficients as parameters
-     - A linear trend updated every day
+* **One forecast shared by every replication.** Compute the values once
+  and bind them with :func:`cimba.inputs.trace`.
+* **A new forecast path per replication.** Use :func:`cimba.inputs.generated`
+  to draw paths in Python before the trials. The :doc:`warehouse example
+  <../tutorial/forecasting>` compares policies on the same orders.
+* **Features depend on simulated events.** Use :func:`cimba.inputs.sklearn`.
+  The :doc:`dispatch example <../tutorial/dispatch_forecast>` predicts
+  duration each time a van leaves.
 
-A drawn path is cheaper and can be shared between policies. Use a prediction
-when the inputs to the model differ between policies or between replications
-in ways that a path drawn in advance can't anticipate.
+If a short formula describes the relationship, you can implement it in
+a ``@cb.function`` with fitted coefficients as parameters. For a known
+distribution, see :ref:`input-dist`.
 
 Asking for a prediction
 -----------------------
@@ -45,6 +40,10 @@ Asking for a prediction
 Suppose a fitted model predicts trip duration from distance, number of
 stops and departure time. The van supplies the first two features as
 parameters and reads the third from the simulation clock when it leaves.
+
+The examples on this page import the repository's ``tutorial`` modules.
+Run them from a checkout with ``pycimba[sklearn]`` installed. For a
+standalone example, see :ref:`input-sklearn`.
 
 .. code-block:: python
 
@@ -131,21 +130,33 @@ fit and run the model.
 LightGBM models and pipelines
 -----------------------------
 
-Install ``pycimba[sklearn]`` and ``lightgbm``. Use the same input for
-a fitted LightGBM model as for any other scikit-learn estimator.
+Install ``lightgbm`` alongside ``pycimba[sklearn]``. Use the same
+``cb.inputs.sklearn`` call for a fitted LightGBM model.
 For example, to replace the linear forecast in :doc:`../tutorial/parcel_forecast`,
 fit the regressor on the morning and afternoon counts for the training days.
 
 .. code-block:: python
 
+   import numpy as np
+   import cimba as cb
    from lightgbm import LGBMRegressor
+   from tutorial.parcel_forecast import Depot, HISTORY
 
-   model = LGBMRegressor(n_estimators=50, num_leaves=7, min_child_samples=2)
+   train, validation = np.split(HISTORY, 2)
+   model = LGBMRegressor(n_estimators=50, num_leaves=7, min_child_samples=2,
+                         n_jobs=1, verbosity=-1)
    model.fit(train[:, :1], train[:, 1])
-   depot.forecast = cb.inputs.sklearn(model)
+   errors = validation[:, 1] - model.predict(validation[:, :1])
 
-Recompute the forecast errors on the validation days with the new model.
-The call inside the simulation stays ``self.forecast.predict(morning)``.
+   depot = Depot()
+   depot.forecast = cb.inputs.sklearn(model)
+   depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=1)
+   days = cb.Experiment(depot, replications=32, seed=42).run()[depot]
+   print(days.cost.mean())
+
+The model predicts from that day's morning count. A separate generated
+input supplies one error sampled from the validation days. Recompute the
+errors after refitting the model.
 
 For a classifier, pass the whole fitted pipeline, including any preprocessing.
 For example, this pipeline handles missing arrival times in the training
@@ -153,16 +164,22 @@ log with a median imputer.
 
 .. code-block:: python
 
+   import cimba as cb
    from lightgbm import LGBMClassifier
    from sklearn.pipeline import make_pipeline
    from sklearn.impute import SimpleImputer
+   from tutorial.delivery_classifier import HISTORY, Van as DeliveryVan, training_rows
 
+   arrivals, failed = training_rows(HISTORY)
    pipeline = make_pipeline(
        SimpleImputer(strategy="median"),
-       LGBMClassifier(n_estimators=50, num_leaves=7),
+       LGBMClassifier(n_estimators=50, num_leaves=7, n_jobs=1, verbosity=-1),
    )
-   pipeline.fit(arrivals[:, None], failed)
-   van.risk = cb.inputs.sklearn(pipeline)
+   pipeline.fit(arrivals, failed)
+   route = DeliveryVan()
+   route.risk = cb.inputs.sklearn(pipeline)
+   routes = cb.Experiment(route, replications=32, seed=42).run()[route]
+   print(routes.missed.mean())
 
 Pass the original arrival minute to
 ``self.risk.predict_proba(self.probabilities, cb.now())``. The worker runs the
@@ -237,8 +254,8 @@ unnamed input, you can supply labels at binding time.
 
 .. code-block:: python
 
-   warehouse.duration = cb.inputs.sklearn(
-       fitted, metadata={"features": ["distance", "departure_time", "backlog"]}
+   van.duration = cb.inputs.sklearn(
+       fitted, metadata={"features": ["km", "stops", "departure"]}
    )
 
 The labels must match the model's feature count to appear in diagnostics.
@@ -273,6 +290,8 @@ Bind it in place of the fitted model to replay the trial without running inferen
 .. code-block:: python
 
    van.duration = record.realization(0, 3)
+   replay = cb.Experiment(van).run(on_failure="raise")
+   assert replay[van].duration.requests(0, 0) == record.requests(0, 3)
 
 A replay checks the time, spawned copy, operation, feature types and
 values, output count and destination type against the next recorded request.

@@ -1,120 +1,118 @@
 Drive a model with recorded data
 ================================
 
-**Goal:** replace a textbook distribution with values you measured, without
-touching the model.
+Use :func:`cimba.inputs.trace` to reproduce a particular day. Use
+:func:`cimba.inputs.generated` to sample new days from the observations.
+This example runs both with the core package. It asks when the fourth
+patient reaches a clinic.
 
-1. Make sure the variability is an input
-----------------------------------------
+.. _make-sure-the-variability-is-an-input:
 
-The model must consume the value through an input field.
-If it currently draws inline, for example
-``cb.hold(cb.random.exponential(2.0))``, move the draw into a field first:
+Read one gap per arrival
+------------------------
 
-.. code-block:: python
-
-   class Clinic(cb.Model):
-       arrival_gap: cb.Input[float] = inputs.dist.exponential(mean=2.0)
-
-       @cb.process
-       def arrivals(self):
-           while True:
-               cb.hold(self.arrival_gap.next())
-               ...
-
-Use ``Input`` for a sequence consumed event by event (gaps, durations,
-sizes). Use ``Series`` for values tied to calendar time (daily demand, hourly
-staffing, weather):
-
-.. code-block:: python
-
-   demand: cb.Series[float] = cb.Series(step=1.0)          # day k = bucket k
-   staffing: cb.Series[int] = cb.Series(step=60.0, origin=0.0)
-
-For measurements tied to a case ID, give each case a stable integer position
-and look up its value with ``self.work[case_id]``.
-
-.. code-block:: python
-
-   work: cb.IndexedInput[float] = cb.IndexedInput(size=500)
-
-2. Bind the recording
----------------------
+Suppose the log contains arrival times in minutes after opening. The
+process waits for a **gap** between patients. Convert timestamps to
+durations first, including the wait from opening to the first arrival.
 
 .. code-block:: python
 
    import numpy as np
-   from cimba import inputs
+   import cimba as cb
 
-   gaps = np.loadtxt("arrival_gaps.csv")
-   clinic = Clinic()
-   clinic.arrival_gap = inputs.trace(gaps)
 
-The array is copied and fingerprinted, so later changes to ``gaps`` can't
-leak into the study.
+   class Clinic(cb.Model):
+       gap: cb.Input[float]
+       fourth_arrival: cb.Output[float]
 
-3. Decide what happens at the end of the data
----------------------------------------------
+       @cb.process
+       def arrivals(self):
+           for patient in range(4):
+               cb.hold(self.gap.next())
+           self.fourth_arrival = cb.now()
 
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
 
-   * - ``on_exhausted=``
-     - Use when…
-   * - ``"fail"`` (default)
-     - Running out means the study is invalid. The trial fails with a reason
-       naming the input and how many values it consumed.
-   * - ``"wrap"``
-     - The recording is a representative cycle (a typical week) and
-       repeating it is acceptable.
-   * - ``"end_trial"``
-     - The trial should simply stop when the data ends: the ``on_end`` hooks
-       run and the trial succeeds, as with ``cb.end_trial()``.
+   timestamps = [2, 3, 6, 10]
+   gaps = np.diff(timestamps, prepend=0)
+   print(gaps)  # [2 1 3 4]
 
-For a ``Series`` fed by a ``"fail"`` trace, PyCimba checks the length against
-the window when you create the ``Experiment`` and tells you how many rows are
-needed:
+For data indexed by time, such as a staffing level every hour, use
+``cb.Series``. For a service time that belongs to a patient even if the
+clinic changes the order, use ``cb.IndexedInput`` with a stable integer
+ID. See :ref:`field types <input-fields>`.
 
-.. code-block:: text
+.. _bind-the-recording:
 
-   ModelDefinitionError: clinic.demand: trace has 300 rows, needs 365
-
-4. Replay, or resample?
+Replay the observed day
 -----------------------
 
-A trace replays one history, and every replication sees the same values.
-That's right for **validation** (does the model reproduce last year's
-waiting times?), but it gives you one sample of the future, not many. To
-estimate variability, **resample** the recording instead. Each replication
-gets a new, plausible history with the data's shape:
+.. code-block:: python
+
+   clinic = Clinic()
+   clinic.gap = cb.inputs.trace(gaps)
+   fixed = cb.Experiment(clinic, replications=4, seed=7).run()[clinic]
+   print(fixed.fourth_arrival[0])  # [10. 10. 10. 10.]
+
+Every replication sees ``2, 1, 3, 4`` in that order. Other random inputs
+in a larger model can still vary. PyCimba copies and fingerprints the
+trace, so changing ``gaps`` later leaves the recorded day intact.
+
+.. _decide-what-happens-at-the-end-of-the-data:
+
+Decide what a fifth arrival means
+---------------------------------
+
+* Keep ``on_exhausted="fail"`` when running out of data invalidates the
+  trial. PyCimba reports the input and how many values it used.
+* Set ``on_exhausted="wrap"`` for a repeating cycle. Here the next wait
+  would be two minutes.
+* Set ``on_exhausted="end_trial"`` to stop successfully when the process
+  asks for a fifth value. PyCimba runs the ``on_end`` hooks at that point.
+
+For a finite ``Series`` window, PyCimba checks a ``"fail"`` trace's length
+when constructing the experiment. A daily series starting at zero needs
+365 values for a 365-day window.
+
+.. _replay-or-resample:
+
+Sample new days
+---------------
+
+If the gaps are independent and interchangeable, sample with replacement.
+PyCimba passes the function a seeded NumPy generator and the number of
+values required. The clinic still reads four gaps with ``next()``.
 
 .. code-block:: python
 
    def arrivals(rng, n):
        return rng.choice(gaps, size=n)
 
-   clinic.arrival_gap = inputs.generated(
-       arrivals, length=1024, prefix_stable=True, on_exhausted="extend")
 
-The trace repeats the same observations across replications. The function
-resamples gaps independently using the replication's random stream.
-PyCimba can extend resamples up to a configurable ``max_length``.
-See :doc:`../concepts/inputs` and :doc:`input_models`.
+   clinic.gap = cb.inputs.generated(arrivals, length=4)
+   sampled = cb.Experiment(clinic, replications=4, seed=7).run()[clinic]
+   print(sampled.fourth_arrival[0])
 
-5. Check what was used
-----------------------
+Independent sampling loses the sequence of busy and quiet periods.
+See :ref:`bootstrap-recipes` for resampling consecutive observations
+or related columns together. If the number of arrivals is unknown, see
+:ref:`generated-extension`.
+
+Check what was used
+-------------------
+
+Inspect the first replication, then repeat it with a different seed.
 
 .. code-block:: python
 
-   record = results[clinic].arrival_gap
-   record.source[0]["method"]
-   record.source[0].get("sha256")  # fingerprint for a trace
-   record.consumed.max()          # the most values any trial needed
-   record.rows(0, 0)              # full reference for a trace
-   record.prefix(0, 0)            # values through the last position used
-   clinic.arrival_gap = record.realization(0, 0)
+   record = sampled.gap
+   print(record.source[0]["method"])  # generated
+   print(record.prefix(0, 0))
 
-The realization is a new fixed trace that fails if the rerun asks for
-additional values. For lagged or indexed data, a prefix includes positions
-skipped on the way to the furthest read.
+   clinic.gap = record.realization(0, 0)
+   replay = cb.Experiment(clinic, seed=99).run()[clinic]
+   assert replay.fourth_arrival[0, 0] == sampled.fourth_arrival[0, 0]
+
+The realization freezes the four gaps. A fifth read would fail. PyCimba
+normally regenerates the values to recover the prefix. Keep ``gaps`` and
+the function unchanged, or set ``record=True`` when binding ``generated``
+to save the actual values.

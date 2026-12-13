@@ -111,10 +111,10 @@ Glossary
       index, read with ``x[case_id]`` in any order.
 
    Source
-      What feeds an input: a distribution (``inputs.dist``), a recorded trace
-      (``inputs.trace``), a
-      scenario produced by an external model (``inputs.generated``) or a
-      scikit-learn or LightGBM model evaluated during the trial (``inputs.sklearn``).
+      What supplies an input's values. Bind a distribution (``inputs.dist``),
+      a fixed path (``inputs.trace``), a path prepared by a Python function
+      (``inputs.generated``) or a fitted predictor (``inputs.sklearn``).
+      See :doc:`inputs` for examples.
 
    Prediction
       A model evaluation using the current trial's features. Use ``predict``
@@ -127,12 +127,13 @@ Glossary
       match its recorded request exactly.
 
    Input stream
-      The independent random stream one input uses in one trial, derived
-      from the trial seed and the input's path or tag.
+      The random stream a distribution or generator uses in one trial.
+      PyCimba derives it from the trial seed and the input's path or tag.
 
    Exhaustion policy
-      What happens when a finite source runs out: ``fail``, ``wrap``,
-      ``end_trial`` or ``extend``.
+      What happens when a finite source runs out. Traces and generated
+      paths support ``fail``, ``wrap`` and ``end_trial``. A prefix-stable
+      generator can also use ``extend``.
 
    Prefix stability
       The property that a source generating *2n* values from a stream yields

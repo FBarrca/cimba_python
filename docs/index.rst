@@ -53,7 +53,8 @@ import it as ``cimba``.
                            seed=1).run()
    print(results[shop].mean_line.summary())
 
-   # Tomorrow: replay what really happened. Same class, no recompilation.
+   # For the next experiment, repeat a recorded cycle of arrival gaps.
+   observed_gaps = [1.0, 1.5, 1.0, 2.0]
    shop.arrival_gap = inputs.trace(observed_gaps, on_exhausted="wrap")
 
 Where to start
@@ -62,11 +63,15 @@ Where to start
 .. list-table::
    :widths: 30 70
    :header-rows: 0
+   :class: input-choices
 
    * - :doc:`quickstart`
      - Install, run your first model, and read its results in five minutes.
+   * - :doc:`concepts/inputs`
+     - Choose a distribution, a fixed trace, a generated path or a live
+       prediction. Compare sources and replay a trial.
    * - :doc:`tutorial/index`
-     - Eleven chapters cover modeling, data-driven simulation, policy
+     - Fourteen chapters cover modeling, data-driven simulation, policy
        optimization and using forecasts before and during a simulation.
    * - :doc:`concepts/index`
      - The mental model: models, processes, entities, inputs, experiments,

@@ -76,8 +76,10 @@ Change the field only if its access semantics change. Source changes alone
 reuse the compiled class.
 
 For replication-specific paths, pass a function ``draw(rng, n)`` to
-``inputs.generated(draw)``. When the
-predictor needs values from a running model, install ``pycimba[sklearn]``
+``inputs.generated(draw)``. Supply ``length=`` for sequences and unbounded
+series. See :doc:`concepts/inputs` for examples of all four sources.
+
+When a predictor needs values from a running model, install ``pycimba[sklearn]``
 and bind a fitted regressor with ``model.duration = cb.inputs.sklearn(fitted)``.
 Use the same call for scikit-learn and LightGBM, including pipelines and
 native boosters. Install ``lightgbm`` separately to train with it. For class probabilities

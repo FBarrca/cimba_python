@@ -8,9 +8,10 @@ Short, focused recipes. Each one assumes you know the basics from the
    :widths: 35 65
 
    * - :doc:`recorded_data`
-     - Replay a recorded log in a model, and handle running out of data.
+     - Compare replaying a fixed log with resampling it for each replication.
    * - :doc:`input_models`
-     - Advanced recipes for external fitting, resampling and validation.
+     - Fit a distribution, resample related observations and check the
+       assumptions behind each source.
    * - :doc:`comparing`
      - Compare scenarios and input models with paired statistics.
    * - :doc:`policies`
@@ -26,7 +27,8 @@ Short, focused recipes. Each one assumes you know the basics from the
    * - :doc:`debugging`
      - Find out why a trial failed, and reproduce it.
    * - :doc:`custom_sources`
-     - Advanced generators, batch protocols and custom row sources.
+     - Generate joint paths in Python or make predictions from the running
+       trial with a fitted model.
    * - :doc:`performance`
      - Tune large experiments and compare scikit-learn and LightGBM timings
        with SimPy.

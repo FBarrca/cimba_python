@@ -109,12 +109,11 @@ One vocabulary
      - A method running as a coroutine in simulated time. It can block
        anywhere.
    * - **Input**
-     - A stream of real-world variability consumed by model code, declared as
-       ``Input[T]`` (sequence), ``Series[T]`` (time) or ``IndexedInput[T]`` (case).
+     - A field the process reads. Use ``Input[T]`` for draws or predictions,
+       ``Series[T]`` for time and ``IndexedInput[T]`` for case IDs.
    * - **Source**
-     - What feeds an input: a distribution, a recorded trace, a generated
-       scenario or a fitted predictor. Chosen at configuration time,
-       never in model code.
+     - What supplies an input's values. :doc:`inputs` shows how to bind
+       ``dist``, ``trace``, ``generated`` and ``sklearn`` before running a trial.
    * - **Sweep**
      - A design axis: a list of values for a ``Param``, a distribution
        parameter or an input source.

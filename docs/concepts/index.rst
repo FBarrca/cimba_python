@@ -21,8 +21,8 @@ that, read in any order.
      - Containers, stores, priority stores, resources, conditions and
        datasets, and what they measure.
    * - :doc:`inputs`
-     - Inputs and series, choosing a source, random streams,
-       exhaustion, extension and provenance.
+     - Choose between ``dist``, ``trace``, ``generated`` and ``sklearn``.
+       Read by order, time, case ID or current features and replay a trial.
    * - :doc:`predictions`
      - How to bind fitted models, supply features, diagnose failures,
        record predictions and replay them.

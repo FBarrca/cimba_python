@@ -1,9 +1,10 @@
 The input-modeling pillar
 =========================
 
-Applications fit statistical models and choose resampling rules.
-``cimba.inputs`` describes the sources, the experiment manages replication
-streams and generated rows, and ``inputs.c`` serves values to running trials.
+The :doc:`four input sources <../concepts/inputs>` share one binding
+mechanism. Applications fit models and choose resampling rules.
+``cimba.inputs`` describes the sources, the experiment manages streams
+and generated rows, and ``inputs.c`` serves values to running trials.
 
 .. raw:: html
    :file: ../static/diagrams/input_pillar.svg.html
@@ -17,9 +18,9 @@ The design goals
 2. **Provenance and replay.** PyCimba fingerprints traces. For generated
    inputs it records the generator name, supplied metadata and stream.
    Recording the rows also allows replay without the generator.
-3. **Synchronized randomness.** Each input has its own stream, so common
-   random numbers stay aligned per input, and one input's consumption never
-   shifts another's values.
+3. **Synchronized randomness.** Distributions and generators derive streams
+   from the trial seed and a path or tag. One input's consumption never
+   shifts another's draws.
 4. **Explicit horizons.** Finite windows and dense case IDs supply a
    horizon. An external generator serving a sequence or an unbounded
    series requires a length. Every finite source has an exhaustion policy.
@@ -31,32 +32,28 @@ Where values come from
 
 .. list-table::
    :header-rows: 1
-   :widths: 16 34 25 25
+   :widths: 23 77
+   :class: input-choices
 
-   * - Source kind
-     - Values produced
-     - Random stream
-     - Finite?
-   * - distribution
-     - In the trial, by ``distributions.c``, one draw per new position
-     - Per slot, seeded from trial seed ⊕ hash(tag or path)
-     - Never
-   * - trace
-     - The recorded array, shared read-only by all trials
-     - None
-     - Yes: ``fail``, ``wrap`` or ``end_trial``
-   * - generated scenario
-     - On the host, one row per distinct request
-     - ``trace_rng(trial seed, tag or path)``
-     - Fixed or extended on demand for prefix-stable sources
-   * - Fitted estimator (``inputs.sklearn``)
-     - In the trial, by ``onnx.c``, through the ONNX Runtime C API
-     - None
-     - Never
-   * - prediction replay
-     - In the trial, by ``predictions.c``, from a recorded log
-     - None
-     - Yes: an extra request fails the trial
+   * - Source
+     - How a worker gets a value
+   * - ``dist``
+     - ``distributions.c`` draws once per new position, with no length limit.
+       Each slot uses the trial seed XOR the hash of the tag or path.
+   * - ``trace``
+     - All trials read the same finite array. Replay uses no random
+       stream and supports ``fail``, ``wrap`` and ``end_trial``.
+   * - ``generated``
+     - The host generates a finite row with ``trace_rng(seed, tag)``
+       for each distinct request. Prefix-stable rows can grow on demand.
+   * - ``sklearn``
+     - During the trial, ``onnx.c`` evaluates features through the
+       ONNX Runtime C API. There is no random stream or path length.
+
+For replay, ``InputRecord.realization()`` freezes the consumed prefix of
+a distribution, trace or generated path. For a recorded predictor,
+``predictions.c`` serves the saved responses and checks each request
+against the log. Extra or missing requests fail the trial.
 
 Each generated row is identified by its source object, resolved stream tag,
 trial seed and length. Common seeding lets points share rows. Independent
@@ -238,11 +235,12 @@ A realized prefix is checked at read time instead.
 Exhaustion and extension
 ------------------------
 
-When a row slot runs past its end, its policy decides:
+Each row slot has a policy for reads beyond its end.
 
 .. list-table::
    :header-rows: 1
    :widths: 18 82
+   :class: input-choices
 
    * - Policy
      - In ``inputs.c``
