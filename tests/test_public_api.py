@@ -4,6 +4,7 @@ For an intentional public API change, inspect the diff from
 `uv run python tests/test_public_api.py > tests/public_api.txt`.
 """
 
+from importlib.util import find_spec
 import inspect
 import warnings
 from pathlib import Path
@@ -46,7 +47,7 @@ def public_api():
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message="cimba.analysis is deprecated", category=DeprecationWarning)
         analysis = cb.analysis
-    for module in (cb, inputs, inputs.dist, inputs.bootstrap, inputs.fitted,
+    for module in (cb, inputs, inputs.dist,
                    random, diagrams, optimize, analysis):
         names = getattr(module, "__all__", None)
         if names is None:
@@ -62,6 +63,11 @@ def public_api():
 def test_public_api():
     expected = Path(__file__).with_name("public_api.txt").read_text().splitlines()
     assert list(public_api()) == expected
+    assert {"dist", "trace", "generated", "sklearn"} <= set(inputs.__all__)
+    for name in ("bootstrap", "fit", "fitted", "FitResult"):
+        assert name not in inputs.__all__ and not hasattr(inputs, name)
+    for module in ("bootstrap", "fit", "fitted", "decompose"):
+        assert find_spec(f"cimba.inputs.{module}") is None
     assert "onnx" not in inputs.__all__ and not hasattr(inputs, "onnx")
     assert cb.Optimization is optimize.Optimization
     assert {"analysis", "optimize", "Optimization"} <= set(dir(cb))

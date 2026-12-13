@@ -56,7 +56,7 @@ THRESHOLDS = (130, 140, 150)
 def simulate(model, errors, *, replications=10_000, record=False):
     depot = Depot()
     depot.forecast = cb.inputs.sklearn(model, record=record)
-    depot.error = cb.inputs.bootstrap.iid(errors, tag="error")
+    depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=1, tag="error")
     depot.threshold = cb.sweep(*THRESHOLDS)  # pyright: ignore[reportAttributeAccessIssue]
     study = cb.Experiment(depot, replications=replications, seed=42)
     return study.run(on_failure="raise")[depot]

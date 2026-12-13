@@ -86,7 +86,7 @@ How inputs reach model code
      - Trace fields + inline random calls
      - Resampling verbs inside the trial
      - Python callback per value
-   * - Swap distribution ↔ trace ↔ bootstrap
+   * - Swap distribution ↔ trace ↔ generated path
      - configuration only
      - rewrite the model
      - partly

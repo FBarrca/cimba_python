@@ -1,5 +1,15 @@
 # Unreleased
 
+- Choose `cb.inputs.dist` for native draws, `trace` to reuse observations,
+  `generated` for replication-specific scenarios and `sklearn` for live predictions.
+  `generated` now accepts plain functions taking `(rng, n)`, including
+  functions returning named joint columns. Existing batch and single-path
+  methods keep their priority. Recording, replay and horizon rules are unchanged.
+- **Breaking change in 0.12.** Removed `inputs.bootstrap`, `inputs.fit`,
+  `inputs.FitResult` and `inputs.fitted`. Fit and resample externally.
+  Pass estimated parameters to `inputs.dist` or a sampler to `inputs.generated`.
+  See the [external recipes](docs/guides/input_models.rst) and
+  [migration guide](MIGRATION.md#input-helpers-removed-in-012).
 - Use `cb.inputs.sklearn(fitted)` for scikit-learn and LightGBM, including
   pipelines and native boosters. PyCimba manages ONNX conversion internally.
   The dev1 graph loader and export attributes have been removed. See the

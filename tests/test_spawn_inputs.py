@@ -100,7 +100,8 @@ class LongParent(cb.Model):
 
 def test_spawned_row_input_extends_and_replays():
     model = LongParent()
-    model.value = inputs.bootstrap.iid([1.0])
+    model.value = inputs.generated(lambda rng, n: np.ones(n), length=1024,
+                                   prefix_stable=True, on_exhausted="extend")
     result = cb.Experiment(model, replications=2).run(workers=2)
     assert not result.failed.any(), result.failure_reasons
     np.testing.assert_array_equal(result[model].outcome.values,

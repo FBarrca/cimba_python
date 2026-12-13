@@ -158,6 +158,10 @@ class TraceSource(Input[Any], Series[Any], IndexedInput[Any]):
 
 
 def trace(data: ArrayLike, *, on_exhausted: str = "fail") -> TraceSource:
+    """Replay the same precomputed observations from the start in every replication.
+
+    Use generated() for replication-specific paths.
+    """
     values, fingerprint = reference(data, "trace")
     return TraceSource(values, fingerprint, on_exhausted)
 

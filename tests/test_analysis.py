@@ -40,13 +40,10 @@ def test_legacy_interval_report_requires_two_pairs():
     assert np.isnan([comparison.difference, comparison.lower, comparison.upper]).all()
 
 
-def test_check_input_and_fit_expose_input_model_quality():
-    rng = np.random.default_rng(17)
-    data = rng.exponential(2.0, size=1000)
-    with pytest.warns(DeprecationWarning, match="0.13"):
-        fitted = inputs.fit(data, [inputs.dist.exponential, inputs.dist.normal])
-    assert fitted[0].source.method == "exponential"
-    report = _check_input(inputs.bootstrap.iid(data), reference=data, n=1000, seed=10)
+def test_check_generated_input_against_reference():
+    data = np.random.default_rng(17).exponential(2.0, size=1000)
+    source = inputs.generated(lambda rng, n: rng.choice(data, size=n))
+    report = _check_input(source, reference=data, n=1000, seed=10)
     assert isinstance(report, cb.analysis.InputCheck)
     assert "0.13" in type(report).__deprecated__
     assert abs(report.generated_mean - report.reference_mean) < 0.2
@@ -79,7 +76,8 @@ def test_distribution_check_needs_a_single_parameter_setting():
 def test_check_joint_input_preserves_cross_correlation():
     a = np.arange(1.0, 101.0)
     panel = {"a": a, "b": 3.0 * a}
-    joint = inputs.bootstrap.joint(panel, mean_block=5)
+    values = np.column_stack(list(panel.values()))
+    joint = inputs.generated(lambda rng, n: rng.choice(values, size=n), columns=("a", "b"))
     report = _check_input(joint, reference=panel, n=300, seed=14)
     assert isinstance(report, cb.analysis.JointInputCheck)
     assert "0.13" in type(report).__deprecated__
@@ -90,16 +88,19 @@ def test_check_joint_input_preserves_cross_correlation():
     assert not report.generated_correlation.flags.writeable
 
 
-def test_joint_diagnostics_share_one_resample_for_all_statistics(monkeypatch):
-    from unittest.mock import Mock
-
+def test_joint_diagnostics_share_one_resample_for_all_statistics():
     panel = np.arange(120, dtype=np.float64).reshape(40, 3)
-    members = inputs.bootstrap.joint(panel.T, mean_block=4)
-    reference = [_check_input(members[i], reference=panel[:, i], n=80, seed=3)
-                 for i in range(3)]
-    indices = Mock(wraps=inputs.bootstrap.stationary_indices)
-    monkeypatch.setattr(inputs.bootstrap, "stationary_indices", indices)
+    calls = []
+
+    def draw(rng, n):
+        calls.append(n)
+        return rng.choice(panel, size=n)
+
+    members = inputs.generated(draw, columns=("a", "b", "c"))
+    reference = [_check_input(members[key], reference=panel[:, i], n=80, seed=3)
+                 for i, key in enumerate(members)]
+    calls.clear()
     diagnostic = _check_input(members, reference=panel, n=80, seed=3)
-    assert indices.call_count == 1
+    assert calls == [80]
     assert diagnostic.members == tuple(reference)
     np.testing.assert_allclose(diagnostic.generated_correlation, np.ones((3, 3)))

@@ -17,9 +17,10 @@ chapters cover optimization and forecasting with Python.
   dynamic parts, station handoffs, cycle-time, wait-time, utilization, and
   process-graph outputs.
 - `multi_echelon_inventory.py` drives a six-node network with a joint
-  stationary bootstrap of demand and an independent lead-time bootstrap.
+  stationary bootstrap of demand and independent lead-time draws. Both
+  sampling functions live in the tutorial and bind through `inputs.generated`.
 - `input_scenarios.py` pairs work by job ID, replays a realization and compares
-  recorded, resampled, native and forecast demand. `job_correlation` checks
+  a fixed trace, a plain sampling function, a native distribution and a forecast. `job_correlation` checks
   dependence on the recorded jobs with NumPy. Run with `--fitting` to
   include the external SciPy and statsmodels examples.
 - `policy_comparison.py` compares four inventory policies in one experiment.

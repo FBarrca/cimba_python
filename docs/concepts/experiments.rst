@@ -52,7 +52,7 @@ Sweeps
 * a distribution parameter:
   ``inputs.dist.exponential(mean=cb.sweep(1.0, 2.0))``;
 * an ``Input``, ``Series`` or ``IndexedInput`` field, as a sweep of **sources**:
-  ``model.demand = cb.sweep(trace_source, bootstrap_source)``;
+  ``model.demand = cb.sweep(trace_source, generated_source)``;
 * a **child model** field, as a sweep of model objects:
   ``store.policy = cb.sweep(OrderUpTo(), MinMax())``. Each option gets its
   own model tree, and the trials of a design point contain only that point's

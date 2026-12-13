@@ -63,7 +63,8 @@ def simulate(fitted, trips, *, replications=10_000, record=False):
     van = Van()
     van.duration = cb.inputs.sklearn(fitted, metadata={"features": FEATURES}, record=record)
     van.north_first = cb.sweep(True, False)  # pyright: ignore[reportAttributeAccessIssue]
-    van.error = cb.inputs.bootstrap.iid(residuals(fitted, trips), tag="trip-error")
+    errors = residuals(fitted, trips)
+    van.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), tag="trip-error")
     study = cb.Experiment(van, replications=replications, seed=42)
     return study.run(on_failure="raise")[van]
 

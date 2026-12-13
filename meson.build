@@ -84,10 +84,6 @@ py.install_sources(
     'src/cimba/inputs/scenarios.py',
     'src/cimba/inputs/predictions.py',
     'src/cimba/inputs/dist.py',
-    'src/cimba/inputs/bootstrap.py',
-    'src/cimba/inputs/decompose.py',
-    'src/cimba/inputs/fitted.py',
-    'src/cimba/inputs/fit.py',
     subdir: 'cimba/inputs',
 )
 

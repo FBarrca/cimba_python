@@ -4,7 +4,7 @@ from __future__ import annotations
 
 EXTRAS = {
     "stats": "Student's t confidence intervals (scipy)",
-    "analysis": "deprecated fitting and input diagnostics (scipy, statsmodels)",
+    "analysis": "deprecated input diagnostics (scipy, statsmodels)",
     "optimize": "simulation optimization (scipy)",
 }
 

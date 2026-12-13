@@ -32,7 +32,7 @@ class Desk(cb.Model):
 
 def test_indexed_inputs_pair_cases_across_policies_without_recompilation():
     for source in (inputs.trace([5, 25, 35]), inputs.dist.gamma(shape=2, scale=5),
-                   inputs.bootstrap.iid([5, 25, 35])):
+                   inputs.generated(lambda rng, n: rng.choice([5, 25, 35], size=n))):
         desk = Desk()
         desk.work = source
         desk.backwards = cb.sweep(False, True)

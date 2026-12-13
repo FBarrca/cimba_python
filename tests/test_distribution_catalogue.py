@@ -140,7 +140,7 @@ def test_invalid_stream_identity_is_rejected_consistently(tag):
     for factory in (
         lambda: inputs.dist.gamma(shape=2, tag=tag),
         lambda: inputs.row_source("x", [1], lambda rng, n: rng.random(n), tag=tag),
-        lambda: inputs.bootstrap.joint([[1, 2]], mean_block=1, tag=tag),
+        lambda: inputs.generated(lambda rng, n: rng.random(n), columns=("x",), tag=tag),
     ):
         with pytest.raises(inputs.InputError, match="tag"):
             factory()

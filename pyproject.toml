@@ -49,7 +49,7 @@ sklearn = [
 ]
 # Exact Student's t confidence intervals.
 stats = ["scipy>=1.15"]
-# Deprecated input diagnostics and statistical modeling helpers, through 0.12.
+# Deprecated input diagnostics, through 0.12.
 analysis = ["scipy>=1.15", "statsmodels>=0.14"]
 # cimba.optimize / cimba.Optimization.
 optimize = ["scipy>=1.15"]

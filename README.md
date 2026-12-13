@@ -3,8 +3,7 @@
 PyCimba runs discrete-event simulations written as Python classes. Numba
 compiles the model methods, and the native Cimba engine runs independent
 trials in parallel. You can reuse the same compiled classes with different
-parameters, distributions, recorded traces, bootstrap samples or externally
-generated scenarios.
+parameters, distributions, recorded traces, generated scenarios or fitted predictors.
 
 **PyCimba is an independent project.** Its wheels bundle
 [Cimba](https://github.com/ambonvik/cimba), a C library written by Asbjørn M. Bonvik.
@@ -119,12 +118,37 @@ Choose a field by how the process reads a value.
 | Order of draws | `cb.Input[T]` | `gaps.next()` or `gaps.fill(array)` |
 | Simulation time | `cb.Series[T]` | `demand.now()` or `demand.at(t)` |
 | Case ID | `cb.IndexedInput[T]` | `work[case_id]` |
-| Features available during the trial | `cb.Input[T]` | `duration.predict(distance, cb.now())` |
 
-Then choose where the values come from. In the queue example,
-`model.interarrival = cb.inputs.trace(gaps)` replays recorded gaps.
-`model.interarrival = cb.inputs.bootstrap.iid(gaps)` resamples them.
-Both use the same compiled process and the same `next()` call.
+Choose one of four sources.
+
+| Source | When to use it |
+| --- | --- |
+| `cb.inputs.dist` | Draw from a native distribution during the trial. |
+| `cb.inputs.trace(history)` | Replay the same precomputed observations in every replication. |
+| `cb.inputs.generated(demand)` | Generate a scenario for each replication using its seeded NumPy RNG. |
+| `cb.inputs.sklearn(fitted)` | Predict from current features with scikit-learn or LightGBM on a `cb.Input`. |
+
+For a shop with daily demand declared as a `cb.Series`, the simulation
+window supplies the number of days. Both sources use `self.demand.now()`.
+
+```python
+history = [14, 11, 12, 9, 15, 20, 17]
+
+def demand(rng, n):
+    return rng.choice(history, size=n)
+
+shop.demand = cb.inputs.generated(demand)
+# To replay that same week in every replication instead:
+shop.demand = cb.inputs.trace(history)
+```
+
+For a sequential input or an unbounded series, pass `length=` to
+`generated`. Fit models and choose resampling rules in your own code.
+PyCimba manages streams, replication sharing, execution and replay.
+
+**Breaking change in 0.12.** The built-in fitting and bootstrap helpers
+have been removed. See the [migration guide](MIGRATION.md#input-helpers-removed-in-012)
+for replacements and [external recipes](docs/guides/input_models.rst).
 
 ### Keeping a value with each case
 
@@ -201,7 +225,8 @@ class Van(cb.Model):
 
 van = Van()
 van.duration = cb.inputs.sklearn(fitted)
-van.error = cb.inputs.bootstrap.iid(y - fitted.predict(X))
+errors = y - fitted.predict(X)
+van.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=2)
 study = cb.Experiment(van, replications=1_000, seed=7)
 print(study.run()[van].finished.mean())
 ```

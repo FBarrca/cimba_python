@@ -112,7 +112,7 @@ Glossary
 
    Source
       What feeds an input: a distribution (``inputs.dist``), a recorded trace
-      (``inputs.trace``), a bootstrap resample (``inputs.bootstrap``), a
+      (``inputs.trace``), a
       scenario produced by an external model (``inputs.generated``) or a
       scikit-learn or LightGBM model evaluated during the trial (``inputs.sklearn``).
 

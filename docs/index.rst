@@ -3,7 +3,7 @@ PyCimba
 
 **Write discrete-event simulation models as Python classes. Run thousands of
 trials at native speed on every core. Drive the same model with distributions,
-recorded data, bootstrap resamples or your own forecast scenarios.**
+recorded data, generated scenarios or state-dependent predictions.**
 
 PyCimba compiles your model classes with Numba and runs them on the
 `Cimba C engine <https://github.com/ambonvik/cimba>`_, a stackful-coroutine
@@ -89,7 +89,7 @@ Methods marked ``@cb.process`` run as concurrent simulated processes. An input
 says *what* the model consumes, such as inter-arrival times or daily demand, but
 never *how* those values are produced. You decide that when you configure an
 experiment, by binding a **source**: a distribution, a recorded trace, a
-bootstrap resample or an external forecast. An **experiment** runs every
+generated scenario or a fitted predictor. An **experiment** runs every
 combination of your **sweeps** for a number of **replications**, one
 independent **trial** each, in parallel. You read **results** back through the
 same objects you configured: ``results[shop].mean_line``.

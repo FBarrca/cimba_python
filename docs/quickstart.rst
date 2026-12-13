@@ -166,7 +166,15 @@ Suppose you logged real inter-arrival gaps. Bind them to the same input:
    gaps = np.loadtxt("observed_gaps.csv")
 
    model.interarrival = inputs.trace(gaps, on_exhausted="wrap")              # replay as recorded
-   model.interarrival = inputs.bootstrap.stationary(gaps, mean_block=10)    # or resample it
+
+   def arrivals(rng, n):
+       return rng.choice(gaps, size=n)
+
+   model.interarrival = inputs.generated(
+       arrivals, length=1024, prefix_stable=True, on_exhausted="extend")
+
+The trace repeats the same observations across replications. The function
+resamples gaps independently using the replication's random stream.
 
 The class is not recompiled and its code is unchanged. Only the input's
 **source** changed. The :doc:`concepts/inputs` page explains how PyCimba

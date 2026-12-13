@@ -8,8 +8,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from cimba.inputs.bootstrap import _joint_panel
-
 from .inputs import InputColumn, RowRequest
 from .settings import ExperimentConfigError
 
@@ -123,7 +121,7 @@ class RowCache:
         return row
 
     def fetch(self, requests: Mapping[RowRequest, Set[int]], memory: int) -> Rows:
-        """Pin cache hits before inserting misses, even across a panel's columns."""
+        """Pin cache hits before inserting misses."""
         self.trim(memory)
         rows: Rows = {}
         missing: dict[RowRequest, list[int]] = {}
@@ -137,21 +135,12 @@ class RowCache:
                 else:
                     missing.setdefault(request, []).append(seed)
 
-        panels = {}
         for req, seeds in missing.items():
-            panel = _joint_panel(req.source)
-            if panel is not None:
-                panels.setdefault((panel, req.tag, req.length), {})[req.source] = seeds
-                continue
             matrix = req.generate(seeds)
             for i, seed in enumerate(seeds):
                 # Each cache entry must be independently evictable.
                 rows[req][seed] = self._store(req, seed, matrix[i].copy(), memory)
             del matrix
-        for (panel, tag, length), members in panels.items():
-            for source, seed, row in panel.generate(members, tag, length):
-                req = RowRequest(source, tag, length)
-                rows[req][seed] = self._store(req, seed, row, memory)
         return rows
 
     def extend(self, request: RowRequest, seed: int, memory: int) -> Row:

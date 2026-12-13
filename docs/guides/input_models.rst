@@ -15,13 +15,76 @@ Timing, case identity and cross-series dependence are separate decisions.
    * - A parametric family
      - Estimate externally and bind ``inputs.dist.*``
    * - The empirical frequency of each observation
-     - ``inputs.bootstrap.iid(history)``
+     - ``inputs.generated(demand)``
    * - Local serial dependence
-     - ``inputs.bootstrap.stationary(history, mean_block=7)``
+     - ``inputs.generated(stationary(history, 7))``
    * - Co-movement across several observed series
-     - ``inputs.bootstrap.joint(panel, mean_block=7)``
-   * - Conditional forecasts, custom resampling or an external simulator
+     - ``inputs.generated(stationary(panel, 7), columns=names)``
+   * - Predictions based on the current state
+     - ``inputs.sklearn(fitted)``
+   * - Forecast paths, custom resampling or an external simulator
      - ``inputs.generated(provider)`` with optional named columns
+
+.. _bootstrap-recipes:
+
+External bootstrap recipes
+--------------------------
+
+Keep the sampling rule in your application. These examples assume a
+nonempty, finite NumPy history. Copy it before binding if the original
+data may change. The examples use a finite daily series, so PyCimba
+supplies the number of days.
+
+**Independent draws** preserve empirical frequencies in expectation and
+discard time order. A trace would replay the same observations every time.
+
+.. code-block:: python
+
+   import numpy as np
+   from cimba import inputs
+
+   history = np.array([14, 11, 12, 9, 15, 20, 17])
+
+   def demand(rng, n):
+       return rng.choice(history, size=n)
+
+   shop.demand = inputs.generated(demand)
+
+**Stationary bootstrap** draws a random starting day and a geometric block
+length, wrapping at the end of the history. Choose the mean block length
+using domain knowledge and checks on held-out data.
+
+.. literalinclude:: ../../tutorial/multi_echelon_inventory.py
+   :pyobject: stationary
+
+.. code-block:: python
+
+   shop.demand = inputs.generated(stationary(history, mean_block=3))
+
+**Joint bootstrap** uses that same function on a matrix with one row per
+date. Align dates first. Sampling entire rows preserves the association
+between sites within each day. Bind both columns from one call.
+
+.. code-block:: python
+
+   panel = np.column_stack((north_history, south_history))
+   names = ("north", "south")
+   paths = inputs.generated(stationary(panel, 7), columns=names, tag="regions")
+   north.demand, south.demand = paths["north"], paths["south"]
+
+For independent sites bind separate single-column generators with distinct
+streams. For a sequential input or unbounded window, set an initial length.
+These recipes preserve the prefix when asked for a longer path from the
+same seed, so you can also opt into extension.
+
+.. code-block:: python
+
+   clinic.gaps = inputs.generated(stationary(gaps, 7), length=1024,
+                                  prefix_stable=True, on_exhausted="extend")
+
+Pass a dataset version and sampling parameters in ``metadata`` for provenance.
+Use ``record=True`` to keep generated rows independently of the source data.
+See :doc:`custom_sources` for batching and replay.
 
 Fit once and sample in C
 -------------------------
@@ -80,7 +143,7 @@ held-out observations, especially if policies react to extreme values.
 Custom resampling
 -----------------
 
-The same tutorial includes application-level replacements for the deprecated
+The same tutorial includes application-level replacements for the removed
 fixed-block, circular, wild and intermittent helpers. Each object implements
 ``generate(rng, length)``.
 

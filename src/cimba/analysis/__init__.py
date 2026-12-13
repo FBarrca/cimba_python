@@ -13,7 +13,6 @@ from typing_extensions import deprecated
 
 from cimba.features import missing
 from cimba.inputs.sources import DistributionSource, RowSource, TraceSource, checked_array, trace_rng
-from cimba.inputs.bootstrap import JointMembers
 from cimba.inputs.scenarios import ScenarioColumns, ScenarioSource
 from cimba.results import Samples
 from cimba.results.intervals import Comparison, Summary, paired_interval, summary_interval
@@ -73,7 +72,7 @@ class JointInputCheck:
 
 
 @overload
-def check_input(source: JointMembers | ScenarioColumns, *, reference: ArrayLike | Mapping,
+def check_input(source: ScenarioColumns, *, reference: ArrayLike | Mapping,
                 n: int = 4096, seed: int = 0, lags: int = 10) -> JointInputCheck: ...
 
 
@@ -84,10 +83,10 @@ def check_input(source: RowSource | TraceSource | DistributionSource,
 
 
 @deprecated("analysis.check_input will be removed in 0.13. Check generated samples externally.")
-def check_input(source: RowSource | TraceSource | DistributionSource | JointMembers | ScenarioColumns,
+def check_input(source: RowSource | TraceSource | DistributionSource | ScenarioColumns,
                 *, reference: ArrayLike | Mapping, n: int = 4096,
                 seed: int = 0, lags: int = 10) -> InputCheck | JointInputCheck:
-    if isinstance(source, (JointMembers, ScenarioColumns)):
+    if isinstance(source, ScenarioColumns):
         keys = tuple(source)
         if isinstance(reference, Mapping):
             if set(reference) != set(keys):

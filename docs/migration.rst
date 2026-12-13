@@ -52,7 +52,7 @@ uncertainty. The deprecated comparison keeps its original two-pair minimum.
 Install ``pycimba[stats]`` for exact Student's t intervals. ``pycimba[optimize]``
 also supplies SciPy. Optimization reports keep their existing fields.
 The deprecated ``analysis`` extra includes statsmodels for the old input
-helpers until both are removed in 0.13.
+diagnostics until both are removed in 0.13.
 
 Exporting and rerunning trials
 ------------------------------
@@ -69,13 +69,14 @@ the original trials, while arrays keep the shape ``(selected trials, 1)``.
 Inputs in 0.12
 --------------
 
-Existing ``Input`` and ``Series`` fields, ``inputs.dist.*``, traces and
-the IID, stationary and joint bootstraps remain available. Use
+Keep ``Input`` and ``Series`` fields. Bind ``inputs.dist`` for native draws or
+``inputs.trace`` for the same precomputed observations in every replication. Use
 ``cb.IndexedInput[T] = cb.IndexedInput(size=n)`` for stable case IDs.
 Change the field only if its access semantics change. Source changes alone
 reuse the compiled class.
 
-For paths known before the trial, bind ``inputs.generated``. When the
+For replication-specific paths, pass a function ``draw(rng, n)`` to
+``inputs.generated(draw)``. When the
 predictor needs values from a running model, install ``pycimba[sklearn]``
 and bind a fitted regressor with ``model.duration = cb.inputs.sklearn(fitted)``.
 Use the same call for scikit-learn and LightGBM, including pipelines and
@@ -141,20 +142,26 @@ When upgrading from source, rebuild the native runtime for ABI 10.
 Regenerate prediction recordings made with 0.12.0.dev1. Those recordings
 lack the probability flag and output element type that replay now checks.
 
-Deprecated input helpers
-~~~~~~~~~~~~~~~~~~~~~~~~
+Input helpers removed in 0.12
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Input model fitting moves to the application. The following helpers are
-deprecated in 0.12 and scheduled for removal in 0.13. Their existing
-behavior remains available during the transition. The examples describe
-modeling choices and need not reproduce a legacy fit.
+**Breaking change.** Remove imports of ``inputs.bootstrap``, ``inputs.fit``,
+``inputs.FitResult`` and ``inputs.fitted``. Fit statistical models and choose
+resampling rules in application code. Validate the assumptions in each
+recipe against your own data before replacing an old fit.
 
 .. list-table::
    :header-rows: 1
    :widths: 44 56
 
-   * - Deprecated entry point
+   * - Removed entry point
      - Suggested replacement
+   * - ``inputs.bootstrap.iid``
+     - Pass a function returning ``rng.choice(history, size=n)`` to ``inputs.generated``.
+   * - ``inputs.bootstrap.stationary`` and ``stationary_indices``
+     - Sample circular blocks with geometric lengths in Python.
+   * - ``inputs.bootstrap.joint``
+     - Sample aligned rows together and pass ``columns=`` with unique string names.
    * - ``inputs.fit`` and ``FitResult``
      - Fit in SciPy or your own code and pass the estimated parameters to ``inputs.dist.*``.
    * - ``inputs.fitted.residual``
@@ -164,11 +171,16 @@ modeling choices and need not reproduce a legacy fit.
    * - ``inputs.fitted.wild``
      - Keep residuals at their original positions and randomize their weights in a generator.
    * - ``inputs.bootstrap.moving_block`` and ``circular_block``
-     - Generate fixed blocks externally. For random block lengths use ``bootstrap.stationary``.
+     - Generate fixed blocks externally.
    * - ``inputs.bootstrap.intermittent`` and ``inputs.fitted.intermittent``
      - Model occurrence and size in a generator.
 
-:doc:`guides/input_models` shows runnable examples.
+See :ref:`bootstrap-recipes`. For sequences or unbounded series pass
+``length=1024`` to retain the old initial size. For automatic extension
+set ``prefix_stable=True, on_exhausted="extend"`` only when longer draws
+preserve every earlier value. Keep the same ``max_length`` and stream tag.
+Joint generators default to the first field path, so specify the old
+panel's tag explicitly for matching draws. Keep data fixed for replay.
 :doc:`guides/custom_sources` covers the single-path and batch contracts.
 
 Other behavior changes
@@ -218,13 +230,13 @@ This table covers the most common changes:
    * - ``random.*`` for arrivals, services, demand
      - an input bound to ``inputs.dist.*``
    * - ``cimba.bootstrap.*(data, length=...)``
-     - ``inputs.bootstrap.*(data, ...)``; lengths are managed for you
+     - For 0.12 use ``inputs.generated(draw, length=...)``
    * - ``trace_rng_name``
-     - ``inputs.bootstrap.joint(panel, ...)[key]`` or a shared ``tag``
+     - For 0.12 use ``inputs.generated(draw, columns=names)[key]`` or a shared ``tag``
    * - trace arrays passed to ``experiment(field=...)``
      - assign the source on the model object
    * - exhaustion tripwire outputs
-     - ``on_exhausted=`` policies; resamples extend automatically
+     - ``on_exhausted=`` policies. In 0.12, opt into extension for prefix-stable generators.
    * - ``sim.Param``/``Output``/``State``/``FloatState``/``Const``
      - ``cb.Param[T]``, ``cb.Output[T]``, plain annotated ``T``
    * - ``Queue``, opaque ``Store``, ``f2i``/``i2f``, ``Pool``

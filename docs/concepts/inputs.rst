@@ -35,6 +35,67 @@ value. Since this store orders just once, every delivery takes 2.4 time
 units. To draw a random entry for each replication, see
 `Binding a source`_.
 
+Choosing a source
+-----------------
+
+Distributions, traces and generated paths work with all three
+field types. For a prediction during the trial, use ``cb.Input[T]`` and
+pass the features when you call the model.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 48 52
+
+   * - What you want to do
+     - Source to bind
+   * - Draw from a distribution
+     - ``cb.inputs.dist.exponential(mean=2)``
+   * - Replay observations in order
+     - ``cb.inputs.trace(gaps)``
+   * - Generate paths before a trial
+     - ``cb.inputs.generated(provider, length=100)``
+   * - Predict with scikit-learn or LightGBM
+     - ``cb.inputs.sklearn(fitted)``
+
+A trace starts at the same first observation in every replication.
+For a fresh demand path per replication, supply an ordinary function.
+
+.. code-block:: python
+
+   history = [14, 11, 12, 9, 15, 20, 17]
+
+   def demand(rng, n):
+       return rng.choice(history, size=n)
+
+   class Shop(cb.Model):
+       demand: cb.Series[float] = cb.Series(step=1)
+
+   shop = Shop()
+   shop.demand = cb.inputs.generated(demand)
+
+PyCimba passes a seeded NumPy generator and the number of values to produce.
+A finite series window or an indexed field's size supplies that number.
+For a sequence or an unbounded series, pass ``length=``. Use only the
+supplied RNG and keep the data fixed for deterministic replay. Policies
+share the same path under common seeding. See :doc:`../guides/input_models`
+for external resampling recipes.
+
+When the prediction depends on the policy's actions, pass the relevant
+state to ``predict``. For example, ``duration.predict(distance, stops, cb.now())`` uses the time
+the van actually leaves. :doc:`predictions` explains how these requests
+work, and :doc:`../tutorial/dispatch_forecast` shows one.
+
+A source's ``describe()`` supplies provenance. PyCimba copies recorded data and
+fingerprints it with SHA-256. For an external generator, include identifying
+information such as the forecast origin or model version in ``metadata``.
+The generator remains your object. Keep its state fixed during the study.
+For a rolling forecast, each trial can store past observations on the
+model and pass them to the fitted estimator as in :doc:`../tutorial/rolling_forecast`.
+Pass the stored values as a ``cb.Array`` to send a row of lags in order.
+
+The full catalogue, with every parameter, is in
+:doc:`../reference/inputs`.
+
 Declaring inputs
 ----------------
 
@@ -56,9 +117,6 @@ Choose the field by what identifies a value.
    * - Case ID
      - ``cb.IndexedInput[T]``
      - ``work[case_id]``
-   * - Current features
-     - ``cb.Input[T]``
-     - ``duration.predict(distance, cb.now())``
 
 ``T`` is the type of one value, either ``float``, ``int`` or ``bool``.
 
@@ -67,7 +125,7 @@ draws ``len(array)`` successive values. Use ``remaining()`` to check how
 many draws a finite sequence has left. It returns ``-1`` for a distribution
 or a prediction input.
 
-Predictions use the features you supply in one request. Choose the
+For a prediction, use ``cb.Input[T]`` and pass current features in one request. Choose the
 method by the result you need.
 
 * ``duration.predict(*features)`` returns one value.
@@ -126,48 +184,6 @@ It behaves as an empty source: ``remaining()`` is zero and ``next()`` fails
 the trial. Bind a source to consume values normally, or include ``None``
 in a source sweep.
 
-Choosing a source
------------------
-
-Distributions, traces, resamples and generated paths work with all three
-field types. For a prediction during the trial, use ``cb.Input[T]`` and
-pass the features when you call the model.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 48 52
-
-   * - What you want to do
-     - Source to bind
-   * - Draw from a distribution
-     - ``cb.inputs.dist.exponential(mean=2)``
-   * - Replay observations in order
-     - ``cb.inputs.trace(gaps)``
-   * - Resample observations with replacement
-     - ``cb.inputs.bootstrap.iid(gaps)``
-   * - Generate paths before a trial
-     - ``cb.inputs.generated(provider, length=100)``
-   * - Predict with scikit-learn or LightGBM
-     - ``cb.inputs.sklearn(fitted)``
-
-When customer orders are independent of the policy, draw a path with
-``generated`` and reuse it across policies. When the prediction depends
-on the policy's actions, pass the relevant state to ``predict``. For
-example, ``duration.predict(distance, stops, cb.now())`` uses the time
-the van actually leaves. :doc:`predictions` explains how these requests
-work, and :doc:`../tutorial/dispatch_forecast` shows one.
-
-A source's ``describe()`` supplies provenance. PyCimba copies recorded data and
-fingerprints it with SHA-256. For an external generator, include identifying
-information such as the forecast origin or model version in ``metadata``.
-The generator remains your object. Keep its state fixed during the study.
-For a rolling forecast, each trial can store past observations on the
-model and pass them to the fitted estimator as in :doc:`../tutorial/rolling_forecast`.
-Pass the stored values as a ``cb.Array`` to send a row of lags in order.
-
-The full catalogue, with every parameter, is in
-:doc:`../reference/inputs`.
-
 Binding a source
 ----------------
 
@@ -177,7 +193,11 @@ to override it, or use a sweep to compare several sources.
 .. code-block:: python
 
    observed_lead_times = [2.4, 3.1, 1.8, 2.9]
-   resampled = cb.inputs.bootstrap.iid(observed_lead_times)
+
+   def lead_time(rng, n):
+       return rng.choice(observed_lead_times, size=n)
+
+   resampled = cb.inputs.generated(lead_time, length=1)
 
    # Use the observations for this store.
    store.lead_time = resampled
@@ -211,9 +231,7 @@ has two important consequences:
   source is the same). Comparisons between points are then *paired*, and
   much sharper. See :doc:`experiments`.
 
-Joint members share a tag, so the members of
-``cb.inputs.bootstrap.joint(panel, ...)`` draw the same blocks of rows.
-For external models bind related fields to members of one
+Bind related fields to members of one
 ``cb.inputs.generated(provider, columns=("north", "south"))`` group.
 Each path is drawn jointly. A tag selects a stream, while the generator
 controls the dependence between columns.
@@ -238,7 +256,7 @@ default stream.
 When a finite source runs out
 -----------------------------
 
-A trace has a fixed length; a resample is generated at some length. What
+Traces and generated paths have finite lengths. What
 happens when model code asks for more is set per source with
 ``on_exhausted``:
 
@@ -262,7 +280,7 @@ happens when model code asks for more is set per source with
        the event loop stops, ``on_end`` hooks run and the trial succeeds.
        ``consumed`` tells you how far it got.
    * - ``"extend"``
-     - empirical bootstraps
+     - (opt in)
      - Transparently regenerate a longer row and rerun the trial (below).
        Only for prefix-stable sources.
 
@@ -274,14 +292,13 @@ Transparent extension
 ~~~~~~~~~~~~~~~~~~~~~
 
 A generator is **prefix-stable** when drawing a longer row from the same
-random stream preserves every value in the shorter row. Empirical bootstraps
-have this property. External generators must explicitly request both
+random stream preserves every value in the shorter row. For extension, explicitly request both
 ``prefix_stable=True`` and ``on_exhausted="extend"``.
 
 1. For a finite ``Series`` the default initial length covers the window
    including warm-up and cool-down. For ``IndexedInput`` it is the declared
    size. For an unbounded series or a sequence, pass ``length`` to
-   ``cb.inputs.generated``. Built-in bootstraps start those at 1,024 values.
+   ``cb.inputs.generated``.
 2. A read past the end stops the trial. PyCimba identifies the exact binding,
    even when the read occurred through a spawned copy.
 3. PyCimba grows the row to twice its length or the required position,
@@ -299,7 +316,7 @@ Where rows are generated
 ------------------------
 
 Distribution sources draw inside the trial, in C, one value per ``next()``.
-Resampled and externally generated rows are generated on the host. Trials can share a
+Python prepares generated rows on the host. Trials can share a
 read-only row when the source object, stream, seed and requested length
 match. Common seeding often needs only one row per replication for a given
 input. Independent seeding usually needs a separate row per trial. If the

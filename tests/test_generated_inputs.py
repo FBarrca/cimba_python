@@ -241,7 +241,8 @@ def test_structural_row_source_binds_extends_and_replays():
 
 @pytest.mark.parametrize("length", [None, 2.5, -1, True])
 def test_direct_row_generation_checks_length_before_calling_provider(length):
-    for source in (inputs.generated(BatchOnly()), inputs.bootstrap.iid([1])):
+    custom = inputs.row_source("custom", [1], lambda rng, n: rng.random(n))
+    for source in (inputs.generated(BatchOnly()), custom):
         with pytest.raises(inputs.InputError, match="length"):
             source.generate([np.random.default_rng(42)], length)
 
@@ -477,7 +478,75 @@ def test_cached_stream_identity_keeps_legacy_seed_derivation():
 
 
 @pytest.mark.parametrize("data", [["1", "2"], [1 + 2j, 3j], [np.nan], [[1], [1, 2]]])
-def test_recordings_and_resampling_reject_lossy_coercions(data):
-    for factory in (inputs.trace, inputs.bootstrap.iid):
-        with pytest.raises(inputs.InputError):
-            factory(data)
+def test_recordings_and_custom_sources_reject_lossy_coercions(data):
+    with pytest.raises(inputs.InputError):
+        inputs.trace(data)
+    with pytest.raises(inputs.InputError):
+        inputs.row_source("custom", data, lambda rng, n: rng.random(n))
+
+
+@pytest.mark.parametrize("record", [False, True])
+def test_function_joint_paths_are_paired_and_chunk_independent(record):
+    def demand(rng, n):
+        x = rng.integers(10, 99, size=n)
+        return np.column_stack((x, x + 100))
+
+    m, study = market(demand, record=record)
+    out = study.run(workers=3, input_memory=112, on_failure="raise")[m]
+    assert study.snapshot._row_bytes <= 112
+    assert out.north.source[0]["generator"].endswith(".demand")
+    other, baseline = market(Regions())
+    np.testing.assert_array_equal(out.income, baseline.run(workers=1)[other].income)
+    for rep in range(6):
+        x = out.north.prefix(0, rep)
+        np.testing.assert_array_equal(x + 100, out.south.prefix(1, rep))
+        np.testing.assert_array_equal(x, out.north.realization(1, rep).values)
+
+
+def test_function_extension_replays_the_same_draws():
+    history = np.arange(100)
+
+    def demand(rng, n):
+        return rng.choice(history, size=n)
+
+    m = Reader()
+    m.source = inputs.generated(demand, length=2, tag="sales",
+                                prefix_stable=True, on_exhausted="extend")
+    result = cb.Experiment(m, replications=4, seed=55).run(workers=2, on_failure="raise")
+    np.testing.assert_array_equal(result[m].source.extended, 2)
+    for rep, seed in enumerate(result.seeds[0]):
+        expected = demand(inputs.trace_rng(seed, "sales"), 5)
+        np.testing.assert_array_equal(result[m].source.prefix(0, rep), expected)
+        assert result[m].total[0, rep] == expected.sum()
+
+
+def test_callable_protocol_precedence_and_function_validation():
+    class Both(Batches):
+        def __call__(self, rng, n):
+            raise AssertionError("batch should win")
+
+    provider = Both()
+    inputs.generated(provider, columns=("a", "b"))["a"].generate([np.random.default_rng()], 4)
+    assert provider.batches == [1]
+    with pytest.raises(inputs.InputError, match="callable"):
+        inputs.generated(object())
+    with pytest.raises(inputs.InputError, match="invalid rows"):
+        inputs.generated(lambda rng, n: [1, np.nan]).generate([np.random.default_rng()], 2)
+
+
+def test_same_function_on_distinct_fields_uses_independent_streams():
+    def demand(rng, n):
+        return rng.random(n)
+
+    m = Market()
+    m.north = m.south = inputs.generated(demand)
+    m.price = cb.sweep(1.0, 2.0)
+    result = cb.Experiment(m, window=cb.Window(duration=7), replications=3, seed=7).run(
+        workers=2, input_memory=112, on_failure="raise")
+    north, south = result[m].north, result[m].south
+    assert north.source[0]["stream"] != south.source[0]["stream"]
+    for rep, seed in enumerate(result.seeds[0]):
+        for record in (north, south):
+            expected = demand(inputs.trace_rng(seed, record.source[0]["stream"]), 7)
+            for point in (0, 1):
+                np.testing.assert_array_equal(record.prefix(point, rep), expected)

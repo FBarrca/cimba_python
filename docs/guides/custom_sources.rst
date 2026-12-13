@@ -75,8 +75,8 @@ policies process jobs in different orders.
    :end-before: # A forecast provider
 
 PyCimba calls ``generate_batch(rngs, length)`` when present, including on a
-batch of one. Otherwise it calls ``generate(rng, length)`` once per missing
-seed. No inheritance or synthetic reference dataset is required.
+batch of one. Next it tries the object's ``generate(rng, length)`` method.
+Otherwise it calls the function itself once per missing seed. No inheritance or synthetic reference dataset is required.
 
 .. list-table::
    :header-rows: 1
@@ -84,7 +84,7 @@ seed. No inheritance or synthetic reference dataset is required.
    * - Method
      - One series
      - Named columns
-   * - ``generate``
+   * - Function or ``generate``
      - ``(length,)``
      - ``(length, columns)``
    * - ``generate_batch``
@@ -126,11 +126,10 @@ centering a draw by its own mean breaks this property.
 
 .. code-block:: python
 
-   class Counts:
-       def generate(self, rng, length):
-           return rng.poisson(12, size=length)
+   def counts(rng, n):
+       return rng.poisson(12, size=n)
 
-   source = inputs.generated(Counts(), length=64, prefix_stable=True,
+   source = inputs.generated(counts, length=64, prefix_stable=True,
                              on_exhausted="extend", max_length=8192)
    short = source.generate([inputs.trace_rng(42, "check")], 64)[0]
    long = source.generate([inputs.trace_rng(42, "check")], 128)[0]
@@ -171,7 +170,8 @@ process supplies their values at each departure.
 
    van = Van()
    van.duration = cb.inputs.sklearn(forest)
-   van.error = cb.inputs.bootstrap.iid(minutes - forest.predict(x), tag="trip-error")
+   errors = minutes - forest.predict(x)
+   van.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), tag="trip-error")
    van.north_first = cb.sweep(True, False)
    study = cb.Experiment(van, replications=10_000, seed=42)
    result = study.run(workers=4, on_failure="raise")

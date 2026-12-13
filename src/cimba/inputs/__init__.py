@@ -1,13 +1,11 @@
 """Choose where a model's inputs get their values.
 
-Use ``dist`` to sample a distribution, ``trace`` to replay data or ``bootstrap``
-to resample it. Use ``generated`` for paths produced by your own code before
-the trial. For predictions from a fitted scikit-learn or LightGBM model
-during the trial, use ``sklearn``.
+Use ``dist`` for native distributions, ``trace`` for fixed observations,
+``generated`` for replication-specific paths and ``sklearn`` for predictions
+from a fitted scikit-learn or LightGBM model during the trial.
 """
 
-from . import bootstrap, dist, fitted
-from .fit import FitResult, fit
+from . import dist
 from .predictions import InputRequest, sklearn
 from .scenarios import (
     BatchScenarioGenerator, ScenarioColumns, ScenarioGenerator, ScenarioSource, generated,
@@ -18,9 +16,9 @@ from .sources import (
 )
 
 __all__ = [
-    "InputRequest", "sklearn",
-    "BatchScenarioGenerator", "ScenarioColumns", "ScenarioGenerator", "ScenarioSource", "generated",
-    "DEFAULT_MAX_LENGTH", "DistributionSource", "FitResult", "GeneratedRows", "InputError", "RowSource",
-    "Source", "TraceSource", "bootstrap", "dist", "fitted",
-    "fit", "row_source", "trace", "trace_rng",
+    "dist", "trace", "generated", "sklearn",
+    "InputRequest", "InputError",
+    "BatchScenarioGenerator", "ScenarioColumns", "ScenarioGenerator", "ScenarioSource",
+    "DEFAULT_MAX_LENGTH", "DistributionSource", "GeneratedRows", "RowSource",
+    "Source", "TraceSource", "row_source", "trace_rng",
 ]

@@ -137,7 +137,6 @@ cimba.inputs.BatchScenarioGenerator.generate_batch(self, rngs: 'Sequence[np.rand
 cimba.inputs.DEFAULT_MAX_LENGTH
 cimba.inputs.DistributionSource(method: 'str', parameters: 'tuple[tuple[str, Any], ...]', on_exhausted: 'str' = 'fail', tag: 'str | None' = None) -> None
 cimba.inputs.DistributionSource.describe(self) -> 'dict[str, Any]'
-cimba.inputs.FitResult(source: 'DistributionSource', aic: 'float', ks: 'float', log_likelihood: 'float') -> None
 cimba.inputs.GeneratedRows(method: 'str', data: 'NDArray[np.float64]', fingerprint: 'str', parameters: 'tuple[tuple[str, Any], ...]', draw: 'Callable[[np.random.Generator, int], NDArray[np.float64]]', tag: 'str | None' = None, prefix_stable: 'bool' = True, max_length: 'int | None' = None, length_hint: 'int | None' = None, on_exhausted: 'str' = 'extend') -> None
 cimba.inputs.GeneratedRows.describe(self) -> 'dict[str, Any]'
 cimba.inputs.GeneratedRows.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
@@ -167,11 +166,8 @@ cimba.inputs.Source.on_exhausted
 cimba.inputs.TraceSource(values: 'NDArray[np.float64]', fingerprint: 'str', on_exhausted: 'str' = 'fail', partial: 'bool' = False) -> None
 cimba.inputs.TraceSource.describe(self) -> 'dict[str, Any]'
 cimba.inputs.TraceSource.verify(self) -> 'None'
-cimba.inputs.bootstrap
 cimba.inputs.dist
-cimba.inputs.fit(data: 'ArrayLike', candidates: 'Sequence[Callable[..., DistributionSource]] | None' = None) -> 'tuple[FitResult, ...]'
-cimba.inputs.fitted
-cimba.inputs.generated(generator: 'ScenarioGenerator | BatchScenarioGenerator', *, length: 'int | None' = None, columns: 'Sequence[str] | None' = None, tag: 'str | None' = None, metadata: 'Mapping[str, Any] | None' = None, prefix_stable: 'bool' = False, on_exhausted: 'str' = 'fail', record: 'bool' = False, max_length: 'int | None' = None) -> 'ScenarioSource | ScenarioColumns'
+cimba.inputs.generated(generator: 'Callable[[np.random.Generator, int], ArrayLike] | ScenarioGenerator | BatchScenarioGenerator', *, length: 'int | None' = None, columns: 'Sequence[str] | None' = None, tag: 'str | None' = None, metadata: 'Mapping[str, Any] | None' = None, prefix_stable: 'bool' = False, on_exhausted: 'str' = 'fail', record: 'bool' = False, max_length: 'int | None' = None) -> 'ScenarioSource | ScenarioColumns'
 cimba.inputs.row_source(method: 'str', data: 'ArrayLike', draw: 'Callable[[np.random.Generator, int], NDArray[np.float64]]', *, parameters: 'dict[str, Any] | None' = None, tag: 'str | None' = None, prefix_stable: 'bool' = True, max_length: 'int | None' = None, length_hint: 'int | None' = None, on_exhausted: 'str' = 'extend') -> 'GeneratedRows'
 cimba.inputs.sklearn(estimator, *, method: "Literal['predict', 'predict_proba'] | None" = None, sessions: 'int | None' = None, metadata: 'Mapping[str, Any] | None' = None, record: 'bool' = False) -> 'PredictionSource'
 cimba.inputs.trace(data: 'ArrayLike', *, on_exhausted: 'str' = 'fail') -> 'TraceSource'
@@ -203,18 +199,6 @@ cimba.inputs.dist.student_t(*, df: 'object', mean: 'object' = 0.0, scale: 'objec
 cimba.inputs.dist.triangular(*, low: 'object', mode: 'object', high: 'object', tag: 'str | None' = None) -> 'DistributionSource'
 cimba.inputs.dist.uniform(*, low: 'object' = 0.0, high: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
 cimba.inputs.dist.weibull(*, shape: 'object', scale: 'object' = 1.0, tag: 'str | None' = None) -> 'DistributionSource'
-cimba.inputs.bootstrap.JointMembers(panel: 'Mapping[Any, ArrayLike] | Sequence[ArrayLike]', mean_block: 'float', tag: 'str | None', *, max_length: 'int | None' = None)
-cimba.inputs.bootstrap.JointMembers.__getitem__(self, key: 'Any') -> 'GeneratedRows'
-cimba.inputs.bootstrap.circular_block(data: 'ArrayLike', *, block: 'int') -> 'GeneratedRows'
-cimba.inputs.bootstrap.iid(data: 'ArrayLike', *, tag: 'str | None' = None, max_length: 'int | None' = None) -> 'GeneratedRows'
-cimba.inputs.bootstrap.intermittent(data: 'ArrayLike', *, jitter: 'bool' = False) -> 'GeneratedRows'
-cimba.inputs.bootstrap.joint(panel: 'Mapping[Any, ArrayLike] | Sequence[ArrayLike]', *, mean_block: 'float', tag: 'str | None' = None, max_length: 'int | None' = None) -> 'JointMembers'
-cimba.inputs.bootstrap.moving_block(data: 'ArrayLike', *, block: 'int') -> 'GeneratedRows'
-cimba.inputs.bootstrap.stationary(data: 'ArrayLike', *, mean_block: 'float', tag: 'str | None' = None, max_length: 'int | None' = None) -> 'GeneratedRows'
-cimba.inputs.bootstrap.stationary_indices(rng: 'np.random.Generator', size: 'int', length: 'int', mean_block: 'float') -> 'NDArray[np.intp]'
-cimba.inputs.fitted.residual(data: 'ArrayLike', *, trend=1, period=None, mean_block: 'float | None' = None, start: 'int' = 0, nonnegative: 'bool' = False, robust: 'bool' = False) -> 'GeneratedRows'
-cimba.inputs.fitted.sieve(data: 'ArrayLike', *, order: 'int | None' = None, trend=None, period=None, start: 'int' = 0, nonnegative: 'bool' = False, robust: 'bool' = False) -> 'GeneratedRows'
-cimba.inputs.fitted.wild(data: 'ArrayLike', *, trend=1, period=None, weights: 'str' = 'rademacher', start: 'int' = 0, nonnegative: 'bool' = False, robust: 'bool' = False) -> 'GeneratedRows'
 cimba.random.bernoulli(p: float) -> bool
 cimba.random.beta(a: float, b: float, min: float = 0.0, max: float = 1.0) -> float
 cimba.random.binomial(n: int, p: float) -> int
@@ -279,7 +263,7 @@ cimba.analysis.Comparison(a: 'int', b: 'int', n: 'int', difference: 'float', low
 cimba.analysis.InputCheck(reference_mean: 'float', generated_mean: 'float', reference_variance: 'float', generated_variance: 'float', reference_quantiles: 'tuple[float, ...]', generated_quantiles: 'tuple[float, ...]', reference_acf: 'tuple[float, ...]', generated_acf: 'tuple[float, ...]', reference_pacf: 'tuple[float, ...]', generated_pacf: 'tuple[float, ...]', ks_statistic: 'float', ks_pvalue: 'float') -> None
 cimba.analysis.JointInputCheck(keys: 'tuple', members: 'tuple[InputCheck, ...]', reference_correlation: 'np.ndarray', generated_correlation: 'np.ndarray') -> None
 cimba.analysis.Summary(n: 'np.ndarray', mean: 'np.ndarray', std: 'np.ndarray', lower: 'np.ndarray', upper: 'np.ndarray') -> None
-cimba.analysis.check_input(source: 'RowSource | TraceSource | DistributionSource | JointMembers | ScenarioColumns', *, reference: 'ArrayLike | Mapping', n: 'int' = 4096, seed: 'int' = 0, lags: 'int' = 10) -> 'InputCheck | JointInputCheck'
+cimba.analysis.check_input(source: 'RowSource | TraceSource | DistributionSource | ScenarioColumns', *, reference: 'ArrayLike | Mapping', n: 'int' = 4096, seed: 'int' = 0, lags: 'int' = 10) -> 'InputCheck | JointInputCheck'
 cimba.analysis.compare(samples: 'Samples | ArrayLike', *, a: 'int', b: 'int', confidence: 'float' = 0.95) -> 'Comparison'
 cimba.analysis.summary(samples: 'Samples | ArrayLike', *, confidence: 'float' = 0.95) -> 'Summary'
 cimba.results.InputRecord(source: 'tuple[Mapping[str, Any] | None, ...]', consumed: 'np.ndarray', extended: 'np.ndarray', rows_by_trial: 'Any') -> None

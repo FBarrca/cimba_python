@@ -74,8 +74,18 @@ def configure(case):
     if case.startswith("short-"):
         model = Daily()
         data = np.arange(128, dtype=float)
-        model.value = (inputs.bootstrap.iid(data) if case == "short-iid" else
-                       inputs.bootstrap.stationary(data, mean_block=5))
+        if hasattr(inputs, "generated"):
+            from tutorial.multi_echelon_inventory import stationary
+
+            def independent(rng, n):
+                return rng.choice(data, size=n)
+
+            draw = independent if case == "short-iid" else stationary(data, mean_block=5)
+            model.value = inputs.generated(draw)
+        else:
+            # The comparison interpreter on 0.11 only has bootstrap sources.
+            model.value = (inputs.bootstrap.iid(data) if case == "short-iid" else
+                           inputs.bootstrap.stationary(data, mean_block=5))
         return model, 1024, 8, cb.Window(duration=8)
     if case in {"sequence", "indexed"}:
         if case == "indexed":

@@ -14,7 +14,7 @@ cimba.analysis
 
 This section documents 0.12 compatibility. The old summary and comparison
 always include intervals and require SciPy. The legacy ``analysis`` extra
-also installs statsmodels for diagnostics and fitting.
+also installs statsmodels for input diagnostics.
 
 .. function:: summary(samples, *, confidence=0.95)
 
@@ -49,7 +49,7 @@ also installs statsmodels for diagnostics and fitting.
    Select one set of distribution parameters before checking a sweep.
 
    An external scenario keeps its configured length and the check uses up
-   to ``n`` generated values. For ``bootstrap.joint`` or a named scenario
+   to ``n`` generated values. For a named scenario
    group, pass a reference mapping with the same keys or a 2-D array with
    one column per member. The result is a :class:`JointInputCheck`.
 

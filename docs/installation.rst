@@ -73,7 +73,7 @@ may have its own dependencies. Optional PyCimba features come as extras.
      - Run a fitted scikit-learn or LightGBM model in native workers
    * - ``analysis`` (deprecated)
      - SciPy, statsmodels
-     - Legacy fitting and diagnostics through 0.12, removed in 0.13
+     - Legacy input diagnostics through 0.12, removed in 0.13
    * - ``plot``
      - matplotlib
      - the plotting examples

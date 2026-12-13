@@ -8,8 +8,8 @@ Use ``cb.inputs`` after ``import cimba as cb``. The examples below use
 to choose a field and a source.
 
 * To draw values from a distribution, use ``inputs.dist``.
-* To replay data, use ``inputs.trace``. To resample it, use ``inputs.bootstrap``.
-* To supply your own paths before each trial, use ``inputs.generated``.
+* To reuse the same observations across replications, use ``inputs.trace``.
+* To generate replication-specific paths in Python, use ``inputs.generated``.
 * To predict from the running trial, use ``inputs.sklearn`` with a fitted
   scikit-learn or LightGBM model.
 
@@ -98,32 +98,9 @@ Recorded data
 
 .. function:: trace(data, *, on_exhausted="fail")
 
-   Replay a 1-D array exactly as recorded. ``data`` is copied and
+   Replay the same precomputed 1-D array from the start in every replication. ``data`` is copied and
    fingerprinted (SHA-256). ``on_exhausted`` is ``"fail"``, ``"wrap"`` or
    ``"end_trial"``.
-
-Bootstrap resampling: ``inputs.bootstrap``
-------------------------------------------
-
-Generated on the host from the trial seed and input stream. Points with the
-same source, stream, seed and requested length can share the generated row.
-All are prefix-stable and extend transparently.
-
-.. function:: bootstrap.iid(data, *, tag=None, max_length=None)
-
-   Independent draws with replacement. Keeps the marginal distribution and
-   drops autocorrelation.
-
-.. function:: bootstrap.stationary(data, *, mean_block, tag=None, max_length=None)
-
-   Sample consecutive blocks with geometrically distributed length and mean
-   ``mean_block``, wrapping around the reference.
-
-.. function:: bootstrap.joint(panel, *, mean_block, tag=None, max_length=None)
-
-   Sample the same stationary blocks from every column to preserve dependence.
-   Pass a mapping or sequence of equal-length 1-D arrays. Bind ``joint[key]``
-   to a field. Iterating over the panel yields the keys.
 
 Predictions during a trial
 --------------------------
@@ -225,11 +202,15 @@ External scenarios
 
 .. function:: generated(generator, *, length=None, columns=None, tag=None, metadata=None, prefix_stable=False, on_exhausted="fail", record=False, max_length=None)
 
-   Return a :class:`ScenarioSource`, or a :class:`ScenarioColumns` mapping
-   for an ordered sequence of unique, nonblank column names. Implement
-   :class:`ScenarioGenerator` or :class:`BatchScenarioGenerator`. The batch
-   method has priority, including during replay with a single RNG. No
-   superclass, training data or statistics package is required.
+   Pass a function ``generator(rng, n)`` returning a finite numeric array of
+   shape ``(n,)`` or ``(n, len(columns))``. Use the supplied NumPy RNG.
+   For example, ``inputs.generated(lambda rng, n: rng.choice(history, size=n))``
+   samples a new path for each replication seed.
+
+   Returns a :class:`ScenarioSource`, or a :class:`ScenarioColumns` mapping
+   for an ordered sequence of unique, nonblank column names. Objects with
+   ``generate_batch`` or ``generate`` methods remain supported in that
+   priority order, ahead of calling the object itself.
 
    ``length`` sets the initial horizon and, with ``"wrap"``, the period.
    Omit it for a finite ``Series`` window or an ``IndexedInput`` with a
@@ -279,105 +260,6 @@ External scenarios
    supply a higher ``max_length``. The experiment's ``input_memory`` governs
    initial rows and cache space separately.
 
-Compatibility helpers
----------------------
-
-.. deprecated:: 0.12
-
-   The following fixed-block and intermittent helpers, ``inputs.fitted.*``,
-   ``inputs.fit`` and ``FitResult`` are scheduled for removal in 0.13.
-   See :doc:`../migration` and :doc:`../guides/input_models` for replacements.
-   The native distribution catalogue, IID, stationary and joint resampling
-   and diagnostics remain supported.
-
-.. function:: bootstrap.moving_block(data, *, block)
-
-   Concatenate random blocks of ``block`` consecutive values.
-
-.. function:: bootstrap.circular_block(data, *, block)
-
-   Like ``moving_block``, but blocks may wrap around the end of the data.
-
-.. function:: bootstrap.intermittent(data, *, jitter=False)
-
-   Fit a two-state chain to occurrence and resample nonzero sizes.
-   Requires at least two nonzero values and one zero.
-
-Fitted time-series models: ``inputs.fitted``
---------------------------------------------
-
-.. deprecated:: 0.12
-
-   Wrap your own model with :func:`generated`. Removal is planned for 0.13.
-
-These separate deterministic **structure** (trend and season) from the
-residuals, and generate new series as structure plus resampled or modelled
-residuals. Common arguments:
-
-``trend``
-   Polynomial degree of the trend (``0`` constant, ``1`` linear, …), ``None``
-   for the mean, or ``"auto"`` to choose among 0, 1 and 2 by AICc.
-``period``
-   Season length in samples, ``None`` for no season, or ``"auto"`` to detect
-   one from the periodogram. With a period, structure comes from an STL
-   decomposition (``robust=True`` for robust STL); beyond the data, the season
-   repeats and the trend extrapolates linearly.
-``start``
-   Index in the reference series where generated rows begin.
-``nonnegative``
-   Clip generated values at zero (demand, counts).
-
-.. function:: fitted.residual(data, *, trend=1, period=None, mean_block=None, start=0, nonnegative=False, robust=False)
-
-   Structure plus residuals resampled iid, or with a stationary bootstrap if
-   ``mean_block`` is given.
-
-.. function:: fitted.wild(data, *, trend=1, period=None, weights="rademacher", start=0, nonnegative=False, robust=False)
-
-   Wild bootstrap: structure plus each in-sample residual multiplied by a
-   random weight (``"rademacher"``, ``"mammen"`` or ``"normal"``). Keeps
-   heteroscedasticity. Limited to ``len(data) - start`` values, and fails
-   rather than extends beyond that.
-
-.. function:: fitted.sieve(data, *, order=None, trend=None, period=None, start=0, nonnegative=False, robust=False)
-
-   Sieve bootstrap: fit an AR(``order``) model to the residuals (order
-   chosen by AIC when ``None``) and regenerate them from resampled
-   innovations. Needs at least eight observations.
-
-.. function:: fitted.intermittent(data, *, jitter=False)
-
-   Same as :func:`bootstrap.intermittent`.
-
-Fitting distributions
----------------------
-
-.. deprecated:: 0.12
-
-   Estimate parameters externally and bind ``inputs.dist.*``. Removal is
-   planned for 0.13.
-
-.. function:: fit(data, candidates=None)
-
-   Fit candidate distributions by maximum likelihood and return a tuple of
-   :class:`FitResult`, best (lowest AIC) first. The default candidates are
-   ``dist.exponential``, ``dist.gamma``, ``dist.lognormal``, ``dist.normal``
-   and ``dist.weibull``. Candidates the data can't support (for example
-   non-positive values for a gamma) are skipped.
-
-.. class:: FitResult
-
-   .. attribute:: source
-
-      The fitted :class:`DistributionSource`, ready to bind.
-
-   .. attribute:: aic
-   .. attribute:: ks
-
-      Kolmogorov–Smirnov distance between the data and the fit.
-
-   .. attribute:: log_likelihood
-
 Custom sources
 --------------
 
@@ -414,8 +296,7 @@ All sources have ``describe() -> dict`` (versioned provenance) and an
 
    A row source. ``generate(rngs, length)`` returns a
    ``(len(rngs), length)`` array; also has ``prefix_stable``,
-   ``max_length``, ``length_hint`` and ``tag``. Built by the bootstrap,
-   fitted and :func:`row_source` functions.
+   ``max_length``, ``length_hint`` and ``tag``. Built by :func:`row_source`.
 
 .. class:: RowSource
 

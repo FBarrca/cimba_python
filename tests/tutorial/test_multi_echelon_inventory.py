@@ -1,9 +1,8 @@
 import numpy as np
 
 import cimba as cb
-from cimba import inputs
 from tutorial.multi_echelon_inventory import (
-    MultiEchelonInventory, SourceFacility, StockingFacility,
+    MultiEchelonInventory, SourceFacility, StockingFacility, bind_history,
 )
 
 
@@ -12,11 +11,7 @@ def test_joint_demand_can_drive_heterogeneous_facilities():
     assert type(model.facilities[0]) is SourceFacility
     assert all(type(node) is StockingFacility for node in model.facilities[1:])
     demand = np.tile(np.arange(1.0, 6.0), (8, 1))
-    joint = inputs.bootstrap.joint(
-        {node: demand[:, node - 1] for node in range(1, 6)}, mean_block=2)
-    for node in range(1, 6):
-        model.facilities[node].demand = joint[node]
-    model.lead_time_delay = inputs.trace([0.0], on_exhausted="wrap")
+    bind_history(model, demand, np.array([0.0]))
     results = cb.Experiment(
         model, window=cb.Window(duration=5), seed=123,
     ).run()

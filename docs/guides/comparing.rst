@@ -69,9 +69,10 @@ using the generator in :doc:`input_models`.
 .. code-block:: python
 
    from tutorial.input_scenarios import Autoregression
+   from tutorial.multi_echelon_inventory import stationary
 
    forecast = inputs.generated(Autoregression(history), length=28, tag="demand")
-   shop.demand = cb.sweep(forecast, inputs.bootstrap.stationary(history, mean_block=7))
+   shop.demand = cb.sweep(forecast, inputs.generated(stationary(history, 7), length=28, tag="demand"))
 
 If policies change which customer is served first, pair their work with
 ``self.work[case_id]`` on an ``IndexedInput``. With a sequential source
@@ -83,7 +84,7 @@ get 2 design points instead of 2\ :sup:`n`:
 
 .. code-block:: python
 
-   axes = cb.sweeps(*[[joint[n], independent[n]] for n in sites])
+   axes = cb.sweeps(*[[joint[str(n)], independent[n]] for n in sites])
    for n, axis in zip(sites, axes):
        network.facilities[n].demand = axis
 

@@ -1,10 +1,9 @@
 The input-modeling pillar
 =========================
 
-Input modeling, meaning where the variability in a simulation comes from, is
-one of the two pillars of PyCimba, alongside the modeling language. It
-spans both sides of the native boundary: ``cimba.inputs`` describes sources
-in Python, and ``inputs.c`` serves their values to running trials.
+Applications fit statistical models and choose resampling rules.
+``cimba.inputs`` describes the sources, the experiment manages replication
+streams and generated rows, and ``inputs.c`` serves values to running trials.
 
 .. raw:: html
    :file: ../static/diagrams/input_pillar.svg.html
@@ -15,9 +14,9 @@ The design goals
 1. **Source-agnostic model code.** Model code says *what* it consumes
    (``self.demand.now()``), never how the values are produced. Changing the
    source changes values only, never compiled code.
-2. **Data as a first-class citizen.** Recorded traces and resamples are as
-   easy to use as a textbook distribution, and are checked, fingerprinted and
-   recorded in the results.
+2. **Provenance and replay.** PyCimba fingerprints traces. For generated
+   inputs it records the generator name, supplied metadata and stream.
+   Recording the rows also allows replay without the generator.
 3. **Synchronized randomness.** Each input has its own stream, so common
    random numbers stay aligned per input, and one input's consumption never
    shifts another's values.
@@ -46,7 +45,7 @@ Where values come from
      - The recorded array, shared read-only by all trials
      - None
      - Yes: ``fail``, ``wrap`` or ``end_trial``
-   * - resample, external generator
+   * - generated scenario
      - On the host, one row per distinct request
      - ``trace_rng(trial seed, tag or path)``
      - Fixed or extended on demand for prefix-stable sources
@@ -189,11 +188,9 @@ input streams never interact with the engine's default stream (used by
 ``cimba.random``) or with each other.
 
 Row sources are seeded by ``trace_rng(trial_seed, tag)``. A missing tag selects the input's
-path or the first bound member's path for an external scenario group. For members of a ``bootstrap.joint``
-panel, the generator draws stationary indices once for each requested
-stream, seed and length in the batch. It gathers the requested columns and
-discards the indices. Diagnostics use the same generated columns for
-marginal checks and correlations.
+path or the first bound member's path for an external scenario group. All columns
+of that group share one request per stream, seed and length. The
+application chooses how to generate their joint values.
 
 Spawned models receive a *copy* of their spawner's slot.
 ``cpy_model_input_bind`` (in ``spawn.c``) re-seeds it from the trial seed and a

@@ -98,9 +98,8 @@ SCRIPT = textwrap.dedent("""
     assert results[model].mean_line.shape[-1] == 2
     assert results[model].mean_line.summary().count.tolist() == [2]
 
-    class Forecast:
-        def generate(self, rng, length):
-            return rng.random(length)
+    def forecast(rng, n):
+        return rng.random(n)
 
     class Cases(cb.Model):
         workload: cb.IndexedInput[float] = cb.IndexedInput(size=2)
@@ -111,13 +110,9 @@ SCRIPT = textwrap.dedent("""
             self.value = self.workload[1]
 
     cases = Cases()
-    cases.workload = inputs.generated(Forecast(), record=True)
+    cases.workload = inputs.generated(forecast, record=True)
     out = cb.Experiment(cases).run(workers=1, on_failure="raise")[cases]
     assert out.value[0, 0] == out.workload.realization(0, 0).values[1]
-
-    # Resampling sources need no extra.
-    inputs.bootstrap
-    inputs.fitted.residual([1.0, 2.0, 3.0, 2.0, 1.0, 2.0, 3.0, 2.0], trend=1)
 
     loaded = sorted(name for name in sys.modules if name.split(".")[0] in BLOCKED)
     assert not loaded, loaded
@@ -128,8 +123,6 @@ SCRIPT = textwrap.dedent("""
         ("analysis", lambda: cb.analysis.check_input(inputs.trace([1., 2.]), reference=[1., 2.])),
         ("optimize", lambda: cb.Optimization),
         ("optimize", lambda: __import__("cimba.optimize")),
-        ("analysis", lambda: inputs.fit([1.0, 2.0, 3.0])),
-        ("analysis", lambda: inputs.fitted.sieve(list(range(20)))),
     ]:
         try:
             attempt()

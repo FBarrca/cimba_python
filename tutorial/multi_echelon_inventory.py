@@ -219,17 +219,42 @@ def load_data(data_dir: str | Path | None = None) -> tuple[np.ndarray, np.ndarra
             np.loadtxt(root / "leadTimeExtraDays.csv", delimiter=","))
 
 
-def main() -> int:
-    demand, lead_time_delay = load_data()
-    network = MultiEchelonInventory()
-    mean_block = round(demand.shape[0] ** (1.0 / 3.0))
-    joint = inputs.bootstrap.joint(
-        {node: demand[:, node - 1] for node in range(1, NUM_NODES)},
-        mean_block=mean_block, tag="facility-demand",
-    )
+def stationary(history, mean_block):
+    """Sample circular blocks of observations, keeping each row intact."""
+    if not len(history) or not np.isfinite(mean_block) or mean_block < 1:
+        raise ValueError("need observations and a finite mean block length >= 1")
+
+    def draw(rng, n):
+        indices = np.empty(n, dtype=np.intp)
+        i = 0
+        while i < n:
+            start = rng.integers(len(history))
+            count = min(n - i, rng.geometric(1 / mean_block))
+            indices[i:i + count] = (start + np.arange(count)) % len(history)
+            i += count
+        return history[indices]
+
+    return draw
+
+
+def bind_history(network, demand, lead_time_delay):
+    mean_block = round(len(demand) ** (1 / 3))
+    columns = tuple(str(node) for node in range(1, NUM_NODES))
+    joint = inputs.generated(stationary(demand, mean_block), columns=columns,
+                             tag="facility-demand", metadata={"mean_block": mean_block})
     for node in range(1, NUM_NODES):
-        network.facilities[node].demand = joint[node]
-    network.lead_time_delay = inputs.bootstrap.iid(lead_time_delay)
+        network.facilities[node].demand = joint[str(node)]
+
+    def delay(rng, n):
+        return rng.choice(lead_time_delay, size=n)
+
+    network.lead_time_delay = inputs.generated(
+        delay, length=1024, prefix_stable=True, on_exhausted="extend")
+
+
+def main() -> int:
+    network = MultiEchelonInventory()
+    bind_history(network, *load_data())
     result = cb.Experiment(
         network, replications=20,
         window=cb.Window(warmup=WARMUP, duration=DURATION), seed=123,

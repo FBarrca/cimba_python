@@ -1,6 +1,5 @@
 """Cross-path contracts for planning, row ownership, retries and collection."""
 
-from dataclasses import replace
 import gc
 from unittest.mock import Mock
 import weakref
@@ -452,29 +451,29 @@ class Pair(cb.Model):
         self.total = self.x.next() + self.y.next()
 
 
-def test_joint_generation_is_scoped_to_the_panel_stream_seed_and_length(monkeypatch):
-    panel = cb.inputs.bootstrap.joint([np.arange(12), np.arange(12) + 100],
-                                      mean_block=3, tag="paired")
-    members = [replace(panel[i], length_hint=10) for i in range(2)]
-    indices = Mock(wraps=cb.inputs.bootstrap.stationary_indices)
-    monkeypatch.setattr(cb.inputs.bootstrap, "stationary_indices", indices)
+def test_joint_generation_is_scoped_to_the_panel_stream_seed_and_length():
+    calls = []
+
+    def draw(rng, n):
+        calls.append(n)
+        x = rng.integers(12, size=n)
+        return np.column_stack((x, x + 100))
+
+    panel = cb.inputs.generated(draw, columns=("x", "y"), length=10, tag="paired")
     model = Pair()
-    model.x, model.y = members
+    model.x, model.y = panel["x"], panel["y"]
     experiment = cb.Experiment(model, replications=4, seeds=np.array([1, 5, 5, 7]))
     result = experiment.run(workers=2)
-    assert indices.call_count == 3
+    assert calls == [10] * 3
     experiment.run(workers=1)
-    assert indices.call_count == 3
+    assert calls == [10] * 3
     for r in range(4):
         assert result[model].y.rows(0, r)[0] == 100 + result[model].x.rows(0, r)[0]
-    for change in ({"tag": "other"}, {"length_hint": 11}):
-        indices.reset_mock()
-        model.y = replace(members[1], **change)
+    for tag, length in (("other", 10), ("paired", 11)):
+        calls.clear()
+        model.y = cb.inputs.generated(draw, columns=("x", "y"), tag=tag, length=length)["y"]
         cb.Experiment(model).run(workers=1)
-        assert indices.call_count == 2
-    model.y = replace(members[1], fingerprint="changed")
-    with pytest.raises(cb.inputs.InputError, match="reference data changed"):
-        cb.Experiment(model).run(workers=1)
+        assert sorted(calls) == [10, length]
 
 
 class Cell(cb.Model):

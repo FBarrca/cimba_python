@@ -76,7 +76,7 @@ Distributions and prepared rows can feed all three field kinds.
    :file: ../static/diagrams/input_pillar.svg.html
 
 The trial draws from distributions and replays recorded traces directly.
-Python generates bootstrap and external scenario rows. Trials that request the
+Python prepares generated scenarios. Trials that request the
 same source, stream, seed and length share a row. The native runtime in
 ``inputs.c`` enforces bounds and exhaustion policies. Each distribution
 uses the native samplers in ``distributions.c``. You can compare sources

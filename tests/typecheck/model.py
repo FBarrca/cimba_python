@@ -109,6 +109,9 @@ def bind(station: Station, estimator: object) -> None:
     forecast = cb.inputs.sklearn(estimator)
     station.work = forecast
     assert_type(forecast.fingerprint, str)
+    assert_type(cb.inputs.generated(lambda rng, n: rng.random(n)), cb.inputs.ScenarioSource)
+    assert_type(cb.inputs.generated(lambda rng, n: rng.random((n, 2)), columns=("a", "b")),
+                cb.inputs.ScenarioColumns)
     single = cb.inputs.generated(Single())
     panel = cb.inputs.generated(Joint(), columns=("demand", "work"), length=24)
     assert_type(single, cb.inputs.ScenarioSource)

@@ -76,8 +76,8 @@ A generated joint panel counts once per distinct request and seed, at
 generator can share setup across all missing seeds in a chunk.
 
 Let a finite ``Series`` or ``IndexedInput`` supply the horizon where possible.
-For example, 1,024 eight-day bootstrap rows require 64 KiB. A sequential
-bootstrap starts at 1,024 positions per row and grows on demand.
+For example, 1,024 eight-day generated rows require 64 KiB. A sequential
+input requires an explicit initial length.
 ``record=True`` retains actual external rows for replay, increasing result
 memory independently of the cache.
 

@@ -25,7 +25,7 @@ class Daily(cb.Model):
 @pytest.mark.parametrize("source", [
     cb.inputs.trace([10, 20, 30]),
     cb.inputs.dist.normal(),
-    cb.inputs.bootstrap.iid([10, 20]),
+    cb.inputs.generated(lambda rng, n: rng.choice([10, 20], size=n), length=3),
 ])
 def test_unreleased_values_fail_before_consumption(source):
     model = Daily()

@@ -41,7 +41,7 @@ like `np.mean(cost)` keep their usual axis and missing-value behavior.
 Summary and comparison methods run with the core install. For exact Student's t
 intervals, install `pycimba[stats]` or use the SciPy supplied by `pycimba[optimize]`.
 SciPy loads when an interval is requested. The `analysis` extra still installs
-statsmodels for deprecated modeling and diagnostic helpers in 0.12. Both the
+statsmodels for deprecated input diagnostics in 0.12. Both the
 extra and dependency leave PyCimba with those helpers in 0.13.
 
 ## Exporting and rerunning trials
@@ -62,12 +62,13 @@ trial and one column.
 Keep using `cb.Input[T]` for a sequence and `cb.Series[T]` for a time series.
 Use `cb.IndexedInput[T] = cb.IndexedInput(size=n)` and `self.work[case_id]`
 when service order can change but work belongs to the case. Dense IDs start at
-zero. Traces, distributions, empirical bootstraps and generators bind to all
+zero. Traces, distributions and generators bind to all
 three field kinds. Source changes reuse compiled classes.
 
-Train forecasting and statistical models outside PyCimba. Wrap a fitted model
-with `inputs.generated(provider, length=...)`. Implement `generate(rng, length)`
-or `generate_batch(rngs, length)`. For related series supply `columns=("a", "b")`
+Use `inputs.trace(history)` for the same observations in every replication.
+Fit models and resample externally. Pass a function `draw(rng, n)` directly to
+`inputs.generated(draw)` for replication-specific paths. Existing objects
+with `generate(rng, length)` or `generate_batch(rngs, length)` still work. For related series supply `columns=("a", "b")`
 and return time-by-column arrays, with a leading replication axis for batches.
 A finite series window or an indexed size can supply the length.
 
@@ -126,12 +127,18 @@ Rebuild the native runtime when upgrading from source to match ABI 10.
 Regenerate prediction recordings made with 0.12.0.dev1. Those recordings
 lack the probability flag and output element type that replay now checks.
 
-### Deprecated input helpers
+### Input helpers removed in 0.12
 
-The following helpers are deprecated in 0.12 and scheduled for removal in 0.13.
+**Breaking change.** PyCimba 0.12 removes `inputs.bootstrap`, `inputs.fit`,
+`inputs.FitResult` and `inputs.fitted`. Remove imports of these names and
+fit models in application code. Existing fitted estimators can still be
+bound with `inputs.sklearn` for predictions during a trial.
 
 | Old API | Replacement in [the runnable examples](tutorial/input_scenarios.py) |
 | --- | --- |
+| `inputs.bootstrap.iid(history)` | `inputs.generated(lambda rng, n: rng.choice(history, size=n))` |
+| `inputs.bootstrap.stationary`, `stationary_indices` | Draw circular blocks in [stationary](tutorial/multi_echelon_inventory.py) |
+| `inputs.bootstrap.joint` | Draw whole rows with that function and pass `columns=("a", "b")` to `generated` |
 | `inputs.fit`, `FitResult` | Fit externally, then use `inputs.dist.*` as in `gamma_service` |
 | `inputs.fitted.residual` | `Forecast` or `seasonal` with resampled errors |
 | `inputs.fitted.sieve` | `Autoregression` with resampled innovations |
@@ -140,8 +147,14 @@ The following helpers are deprecated in 0.12 and scheduled for removal in 0.13.
 | `inputs.bootstrap.intermittent`, `inputs.fitted.intermittent` | `Intermittent` with an explicit occurrence model |
 
 These recipes illustrate alternatives. Validate the changed modeling assumptions
-for your data. `inputs.bootstrap.iid`, `stationary`, `joint` and `row_source`
-remain supported.
+for your data. For sequential inputs and unbounded series, pass `length=1024`
+to match the legacy starting size. Generated paths fail on exhaustion by
+default. To keep automatic growth for prefix-stable samplers, pass
+`prefix_stable=True, on_exhausted="extend"` and preserve any `max_length`.
+To reproduce old joint draws with the same sampler and column order, pass
+the old panel's `tag` explicitly. The new default uses the first bound field.
+Keep history fixed and include a data version in `metadata`. See the
+[external recipes](docs/guides/input_models.rst).
 
 - Tags must be nonblank strings. Use `None` for the default stream. Export old
   runs using an empty distribution tag as traces if exact values matter.
@@ -149,7 +162,7 @@ remain supported.
   `record.prefix(p, r)` for values through the furthest position read, including
   skipped positions and wraps. Bind `record.realization(p, r)` to replay that
   prefix. `record=True` on `generated` retains the actual rows.
-- Short windows size bootstrap rows to their horizon. Extension uses `max_length`
+- Finite series windows supply the generated horizon. Extension uses `max_length`
   or a default ceiling of at least 1,048,576 positions per column. The six-retry
   limit is gone. An exhausted spawned input grows only its own binding.
 - `end_trial` stops the caller even in scheduled callbacks and lifecycle hooks.
@@ -172,11 +185,11 @@ Version 0.7 replaces the Python modeling core. The Cimba engine submodule is unc
 | `Trace` declaration and a manual cursor | `Input[T]` with `.next()`; `Series[T]` with `.now()` or `.at(t)` |
 | `random.*` for arrivals, services, demand, or delays | Declare an input and bind an `inputs.dist.*` source |
 | `cimba.random` for routing and other model-internal choices | Still available; uses the trial default stream |
-| `cimba.bootstrap.*(data, length=...)` returning a callable | `inputs.bootstrap.*(data, ...)` returning a source; row length is managed by the experiment |
-| `trace_rng_name` and implicit joint RNG sharing | `RowSource.tag`; `inputs.bootstrap.joint(panel, ...)[key]` |
+| `cimba.bootstrap.*(data, length=...)` returning a callable | For 0.12 use `inputs.generated(draw, length=...)` |
+| `trace_rng_name` and implicit joint RNG sharing | For 0.12 use `tag=` and `inputs.generated(draw, columns=names)[key]` |
 | Trace arrays or generators passed by field name to `experiment(...)` | Assign a source on the model object before constructing `Experiment` |
 | External `trial_seeds` and trial-row generation | Built-in seeds and chunked generation; inspect `results[model].input.rows(point, replication)` |
-| Exhaustion tripwire output | Explicit `on_exhausted`: trace `fail`, `wrap`, or `end_trial`; resamples extend by default |
+| Exhaustion tripwire output | Explicit `on_exhausted`: trace `fail`, `wrap`, or `end_trial`; generated paths require explicit opt-in to extend in 0.12 |
 | Traces used as fixed lookup tables | Plain constants or `Param[T]` on each model instance |
 
 Class declarations now use typed `Param[T]` and `Output[T]`, and plain annotated `T` for per-trial values. Give each plain field its initial value on the class or instance. Use `Ref[ModelType]` and typed lists for links. Use `Container` for a counted level, `Store[T]` or `PriorityStore[T]` for values and model handles, and `Resource(capacity=n)` for capacity. The old opaque integer store, `f2i`/`i2f`, pools, and address-holder fields are gone. Predicates and events are decorated methods referenced directly. Replace `@collect` with `@on_end`, an initialization process with `@on_start`, and `@function` with `@cb.function`. Functions now annotate their parameters and return type (`float`, `int`, `bool`, a model class, or `None`) and dispatch on the model's actual class, so subclasses can override them. Undecorated methods are not callable from compiled code.
@@ -188,7 +201,8 @@ import cimba as cb
 from cimba import inputs
 
 model.base_stock = cb.sweep(250.0, 300.0, 350.0)
-model.demand = inputs.bootstrap.stationary(history, mean_block=7)
+from tutorial.multi_echelon_inventory import stationary
+model.demand = inputs.generated(stationary(history, mean_block=7))
 model.orders.capture()
 
 experiment = cb.Experiment(

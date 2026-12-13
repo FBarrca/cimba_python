@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Protocol, overload, runtime_checkable
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 from cimba.modeling import IndexedInput, Input, Series
 from .sources import (
@@ -36,7 +36,7 @@ class BatchScenarioGenerator(Protocol):
 class Scenario:
     """One generation request for all columns, even when only some are bound."""
 
-    generator: ScenarioGenerator | BatchScenarioGenerator
+    generator: Callable[[np.random.Generator, int], ArrayLike] | ScenarioGenerator | BatchScenarioGenerator
     columns: tuple[str, ...]
     length_hint: int | None
     tag: str | None
@@ -48,8 +48,11 @@ class Scenario:
 
     @property
     def name(self) -> str:
-        cls = type(self.generator)
-        return f"{cls.__module__}.{cls.__qualname__}"
+        generator = self.generator
+        name = getattr(generator, "__qualname__", None)
+        if name:
+            return f"{getattr(generator, '__module__', type(generator).__module__)}.{name}"
+        return f"{type(generator).__module__}.{type(generator).__qualname__}"
 
     def generate(self, rngs: Sequence[np.random.Generator], length: int) -> NDArray[np.float64]:
         """Normalize to (replication, [column,] position) for contiguous reads."""
@@ -58,14 +61,19 @@ class Scenario:
             raise InputError(f"{self.name}: invalid scenario length {length}")
         shape = (length, len(self.columns)) if self.columns else (length,)
         batch_shape = (len(rngs), *shape)
+        name = self.name
         batch = getattr(self.generator, "generate_batch", None)
         if callable(batch):
-            values = checked_array(batch(rngs, length), batch_shape, self.name)
+            values = checked_array(batch(rngs, length), batch_shape, name)
         else:
-            draw = getattr(self.generator, "generate")
+            draw = getattr(self.generator, "generate", None)
+            if not callable(draw):
+                if not callable(self.generator):
+                    raise InputError(f"{self.name}: generator is no longer callable")
+                draw = self.generator
             values = np.empty(batch_shape, dtype=np.float64)
             for i, rng in enumerate(rngs):
-                values[i] = checked_array(draw(rng, length), shape, self.name)
+                values[i] = checked_array(draw(rng, length), shape, name)
         return values.swapaxes(1, 2) if self.columns else values
 
 
@@ -143,7 +151,7 @@ class ScenarioColumns(Mapping[str, ScenarioSource]):
 
 @overload
 def generated(
-    generator: ScenarioGenerator | BatchScenarioGenerator, *,
+    generator: Callable[[np.random.Generator, int], ArrayLike] | ScenarioGenerator | BatchScenarioGenerator, *,
     length: int | None = None, columns: None = None,
     tag: str | None = None, metadata: Mapping[str, Any] | None = None,
     prefix_stable: bool = False, on_exhausted: str = "fail", record: bool = False,
@@ -153,7 +161,7 @@ def generated(
 
 @overload
 def generated(
-    generator: ScenarioGenerator | BatchScenarioGenerator, *,
+    generator: Callable[[np.random.Generator, int], ArrayLike] | ScenarioGenerator | BatchScenarioGenerator, *,
     length: int | None = None, columns: Sequence[str],
     tag: str | None = None, metadata: Mapping[str, Any] | None = None,
     prefix_stable: bool = False, on_exhausted: str = "fail", record: bool = False,
@@ -162,19 +170,23 @@ def generated(
 
 
 def generated(
-    generator: ScenarioGenerator | BatchScenarioGenerator, *,
+    generator: Callable[[np.random.Generator, int], ArrayLike] | ScenarioGenerator | BatchScenarioGenerator, *,
     length: int | None = None, columns: Sequence[str] | None = None,
     tag: str | None = None, metadata: Mapping[str, Any] | None = None,
     prefix_stable: bool = False, on_exhausted: str = "fail", record: bool = False,
     max_length: int | None = None,
 ) -> ScenarioSource | ScenarioColumns:
-    """Bind a fitted model or sampler. Batch generation takes precedence.
+    """Bind a function (rng, n) returning n values or an (n, columns) array.
+
+    Objects with generate_batch(rngs, n) or generate(rng, n) retain priority
+    in that order. Use only the supplied RNG for reproducible replication paths.
 
     A finite Series or IndexedInput can supply the horizon. For sequences and
     unbounded windows pass length explicitly. Extension requires prefix stability.
     """
-    if not any(callable(getattr(generator, attr, None)) for attr in ("generate", "generate_batch")):
-        raise InputError("generator must implement generate or generate_batch")
+    if not (callable(generator) or callable(getattr(generator, "generate", None))
+            or callable(getattr(generator, "generate_batch", None))):
+        raise InputError("generator must be callable or implement generate or generate_batch")
     validate_tag(tag)
     validate_length("length", length)
     validate_length("max_length", max_length)

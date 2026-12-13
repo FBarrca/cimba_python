@@ -47,7 +47,7 @@ def test_entity_capture():
 
 
 class ChunkedCapture(cb.Model):
-    draw: cb.Input[float] = inputs.bootstrap.iid([2.0, 4.0])
+    draw: cb.Input[float] = inputs.generated(lambda rng, n: rng.choice([2., 4.], size=n), length=1)
     observations: cb.Dataset
 
     @cb.process
@@ -60,7 +60,7 @@ def test_capture_survives_input_chunks():
     model.observations = cb.Dataset()
     model.observations.capture()
     result = cb.Experiment(model, replications=3).run(
-        workers=1, input_memory=8192)
+        workers=1, input_memory=8)
     assert result.meta["chunks"] == 3
     for replication in range(3):
         _, values = result[model].observations.trial(0, replication)

@@ -106,7 +106,7 @@ def compare(process, args):
     if process is sort:
         system = parcel.Depot()
         system.forecast = source
-        system.error = cb.inputs.bootstrap.iid(errors, tag="error")
+        system.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=1, tag="error")
         decisions = parcel.THRESHOLDS
         system.threshold = cb.sweep(*decisions)
         outputs = ("booked", "overflow", "cost")

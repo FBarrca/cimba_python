@@ -165,10 +165,9 @@ def pillar():
     sources = [
         ("inputs.dist.*", ["C draws each value during the trial", "on the input's own stream"], "../reference/inputs.html#distributions-inputs-dist"),
         ("inputs.trace(data)", ["Trials replay the recorded values", "from one read-only array"], "../reference/inputs.html#recorded-data"),
-        ("inputs.bootstrap.*", ["Python resamples data and shares", "indices across joint columns"], "../reference/inputs.html#bootstrap-resampling-inputs-bootstrap"),
-        ("inputs.generated", ["External model generates", "one or several series"], "../reference/inputs.html#external-scenarios"),
+        ("inputs.generated", ["Python generates one or more", "columns per replication seed"], "../reference/inputs.html#external-scenarios"),
     ]
-    ys = [40, 135, 230, 325]
+    ys = [40, 175, 310]
     out.append('<text class="band-label" x="15" y="24">Native draws and prepared rows</text>')
     for (t, s, href), y in zip(sources, ys):
         out.append(box(sx, y, sw, sh, t, s, "pillar-soft", href))

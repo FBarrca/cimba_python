@@ -96,9 +96,13 @@ def compare_sources():
     history = np.array([14, 11, 12, 9, 15, 20, 17], dtype=float)
     baseline = np.array([12, 12, 12, 10, 15, 18, 19], dtype=float)
     forecast = Forecast(baseline, np.array([-2, -1, 0, 1, 2]))
+
+    def demand(rng, n):
+        return rng.choice(history, size=n)
+
     shop = Week()
     shop.demand = cb.sweep(
-        inputs.trace(history), inputs.bootstrap.iid(history),
+        inputs.trace(history), inputs.generated(demand),
         inputs.dist.poisson(mean=history.mean()),
         inputs.generated(forecast, tag="next-week", metadata={"as_of": "week 8"}),
     )

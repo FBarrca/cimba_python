@@ -136,7 +136,7 @@ Two observations shape our input model:
 
 * The extra lead-time days are small **integers** (0 to 6). A continuous
   distribution would be a poor description. The simplest faithful model is to
-  resample the observed values: ``inputs.bootstrap.iid(lead_time_delay)``.
+  resample the observed values with ``rng.choice(lead_time_delay, size=n)``.
   For continuous data, :doc:`../guides/input_models` shows how to estimate
   distribution parameters externally.
 * Demand is a **panel**: five series over the same days. If a heat wave lifts
@@ -149,30 +149,29 @@ Step 2: build and check the demand model
 
 .. code-block:: python
 
+   from tutorial.multi_echelon_inventory import stationary
+
    nodes = range(1, NUM_NODES)
    panel = {node: demand[:, node - 1] for node in nodes}
    mean_block = round(demand.shape[0] ** (1 / 3))       # 22 days
 
-   joint = inputs.bootstrap.joint(panel, mean_block=mean_block,
-                                  tag="facility-demand")
+   draw = stationary(demand, mean_block)
+   joint = inputs.generated(draw, columns=tuple(map(str, nodes)), tag="facility-demand",
+                            metadata={"mean_block": mean_block})
 
-``bootstrap.joint`` is a *stationary block bootstrap* over the whole panel. It
+The :ref:`stationary sampler <bootstrap-recipes>` resamples the whole panel. It
 builds new histories from random runs of consecutive days, with an average
 run of 22 days, and uses the same runs for every member. Indexing it,
-``joint[2]``, gives the source for node 2.
+``joint["2"]``, gives the source for node 2.
 
-Check the demand model outside PyCimba. Recreate the same random stream for
-each member so all sites resample the same days. Compare distribution tails
+Check the demand model outside PyCimba. Use one call for all sites. Compare distribution tails
 and cross-site correlations against the historical observations.
 
 .. code-block:: python
 
    import numpy as np
 
-   draws = np.column_stack([
-       joint[n].generate([inputs.trace_rng(42, joint.tag)], 4096)[0]
-       for n in nodes
-   ])
+   draws = draw(inputs.trace_rng(42, "facility-demand"), 4096)
    active = demand.std(axis=0) > 0
    for values in (demand, draws):
        print(np.quantile(values[:, 0], [.5, .95]))
@@ -191,8 +190,8 @@ Step 3: bind the sources and run
 Binding is plain assignment to the model objects:
 
 .. literalinclude:: ../../tutorial/multi_echelon_inventory.py
-   :pyobject: main
-   :emphasize-lines: 5-11
+   :start-at: def bind_history
+   :end-before: if __name__
 
 .. code-block:: console
 
@@ -213,9 +212,8 @@ Every input reports its provenance and consumption:
    record = result[store].demand
 
    record.source[0]
-   # {'method': 'bootstrap.joint', 'parameters': {'mean_block': 22, 'member': '2',
-   #   'panel_sha256': '094a…'}, 'sha256': '756b…', 'tag': 'facility-demand',
-   #  'prefix_stable': True, 'on_exhausted': 'extend', ...}
+   # {'method': 'generated', 'column': '2', 'tag': 'facility-demand',
+   #  'metadata': {'mean_block': 22}, ...}
 
    record.consumed[0, :5]     # [359 359 359 359 359]  days read per trial
    record.extended.max()      # 0: no trial ran out
@@ -223,11 +221,10 @@ Every input reports its provenance and consumption:
 
    result[network].lead_time_delay.consumed[0, :5]   # [40 49 41 40 41] shipments
 
-``source`` records what produced the values: method, parameters and SHA-256
-fingerprints of the reference data, so a result can always be traced back to
-the exact data it used. ``rows(point, replication)`` regenerates the exact
-values any trial saw. Rows are regenerated on demand rather than stored, so
-this costs nothing until you ask.
+The source description includes the generator name, tag and metadata.
+Version your data explicitly. By default, ``prefix(point, replication)``
+regenerates values using the same stream and length. Keep the history
+unchanged or use ``record=True`` to retain the actual rows.
 
 How much data is enough?
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -236,9 +233,9 @@ We never said how many days of demand to generate. For a ``Series``, PyCimba
 computes the number of buckets the window needs,
 ``ceil((warmup + duration + cooldown − origin) / step)``, and generates at
 least that many rows per replication. For sequence inputs like the lead
-time, it starts with a default length (1,024 values) and, if a trial reads
-past the end, **extends** it up to ``max_length``. The row is regenerated at double the length and
-the trial rerun. Resampling sources are *prefix-stable*: the longer row starts
+time, we explicitly request 1,024 values. If a trial reads
+past the end, PyCimba **extends** the path up to ``max_length``. The row is regenerated at double the length and
+the trial rerun. Our delay sampler is *prefix-stable*: the longer row starts
 with exactly the same values. So an extended trial gives exactly the result
 it would have given with enough data from the start.
 ``results.meta.extensions`` counts how often this happened.
@@ -255,13 +252,14 @@ for:
 
 .. code-block:: python
 
-   independent = {n: inputs.bootstrap.stationary(panel[n], mean_block=mean_block)
+   network = MultiEchelonInventory()
+   bind_history(network, demand, lead_time_delay)
+   independent = {n: inputs.generated(stationary(panel[n], mean_block))
                   for n in nodes}
-   axes = cb.sweeps(*[[joint[n], independent[n]] for n in nodes])   # linked
+   axes = cb.sweeps(*[[joint[str(n)], independent[n]] for n in nodes])   # linked
    for n, axis in zip(nodes, axes):
        network.facilities[n].demand = axis
 
-   network.lead_time_delay = inputs.bootstrap.iid(lead_time_delay)
    result = cb.Experiment(network, replications=50,
                           window=cb.Window(duration=360.0), seed=123).run()
 
@@ -307,8 +305,8 @@ What you learned
   of the data.
 * The input workflow is **look → choose → check → bind → run → inspect →
   compare**.
-* ``inputs.bootstrap.joint`` resamples a panel while keeping its members
-  aligned. Check marginal distributions and correlations externally.
+* Return whole rows from one function and bind named columns with
+  ``inputs.generated`` to keep sites aligned. Check marginal distributions and correlations externally.
 * Results carry provenance (``source``), consumption (``consumed``,
   ``extended``) and replay (``rows``) for every input.
 * Linked sweeps (``cb.sweeps``) compare input models head to head under

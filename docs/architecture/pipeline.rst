@@ -14,7 +14,7 @@ The organizing rule of the implementation:
    data, bound into memory at run time.**
 
 That rule is why you can rewire a network, resize a list, sweep a parameter
-or swap a trace for a bootstrap without recompiling. It's also why errors in
+or swap a trace for a generated path without recompiling. It's also why errors in
 model code are reported per class and method, and why the compiler has no
 access to instances or sources (a rule enforced by the test suite).
 

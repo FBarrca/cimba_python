@@ -10,7 +10,7 @@ Short, focused recipes. Each one assumes you know the basics from the
    * - :doc:`recorded_data`
      - Replay a recorded log in a model, and handle running out of data.
    * - :doc:`input_models`
-     - Choose, fit and check an input model before trusting it.
+     - Advanced recipes for external fitting, resampling and validation.
    * - :doc:`comparing`
      - Compare scenarios and input models with paired statistics.
    * - :doc:`policies`
@@ -26,7 +26,7 @@ Short, focused recipes. Each one assumes you know the basics from the
    * - :doc:`debugging`
      - Find out why a trial failed, and reproduce it.
    * - :doc:`custom_sources`
-     - Write your own resampling or generative input source.
+     - Advanced generators, batch protocols and custom row sources.
    * - :doc:`performance`
      - Tune large experiments and compare scikit-learn and LightGBM timings
        with SimPy.

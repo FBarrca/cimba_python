@@ -388,7 +388,8 @@ input changes.
    model.interarrival = cb.sweep(
        inputs.dist.exponential(mean=1 / 0.75),   # the textbook assumption
        inputs.trace(gaps, on_exhausted="wrap"),  # replay exactly what happened
-       inputs.bootstrap.iid(gaps),               # resample the observations
+       inputs.generated(lambda rng, n: rng.choice(gaps, size=n),
+                        length=2048, prefix_stable=True, on_exhausted="extend"),
    )
    results = cb.Experiment(model, replications=30,
                            window=cb.Window(warmup=100.0, duration=2_000.0),
@@ -416,11 +417,10 @@ Each source kind answers a different question:
    * - ``inputs.trace(data)``
      - you want to replay history exactly, for example to validate the model
        against what really happened.
-   * - ``inputs.bootstrap.*``
-     - you want *new* plausible histories that keep the data's real shape,
-       including its autocorrelation with block methods.
-   * - ``inputs.generated(...)``
-     - the data has trend or seasonality you want to keep and extrapolate.
+   * - ``inputs.generated(draw)``
+     - your function resamples observations or simulates a new path per replication.
+   * - ``inputs.sklearn(fitted)``
+     - the prediction uses current state. Pass features to ``predict`` during the trial.
 
 After the run, each input reports what it did:
 
@@ -436,7 +436,7 @@ A recorded trace is finite. What happens when a trial needs more gaps than
 you recorded? You decide with ``on_exhausted``: ``"fail"`` (the default, which
 fails the trial with a message naming the input) or ``"wrap"`` (start again
 from the beginning). Use ``"end_trial"`` for a successful early stop.
-Empirical resamples can extend up to ``max_length``. When a trial needs
+The example opts into extension up to ``max_length``. When a trial needs
 more values, PyCimba regenerates a longer row that starts with the same
 values and reruns the affected trial.
 

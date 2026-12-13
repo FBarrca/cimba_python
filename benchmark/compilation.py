@@ -129,13 +129,7 @@ def configure_inventory():
     from tutorial import multi_echelon_inventory as inv
 
     model = inv.MultiEchelonInventory()
-    demand, delays = inv.load_data()
-    panel = cb.inputs.bootstrap.joint(
-        {node: demand[:, node - 1] for node in range(1, inv.NUM_NODES)},
-        mean_block=round(len(demand) ** (1 / 3)), tag="facility-demand")
-    for node in panel:
-        model.facilities[node].demand = panel[node]
-    model.lead_time_delay = cb.inputs.bootstrap.iid(delays)
+    inv.bind_history(model, *inv.load_data())
     window = cb.Window(warmup=inv.WARMUP, duration=inv.DURATION)
     outputs = tuple((node, field) for node in model.facilities
                     for field in ("avg_on_hand", "service_level"))

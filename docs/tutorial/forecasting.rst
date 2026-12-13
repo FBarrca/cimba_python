@@ -138,12 +138,10 @@ For example, path 3 starts with ``[32, 41, 34, 24]``. The call to
 Wednesday and 24 on Thursday. If your forecasting library already
 samples complete paths, ``generate`` can return one directly.
 
-**Batching is optional.** When ``generate_batch(rngs, length)`` is
-available, PyCimba uses it to prepare several replications in one call.
-It supplies one generator per replication and expects one row per
-generator, in the same order. Statsmodels takes paths in columns, so
-``path`` transposes the errors and the result. This lets us call
-statsmodels once per batch for the larger experiment below.
+You can also pass a plain function with the same arguments. For example,
+``cb.inputs.generated(forecast.generate)`` draws one path at a time.
+The example passes the fitted object so it can prepare several paths
+together. See :doc:`../guides/custom_sources` for the batch protocol.
 
 Running a fixed forecast
 ~~~~~~~~~~~~~~~~~~~~~~~~

@@ -74,8 +74,7 @@ This package describes where the inputs to a simulation come from.
 * Source types include ``DistributionSource``, ``TraceSource``,
   ``GeneratedRows``, ``ScenarioSource``, ``PredictionSource`` and
   ``PredictionTrace``. The source protocols are ``Source`` and ``RowSource``.
-* The catalogue includes ``dist.*``, ``trace``, ``bootstrap.*``,
-  ``generated`` and ``sklearn``.
+* The four primary sources are ``dist.*``, ``trace``, ``generated`` and ``sklearn``.
 * ``trace_rng`` derives stable streams and ``row_source`` defines custom
   sources.
 * Every source provides a versioned ``describe()``. Recorded data and
@@ -84,9 +83,8 @@ This package describes where the inputs to a simulation come from.
 Built-in sources subclass their supported field types so assignments
 type-check. The package uses NumPy and has no JIT or native code.
 ``predictions.py`` delegates loading the optional ONNX Runtime C library
-to ``engine.onnx`` when binding a fitted estimator. The deprecated fitting
-helpers import SciPy and statsmodels inside the functions that use them
-(the ``analysis`` extra). The compiler never imports ``cimba.inputs``,
+to ``engine.onnx`` when binding a fitted estimator.
+The compiler never imports ``cimba.inputs``,
 so compiled code is independent of the bound sources.
 
 .. _arch-pkg-schema:
@@ -324,6 +322,6 @@ Rules enforced by the test suite (``tests/test_architecture.py``):
 * ``optimize`` imports no ``numba``, ``llvmlite``, ``ctypes``,
   ``multiprocessing`` or ``subprocess``. Other packages do not import
   ``optimize``, except for the facade that exposes its public names.
-* Only ``optimize`` imports SciPy at module level. Intervals, legacy fitting
-  and diagnostics load optional dependencies inside the calling function.
+* Only ``optimize`` imports SciPy at module level. Intervals and diagnostics
+  load optional dependencies inside the calling function.
   Core simulations and sample statistics run without either dependency.

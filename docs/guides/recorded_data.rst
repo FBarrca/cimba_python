@@ -91,9 +91,14 @@ gets a new, plausible history with the data's shape:
 
 .. code-block:: python
 
-   clinic.arrival_gap = inputs.bootstrap.iid(gaps)                       # independent values
-   clinic.arrival_gap = inputs.bootstrap.stationary(gaps, mean_block=7)  # keeps autocorrelation
+   def arrivals(rng, n):
+       return rng.choice(gaps, size=n)
 
+   clinic.arrival_gap = inputs.generated(
+       arrivals, length=1024, prefix_stable=True, on_exhausted="extend")
+
+The trace repeats the same observations across replications. The function
+resamples gaps independently using the replication's random stream.
 PyCimba can extend resamples up to a configurable ``max_length``.
 See :doc:`../concepts/inputs` and :doc:`input_models`.
 
@@ -103,7 +108,8 @@ See :doc:`../concepts/inputs` and :doc:`input_models`.
 .. code-block:: python
 
    record = results[clinic].arrival_gap
-   record.source[0]["method"], record.source[0]["sha256"]
+   record.source[0]["method"]
+   record.source[0].get("sha256")  # fingerprint for a trace
    record.consumed.max()          # the most values any trial needed
    record.rows(0, 0)              # full reference for a trace
    record.prefix(0, 0)            # values through the last position used

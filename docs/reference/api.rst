@@ -22,14 +22,6 @@ cimba.inputs
    :members:
    :no-index:
 
-.. automodule:: cimba.inputs.bootstrap
-   :members:
-   :no-index:
-
-.. automodule:: cimba.inputs.fitted
-   :members:
-   :no-index:
-
 cimba.analysis (deprecated in 0.12)
 -----------------------------------
 

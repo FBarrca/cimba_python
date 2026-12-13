@@ -112,8 +112,8 @@ One vocabulary
      - A stream of real-world variability consumed by model code, declared as
        ``Input[T]`` (sequence), ``Series[T]`` (time) or ``IndexedInput[T]`` (case).
    * - **Source**
-     - What feeds an input: a distribution, a recorded trace, a bootstrap
-       resample or an external generator. Chosen at configuration time,
+     - What feeds an input: a distribution, a recorded trace, a generated
+       scenario or a fitted predictor. Chosen at configuration time,
        never in model code.
    * - **Sweep**
      - A design axis: a list of values for a ``Param``, a distribution
