@@ -22,7 +22,7 @@ static inline cpy_array_slot cpy_feature_at(const cpy_features *row, size_t i)
 }
 
 /* Evaluate one feature row. On success *values is valid until the
- * next evaluation on this worker. A width of -1 denotes next(). */
+ * next evaluation on this worker. A width of -1 denotes predict(). */
 const char *cpy_onnx_predict(const cpy_onnx *model, const cpy_features *features,
                              int64_t width, const double **values,
                              char *error, size_t capacity);

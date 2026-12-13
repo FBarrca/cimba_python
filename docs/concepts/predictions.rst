@@ -71,14 +71,16 @@ Binding the fitted estimator on the class converts it once. Each van
 uses that default unless you assign another source to ``van.duration``.
 
 * ``predict(*features)`` returns one value.
+* ``predict_into(array, *features)`` writes several values in one request.
+  For example, ``forecast.predict_into(week, orders, yesterday)`` can
+  predict seven days from two features.
 * ``predict_proba(array, *features)`` writes one probability per class
   into a reusable ``cb.Array[float]``, in ``classifier.classes_`` order.
   Declare the input as ``cb.Input[float]``. The compiler rejects integer
   and Boolean storage because it would discard fractional probabilities.
-* ``fill(array, *features)`` writes several regression targets into an
-  array, for example a seven-day forecast.
 
-The array's length must equal the number of values the graph returns.
+Both methods that write to an array return ``None``. The array's length
+must equal the number of values the graph returns.
 
 The features are **positional**, in the order of the training columns.
 Each one can be an ``int``, ``float`` or ``bool``. A ``cb.Array`` passes
@@ -206,7 +208,7 @@ The following errors fail only the trial that made the request.
 * A feature exceeds the range of a graph's float32 input.
 * A fitted classifier receives a ``predict`` call or a fitted regressor
   receives a ``predict_proba`` call.
-* A fitted classifier receives a ``fill`` call with an integer or Boolean array.
+* A fitted classifier receives a ``predict_into`` call with an integer or Boolean array.
   The worker checks this when the input is bound to a classifier.
 * ``predict`` receives several values or the destination array has
   the wrong length.
@@ -229,7 +231,11 @@ report one of the following errors.
    warehouse.duration: expected 3 features, received 2. Training order: distance, departure_time, backlog
    warehouse.duration: NaN at feature 2 (backlog)
    warehouse.risk: expected array length 3 for class probabilities, received 2
-   warehouse.risk: classifier requires predict_proba(array, *features) instead of predict
+   warehouse.risk: classifier requires predict_proba(array, *features)
+
+If you call ``next()`` on a predictor, the error suggests a prediction
+method. If you call ``predict(...)`` on a sequence, it suggests ``next()``.
+Check which source you bound to the field before changing the process.
 
 Feature positions start at zero and count each element of a ``cb.Array``.
 PyCimba takes the names from the fitted model when available. For an
@@ -263,8 +269,8 @@ the trial. Set ``record=True`` to keep each request.
 
 Each :class:`~cimba.inputs.InputRequest` gives the simulation time, the
 operation, the features with their types, the returned values and the
-spawned copy. Scalar ``predict`` and ``next`` requests use ``"next"``.
-Vector requests keep the method name, ``"fill"`` or ``"predict_proba"``.
+spawned copy. The operation is ``"predict"``, ``"predict_into"`` or
+``"predict_proba"``.
 ``record.prefix(p, r)`` flattens the values in request order.
 When a trial restarts because another input
 needs a longer row, its recording contains only the final attempt.
@@ -279,7 +285,7 @@ Bind it in place of the graph to replay that trial without ONNX Runtime.
 A replay checks the time, spawned copy, operation, feature types and
 values, output count and destination type against the next recorded request.
 A difference fails the trial with ``replay mismatch at request N``.
-For example, replaying a recorded ``fill`` through ``predict_proba``
+For example, replaying a recorded ``predict_into`` through ``predict_proba``
 fails even when both arrays have the same length.
 Asking for more requests than were recorded, or fewer, also fails it.
 

@@ -7,9 +7,9 @@ When can you make the prediction?
   orders, prices or other inputs that the simulated decisions can't affect.
   PyCimba prepares these paths in Python before running the native trials.
 * **During the trial.** When a prediction needs current stock, departure
-  time or other changing quantities, pass those numbers to ``predict`` or
-  ``fill``. Use :func:`cimba.inputs.sklearn` for a fitted estimator and
-  :func:`cimba.inputs.onnx` for an exported model.
+  time or other changing quantities, pass those numbers to ``predict``,
+  ``predict_into`` or ``predict_proba``. Use :func:`cimba.inputs.sklearn`
+  for a fitted estimator and :func:`cimba.inputs.onnx` for an exported model.
 * **In compiled model code.** If the calculation fits in a ``@cb.function``,
   bind the fitted coefficients as parameters or an array. This keeps even
   frequent updates entirely in the native trial.
@@ -310,12 +310,19 @@ most recent first.
 Several values per request
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Suppose we fitted a multi-output regressor that estimates the median and
-95th percentile of a supplier's lead time from the order size and the
-supplier's backlog. Exported to ONNX, it returns both values in one
-prediction, which ``fill`` writes into a ``cb.Array``.
+Suppose a supplier reports the median and 95th percentile of lead time
+for several combinations of order size and backlog. Fit one regressor
+to both columns. At order time, ``predict_into`` writes both estimates to
+a reusable ``cb.Array`` in a single request.
 
 .. code-block:: python
+
+   import cimba as cb
+   from sklearn.linear_model import LinearRegression
+
+   conditions = [[20, 0], [20, 15], [50, 0], [50, 15]]  # size, backlog
+   days = [[2, 4], [3, 6], [4, 7], [5, 9]]             # median, 95th percentile
+   fitted = LinearRegression().fit(conditions, days)
 
    class Buyer(cb.Model):
        lead_time: cb.Input[float]
@@ -326,11 +333,11 @@ prediction, which ``fill`` writes into a ``cb.Array``.
 
        @cb.process
        def order(self):
-           self.lead_time.fill(self.estimates, self.size, self.backlog)
+           self.lead_time.predict_into(self.estimates, self.size, self.backlog)
            self.reserve_days = self.estimates[1] - self.estimates[0]
 
    buyer = Buyer()
-   buyer.lead_time = cb.inputs.onnx(lead_times_graph, record=True)
+   buyer.lead_time = cb.inputs.sklearn(fitted, record=True)
    result = cb.Experiment(buyer).run(on_failure="raise")
 
 The same operation can return an entire seven-day forecast into
@@ -345,6 +352,7 @@ Recording a prediction
 
    record = result[buyer].lead_time
    call, = record.requests(0, 0)
+   assert call.operation == "predict_into"
    assert call.features == (50, 15)
    median, upper = call.values
    buyer.lead_time = record.realization(0, 0)
@@ -360,7 +368,7 @@ valid in a different state.
 Performance and state
 ~~~~~~~~~~~~~~~~~~~~~
 
-* Each worker evaluates one feature row per request. Use ``fill`` when
+* Each worker evaluates one feature row per request. Use ``predict_into`` when
   one prediction returns several related values. For example, a model
   with seven outputs can supply a weekly forecast in one call.
 * The graph must be deterministic and stateless. PyCimba's seeds don't

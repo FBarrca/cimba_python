@@ -195,13 +195,17 @@ def pillar():
     out.append(arrow([(px + pw / 2, py + ph), (px + pw / 2, 343)], "dashed"))
     # An ONNX input exchanges features and predictions during execution.
     out.append('<text class="band-label" x="15" y="437">Predictions during a trial</text>')
-    out.append(box(sx, 453, sw, sh, "inputs.onnx", ["exported graph", "one value or a vector"],
+    out.append(box(sx, 453, sw, sh, "inputs.sklearn · inputs.onnx", ["fitted model or exported graph",
+                   "one value or a vector"],
                    "pillar-soft", "../reference/inputs.html#predictions-during-a-trial"))
-    out.append(box(rx, 453, px + pw - rx, sh, "onnx.c · predictions.c", ["ONNX Runtime C API",
+    model_x = 706
+    worker_end = model_x - 40
+    out.append(box(rx, 453, worker_end - rx, sh, "onnx.c · predictions.c", ["ONNX Runtime C API",
                    "one feature row on the worker"], "pillar", "inputs.html#native-predictions"))
-    out.append(box(mx, 453, mw, sh, "model code", ["x.next(t)", "x.fill(a, t)"],
-                   "", "../concepts/inputs.html#declaring-inputs"))
-    for left, right in ((sx + sw, rx), (px + pw, mx)):
+    out.append(box(model_x, 453, mx + mw - model_x, sh, "model code", [
+        "x.predict(t)", "x.predict_into(a, t)", "x.predict_proba(a, t)",
+    ], "", "../concepts/predictions.html#asking-for-a-prediction"))
+    for left, right in ((sx + sw, rx), (worker_end, model_x)):
         out.append(arrow([(right, 479), (left + 2, 479)]))
         out.append(arrow([(left, 503), (right - 2, 503)], "pillar"))
     out.append(f'<text class="band-note" x="{W - 12}" y="{H - 10}" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>')

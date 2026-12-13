@@ -153,15 +153,16 @@ Requests and replay
    word per argument, either the scalar value or the address of the
    array's slot. The worker reads both as sequences of typed elements.
    A scalar has length one. A ``cb.Array`` lends its buffer for the call.
-   ``cpy_input_predict`` requests one value and ``cpy_input_fill`` requests
-   the length of the target array. Ordinary ``fill`` reads a sequence in C.
+   ``predict`` calls ``cpy_input_predict`` for one value. ``predict_into``
+   and ``predict_proba`` call ``cpy_input_fill`` for one vector of the target
+   array's length. Ordinary ``fill(array)`` reads a sequence in C.
 2. ``predictions.c`` evaluates the graph through ``onnx.c`` or reads
    the next recorded request. It checks the entire result for size,
    finiteness and integer range before writing to the destination.
 3. With ``record=True``, a successful request appends an entry to the
-   trial's log before ``fill`` writes any values. The header records the
+   trial's log before writing any destination values. The header records the
    simulation time, spawned binding, operation and sizes. A probability
-   flag distinguishes ``predict_proba`` from an equally wide ``fill``. The
+   flag distinguishes ``predict_proba`` from an equally wide ``predict_into``. The
    output element type prevents a replay from changing storage types. The results
    come first so ``prefix()`` can skip the feature data. One type byte
    per feature and the original packed values follow. This preserves

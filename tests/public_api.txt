@@ -38,6 +38,7 @@ cimba.Input
 cimba.Input.fill(self, destination: 'Array[T]', *features: 'float | Array[Any]') -> 'None'
 cimba.Input.next(self, *features: 'float | Array[Any]') -> 'T'
 cimba.Input.predict(self, *features: 'float | Array[Any]') -> 'T'
+cimba.Input.predict_into(self, destination: 'Array[T]', *features: 'float | Array[Any]') -> 'None'
 cimba.Input.predict_proba(self: 'Input[float]', destination: 'Array[float]', *features: 'float | Array[Any]') -> 'None'
 cimba.Input.remaining(self) -> 'int'
 cimba.Model
@@ -141,7 +142,7 @@ cimba.inputs.GeneratedRows(method: 'str', data: 'NDArray[np.float64]', fingerpri
 cimba.inputs.GeneratedRows.describe(self) -> 'dict[str, Any]'
 cimba.inputs.GeneratedRows.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
 cimba.inputs.InputError
-cimba.inputs.InputRequest(time: 'float', operation: "Literal['next', 'fill', 'predict_proba']", features: 'tuple[float | int | bool, ...]', values: 'tuple[float, ...]', spawn: 'int') -> None
+cimba.inputs.InputRequest(time: 'float', operation: "Literal['predict', 'predict_into', 'predict_proba']", features: 'tuple[float | int | bool, ...]', values: 'tuple[float, ...]', spawn: 'int') -> None
 cimba.inputs.RowSource
 cimba.inputs.RowSource.generate(self, rngs: 'Sequence[np.random.Generator]', length: 'int') -> 'NDArray[np.float64]'
 cimba.inputs.RowSource.length_hint

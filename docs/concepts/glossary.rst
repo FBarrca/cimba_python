@@ -99,8 +99,8 @@ Glossary
       a captured entity.
 
    Input
-      ``cb.Input[T]``: a sequence of real-world values consumed with
-      ``next()``. Its source is configured, not coded.
+      A ``cb.Input[T]`` field supplies a sequence or a prediction. A sequence
+      advances by one value with ``next()`` or several with ``fill(array)``.
 
    Series
       ``cb.Series[T]``: time-indexed real-world values in fixed-width
@@ -117,9 +117,9 @@ Glossary
       model evaluated during the trial (``inputs.sklearn`` or ``inputs.onnx``).
 
    Prediction
-      A value an ``Input`` returns from an exported ONNX model, given
-      features the process passes to ``next`` or ``fill``. See
-      :doc:`predictions`.
+      A model evaluation using the current trial's features. Use ``predict``
+      for one value, ``predict_into`` for a vector or ``predict_proba`` for
+      class probabilities. See :doc:`predictions`.
 
    Realization
       One replication's consumed values, or recorded predictions, frozen as

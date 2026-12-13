@@ -106,15 +106,40 @@ The wrappers below give a field a role on top of that.
 
 .. class:: Input[T]
 
-   A sequence or prediction input of ``float``, ``int`` or ``bool``. Bind a source on the
-   class (default) or the instance.
-   ``Input[T] | None`` allows no binding: ``remaining()`` is zero, while
-   ``next()`` fails the trial.
+   A sequence or prediction input of ``float``, ``int`` or ``bool``. Bind a source
+   on the class or the instance. An unbound ``Input[T] | None`` has zero
+   values remaining and a read fails the trial.
+
+   .. method:: next()
+
+      *Compiled.* Return the next value of the sequence and advance its cursor.
+
+   .. method:: fill(destination)
+
+      *Compiled.* Draw ``len(destination)`` successive values into a
+      ``cb.Array[T]``. This follows the same order and exhaustion policy
+      as repeated ``next()`` calls. Returns ``None``.
+
+   .. method:: remaining()
+
+      *Compiled.* Values left in a finite source. Returns ``-1`` for a
+      distribution or a prediction input.
+
+   Bind :func:`cimba.inputs.sklearn` or :func:`cimba.inputs.onnx` for the
+   three prediction methods below. Each call needs at least one feature.
+   Pass positional ``int``, ``float`` or ``bool`` values in training order.
+   A ``cb.Array`` contributes its elements in order.
 
    .. method:: predict(*features)
 
       *Compiled.* Return a scalar prediction for the current state.
-      Pass at least one numeric feature or ``cb.Array`` in training order.
+
+   .. method:: predict_into(destination, *features)
+
+      *Compiled.* Write a single prediction vector to a ``cb.Array[T]``.
+      Its length must match the number of outputs. For example,
+      ``forecast.predict_into(week, orders, yesterday)`` writes seven values
+      in one request for a seven-output model. Returns ``None``.
 
    .. method:: predict_proba(destination, *features)
 
@@ -123,28 +148,6 @@ The wrappers below give a field a role on top of that.
       Requires ``cb.Input[float]``. The compiler checks both types.
       Returns ``None``. For a raw ONNX graph, select its probability
       tensor when binding the source.
-
-   .. method:: next(*features)
-
-      *Compiled.* Return the next value and advance the cursor. With
-      :func:`cimba.inputs.sklearn` or :func:`cimba.inputs.onnx`, pass
-      positional ``int``, ``float`` or ``bool`` features in training order.
-      A ``cb.Array`` passes its elements
-      in order. Other sources take no features and follow their
-      exhaustion policy.
-
-   .. method:: fill(destination, *features)
-
-      *Compiled.* Write a vector into a ``cb.Array[T]`` of the same
-      element type. A fitted model or ONNX graph makes one prediction with the
-      given features. Its result must have length ``len(destination)``.
-      On an ordinary input, ``fill(destination)`` makes successive
-      ``next()`` reads. Returns ``None``.
-
-   .. method:: remaining()
-
-      *Compiled.* Values left in a finite source. Returns ``-1`` for a
-      distribution or a prediction input.
 
 .. class:: Series(*, step, origin=0.0, available_after=None)
 

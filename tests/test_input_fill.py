@@ -58,6 +58,41 @@ def test_fill_checks_integer_bounds_before_conversion():
     assert "outside integer range" in result.failure_reasons[1, 0]
 
 
+@pytest.mark.parametrize("method", ["predict", "predict_into", "predict_proba"])
+def test_prediction_without_features_cannot_consume_a_sequence(method):
+    scalar = method == "predict"
+    probabilities = method == "predict_proba"
+
+    class EmptyRow(cb.Model):
+        source: cb.Input[float] = cb.inputs.trace([1.0])
+        row: cb.Array[float] = cb.Array(1)
+
+        @cb.process
+        def read(self):
+            if scalar:
+                self.source.predict()
+            elif probabilities:
+                self.source.predict_proba(self.row)
+            else:
+                self.source.predict_into(self.row)
+
+    with pytest.raises(ModelCompileError, match=f"Input.{method} requires at least one feature"):
+        cb.Experiment(EmptyRow()).run()
+
+
+def test_predict_into_checks_the_destination_type_before_requesting_a_prediction():
+    class WrongType(cb.Model):
+        source: cb.Input[float] = cb.inputs.trace([1.0])
+        row: cb.Array[int] = cb.Array(1)
+
+        @cb.process
+        def read(self):
+            self.source.predict_into(self.row, 1)
+
+    with pytest.raises(ModelCompileError, match="Input.predict_into expects a cb.Array matching"):
+        cb.Experiment(WrongType()).run()
+
+
 @pytest.mark.parametrize("input_type, array_type", [
     (int, int), (bool, bool), (float, int), (int, float),
 ])
@@ -74,7 +109,8 @@ def test_predict_proba_requires_floating_point_storage(input_type, array_type):
         cb.Experiment(Risk()).run()
 
 
-def test_feature_arguments_require_a_predictor_even_for_empty_arrays():
+@pytest.mark.parametrize("vector, call", [(False, "next()"), (True, "fill(array)")])
+def test_feature_arguments_require_a_predictor_even_for_empty_arrays(vector, call):
     class Reader(cb.Model):
         source: cb.Input[float] = cb.inputs.trace([1.0, 2.0])
         row: cb.Array[float] = cb.Array(2)
@@ -82,11 +118,16 @@ def test_feature_arguments_require_a_predictor_even_for_empty_arrays():
 
         @cb.process
         def read(self):
-            self.source.fill(self.row, self.empty)
+            if vector:
+                self.source.predict_into(self.row, self.empty)
+            else:
+                self.source.predict(self.empty)
 
     model = Reader()
     result = cb.Experiment(model).run(workers=1)
-    assert "source: features require inputs.sklearn or inputs.onnx" in result.failure_reasons[0, 0]
+    reason = result.failure_reasons[0, 0]
+    assert "source: features require inputs.sklearn or inputs.onnx" in reason
+    assert f"Use {call} for this sequence" in reason
     assert result[model].source.consumed[0, 0] == 0
 
 
@@ -116,7 +157,7 @@ def test_unbound_prediction_on_a_spawned_child_reports_its_own_field():
 
         @cb.process
         def read(self):
-            self.optional.next(1)
+            self.optional.predict(1)
 
     class Parent(cb.Model):
         @cb.process

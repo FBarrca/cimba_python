@@ -110,7 +110,7 @@ the accumulation loop, while `replay_ms` measures `InputRecord.rows`.
 [The prediction benchmark](onnx_inputs.py) fits a scikit-learn model
 once and passes it to `cb.inputs.sklearn`. The reference run uses
 `source.onnx_bytes` so both runtimes evaluate the same exported model.
-The simulation draws weekly orders. Each `next` passes current orders,
+The simulation draws weekly orders. Each `predict` passes current orders,
 previous orders and the day number to the graph. The 40,000 replications
 below each make 28 calls, for **1,120,000 individual predictions** per
 run. The workers evaluate every request, including repeated feature
@@ -120,7 +120,7 @@ rows. No predictions are cached or batched.
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 uv run --locked --extra sklearn python -m benchmark.onnx_inputs \
     --methods onnx --workers 1 4 8 16 --replications 40000 --repeats 5 \
-    --estimators linear forest --operations next
+    --estimators linear forest --operations predict
 ```
 
 Millions of scalar predictions per second, computed from median warm
@@ -217,16 +217,16 @@ uv run --locked --extra sklearn python -m benchmark.onnx_inputs \
 
 Median warm milliseconds for 28,672 values. The one-worker PyCimba
 column uses the second command. Each row compares the same fitted
-estimator and the same order histories. The `fill` rows use a separate
+estimator and the same order histories. The `predict_into` rows use a separate
 fit with seven target columns, making 4,096 predictions of one week
 each. Use a vector only when the necessary features are known together.
 
 | Model | Call | PyCimba ONNX, 1 worker | PyCimba ONNX, 16 workers | SimPy ONNX | SimPy scikit-learn |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Linear regression | `next` | 23.22 | 4.60 | 94.3 | 1,025 |
-| Linear regression | `fill` | 4.20 | 2.09 | 20.5 | 170 |
-| Random forest | `next` | 29.31 | 4.70 | 106.8 | 22,986 |
-| Random forest | `fill` | 8.49 | 2.64 | 24.6 | 3,344 |
+| Linear regression | `predict` | 23.22 | 4.60 | 94.3 | 1,025 |
+| Linear regression | `predict_into` | 4.20 | 2.09 | 20.5 | 170 |
+| Random forest | `predict` | 29.31 | 4.70 | 106.8 | 22,986 |
+| Random forest | `predict_into` | 8.49 | 2.64 | 24.6 | 3,344 |
 
 PyCimba draws orders during the run and uses the ONNX Runtime C API in
 each worker. SimPy 4.1.2 runs one environment per replication on a single thread
@@ -254,7 +254,7 @@ Check your own inputs near decision thresholds before trusting a conversion.
 ```bash
 uv run --locked --extra sklearn python -m benchmark.onnx_inputs \
     --methods onnx --workers 16 --replications 8192 --repeats 7 \
-    --estimators forest --trees 256 --depth 12 --operations next
+    --estimators forest --trees 256 --depth 12 --operations predict
 ```
 
 Repeat with `--sessions 16` to force one session per worker for this

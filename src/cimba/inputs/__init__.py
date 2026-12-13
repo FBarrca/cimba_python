@@ -1,9 +1,9 @@
-"""Sources for model inputs: distributions, recordings, resampling and external scenarios.
+"""Choose where a model's inputs get their values.
 
-Use ``generated`` for paths drawn in advance. For predictions based on
-current simulation state, use ``sklearn`` with a fitted estimator or ``onnx``
-with an exported graph. The deprecated ``fit`` and AR/seasonal helpers in ``fitted`` load
-the analysis extra on demand.
+Use ``dist`` to sample a distribution, ``trace`` to replay data or ``bootstrap``
+to resample it. Use ``generated`` for paths produced by your own code before
+the trial. For predictions using the running model's state, bind a fitted
+estimator with ``sklearn`` or an exported graph with ``onnx``.
 """
 
 from . import bootstrap, dist, fitted

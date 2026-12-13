@@ -21,7 +21,7 @@ typedef struct {
     int64_t length;
 } child;
 
-/* One recorded request: next(0) at time zero, answered with 7. */
+/* One recorded request: predict(0) at time zero, answered with 7. */
 typedef struct {
     cpy_prediction header;
     double value;

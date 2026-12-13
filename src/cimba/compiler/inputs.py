@@ -76,9 +76,9 @@ def _remaining(context, builder, sig, args, function):
 
 
 def _sequence_method(view, attr, element):
-    if attr not in ("next", "fill", "predict", "predict_proba"):
+    if attr not in ("next", "fill", "predict", "predict_into", "predict_proba"):
         return None
-    fill = attr in ("fill", "predict_proba")
+    writes_array = attr in ("fill", "predict_into", "predict_proba")
 
     class Call(AbstractTemplate):
         key = getattr(Input, attr)
@@ -88,15 +88,18 @@ def _sequence_method(view, attr, element):
                 raise TypeError(f"Input.{attr}: pass arguments by position")
             if view == _SLOT and args:
                 raise TypeError("predicted inputs require a running model")
-            if fill:
-                matching = args and isinstance(args[0], ArrayViewType) and args[0].element == element
+            if writes_array:
+                target = args[0] if args else None
+                matching = isinstance(target, ArrayViewType) and target.element == element
                 if attr == "predict_proba" and (element != types.float64 or not matching):
                     raise TypeError("Input.predict_proba requires a cb.Input[float] "
                                     "and a cb.Array[float] destination")
                 if not matching:
-                    raise TypeError("Input.fill expects a cb.Array matching the input type")
-            features = args[1:] if fill else args
-            if attr in ("predict", "predict_proba") and not features:
+                    raise TypeError(f"Input.{attr} expects a cb.Array matching the input type")
+            features = args[1:] if writes_array else args
+            # Only next() and fill(array) may draw from a sequence. Their
+            # original forms with features still lower to the same predictors.
+            if attr not in ("next", "fill") and not features:
                 raise TypeError(f"Input.{attr} requires at least one feature")
             for feature in features:
                 if isinstance(feature, ArrayViewType) and feature.element in _ELEMENTS:
@@ -104,7 +107,7 @@ def _sequence_method(view, attr, element):
                 if not isinstance(feature, (types.Integer, types.Float, types.Boolean)):
                     raise TypeError(f"Input.{attr}: expected a numeric feature or cb.Array, "
                                     f"got {feature}")
-            return signature(types.none if fill else element, *args, recvr=view)
+            return signature(types.none if writes_array else element, *args, recvr=view)
 
     return types.BoundFunction(Call, view)
 
@@ -181,6 +184,7 @@ def _predict_proba(context, builder, sig, args):
     return _fill(context, builder, sig, args, probabilities=True)
 
 
+@lower_builtin(Input.predict_into, InputView, ArrayViewType, types.VarArg(types.Any))
 @lower_builtin(Input.fill, InputView, ArrayViewType, types.VarArg(types.Any))
 def _fill(context, builder, sig, args, probabilities=False):
     slot, target, *values = args

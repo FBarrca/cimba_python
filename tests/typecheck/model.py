@@ -47,9 +47,13 @@ def simulate(model: Plant) -> cb.Results:
     assert_type(model.selected.count, int)
     if TYPE_CHECKING:
         assert_type(model.selected.work.next(), float)
+        assert_type(model.selected.work.fill(model.selected.predictions), None)
         assert_type(model.selected.work.predict(3, 0.5, True), float)
+        assert_type(model.selected.work.predict_into(model.selected.predictions, model.selected.visits), None)
         assert_type(model.selected.work.predict_proba(model.selected.predictions, 1), None)
         assert_type(model.selected.work.predict(model.selected.visits, 0.5), float)
+        # Older models with feature arguments remain type-correct.
+        assert_type(model.selected.work.next(model.selected.visits), float)
         assert_type(model.selected.work.fill(model.selected.predictions, model.selected.visits), None)
         assert_type(model.selected.by_case[0], float)
         assert_type(model.selected.demand.now(), int)

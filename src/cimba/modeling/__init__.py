@@ -48,25 +48,30 @@ Ref = TypeAliasType("Ref", M, type_params=(M,))
 class Input(Generic[T]):
     """Draw from a sequence or predict from the current simulation state."""
 
+    def next(self, *features: float | Array[Any]) -> T:
+        """Return the next value from the sequence and advance its cursor."""
+        raise NotInCompiledCode("Input.next() is available in compiled model code")
+
+    def fill(self, destination: Array[T], *features: float | Array[Any]) -> None:
+        """Draw successive values from the sequence into a trial array."""
+        raise NotInCompiledCode("Input.fill() is available in compiled model code")
+
+    def remaining(self) -> int:
+        """Return the number of values left, or -1 for a distribution or predictor."""
+        raise NotInCompiledCode("Input.remaining() is available in compiled model code")
+
     def predict(self, *features: float | Array[Any]) -> T:
         """Return one prediction for a row of features in training order."""
         raise NotInCompiledCode("Input.predict() is available in compiled model code")
+
+    def predict_into(self, destination: Array[T], *features: float | Array[Any]) -> None:
+        """Write one vector prediction to a trial array using features in training order."""
+        raise NotInCompiledCode("Input.predict_into() is available in compiled model code")
 
     def predict_proba(self: Input[float], destination: Array[float],
                       *features: float | Array[Any]) -> None:
         """Write one probability per class from an Input[float] into an Array[float]."""
         raise NotInCompiledCode("Input.predict_proba() is available in compiled model code")
-
-    def next(self, *features: float | Array[Any]) -> T:
-        """Read one value, passing numeric features (or cb.Array rows) to a predictor."""
-        raise NotInCompiledCode("Input.next() is available in compiled model code")
-
-    def fill(self, destination: Array[T], *features: float | Array[Any]) -> None:
-        """Fill a trial array with a prediction or successive sequence values."""
-        raise NotInCompiledCode("Input.fill() is available in compiled model code")
-
-    def remaining(self) -> int:
-        raise NotInCompiledCode("Input.remaining() is available in compiled model code")
 
 
 class Series(Generic[T]):
@@ -88,9 +93,11 @@ class Series(Generic[T]):
         self.available_after = None if available_after is None else float(available_after)
 
     def now(self) -> T:
+        """Read the bucket containing the current simulation time."""
         raise NotInCompiledCode("Series.now() is available in compiled model code")
 
     def at(self, time: float) -> T:
+        """Read the bucket containing the given time."""
         raise NotInCompiledCode("Series.at() is available in compiled model code")
 
 
@@ -104,6 +111,7 @@ class IndexedInput(Generic[T]):
         self.size = int(size)
 
     def __getitem__(self, index: int) -> T:
+        """Read the value assigned to this case, independent of service order."""
         raise NotInCompiledCode("IndexedInput[index] is available in compiled model code")
 
 

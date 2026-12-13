@@ -126,7 +126,8 @@ not be bound yet. See :doc:`../guides/diagrams`.
    classes, grouped by model instance and by spawned class. Edges are
    labelled with the operation (``put``, ``get``, ``acquire``, ``release``,
    ``preempt``, ``enqueue``, ``cancel``, ``wait``, ``signal``, ``record``,
-   ``next``, ``now``, ``at``, ``spawn``, ``schedule``, and ``write`` with
+   ``next``, ``fill``, ``now``, ``at``, ``index``, ``predict``, ``predict_into``,
+   ``predict_proba``, ``spawn``, ``schedule``, and ``write`` with
    ``fields=True``) and point the way things flow. ``hooks=True`` adds
    ``on_start``/``on_end`` hooks as actors. Returns a :class:`Graph`.
 

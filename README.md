@@ -43,12 +43,11 @@ for the transition away from `cb.analysis`.
 
 ```python
 import cimba as cb
-from cimba import inputs
 
 
 class MM1(cb.Model):
-    interarrival: cb.Input[float] = inputs.dist.exponential(mean=1 / 0.75)
-    service_time: cb.Input[float] = inputs.dist.exponential(mean=1)
+    interarrival: cb.Input[float] = cb.inputs.dist.exponential(mean=1 / 0.75)
+    service_time: cb.Input[float] = cb.inputs.dist.exponential(mean=1)
     queue: cb.Container
     mean_queue: cb.Output[float]
 
@@ -86,8 +85,8 @@ arrival rates using the same seeds for corresponding replications.
 
 ```python
 model.interarrival = cb.sweep(
-    inputs.dist.exponential(mean=1 / 0.75),
-    inputs.dist.exponential(mean=1 / 0.80),
+    cb.inputs.dist.exponential(mean=1 / 0.75),
+    cb.inputs.dist.exponential(mean=1 / 0.80),
 )
 results = cb.Experiment(
     model, replications=100,
@@ -113,24 +112,27 @@ any trial failed. Use `queue.mean().astype(dtype)` to cast the per-point means.
 
 ## Input sources in 0.12 (in development)
 
-To replay observed arrival gaps, assign `model.interarrival = inputs.trace(gaps)`.
-To resample them, assign `inputs.bootstrap.stationary(gaps, mean_block=7)`.
-The process code and compiled class stay the same. Results record input
-provenance and consumption.
+Choose a field by how the process reads a value.
 
-Use `cb.Input[T]` for a sequence, `cb.Series[T]` for a time bucket, and
-`cb.IndexedInput[T]` for a value that belongs to a case even if policies
-serve the cases in different orders. All three accept traces, native
-distributions, empirical resamples and external generators.
+| What determines the value? | Field | Read in a process |
+| --- | --- | --- |
+| Order of draws | `cb.Input[T]` | `gaps.next()` or `gaps.fill(array)` |
+| Simulation time | `cb.Series[T]` | `demand.now()` or `demand.at(t)` |
+| Case ID | `cb.IndexedInput[T]` | `work[case_id]` |
+| Features available during the trial | `cb.Input[T]` | `duration.predict(distance, cb.now())` |
+
+Then choose where the values come from. In the queue example,
+`model.interarrival = cb.inputs.trace(gaps)` replays recorded gaps.
+`model.interarrival = cb.inputs.bootstrap.iid(gaps)` resamples them.
+Both use the same compiled process and the same `next()` call.
+
+### Keeping a value with each case
+
+Use an indexed input when the work belongs to the job even if a policy
+changes the service order. This example generates one value per job.
 
 ```python
 import cimba as cb
-from cimba import inputs
-
-
-class Work:
-    def generate(self, rng, length):
-        return rng.gamma(shape=2.0, scale=1.5, size=length)
 
 
 class Jobs(cb.Model):
@@ -144,16 +146,24 @@ class Jobs(cb.Model):
 
 
 jobs = Jobs()
-jobs.work = inputs.generated(Work(), tag="jobs", record=True)
+jobs.work = cb.inputs.dist.gamma(shape=2, scale=1.5)
 out = cb.Experiment(jobs, replications=10, seed=7).run()[jobs]
 jobs.work = out.work.realization(0, 3)  # reuse the observed prefix as a trace
 ```
 
-For known distributions, `inputs.dist.gamma(shape=2, scale=1.5)` draws directly
-in the native trial. The [scenario tutorial](tutorial/input_scenarios.py) shows
-how to generate related series together and batch across replications.
+For paths produced by your own code, use `cb.inputs.generated(generator)`.
+The [scenario tutorial](tutorial/input_scenarios.py) shows how to generate
+related series together and batch across replications.
 Run `python -m tutorial.input_scenarios` with the core install. Add `--fitting`
 to try the external modeling examples with SciPy and statsmodels installed.
+
+### Predicting from the current state
+
+| Prediction | Call | Result |
+| --- | --- | --- |
+| One value | `duration.predict(*features)` | Returns a scalar |
+| Several values together | `forecast.predict_into(array, *features)` | Writes one vector into `array` |
+| Class probabilities | `risk.predict_proba(array, *features)` | Writes one float per class |
 
 If a prediction depends on the state of the simulation, pass the current
 values to an input. For example, the first trip determines when a van can
@@ -203,12 +213,14 @@ arrivals would be understated.
 
 - Features are positional and must follow the training columns. Pass a
   `cb.Array` to send its elements in order, for example a row of lags.
-- Use `fill(array, *features)` for multi-output regression. Bind a classifier
-  with `cb.inputs.sklearn(classifier)` and call
+- `forecast.predict_into(week, orders, yesterday)` makes one seven-day
+  forecast when `week` holds seven values. A sequence's `fill(week)`
+  makes seven successive draws.
+- Bind a classifier with `cb.inputs.sklearn(classifier)` and call
   `self.risk.predict_proba(self.probabilities, distance, cb.now())` with
   `risk: cb.Input[float]` and `probabilities: cb.Array[float]`. Allocate
   one entry per class in `classifier.classes_` order.
-- `inputs.sklearn` uses float32 features. Check predictions near decision
+- `cb.inputs.sklearn` uses float32 features. Check predictions near decision
   thresholds after conversion.
 - With a saved graph use `cb.inputs.onnx("trip_duration.onnx")`. It also
   accepts a ModelProto or serialized bytes.

@@ -262,13 +262,19 @@ uint32_t cpy_onnx_prepare(cpy_onnx *model, uint32_t workers, uint32_t limit,
 
 /* Only a failed request needs a second pass over the arguments. */
 static const char *feature_count_error(const cpy_onnx *model, const cpy_features *features,
-                                       char *error, size_t capacity)
+                                       int64_t width, char *error, size_t capacity)
 {
     size_t received = 0;
     for (size_t i = 0; i < features->count; ++i)
         received += (size_t)cpy_feature_at(features, i).length;
     size_t used = (size_t)snprintf(error, capacity, "expected %zu feature%s, received %zu",
                                    model->features, model->features == 1 ? "" : "s", received);
+    /* With no arguments the caller used next() or fill(array) on a predictor. */
+    if (!features->count && used < capacity) {
+        const char *call = width < 0 ? "predict(*features)" : "predict_into(array, *features)";
+        if (model->kind == CPY_ESTIMATOR_CLASSIFIER) call = "predict_proba(array, *features)";
+        used += (size_t)snprintf(error + used, capacity - used, ". Use %s", call);
+    }
     if (model->names) {
         for (size_t i = 0; i < model->features && used < capacity; ++i)
             used += (size_t)snprintf(error + used, capacity - used, "%s%s",
@@ -288,8 +294,8 @@ static const char *feature_value_error(const cpy_onnx *model, size_t column, con
 }
 
 /* Write each scalar or array directly into the worker's input tensor. */
-static const char *read_features(const cpy_onnx *model, const cpy_features *features, void *row,
-                                 char *error, size_t capacity)
+static const char *read_features(const cpy_onnx *model, const cpy_features *features,
+                                 int64_t width, void *row, char *error, size_t capacity)
 {
     const bool float32 = model->input.type == ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT;
     size_t column = 0;
@@ -297,7 +303,7 @@ static const char *read_features(const cpy_onnx *model, const cpy_features *feat
         const cpy_array_slot arg = cpy_feature_at(features, i);
         const uint8_t element = features->types[i].element;
         if ((size_t)arg.length > model->features - column)
-            return feature_count_error(model, features, error, capacity);
+            return feature_count_error(model, features, width, error, capacity);
         for (int64_t j = 0; j < arg.length; ++j, ++column) {
             double x;
             switch (element) {
@@ -320,7 +326,9 @@ static const char *read_features(const cpy_onnx *model, const cpy_features *feat
             }
         }
     }
-    return column == model->features ? NULL : feature_count_error(model, features, error, capacity);
+    if (column != model->features)
+        return feature_count_error(model, features, width, error, capacity);
+    return NULL;
 }
 
 /* Reuse a matching shape, allowing a dynamic batch size of one.
@@ -425,14 +433,14 @@ const char *cpy_onnx_predict(const cpy_onnx *model, const cpy_features *features
     if (id >= model->nworkers) return "ONNX worker was not prepared";
     worker *w = &model->workers[id];
     if (model->kind == CPY_ESTIMATOR_CLASSIFIER && width < 0)
-        return "classifier requires predict_proba(array, *features) instead of predict";
+        return "classifier requires predict_proba(array, *features)";
     if (model->kind == CPY_ESTIMATOR_REGRESSOR && features->probabilities)
-        return "regressor requires predict(*features) or fill(array, *features) instead of predict_proba";
-    /* A generic fill() can bind a classifier after the model was compiled. */
+        return "regressor requires predict(*features) or predict_into(array, *features)";
+    /* A vector predictor can bind a classifier after the model was compiled. */
     if ((model->kind == CPY_ESTIMATOR_CLASSIFIER || features->probabilities) &&
         features->output_element != CPY_ELEMENT_FLOAT)
         return "class probabilities require a cb.Input[float] and a cb.Array[float] destination";
-    const char *reason = read_features(model, features, w->input_data, error, capacity);
+    const char *reason = read_features(model, features, width, w->input_data, error, capacity);
     if (reason) return reason;
 
     const OrtApi *api = model->api;
@@ -447,7 +455,7 @@ const char *cpy_onnx_predict(const cpy_onnx *model, const cpy_features *features
     }
     if (w->width != count) {
         if (width < 0)
-            snprintf(error, capacity, "predict requires one value, got %zu. Use fill(array, *features)",
+            snprintf(error, capacity, "predict requires one value, got %zu. Use predict_into(array, *features)",
                      w->width);
         else
             snprintf(error, capacity, "expected array length %zu for %s, received %zu",

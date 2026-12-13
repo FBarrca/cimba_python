@@ -47,7 +47,7 @@ _ENTITY_METHODS: dict[tuple[type, str], tuple[str, str]] = {
     (Condition, "signal"): ("out", "signal"),
     (Dataset, "record"): ("out", "record"),
 }
-_INPUT_METHODS = {"next", "fill", "predict", "predict_proba", "now", "at"}
+_INPUT_METHODS = {"next", "fill", "predict", "predict_into", "predict_proba", "now", "at"}
 _VERBS = {name: getattr(modeling, name) for name in (
     "spawn", "schedule", "release", "hold", "now", "suspend", "end_trial",
     "this_process", "log", "acquire_any")}
@@ -455,7 +455,12 @@ class _Visitor(ast.NodeVisitor):
                     _Visitor(analysis, self.actor, ref.owner, self.active).run(method, bound)
                     continue
                 if ref.kind == "input" and func.attr in _INPUT_METHODS:
-                    analysis.edge(analysis.node(ref), self.actor, func.attr)
+                    operation = func.attr
+                    if operation == "next" and node.args:
+                        operation = "predict"
+                    elif operation == "fill" and len(node.args) > 1:
+                        operation = "predict_into"
+                    analysis.edge(analysis.node(ref), self.actor, operation)
                 elif ref.kind == "entity":
                     entity = self.entity_class(ref)
                     spec = None

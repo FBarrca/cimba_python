@@ -1,93 +1,98 @@
 Inputs and sources
 ==================
 
-This page covers the idea that sets PyCimba apart:
+**Choose how the process reads a value, then choose where it comes from.**
+For example, a store orders an item at time zero. The process draws one
+lead time and waits for the delivery.
 
-   **A model declares what variability it consumes. Where the values come
-   from is configuration.**
+.. code-block:: python
 
-The same compiled model can draw service times from a gamma distribution
-today, replay last year's log tomorrow, and run on a thousand bootstrap
-resamples of that log next week. Its code doesn't change, and neither do the
-other inputs' values.
+   import cimba as cb
+
+   class Store(cb.Model):
+       lead_time: cb.Input[float] = cb.inputs.dist.gamma(shape=2.0, scale=1.5)
+       received_at: cb.Output[float]
+
+       @cb.process
+       def order(self):
+           cb.hold(self.lead_time.next())
+           self.received_at = cb.now()
+
+   store = Store()
+   results = cb.Experiment(store, replications=10, seed=7).run()
+   print(results[store].received_at.mean())
 
 Why inputs are separate
 -----------------------
 
-In most simulation libraries, randomness is written into the model:
-``service = rng.gamma(2.0, 0.5)``. That's fine until you want to use data.
-Replaying a log or resampling it then means rewriting every place the
-distribution was drawn, adding cursors and array bounds, and worrying about
-running out. It also ties every random draw to one shared stream, so drawing
-one extra number anywhere shifts every value after it. Comparisons between
-scenarios get noisier.
+The **input** is the field ``lead_time``. Its **source** is a gamma
+distribution. You can change the source between runs. The process still
+calls ``next()`` and PyCimba reuses the compiled class.
 
-PyCimba splits the concern in two:
-
-.. list-table::
-   :widths: 25 75
-
-   * - **Input** (in the model)
-     - *What* is consumed: "a sequence of inter-arrival times", "daily demand
-       for this store" or "work for this case". Read the next value,
-       look up a time bucket or use a case index.
-   * - **Source** (in the configuration)
-     - *How* values are produced: a distribution, a recording, a resample or
-       an externally generated scenario. Assigned to the input on the model
-       object, or swept.
+For example, ``store.lead_time = cb.inputs.trace([2.4, 3.1, 1.8])`` replays
+recorded lead times in order. Each replication starts at the first
+value. Since this store orders just once, every delivery takes 2.4 time
+units. To draw a random entry for each replication, see
+`Binding a source`_.
 
 Declaring inputs
 ----------------
 
-.. code-block:: python
-
-   class Store(cb.Model):
-       # A sequence: each call to next() consumes one value.
-       lead_time: cb.Input[float] = inputs.dist.gamma(shape=2.0, scale=1.5)
-
-       # A time series: one value per bucket of `step` time units.
-       demand: cb.Series[float] = cb.Series(step=1.0, origin=0.0)
-
-       # Work belongs to each order, even when policies reorder the queue.
-       work: cb.IndexedInput[float] = cb.IndexedInput(size=100)
-
-       # Integer and boolean inputs are converted when read.
-       batch: cb.Input[int] = inputs.dist.poisson(mean=3)
-       open_today: cb.Series[bool] = cb.Series(step=1.0)
+Choose the field by what identifies a value.
 
 .. list-table::
    :header-rows: 1
-   :widths: 22 30 48
+   :widths: 28 29 43
 
-   * - Kind
-     - Read in model code
-     - Semantics
-   * - ``Input[T]``
-     - ``x.next()``
-     - Returns the next value of the sequence and advances the cursor.
-   * -
-     - ``x.predict(*features)``
-     - Requests a prediction based on current model state.
-   * -
-     - ``x.predict_proba(array, *features)``
-     - Writes one probability per class from ``Input[float]`` into ``Array[float]``.
-   * -
-     - ``x.fill(array, *features)``
-     - Fills a ``cb.Array`` with one prediction vector or successive
-       sequence values when called without features.
-   * -
-     - ``x.remaining()``
-     - Values left in a finite source, or ``-1`` for a distribution
-       or an ONNX input.
-   * - ``Series[T]``
-     - ``x.now()``
-     - The value of the bucket containing ``cb.now()``.
-   * -
-     - ``x.at(t)``
-     - The value of the bucket containing time ``t``.
-   * - ``IndexedInput[T]``
-     - ``x[case_id]``
-     - The value for that case, with ``0 <= case_id < size``.
+   * - Value depends on
+     - Field
+     - Read in a process
+   * - Order of draws
+     - ``cb.Input[T]``
+     - ``lead_time.next()`` or ``lead_time.fill(array)``
+   * - Time
+     - ``cb.Series[T]``
+     - ``demand.now()`` or ``demand.at(t)``
+   * - Case ID
+     - ``cb.IndexedInput[T]``
+     - ``work[case_id]``
+   * - Current features
+     - ``cb.Input[T]``
+     - ``duration.predict(distance, cb.now())``
+
+``T`` is the type of one value, either ``float``, ``int`` or ``bool``.
+
+A sequence advances on each ``next()``. Calling ``lead_time.fill(array)``
+draws ``len(array)`` successive values. Use ``remaining()`` to check how
+many draws a finite sequence has left. It returns ``-1`` for a distribution
+or a prediction input.
+
+Predictions use the features you supply in one request. Choose the
+method by the result you need.
+
+* ``duration.predict(*features)`` returns one value.
+* ``forecast.predict_into(array, *features)`` writes one vector to a
+  ``cb.Array``, for example seven days of demand.
+* ``risk.predict_proba(array, *features)`` writes one probability per class.
+  Use ``cb.Input[float]`` and ``cb.Array[float]``.
+
+See :doc:`predictions` for feature order, array sizes and replay.
+
+Time and case lookups
+~~~~~~~~~~~~~~~~~~~~~
+
+For time and case lookups, declare the time step or number of cases
+on the model and assign the source on the instance.
+
+.. code-block:: python
+
+   class Orders(cb.Model):
+       demand: cb.Series[float] = cb.Series(step=1.0)
+       work: cb.IndexedInput[float] = cb.IndexedInput(size=100)
+
+   orders = Orders()
+   orders.demand = cb.inputs.trace([24, 21, 28])
+   orders.work = cb.inputs.dist.gamma(shape=2.0, scale=1.5)
 
 A ``Series`` maps time to a **bucket**, ``floor((t - origin) / step)``, and
 bucket *k* is the *k*-th value of the source. Reading the same bucket twice
@@ -107,10 +112,6 @@ With decimal steps, ``0.3`` and ``0.1 + 0.2`` reach the same boundary.
 For example, ``cb.Series(step=0.1, available_after=0.1)`` makes bucket 2
 readable at time ``0.3``. At ``0.29999`` a read of ``at(0.2)`` still fails.
 
-The default after ``=`` is optional for ``Input`` (a class default source)
-and required for ``Series`` (its ``step``/``origin``). A ``Series`` declared
-with ``cb.Series(step=...)`` still needs a source bound before running.
-
 Use ``IndexedInput`` when a value belongs to a case. Suppose a FIFO policy
 handles cases 0, 1, 2 and a priority policy handles them in reverse order.
 With ``work.next()`` the first job gets the first draw under both policies.
@@ -128,34 +129,28 @@ in a source sweep.
 Choosing a source
 -----------------
 
+Distributions, traces, resamples and generated paths work with all three
+field types. For a prediction during the trial, use ``cb.Input[T]`` and
+pass the features when you call the model.
+
 .. list-table::
    :header-rows: 1
-   :widths: 18 32 26 24
+   :widths: 48 52
 
-   * - Kind
-     - Constructed with
-     - Values produced
-     - Finite?
-   * - distribution
-     - ``inputs.dist.exponential(mean=2)`` … (27 distributions)
-     - inside the trial, on the input's own stream
-     - never
-   * - trace
-     - ``inputs.trace(array, on_exhausted=...)``
-     - the recorded array, replayed as-is
-     - yes
-   * - resample
-     - ``inputs.bootstrap.iid / stationary / joint``
-     - rows generated on the host per replication
-     - extended up to the configured limit
-   * - external scenario
-     - ``inputs.generated(generator)``
-     - one or several related series, optionally in batches
-     - fixed by default, optionally extendable
-   * - fitted model
-     - ``inputs.sklearn(fitted)`` or ``inputs.onnx(graph)``
-     - a prediction in the native worker
-     - on demand
+   * - What you want to do
+     - Source to bind
+   * - Draw from a distribution
+     - ``cb.inputs.dist.exponential(mean=2)``
+   * - Replay observations in order
+     - ``cb.inputs.trace(gaps)``
+   * - Resample observations with replacement
+     - ``cb.inputs.bootstrap.iid(gaps)``
+   * - Generate paths before a trial
+     - ``cb.inputs.generated(provider, length=100)``
+   * - Predict with a fitted estimator
+     - ``cb.inputs.sklearn(fitted)``
+   * - Predict with an exported graph
+     - ``cb.inputs.onnx("duration.onnx")``
 
 When customer orders are independent of the policy, draw a path with
 ``generated`` and reuse it across policies. When the prediction depends
@@ -178,23 +173,24 @@ The full catalogue, with every parameter, is in
 Binding a source
 ----------------
 
-A source reaches an input in one of three ways, most specific first:
+Use the class default for a typical run. Assign a source on the instance
+to override it, or use a sweep to compare several sources.
 
 .. code-block:: python
 
-   store = Store()
+   observed_lead_times = [2.4, 3.1, 1.8, 2.9]
+   resampled = cb.inputs.bootstrap.iid(observed_lead_times)
 
-   # 1. assign on the instance (in __init__ or later)
-   store.lead_time = inputs.bootstrap.iid(observed_lead_times)
+   # Use the observations for this store.
+   store.lead_time = resampled
 
-   # 2. sweep several sources: one design point each
-   store.lead_time = cb.sweep(inputs.dist.gamma(shape=2.0, scale=1.5),
-                              inputs.bootstrap.iid(observed_lead_times))
-
-   # 3. otherwise the class default applies
+   # Or compare the two sources, one design point each.
+   store.lead_time = cb.sweep(cb.inputs.dist.gamma(shape=2.0, scale=1.5), resampled)
+   results = cb.Experiment(store, replications=10, seed=7).run()
+   print(results[store].received_at.mean())
 
 Distribution parameters can also be swept:
-``inputs.dist.exponential(mean=cb.sweep(1.0, 1.5, 2.0))``, or derived from
+``cb.inputs.dist.exponential(mean=cb.sweep(1.0, 1.5, 2.0))``, or derived from
 another sweep with ``axis.map(f)``.
 
 Binding never touches compiled code. A class compiled once serves every
@@ -218,13 +214,13 @@ has two important consequences:
   much sharper. See :doc:`experiments`.
 
 Joint members share a tag, so the members of
-``inputs.bootstrap.joint(panel, ...)`` draw the same blocks of rows.
+``cb.inputs.bootstrap.joint(panel, ...)`` draw the same blocks of rows.
 For external models bind related fields to members of one
-``inputs.generated(provider, columns=("north", "south"))`` group.
+``cb.inputs.generated(provider, columns=("north", "south"))`` group.
 Each path is drawn jointly. A tag selects a stream, while the generator
 controls the dependence between columns.
 
-With ``inputs.sklearn`` or ``inputs.onnx`` use a deterministic predictor.
+With ``cb.inputs.sklearn`` or ``cb.inputs.onnx`` use a deterministic predictor.
 To add uncertainty, draw
 a residual from a separate input. If a change of policy reorders jobs,
 use an ``IndexedInput`` for variation that needs to stay with each job.
@@ -232,7 +228,7 @@ use an ``IndexedInput`` for variation that needs to stay with each job.
 .. note::
 
    Renaming or moving an untagged input changes its random stream. Use a
-   stable tag, such as ``inputs.dist.normal(sd=2, tag="vendor:7:lateness")``,
+   stable tag, such as ``cb.inputs.dist.normal(sd=2, tag="vendor:7:lateness")``,
    to preserve draws across refactors. Use distinct tags for independent
    streams; matching tags and distribution parameters reproduce the same
    draws for a given trial seed.
@@ -256,7 +252,7 @@ happens when model code asks for more is set per source with
      - Default for
      - Behavior
    * - ``"fail"``
-     - ``inputs.trace``, ``inputs.generated``
+     - ``cb.inputs.trace``, ``cb.inputs.generated``
      - The trial is abandoned and recorded as failed, with a reason such as
        ``"shop.gaps exhausted after 1000 values"``. Other trials continue.
    * - ``"wrap"``
@@ -287,7 +283,7 @@ have this property. External generators must explicitly request both
 1. For a finite ``Series`` the default initial length covers the window
    including warm-up and cool-down. For ``IndexedInput`` it is the declared
    size. For an unbounded series or a sequence, pass ``length`` to
-   ``inputs.generated``. Built-in bootstraps start those at 1,024 values.
+   ``cb.inputs.generated``. Built-in bootstraps start those at 1,024 values.
 2. A read past the end stops the trial. PyCimba identifies the exact binding,
    even when the read occurred through a spawned copy.
 3. PyCimba grows the row to twice its length or the required position,
@@ -295,7 +291,7 @@ have this property. External generators must explicitly request both
    prefix and retries the affected trial with the original seed.
 4. Requests over the limit fail with the input name and requested length.
    By default the ceiling is the larger of the initial length and
-   ``inputs.DEFAULT_MAX_LENGTH`` (1,048,576 positions per column).
+   ``cb.inputs.DEFAULT_MAX_LENGTH`` (1,048,576 positions per column).
 
 ``results[model].x.extended`` counts extensions per trial.
 ``results.meta.extensions`` gives the total. See :doc:`../guides/custom_sources`
@@ -337,9 +333,10 @@ Every bound field on a static model has an
    record.source             # provenance per design point
    record.consumed           # prefix length per trial
    record.extended           # extensions per trial
-   a = record.prefix(0, 3)   # read-only raw values
+   draws = record.prefix(0, 3)  # read-only raw values
    store.lead_time = record.realization(0, 3)
    replay = cb.Experiment(store, seed=99).run()
+   assert replay[store].received_at[0, 0] == results[store].received_at[0, 3]
 
 For a series or indexed field, reads of 5, 0, 5 give ``consumed == 6``.
 The prefix includes positions 0 through 5 in order, even when the trial
@@ -348,12 +345,12 @@ needed. ``rows(p, r)`` keeps the older behavior of returning a trace's
 entire reference array. Use ``prefix`` for consistent behavior across sources.
 
 Generated inputs normally replay from the same seed, stream and generation
-length. ``inputs.generated(..., record=True)`` retains the actual rows in
+length. ``cb.inputs.generated(..., record=True)`` retains the actual rows in
 the results. A ``realization`` freezes just the prefix as a reusable trace.
 It fails on a new position beyond that prefix. To reproduce a whole trial,
 preserve the rest of the configuration and the original seed as well.
 
-With ``record=True`` on ``inputs.sklearn`` or ``inputs.onnx``, ``record.requests(p, r)``
+With ``record=True`` on ``cb.inputs.sklearn`` or ``cb.inputs.onnx``, ``record.requests(p, r)``
 shows the features and values of each prediction. ``prefix`` flattens
 the returned values. A ``realization`` replays them without the graph,
 after checking that the trial makes the same requests at the same

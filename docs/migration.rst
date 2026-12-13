@@ -85,8 +85,8 @@ bind ``inputs.sklearn(classifier)`` and call
 ``cb.Input[float]`` and ``probabilities`` as ``cb.Array[float]``. Integer and
 Boolean probability storage now fails at compilation. Pass regression features to
 ``self.duration.predict(*features)``, individually or as a ``cb.Array``.
-Use ``fill(array, *features)`` for a vector. Existing ``next()`` calls
-are unchanged. The worker evaluates the graph locally. Verify predictions
+Use ``predict_into(array, *features)`` for a vector.
+The worker evaluates the graph locally. Verify predictions
 near decision thresholds and bind a new source after refitting. See
 :doc:`guides/custom_sources` and :func:`cimba.inputs.sklearn`.
 
@@ -97,12 +97,39 @@ that uses each replication's own history. Replaying a recorded
 realization requires ``record=True`` and checks the features and timing
 of each request.
 
+Prediction calls and recordings
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Keep ``next()`` for a single draw and ``fill(array)`` for successive draws.
+The 0.12.0.dev1 prediction forms with features still work without warnings.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 36 30
+
+   * - Earlier prediction call
+     - Preferred call
+     - ``InputRequest.operation``
+   * - ``next(*features)``
+     - ``predict(*features)``
+     - ``"predict"``
+   * - ``fill(array, *features)``
+     - ``predict_into(array, *features)``
+     - ``"predict_into"``
+   * - ``predict_proba(array, *features)``
+     - Unchanged
+     - ``"predict_proba"``
+
+Both spellings in each row produce the same recording. Update filters that
+checked for ``"next"`` or ``"fill"``. Vector requests and probability requests
+remain distinct even when their arrays have the same size.
+
 When upgrading from source, rebuild the native runtime for ABI 10.
-Regenerate prediction recordings made with 0.12.0.dev1. Their headers
-could not distinguish ``fill`` from ``predict_proba``. Code that inspects
-``InputRequest.operation`` now sees ``"predict_proba"`` for probability
-requests. Scalar calls still use ``"next"``. Replay also requires the
-original output element type.
+Regenerate prediction recordings made with 0.12.0.dev1. Those recordings
+lack the probability flag and output element type that replay now checks.
+
+Deprecated input helpers
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 Input model fitting moves to the application. The following helpers are
 deprecated in 0.12 and scheduled for removal in 0.13. Their existing

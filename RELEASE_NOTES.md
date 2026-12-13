@@ -9,10 +9,15 @@
   failed trial in the batch, including its seed and reason.
 - `inputs.sklearn()` copies available feature names and class labels into
   the input metadata. Explicit labels take precedence.
+- Use `predict()` for one value, `predict_into()` for one vector and
+  `predict_proba()` for class probabilities. Recordings, process diagrams
+  and benchmarks use these names. Older prediction calls still work.
+  Update recording filters using the
+  [migration guide](MIGRATION.md#prediction-calls-and-recordings).
 - `predict_proba()` requires `cb.Input[float]` and `cb.Array[float]` at
-  compilation to prevent loss of fractional probabilities. For `fill()`,
+  compilation to prevent loss of fractional probabilities. For `predict_into()`,
   the worker enforces this rule when the source is a fitted classifier.
-- Prediction recordings distinguish `predict_proba()` from `fill()` even
+- Prediction recordings distinguish `predict_proba()` from `predict_into()` even
   for equal-length arrays. Changing the operation or output type fails
   before consuming the request. Rebuild source installations for native ABI 10
   and regenerate prediction recordings from 0.12.0.dev1.

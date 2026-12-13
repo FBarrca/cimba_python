@@ -31,7 +31,7 @@ class InputRequest:
     """One recorded prediction, in simulation order."""
 
     time: float
-    operation: Literal["next", "fill", "predict_proba"]
+    operation: Literal["predict", "predict_into", "predict_proba"]
     features: tuple[float | int | bool, ...]
     values: tuple[float, ...]
     spawn: int
@@ -67,7 +67,12 @@ def decode(log: bytes) -> tuple[InputRequest, ...]:
             raise InputError("invalid recorded prediction features")
         features = struct.unpack_from(fmt, log, stop)
         values = struct.unpack(f"={len(output) // _DOUBLE}d", output)
-        operation = "next" if width < 0 else "predict_proba" if probabilities else "fill"
+        if width < 0:
+            operation = "predict"
+        elif probabilities:
+            operation = "predict_proba"
+        else:
+            operation = "predict_into"
         calls.append(InputRequest(time, operation, features, values, spawn))
     return tuple(calls)
 
@@ -129,12 +134,13 @@ class OnnxSource(Input[Any]):
 
 def onnx(model, *, output: str | None = None, sessions: int | None = None,
          metadata: Mapping[str, Any] | None = None, record: bool = False) -> OnnxSource:
-    """Bind a self-contained ONNX graph to a sequential input.
+    """Bind a self-contained ONNX graph to a prediction input.
 
     Pass a ModelProto, serialized bytes or a file path. Each worker supplies
     one row of numeric features to the CPU runtime. Use ``predict`` for a single
-    value or ``fill`` for a vector. Choose ``output`` for a graph with several
-    outputs. Set ``sessions`` to limit how many copies of the graph are loaded.
+    value, ``predict_into`` for a vector or ``predict_proba`` for class probabilities.
+    Choose ``output`` for a graph with several outputs. Set ``sessions`` to limit
+    how many copies of the graph are loaded.
     """
     return _bind(model, output, sessions, metadata, record, EstimatorKind.GRAPH)
 
@@ -251,7 +257,7 @@ def sklearn(estimator, *, method: Literal["predict", "predict_proba"] | None = N
     LGBMClassifier, and LightGBM boosters.
 
     Pass numeric features in training order. A regressor supplies one value
-    to ``predict`` or several to ``fill``. A classifier supplies probabilities
+    to ``predict`` or several to ``predict_into``. A classifier supplies probabilities
     to ``predict_proba`` in ``classes_`` order. The optional ``method`` checks
     that the estimator supports the requested operation. Available feature
     names and class labels populate missing ``features`` and ``classes`` metadata.

@@ -3,11 +3,19 @@ Input sources: cimba.inputs
 
 .. module:: cimba.inputs
 
-Import with ``from cimba import inputs``. Distributions, traces, resamples
-and generated scenarios can feed ``Input[T]``, ``Series[T]`` or
-``IndexedInput[T]``. ONNX predictions feed ``Input[T]``. Each field
-controls how values are read. Changing sources or parameters reuses the same
-compiled model. Stream tags must be nonblank strings or ``None``.
+Use ``cb.inputs`` after ``import cimba as cb``. The examples below use
+``from cimba import inputs`` for brevity. See :doc:`../concepts/inputs`
+to choose a field and a source.
+
+* To draw values from a distribution, use ``inputs.dist``.
+* To replay data, use ``inputs.trace``. To resample it, use ``inputs.bootstrap``.
+* To supply your own paths before each trial, use ``inputs.generated``.
+* To predict from the running trial, use ``inputs.sklearn`` for a fitted
+  estimator or ``inputs.onnx`` for an exported graph.
+
+Predictions require ``Input[T]``. The other sources also work with
+``Series[T]`` and ``IndexedInput[T]``. Changing a source reuses the compiled
+class. Stream tags must be nonblank strings or ``None``.
 
 Distributions: ``inputs.dist``
 ------------------------------
@@ -139,7 +147,7 @@ Predictions during a trial
    require ``method="predict"`` or ``method="predict_proba"`` at binding time.
 
    * For regression, call ``predict(*features)`` for one prediction or
-     ``fill(array, *features)`` for several targets.
+     ``predict_into(array, *features)`` for several targets.
    * For classification, call ``predict_proba(array, *features)`` on a
      ``cb.Input[float]`` with a ``cb.Array[float]`` holding one slot per class in
      ``estimator.classes_`` order. The input returns probabilities.
@@ -203,14 +211,14 @@ Predictions during a trial
      the forecaster.
    * Select one ``float32`` or ``float64`` output tensor. For a graph with
      several outputs, pass its name as ``output=``. Use ``predict(*features)``
-     for a single value. Use ``fill(array, *features)`` for a vector of
-     shape ``[M]``, ``[1, M]`` or ``[M, 1]``. The array must have length
-     ``M``. One ``fill`` makes one prediction. If the destination is also
-     a feature, as in ``self.forecast.fill(self.row, self.row)``, the
-     graph and the recording both use the original row.
+     for a single value. Use ``predict_into(array, *features)`` for a vector
+     of shape ``[M]``, ``[1, M]`` or ``[M, 1]``. The array must have length
+     ``M``. If the destination is also a feature, as in
+     ``self.forecast.predict_into(self.row, self.row)``, the graph and the
+     recording both use the original row.
    * For a probability tensor, call ``predict_proba(array, *features)``
      to enforce floating-point storage. A raw graph does not tell
-     ``fill`` whether a numeric vector represents class probabilities.
+     ``predict_into`` whether a numeric vector represents class probabilities.
    * Use a deterministic, stateless graph. PyCimba's trial seeds do not
      control random operators in the graph. Use a separate input for
      residuals as in :doc:`../tutorial/dispatch_forecast`.
@@ -249,9 +257,9 @@ Predictions during a trial
 .. class:: InputRequest
 
    A recorded prediction with fields ``time``, ``operation``, ``features``,
-   ``values`` and ``spawn``. The operation is ``"next"`` for scalar ``predict``
-   and ``next`` calls, ``"fill"`` for ``fill``, and ``"predict_proba"`` for
-   ``predict_proba``. Features and values are tuples, even for one prediction.
+   ``values`` and ``spawn``. The operation is ``"predict"`` for one value,
+   ``"predict_into"`` for a vector or ``"predict_proba"`` for class probabilities.
+   Features and values are tuples, even for one prediction.
    ``spawn`` is zero on the original binding and a positive stream number
    on a spawned copy.
 
@@ -415,6 +423,10 @@ Fitting distributions
 
 Custom sources
 --------------
+
+Use :func:`generated` for a generator that produces paths from a random
+stream. Use :func:`row_source` for a custom resampling method when you
+also want PyCimba to fingerprint the reference data.
 
 .. function:: row_source(method, data, draw, *, parameters=None, tag=None, prefix_stable=True, max_length=None, length_hint=None, on_exhausted="extend")
 

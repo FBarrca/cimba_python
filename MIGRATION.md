@@ -80,10 +80,9 @@ use `cb.inputs.onnx(graph)`. For class probabilities use
 `self.risk.predict_proba(self.probabilities, *features)`. Declare `risk` as
 `cb.Input[float]` and `probabilities` as `cb.Array[float]`. Integer and
 Boolean probability storage now fails at compilation.
-Calling `self.duration.predict(km, stops, cb.now())` evaluates it on the
-worker. Existing `next()` calls keep their meaning. For a vector, use
-`self.duration.fill(array, *features)` with a matching `cb.Array`. A
-`cb.Array` can also be passed as features. Keep the feature order and
+Calling `self.duration.predict(km, stops, cb.now())` evaluates a scalar
+prediction on the worker. Use `self.forecast.predict_into(array, *features)`
+for a vector. A `cb.Array` can also be passed as features. Keep the feature order and
 check predictions near decision thresholds. Create a new input after
 refitting. Keep random errors in a separate input. See the
 [ONNX example](docs/guides/custom_sources.rst).
@@ -95,12 +94,27 @@ to export a fitted skforecast estimator and supply lags from each trial.
 Recording is opt-in. Replaying a recorded realization checks each request,
 so keep the graph bound for policies that change the features.
 
+### Prediction calls and recordings
+
+Keep `next()` for a single draw and `fill(array)` for successive draws.
+The 0.12.0.dev1 prediction forms with features still work without warnings.
+When updating a model, use the method that describes the requested result.
+
+| Earlier prediction call | Preferred call | `InputRequest.operation` |
+| --- | --- | --- |
+| `next(*features)` | `predict(*features)` | `"predict"` |
+| `fill(array, *features)` | `predict_into(array, *features)` | `"predict_into"` |
+| `predict_proba(array, *features)` | Unchanged | `"predict_proba"` |
+
+Both spellings in each row produce the same recording. Update filters that
+checked for `"next"` or `"fill"`. A vector request and a probability request
+remain distinct even when their arrays have the same size.
+
 Rebuild the native runtime when upgrading from source to match ABI 10.
-Regenerate prediction recordings made with 0.12.0.dev1. Their headers
-could not distinguish `fill` from `predict_proba`. Code that inspects
-`InputRequest.operation` now sees `"predict_proba"` for probability requests.
-Scalar calls still use `"next"`. Replay also requires the original output
-element type.
+Regenerate prediction recordings made with 0.12.0.dev1. Those recordings
+lack the probability flag and output element type that replay now checks.
+
+### Deprecated input helpers
 
 The following helpers are deprecated in 0.12 and scheduled for removal in 0.13.
 

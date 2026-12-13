@@ -28,6 +28,38 @@ class MM1(cb.Model):
             self.served.record(cb.now())
 
 
+def test_input_edges_distinguish_draws_from_predictions_including_legacy_calls():
+    class Shop(cb.Model):
+        demand: cb.Input[float]
+        forecast: cb.Input[float]
+        risk: cb.Input[float]
+        row: cb.Array[float] = cb.Array(2)
+
+        @cb.process
+        def review(self):
+            self.demand.next()
+            self.demand.fill(self.row)
+            self.forecast.predict(1)
+            self.forecast.predict_into(self.row, 1)
+            self.risk.predict_proba(self.row, 1)
+
+        @cb.process
+        def legacy(self):
+            self.forecast.next(1)
+            self.forecast.fill(self.row, 1)
+
+    edges = {(e.source, e.label, e.target) for e in process_graph(Shop()).edges}
+    assert edges == {
+        ("shop.demand", "next", "shop.review"),
+        ("shop.demand", "fill", "shop.review"),
+        ("shop.forecast", "predict", "shop.review"),
+        ("shop.forecast", "predict_into", "shop.review"),
+        ("shop.risk", "predict_proba", "shop.review"),
+        ("shop.forecast", "predict", "shop.legacy"),
+        ("shop.forecast", "predict_into", "shop.legacy"),
+    }
+
+
 def test_process_graph_mermaid_and_dot_are_stable():
     graph = process_graph(MM1())
     assert graph.to_mermaid() == "\n".join([

@@ -12,7 +12,6 @@ import numpy as np
 import pytest
 
 import cimba as cb
-from cimba.compiler.classes import ModelCompileError
 from cimba.engine import runtime as engine_runtime
 from cimba.inputs import InputError, onnx
 from cimba.schema import ModelDefinitionError
@@ -128,7 +127,7 @@ class Forecast(cb.Model):
     @cb.process
     def read(self):
         for i in range(4):
-            self.source.fill(self.path, 0.25, i - 2, i > 0)
+            self.source.predict_into(self.path, 0.25, i - 2, i > 0)
             for x in self.path:
                 self.total += x
             cb.hold(2)
@@ -141,7 +140,7 @@ class Forecast(cb.Model):
     ensemble.ExtraTreesRegressor(n_estimators=16, random_state=4),
     network.MLPRegressor(hidden_layer_sizes=(4,), solver="lbfgs", max_iter=500, random_state=7),
 ], ids=lambda m: type(m).__name__)
-def test_multioutput_fill_and_strict_replay(estimator):
+def test_multioutput_predict_into_and_strict_replay(estimator):
     x, y = training()
     estimator.fit(x, np.column_stack((y, -y, 3 * y + 1)))
     model = Forecast()
@@ -155,7 +154,7 @@ def test_multioutput_fill_and_strict_replay(estimator):
     np.testing.assert_allclose(result[model].total, expected.sum(), atol=1e-12)
     assert (record.consumed == 12).all()
     assert result.meta.predictions.requests == 20
-    assert all(c.operation == "fill" for c in calls)
+    assert all(c.operation == "predict_into" for c in calls)
     model.source = record.realization(0, 0)
     replayed = cb.Experiment(model).run(on_failure="raise")
     assert replayed[model].source.requests(0, 0) == calls
@@ -170,9 +169,9 @@ def test_dynamic_column_vector_can_change_width_across_requests():
 
         @cb.process
         def read(self):
-            self.result = self.source.next(1)
-            self.source.fill(self.path, 3)
-            self.result += self.path[2] + self.source.next(1)
+            self.result = self.source.predict(1)
+            self.source.predict_into(self.path, 3)
+            self.result += self.path[2] + self.source.predict(1)
 
     h, t = graph.helper, graph.TensorProto
     inputs = [h.make_tensor_value_info("width", t.DOUBLE, [1])]
@@ -199,7 +198,7 @@ class Scalar(cb.Model):
 
     @cb.on_start
     def read(self):
-        self.result = self.source.next(self.x)
+        self.result = self.source.predict(self.x)
 
 
 def test_sklearn_captures_the_fitted_estimator_once(monkeypatch):
@@ -363,9 +362,9 @@ def test_one_graph_across_runs_worker_counts_and_reused_bindings(limit):
 
         @cb.process
         def use(self):
-            self.value = self.first.next(1)
+            self.value = self.first.predict(1)
             cb.hold(2)
-            self.value += self.second.next(cb.now())
+            self.value += self.second.predict(cb.now())
 
     model = Two()
     model.first = model.second = onnx(unary(), sessions=limit, record=True)
@@ -406,7 +405,7 @@ def test_replay_checks_each_request_and_uses_the_whole_recording():
         @cb.process
         def read(self):
             for i in range(self.steps):
-                self.total += self.source.next(i + self.offset)
+                self.total += self.source.predict(i + self.offset)
                 cb.hold(1)
 
     model = Steps()
@@ -429,8 +428,47 @@ def test_replay_checks_each_request_and_uses_the_whole_recording():
     assert "source: replay mismatch at request 0" in changed.failure_reasons[0, 0]
 
 
+@pytest.mark.parametrize("vector", [False, True])
+def test_legacy_prediction_calls_share_recordings_with_canonical_methods(vector):
+    class Reader(cb.Model):
+        source: cb.Input[float]
+        lags: cb.Array[int] = cb.Array([1, 2])
+        row: cb.Array[float] = cb.Array(2)
+        legacy: cb.Param[bool]
+        answer: cb.Output[float]
+
+        @cb.process
+        def read(self):
+            if vector:
+                if self.legacy:
+                    self.source.fill(self.row, self.lags)
+                else:
+                    self.source.predict_into(self.row, self.lags)
+                self.answer = self.row[1]
+            elif self.legacy:
+                self.answer = self.source.next(self.lags)
+            else:
+                self.answer = self.source.predict(self.lags)
+
+    model = Reader()
+    targets = [[8., 42.]] if vector else [42.]
+    fitted = tree.DecisionTreeRegressor().fit([[1., 2.]], targets)
+    model.source = cb.inputs.sklearn(fitted, record=True)
+    model.legacy = cb.sweep(False, True)
+    live = cb.Experiment(model).run(workers=2, on_failure="raise")
+    current, old = (live[model].source.realization(i, 0) for i in range(2))
+    assert current.log == old.log
+    assert old.calls[0].operation == ("predict_into" if vector else "predict")
+    assert old.calls[0].features == (1, 2)
+
+    model.source, model.legacy = cb.sweeps([old, current], [False, True])
+    replay = cb.Experiment(model).run(workers=2, on_failure="raise")
+    assert replay[model].answer[:, 0].tolist() == [42., 42.]
+    assert replay.meta.predictions.requests == 0
+
+
 @pytest.mark.parametrize("probabilities", [False, True])
-def test_replay_distinguishes_fill_from_predict_proba(probabilities):
+def test_replay_distinguishes_predict_into_from_predict_proba(probabilities):
     class Score(cb.Model):
         source: cb.Input[float]
         probabilities: cb.Param[bool]
@@ -442,7 +480,7 @@ def test_replay_distinguishes_fill_from_predict_proba(probabilities):
             if self.probabilities:
                 self.source.predict_proba(self.row, 1.0)
             else:
-                self.source.fill(self.row, 1.0)
+                self.source.predict_into(self.row, 1.0)
             self.second = self.row[1]
 
     model = Score()
@@ -454,7 +492,7 @@ def test_replay_distinguishes_fill_from_predict_proba(probabilities):
     model.probabilities = probabilities
     live = cb.Experiment(model).run(on_failure="raise")
     trace = live[model].source.realization(0, 0)
-    assert trace.calls[0].operation == ("predict_proba" if probabilities else "fill")
+    assert trace.calls[0].operation == ("predict_proba" if probabilities else "predict_into")
     assert live[model].second[0, 0] == (1.0 if probabilities else 42.0)
 
     model.source = trace
@@ -508,7 +546,7 @@ def test_wide_predictions_retry_without_duplicate_records(monkeypatch):
         @cb.process
         def read(self):
             for i in range(5):
-                self.forecast.fill(self.path, i)
+                self.forecast.predict_into(self.path, i)
                 self.total += self.path[44] + self.demand.next()
 
     model = Planning()
@@ -532,8 +570,8 @@ def test_spawned_predictions_share_one_ordered_log_and_can_replay():
 
         @cb.process
         def operate(self):
-            self.work.next(1)
-            self.work.next(2)
+            self.work.predict(1)
+            self.work.predict(2)
             cb.release(self)
 
     class Fleet(cb.Model):
@@ -543,7 +581,7 @@ def test_spawned_predictions_share_one_ordered_log_and_can_replay():
         def send(self):
             for _ in range(3):
                 cb.spawn(Job, work=self.work)
-            self.work.next(0)
+            self.work.predict(0)
 
     model = Fleet()
     model.work = cb.inputs.sklearn(tree.DecisionTreeRegressor().fit([[0], [1], [2]], [5, 6, 7]), record=True)
@@ -596,24 +634,25 @@ def test_invalid_calls_fail_the_affected_trial_only():
 
         @cb.process
         def read(self):
-            self.answer = self.source.next(1)
+            self.answer = self.source.predict(1)
             if self.mode == 1:
                 self.source.next()
             elif self.mode == 2:
-                self.source.next(1, 2)
+                self.source.predict(1, 2)
             elif self.mode == 3:
-                self.source.fill(self.path, 1)
+                self.source.predict_into(self.path, 1)
             elif self.mode == 4:
-                self.source.next(np.nan)
+                self.source.predict(np.nan)
             elif self.mode == 5:
-                self.source.next(1e40)
+                self.source.predict(1e40)
 
     model = Request()
     model.source = cb.inputs.sklearn(tree.DecisionTreeRegressor().fit([[0], [1]], [3., 4.]), record=True)
     model.mode = cb.sweep(*range(6))
     result = cb.Experiment(model, replications=4).run(workers=3)
     assert result.failed[:, 0].tolist() == [False, True, True, True, True, True]
-    for i, reason in enumerate(("expected 1 feature, received 0", "expected 1 feature, received 2",
+    for i, reason in enumerate(("expected 1 feature, received 0. Use predict(*features)",
+                                "expected 1 feature, received 2",
                                 "expected array length 1", "NaN at feature 0", "float32 range"), 1):
         assert reason in result.failure_reasons[i, 0]
         assert "source" in result.failure_reasons[i, 0]
@@ -622,33 +661,56 @@ def test_invalid_calls_fail_the_affected_trial_only():
     assert result.meta.predictions.requests == 24
 
 
+def test_sequence_fill_on_predictors_suggests_the_matching_prediction_call():
+    class Reader(cb.Model):
+        source: cb.Input[float]
+        row: cb.Array[float] = cb.Array(2)
+
+        @cb.process
+        def read(self):
+            self.source.fill(self.row)
+
+    model = Reader()
+    regressor = tree.DecisionTreeRegressor().fit([[1.]], [[8., 42.]])
+    classifier = tree.DecisionTreeClassifier().fit([[0.], [1.]], [0, 1])
+    model.source = cb.sweep(
+        cb.inputs.sklearn(regressor, metadata={"features": ["age"]}),
+        cb.inputs.sklearn(classifier),
+    )
+    result = cb.Experiment(model).run(workers=2)
+    assert "Use predict_into(array, *features). Training order: age" in result.failure_reasons[0, 0]
+    assert "Use predict_proba(array, *features)" in result.failure_reasons[1, 0]
+    assert not result[model].source.consumed.any()
+    assert result.meta.predictions.requests == 0
+
+
 def test_wrong_operation_and_non_finite_scores():
     model = Scalar()
     model.source = cb.sweep(cb.inputs.sklearn(linear.Ridge().fit([[0], [1]], [[0., 1.], [1., 2.]])),
                             onnx(unary("Sqrt")))
     model.x = -1.
     result = cb.Experiment(model).run()
-    assert "predict requires one value, got 2. Use fill" in result.failure_reasons[0, 0]
+    assert "predict requires one value, got 2. Use predict_into(array, *features)" in result.failure_reasons[0, 0]
     assert "non-finite prediction" in result.failure_reasons[1, 0]
 
 
-def test_integer_conversion_checks_next_and_fill_before_recording():
+def test_integer_conversion_checks_scalar_and_vector_predictions_before_recording():
     class Counts(cb.Model):
         source: cb.Input[int]
         entry: cb.Array[int] = cb.Array(1)
-        fill: cb.Param[bool] = False
+        vector: cb.Param[bool] = False
         answer: cb.Output[int] = 0
 
         @cb.process
         def read(self):
-            if self.fill:
-                self.source.fill(self.entry, 1)
+            if self.vector:
+                self.source.predict_into(self.entry, 1)
                 self.answer = self.entry[0]
             else:
-                self.answer = self.source.next(1)
+                self.answer = self.source.predict(1)
 
     model = Counts()
-    model.fill = cb.sweep(True, False)
+    model.vector = cb.sweep(True, False)
     model.source = cb.inputs.sklearn(tree.DecisionTreeRegressor().fit([[1]], [2**63]), record=True)
     out = cb.Experiment(model).run()
     assert all("outside integer range" in reason for reason in out.failure_reasons[:, 0])
@@ -668,8 +730,8 @@ def test_boolean_inputs_convert_scalar_and_vector_outputs_after_recording():
 
         @cb.process
         def read(self):
-            self.flags.fill(self.row, 0, -0.5, 2)
-            self.total = self.any_flag.next(self.row) + self.row[0] + self.row[1] + self.row[2]
+            self.flags.predict_into(self.row, 0, -0.5, 2)
+            self.total = self.any_flag.predict(self.row) + self.row[0] + self.row[1] + self.row[2]
 
     h, t = graph.helper, graph.TensorProto
     inputs = [h.make_tensor_value_info("x", t.DOUBLE, [3])]
@@ -710,7 +772,7 @@ def test_classifier_can_select_a_numeric_probability_tensor():
 
         @cb.process
         def score(self):
-            self.classifier.fill(self.probabilities, .5, 2, True)
+            self.classifier.predict_proba(self.probabilities, .5, 2, True)
             self.late = self.probabilities[1]
 
     x, y = training()
@@ -862,8 +924,8 @@ class Lagged(cb.Model):
             orders = self.orders.next()
             self.flags[0] = i % 2 == 0
             # A cb.Array passes its elements in order, like separate scalars.
-            self.packed += self.forecast.next(self.lags, orders - 3, self.flags)
-            self.scalar += self.forecast.next(self.lags[0], self.lags[1], orders - 3, self.flags[0])
+            self.packed += self.forecast.predict(self.lags, orders - 3, self.flags)
+            self.scalar += self.forecast.predict(self.lags[0], self.lags[1], orders - 3, self.flags[0])
             self.lags[1] = self.lags[0]
             self.lags[0] = orders
             cb.hold(1)
@@ -898,7 +960,7 @@ def test_wide_and_empty_array_features():
         def update(self):
             for i in range(5000):
                 self.row[i] = i
-            self.value = self.forecast.next(self.empty, self.row, self.empty)
+            self.value = self.forecast.predict(self.empty, self.row, self.empty)
 
     h, t = graph.helper, graph.TensorProto
     total = h.make_model(h.make_graph(
@@ -930,7 +992,7 @@ def test_runtime_library_can_be_chosen_explicitly(monkeypatch, tmp_path):
         engine._runtime.cache_clear()
 
 
-def test_in_place_fill_records_original_features_and_replays_scalar_arguments():
+def test_in_place_predict_into_records_original_features_and_replays_scalar_arguments():
     class Lags(cb.Model):
         forecast: cb.Input[float]
         row: cb.Array[float] = cb.Array([1.5, -2.0, 3.25])
@@ -940,9 +1002,9 @@ def test_in_place_fill_records_original_features_and_replays_scalar_arguments():
         @cb.process
         def read(self):
             if self.separate:
-                self.forecast.fill(self.row, self.row[0], self.row[1], self.row[2])
+                self.forecast.predict_into(self.row, self.row[0], self.row[1], self.row[2])
             else:
-                self.forecast.fill(self.row, self.row)
+                self.forecast.predict_into(self.row, self.row)
             self.total = self.row[0] + self.row[1] + self.row[2]
 
     model = Lags()
@@ -971,9 +1033,9 @@ def test_replay_preserves_feature_types_and_large_integers_before_float_conversi
             if self.change == 1:
                 self.ids[0] -= 1  # Same float64 value, different integer.
             if self.change == 2:
-                self.total = self.graph.next(self.ids, 1, 0, np.uint64(2**63 + 4))
+                self.total = self.graph.predict(self.ids, 1, 0, np.uint64(2**63 + 4))
             else:
-                self.total = self.graph.next(self.ids, self.flags, np.uint64(2**63 + 4))
+                self.total = self.graph.predict(self.ids, self.flags, np.uint64(2**63 + 4))
 
     model = ReviewRow()
     estimator = linear.LinearRegression().fit(np.zeros((2, 5)), [5., 5.])
@@ -1004,7 +1066,7 @@ def test_released_feature_array_fails_only_the_affected_trial():
             features = child.row
             if self.release:
                 cb.release(child)
-            self.output = self.graph.next(features)
+            self.output = self.graph.predict(features)
 
     model = Reader()
     model.graph = onnx(unary(), record=True)
@@ -1027,7 +1089,7 @@ def test_mixed_sweep_counts_only_graph_evaluations_across_retries():
         def read(self):
             for i in range(3):
                 if self.predict:
-                    self.cost += self.source.next(i)
+                    self.cost += self.source.predict(i)
                 else:
                     self.cost += self.source.next()
                 self.cost += self.demand.next()
@@ -1106,32 +1168,16 @@ def test_predict_uses_current_state_and_replays_class_default():
     np.testing.assert_allclose(run[model].total, 10.0)
     recorded = run[model].duration
     assert [r.features for r in recorded.requests(0, 0)] == [(0.0,), (2.0,)]
-    assert all(r.operation == "next" for r in recorded.requests(0, 0))
+    assert all(r.operation == "predict" for r in recorded.requests(0, 0))
     model.duration = recorded.realization(0, 0)
     replay = cb.Experiment(model).run(on_failure="raise")
     assert replay.meta.predictions.requests == 0
     np.testing.assert_allclose(replay[model].total, 10.0)
 
 
-@pytest.mark.parametrize("vector", [False, True])
-def test_prediction_without_features_cannot_consume_a_sequence(vector):
-    class EmptyRow(cb.Model):
-        source: cb.Input[float] = cb.inputs.trace([1.0])
-        row: cb.Array[float] = cb.Array(1)
-
-        @cb.process
-        def read(self):
-            if vector:
-                self.source.predict_proba(self.row)
-            else:
-                self.source.predict()
-
-    with pytest.raises(ModelCompileError, match="requires at least one feature"):
-        cb.Experiment(EmptyRow()).run()
-
-
+@pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("dtype", [int, bool])
-def test_classifier_fill_rejects_lossy_storage_live_and_on_replay(dtype):
+def test_classifier_vector_rejects_lossy_storage_live_and_on_replay(dtype, legacy):
     def reader(element):
         class Reader(cb.Model):
             source: cb.Input[element]
@@ -1139,7 +1185,10 @@ def test_classifier_fill_rejects_lossy_storage_live_and_on_replay(dtype):
 
             @cb.process
             def read(self):
-                self.source.fill(self.row, 1.0)
+                if legacy:
+                    self.source.fill(self.row, 1.0)
+                else:
+                    self.source.predict_into(self.row, 1.0)
 
         return Reader()
 
@@ -1147,6 +1196,7 @@ def test_classifier_fill_rejects_lossy_storage_live_and_on_replay(dtype):
     model = reader(float)
     model.source = cb.inputs.sklearn(fitted, record=True)
     trace = cb.Experiment(model).run(on_failure="raise")[model].source.realization(0, 0)
+    assert trace.calls[0].operation == "predict_into"
     np.testing.assert_allclose(trace.calls[0].values, fitted.predict_proba([[1.]])[0], atol=1e-6)
 
     other = reader(dtype)

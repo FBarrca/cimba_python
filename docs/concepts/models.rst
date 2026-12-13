@@ -47,11 +47,14 @@ The kinds of field
        (``int``, ``bool``).
    * - ``x: cb.Input[T]``
      - input
-     - A sequence of real-world values, consumed with ``next()``. Its source
-       is configured, not coded. See :doc:`inputs`.
+     - Draw successive values with ``next()`` or ``fill(array)``, or request
+       :doc:`predictions` using features from the trial. See :doc:`inputs`.
    * - ``x: cb.Series[T] = cb.Series(step=, origin=)``
      - series
      - Time-indexed real-world values, read with ``now()`` or ``at(t)``.
+   * - ``x: cb.IndexedInput[T] = cb.IndexedInput(size=n)``
+     - indexed input
+     - Read a case's value with ``x[case_id]``, regardless of service order.
    * - ``x: cb.Container`` (etc.)
      - entity
      - A native queue, store, resource, condition or dataset. See

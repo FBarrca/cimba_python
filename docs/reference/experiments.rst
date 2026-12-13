@@ -163,8 +163,8 @@ Results
 
       Runs with ``inputs.sklearn``, ``inputs.onnx`` or a recorded prediction trace also report
       ``meta.predictions``. ``requests`` counts successful graph
-      evaluations, including retried attempts. One ``fill`` counts as one
-      request regardless of the number of values returned. Replayed
+      evaluations, including retried attempts. Each ``predict_into`` or
+      ``predict_proba`` call counts as one request regardless of its width. Replayed
       requests are not evaluated, so a replay reports zero.
 
    .. method:: levels(sweep)
@@ -279,7 +279,8 @@ Results
 
       Array of shape ``(points, replications)``. Counts successful sequential
       draws, or one plus the highest bucket or index read. Zero if unused.
-      A predicted ``fill`` counts the values returned by one request.
+      Predictions count returned values. A seven-day forecast from one
+      ``predict_into`` request contributes seven to ``consumed``.
 
    .. attribute:: extended
 

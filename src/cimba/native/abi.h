@@ -76,7 +76,7 @@ typedef struct cpy_prediction {
     double time;
     uint64_t spawn;
     int64_t width;              /* -1 for scalar requests, otherwise the array length */
-    uint32_t probabilities;     /* 1 for predict_proba(), 0 for next(), predict() or fill() */
+    uint32_t probabilities;     /* 1 for predict_proba(), 0 for predict() or predict_into() */
     uint32_t output_element;    /* CPY_ELEMENT_* requested by the caller */
     uint64_t features;
     uint64_t bytes;             /* Entire entry, including header and padding */

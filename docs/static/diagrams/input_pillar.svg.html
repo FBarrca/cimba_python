@@ -80,27 +80,28 @@
 </a>
 <path class="edge dashed" d="M 635.0 320 L 635.0 343" marker-end="url(#arrow)"/>
 <text class="band-label" x="15" y="437">Predictions during a trial</text>
-<a href="../reference/inputs.html#predictions-during-a-trial" aria-label="inputs.onnx"><title>inputs.onnx</title>
+<a href="../reference/inputs.html#predictions-during-a-trial" aria-label="inputs.sklearn · inputs.onnx"><title>inputs.sklearn · inputs.onnx</title>
 <rect class="box pillar-soft" x="15" y="453" width="250" height="76" rx="6" ry="6"/>
-<text class="title" x="140.0" y="481.0" text-anchor="middle">inputs.onnx</text>
-<text class="sub" x="140.0" y="497.0" text-anchor="middle">exported graph</text>
+<text class="title" x="140.0" y="481.0" text-anchor="middle">inputs.sklearn · inputs.onnx</text>
+<text class="sub" x="140.0" y="497.0" text-anchor="middle">fitted model or exported graph</text>
 <text class="sub" x="140.0" y="511.0" text-anchor="middle">one value or a vector</text>
 </a>
 <a href="inputs.html#native-predictions" aria-label="onnx.c · predictions.c"><title>onnx.c · predictions.c</title>
-<rect class="box pillar" x="305" y="453" width="425" height="76" rx="6" ry="6"/>
-<text class="title pillar-text" x="517.5" y="481.0" text-anchor="middle">onnx.c · predictions.c</text>
-<text class="sub pillar-text" x="517.5" y="497.0" text-anchor="middle">ONNX Runtime C API</text>
-<text class="sub pillar-text" x="517.5" y="511.0" text-anchor="middle">one feature row on the worker</text>
+<rect class="box pillar" x="305" y="453" width="361" height="76" rx="6" ry="6"/>
+<text class="title pillar-text" x="485.5" y="481.0" text-anchor="middle">onnx.c · predictions.c</text>
+<text class="sub pillar-text" x="485.5" y="497.0" text-anchor="middle">ONNX Runtime C API</text>
+<text class="sub pillar-text" x="485.5" y="511.0" text-anchor="middle">one feature row on the worker</text>
 </a>
-<a href="../concepts/inputs.html#declaring-inputs" aria-label="model code"><title>model code</title>
-<rect class="box " x="770" y="453" width="118" height="76" rx="6" ry="6"/>
-<text class="title" x="829.0" y="481.0" text-anchor="middle">model code</text>
-<text class="sub" x="829.0" y="497.0" text-anchor="middle">x.next(t)</text>
-<text class="sub" x="829.0" y="511.0" text-anchor="middle">x.fill(a, t)</text>
+<a href="../concepts/predictions.html#asking-for-a-prediction" aria-label="model code"><title>model code</title>
+<rect class="box " x="706" y="453" width="182" height="76" rx="6" ry="6"/>
+<text class="title" x="797.0" y="474.0" text-anchor="middle">model code</text>
+<text class="sub" x="797.0" y="490.0" text-anchor="middle">x.predict(t)</text>
+<text class="sub" x="797.0" y="504.0" text-anchor="middle">x.predict_into(a, t)</text>
+<text class="sub" x="797.0" y="518.0" text-anchor="middle">x.predict_proba(a, t)</text>
 </a>
 <path class="edge " d="M 305 479 L 267 479" marker-end="url(#arrow)"/>
 <path class="edge pillar" d="M 265 503 L 303 503" marker-end="url(#arrow-pillar)"/>
-<path class="edge " d="M 770 479 L 732 479" marker-end="url(#arrow)"/>
-<path class="edge pillar" d="M 730 503 L 768 503" marker-end="url(#arrow-pillar)"/>
+<path class="edge " d="M 706 479 L 668 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 666 503 L 704 503" marker-end="url(#arrow-pillar)"/>
 <text class="band-note" x="888" y="555" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>
 </svg></div>

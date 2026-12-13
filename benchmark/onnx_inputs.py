@@ -46,7 +46,7 @@ class Weekly(cb.Model):
 
 
 class Daily(Weekly):
-    """One prediction per day: predict(orders, previous, day)."""
+    """Make one prediction per day with predict(orders, previous, day)."""
 
     estimate: cb.Input[float]
 
@@ -59,14 +59,14 @@ class Daily(Weekly):
 
 
 class Path(Weekly):
-    """One seven-day prediction per week: fill(days, orders, previous)."""
+    """Predict all seven days at once with predict_into(days, orders, previous)."""
 
     estimate: cb.Input[float]
     days: cb.Array[float] = cb.Array(DAYS)
 
     @cb.function
     def forecast(self, orders: int) -> float:
-        self.estimate.fill(self.days, orders, self.previous)
+        self.estimate.predict_into(self.days, orders, self.previous)
         total = 0.0
         for demand in self.days:
             total += demand
@@ -179,7 +179,8 @@ def simpy_run(predict, orders, path, repeats, expected):
             "warm_ms": 1000 * median(times), "values_per_second": values / median(times)}
 
 
-def run(args, name, path, orders):
+def run(args, name, operation, orders):
+    path = operation == "predict_into"
     estimator = fit(name, path, args.trees, args.depth)
     rows = features(orders, path)
     start = perf_counter()
@@ -207,7 +208,7 @@ def run(args, name, path, orders):
     np.testing.assert_allclose(converted, original, rtol=2e-5, atol=1e-5)
     native = converted[inverse.ravel()].reshape(len(orders), -1).sum(axis=1)
     python = original[inverse.ravel()].reshape(len(orders), -1).sum(axis=1)
-    details = {"estimator": type(estimator).__name__, "operation": "fill" if path else "next",
+    details = {"estimator": type(estimator).__name__, "operation": operation,
                "trees": estimator.n_iter_ if name == "hist" else getattr(estimator, "n_estimators", None),
                "max_depth": getattr(estimator, "max_depth", None),
                "graph_bytes": len(data), "max_abs_delta": float(delta.max())}
@@ -226,13 +227,20 @@ def run(args, name, path, orders):
                   flush=True)
 
 
+def _operation(name):
+    """Accept old command lines while reporting the canonical operation."""
+    return {"next": "predict", "fill": "predict_into"}.get(name, name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--estimators", nargs="+", default=["linear", "forest"],
                         choices=("linear", "tree", "forest", "boosting", "hist", "mlp"))
     parser.add_argument("--methods", nargs="+", choices=("onnx", "simpy", "simpy-onnx"),
                         default=["onnx"])
-    parser.add_argument("--operations", nargs="+", choices=("next", "fill"), default=["next", "fill"])
+    operations = ("predict", "predict_into")
+    parser.add_argument("--operations", nargs="+", type=_operation, choices=operations,
+                        default=operations)
     parser.add_argument("--workers", nargs="+", type=int, default=[16])
     parser.add_argument("--sessions", type=int, help="override PyCimba's automatic session limit")
     parser.add_argument("--trees", type=int, default=32)
@@ -244,14 +252,14 @@ def main():
             or args.sessions is not None and args.sessions < 1):
         parser.error("all counts must be positive")
     scalar_only = {"boosting", "hist"}
-    if set(args.estimators) <= scalar_only and "next" not in args.operations:
-        parser.error("the boosting regressors support only the next benchmark")
+    if set(args.estimators) <= scalar_only and "predict" not in args.operations:
+        parser.error("the boosting regressors support only the predict benchmark")
     orders = histories(args.replications)
     for name in args.estimators:
-        for operation in args.operations:
-            if name in scalar_only and operation == "fill":
+        for operation in dict.fromkeys(args.operations):
+            if name in scalar_only and operation == "predict_into":
                 continue
-            run(args, name, operation == "fill", orders)
+            run(args, name, operation, orders)
 
 
 if __name__ == "__main__":
