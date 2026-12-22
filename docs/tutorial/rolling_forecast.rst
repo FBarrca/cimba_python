@@ -1,10 +1,25 @@
 .. _tut_11:
 
-Update a forecast as new data arrive
-====================================
+11. Update a forecast as new data arrive
+========================================
 
-In :doc:`the demand forecast example <forecasting>` the warehouse brought a pallet
-forward whenever stock fell below 40 cases on Monday or Tuesday.
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Is it worth looking at the newest orders before we pay?
+
+   **You will learn to**
+
+   * update a forecast every simulated day
+   * keep a policy from seeing the future
+   * measure what perfect knowledge would be worth
+
+   **Builds on** :doc:`forecasting`, for the warehouse, and :doc:`parcel_forecast`.
+
+In :doc:`forecasting` the warehouse made its forecast once, for the whole month. It then brought
+a pallet forward whenever stock fell below 40 cases on Monday or Tuesday. But each evening it
+learns something new: how many cases were ordered today.
+
 On Tuesday evening there's only one more day of orders to fill
 before Thursday's truck arrives. Could we save some of the €60
 freight charge by checking the forecast for Wednesday?
@@ -29,38 +44,13 @@ includes statsmodels in the development environment.
 
    $ uv run --extra sklearn python -m tutorial.rolling_forecast
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Lag
-     - An earlier value of the same series. Lag 1 is today when you predict
-       tomorrow.
-   * - Rolling forecast
-     - A forecast that is made again every day with the newest orders.
-   * - Information available
-     - What the warehouse can really know at that moment. A policy that uses
-       more than this looks better than it can ever be.
-   * - Perfect information
-     - A test with a forecast that is always right. It shows the most that a
-       better forecast could gain.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 Orders and forecasts
 --------------------
 
 The simulation needs two inputs with different roles.
 
 * ``demand`` gives the orders customers place each day. We use
-  the statsmodels generator from that example to draw one month of
+  the statsmodels generator from :doc:`forecasting` to draw one month of
   orders per replication. Expediting a pallet has no effect on
   incoming orders, so we can reuse the same paths for every policy.
 * ``forecast`` gives the warehouse's estimate of tomorrow's orders.
@@ -106,7 +96,7 @@ Step 2. Bind the fitted estimator
 The fitted forest is available as ``forecaster.estimator``. It expects
 two numbers, ``lag_1`` and ``lag_2``, and returns tomorrow's expected
 orders. We bind it to a warehouse just as we bound the trip duration
-in :doc:`the dispatch example <dispatch_forecast>`.
+in :doc:`dispatch_forecast`.
 
 .. code-block:: python
 
@@ -120,22 +110,28 @@ in the same order. ``forecaster.create_predict_X(steps=1)`` shows the
 first row. The last two historical counts are 37 and 29, so the row is
 ``[29, 37]``, most recent first.
 
-The script checks this order and records it in the source's metadata.
-It also checks for transformations that skforecast performs outside
-the estimator. For example, if the forest learned differences between
-successive counts, passing the counts directly would give the wrong
-forecast. See :doc:`../guides/custom_sources` for how to check a model.
+.. admonition:: Under the hood
+   :class: under-the-hood
 
-.. literalinclude:: ../../tutorial/rolling_forecast.py
-   :pyobject: forecast_input
+   The script checks this order and records it in the source's metadata. It also checks for
+   transformations that skforecast performs outside the estimator. For example, if the forest
+   learned differences between successive counts, passing the counts directly would give the
+   wrong forecast. See :doc:`../guides/custom_sources` for how to check a model.
+
+   .. literalinclude:: ../../tutorial/rolling_forecast.py
+      :pyobject: forecast_input
 
 Step 3. Use the forecast in the replenishment rule
 --------------------------------------------------
 
 The ``Warehouse`` process calls ``reorder_point(day, orders)`` after
 filling each day's orders. All the delivery events, stock accounting
-and costs stay as they were in the demand forecast example. We override just this
-method.
+and costs stay as they were. We override just this
+method, and it does three things:
+
+1. Write down today's orders and move yesterday's one place back.
+2. Ask the forest for tomorrow's orders.
+3. On Tuesday, bring the pallet forward only if the stock is below the forecast as well.
 
 .. literalinclude:: ../../tutorial/rolling_forecast.py
    :pyobject: RollingWarehouse
@@ -165,7 +161,8 @@ calls are
      - 27.06 cases for Thursday
 
 Today's count becomes lag 1 as soon as it is observed. Tomorrow
-we'll shift it to lag 2. This gives us a sequence of one-day forecasts. Asking skforecast for 28 steps
+we'll shift it to lag 2. This gives us a **rolling forecast**: a new
+one-day forecast every day. Asking skforecast for 28 steps
 at the start would feed its own predictions back as future lags.
 
 On Tuesday, ``stock < min(40, tomorrow)`` tests both conditions at
@@ -192,7 +189,10 @@ available because it uses only the orders through Tuesday.
 Step 4. Measure the effect of knowing Wednesday's orders
 --------------------------------------------------------
 
-For comparison, suppose we knew exactly how many cases customers
+A forecast that is always right is called **perfect information**. Nobody has it, but in a
+simulation we can pretend. It shows the most that a better forecast could gain.
+
+Suppose we knew exactly how many cases customers
 would order tomorrow. We can run this experiment by removing the
 availability restriction on a separate model.
 
@@ -213,15 +213,15 @@ Step 5. Compare costs and stockouts
 .. literalinclude:: ../../tutorial/rolling_forecast.py
    :pyobject: compare
 
-``forecast_input`` converts the forest once, before the experiment.
-Whenever the warehouse calls ``predict``, the worker evaluates the
-forest directly. Over 10,000 months the workers
-make 280,000 predictions without calling Python for any of them.
+.. admonition:: Under the hood
+   :class: under-the-hood
 
-The three model classes have different names. The explicit tag
-``"warehouse.demand"`` gives the demand input the same stream as in
-the demand forecast example. With the same experiment seed and replication numbers,
-row 0 of each result refers to the same set of months.
+   ``forecast_input`` converts the forest once, before the experiment. Over 10,000 months the
+   workers make 280,000 predictions without calling Python for any of them.
+
+   The three model classes have different names. The explicit tag ``"warehouse.demand"`` gives
+   the demand input the same random stream as in :doc:`forecasting`, so row 0 of each result
+   refers to the same months.
 
 .. literalinclude:: ../../tutorial/rolling_forecast.py
    :pyobject: main
@@ -254,6 +254,33 @@ rule. It still costs less because it avoids lost sales. These
 estimates apply to the sampled demand model. To assess the forest's
 forecast accuracy, check it on later orders held out of training.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   New information is only worth something if it changes what you do.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Lag
+     - An earlier value of the same series. Lag 1 is today when you predict
+       tomorrow.
+   * - Rolling forecast
+     - A forecast that is made again every day with the newest orders.
+   * - Information available
+     - What the warehouse can really know at that moment. A policy that uses
+       more than this looks better than it can ever be.
+   * - Perfect information
+     - A test with a forecast that is always right. It shows the most that a
+       better forecast could gain.
+
 What you learned
 ----------------
 
@@ -267,8 +294,10 @@ What you learned
 Where next
 ----------
 
-* :doc:`The rush order example <rush_orders>` binds a classifier pipeline, checks
-  the conversion and audits a recorded day by replaying it.
+So far every model predicted a *number*: orders, parcels, minutes. Some questions have
+another kind of answer. Is the customer home? Will the job be late? In
+:doc:`delivery_classifier` the model predicts how *likely* something is.
+
 * :doc:`../guides/custom_sources` shows how to request a whole forecast
   in one call, record the inputs and replay a decision.
 * :doc:`../guides/comparing` covers paired comparisons and uncertainty.

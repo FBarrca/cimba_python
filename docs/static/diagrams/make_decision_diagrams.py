@@ -240,7 +240,58 @@ def stress_test():
          "forecast costs the planner and the network far more, unless a guard ignores it.", plot)
 
 
+def scoreboard():
+    costs = value.scoreboard()
+    print({name: round(cost) for name, cost in costs.items()})
+    plot = [label(8, 24, "Cost per week on the same 500 quarters (euros)", style="heading")]
+    for k, (name, cost) in enumerate(costs.items()):
+        y = 62 + 36 * k
+        color = ORANGE if name.startswith("Plan tuned") else BLUE
+        plot.extend([label(8, y, name),
+                     f'<rect x="196" y="{y - 11}" width="{cost * 0.0166:.1f}" height="22" rx="3" '
+                     f'fill="{color}"/>',
+                     label(204 + cost * 0.0166, y, f"{cost:,.0f}", INK, style="name")])
+    plot.extend([f'<rect x="196" y="310" width="14" height="14" rx="3" fill="{ORANGE}"/>',
+                 label(216, 317, "Fixed order", MUTED),
+                 f'<rect x="336" y="310" width="14" height="14" rx="3" fill="{BLUE}"/>',
+                 label(356, 317, "Looks before it decides", MUTED)])
+    save("bottling_scoreboard", 338, "Weekly cost of every policy in the book",
+         "The plan tuned on averages costs most. Tuning it and then replacing it by a rule "
+         "save far more than all the later steps together.", plot)
+
+
+def trial_quarters():
+    """The saving in the same quarters and between different quarters."""
+    old, new = stress.pilot_costs()
+    other = np.random.default_rng(0).permutation(new)
+    edges = np.arange(-15000, 15001, 1000)
+
+    def x(euros):
+        return 320 + np.asarray(euros) * 0.0198
+
+    plot = [label(8, 24, "Saving with the new policy (euros a week)", style="heading")]
+    for k, (name, saving) in enumerate((("In the same quarters", old - new),
+                                        ("Between two different quarters", old - other))):
+        base = 190 + 170 * k
+        share = np.histogram(np.clip(saving, -14999, 14999), edges)[0] / len(saving)
+        plot.append(label(8, base - 122, name, INK, style="name"))
+        for left, part in zip(edges[:-1], share):
+            plot.append(f'<rect x="{x(left) + 1:.1f}" y="{base - part * 330:.1f}" width="17.8" '
+                        f'height="{part * 330:.1f}" fill="{ORANGE if left < 0 else BLUE}"/>')
+        plot.extend([line(x(-15000), base, x(15000), base, MUTED),
+                     label(x(-14500), base - 60, f"Looks worse: {(saving < 0).mean():.0%}", INK),
+                     label(x(14500), base - 60, f"Looks better: {(saving > 0).mean():.0%}", INK, "end")])
+        print(name, share.max())
+    for tick in range(-10000, 10001, 5000):
+        plot.append(label(x(tick), 380, f"{tick:+,d}" if tick else "0", MUTED, "middle"))
+    save("bottling_trial", 398, "The saving in the same and in different quarters",
+         "In the same quarters the new policy is cheaper in 86% of cases. Between different "
+         "quarters the savings are spread so widely that it looks worse one time in three.", plot)
+
+
 if __name__ == "__main__":
+    scoreboard()
+    trial_quarters()
     stress_test()
     choice_maps()
     number_of_futures()

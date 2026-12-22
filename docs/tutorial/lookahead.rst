@@ -1,5 +1,18 @@
-12. Plan ahead with simulated futures
+21. Plan ahead with simulated futures
 =====================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Can a policy try out its options before it chooses?
+
+   **You will learn to**
+
+   * simulate the coming weeks inside each decision
+   * see why one average future gives fragile plans
+   * choose between a safety margin and many random futures
+
+   **Builds on** :doc:`forecast_policy` and :doc:`wind_battery`.
 
 So far the bottling line has followed a rule. It looks at the stock and makes
 the drink that will run out first. It never asks what happens to the other four
@@ -10,7 +23,8 @@ every choice it has, and takes the cheapest. We do it three times:
 
 * With **one average future**, the plant costs €1,036 a week *more* than with
   the rule.
-* With one average future and a tuned **safety stock**, it costs €264 a week less.
+* With one average future and a tuned **safety stock** (extra stock, in case demand is
+  higher than expected), it costs €264 a week less.
 * With **100 random futures**, it costs **€990 a week less**.
 
 The options are the same each time. What differs is how the plan deals with
@@ -23,34 +37,6 @@ It runs in about two minutes and needs the ``sklearn`` and ``optimize`` extras.
 
    $ uv run --extra sklearn python -m tutorial.bottling_lookahead
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Look-ahead
-     - Imagine what could happen after each choice, then take the choice that
-       turns out best.
-   * - Rollout
-     - A look-ahead where a simple rule makes all the later choices.
-   * - Horizon
-     - How far ahead we look. Here it is 21 days.
-   * - Average future
-     - One imagined future in which demand is exactly as expected.
-   * - Random futures
-     - Many imagined futures, each with its own demand. Together they are a
-       forecast with a range: they show what is likely and how bad it can get.
-   * - Safety stock
-     - Extra stock that you keep because demand may be higher than expected.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 What the planner chooses
 ------------------------
 
@@ -59,13 +45,22 @@ idle. It has 16 options: wait, or make one of five drinks in a short, normal or
 long run. A normal run is the one ``MostUrgent`` would make.
 
 For each option it asks: *if I do this now and follow the simple rule
-afterwards, what will the next 21 days cost?*
+afterwards, what will the next 21 days cost?* Those 21 days are the **horizon**: how far
+ahead it looks.
+
+.. figure:: ../static/rollout.svg
+   :alt: From the current state two options branch off. Each is followed through nine
+         imagined futures. The option with the lower average cost is chosen.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The idea, drawn for two of the 16 options. The lines are only an illustration.
 
 The rule keeps the question small. We don't have to search every possible
 schedule for three weeks. We only choose the next run, and the rule we already
 trust fills in the rest. When that run ends, the planner starts again with the
 real stock. Methods like this are called *rollouts*, and they belong to the
-**look-ahead** class in :doc:`framing`.
+**look-ahead** group of :doc:`sequential_decisions`.
 
 Imagine one future
 ------------------
@@ -258,6 +253,36 @@ that a promotion for Cola will also hurt Lemon, and prepare for it.
 The value of a forecast depends on the policy that uses it. If a forecast
 doesn't pay, look at the policy before you replace the model.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   One detailed plan for the average future loses to a rough look at many futures.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Look-ahead
+     - Imagine what could happen after each choice, then take the choice that
+       turns out best.
+   * - Rollout
+     - A look-ahead where a simple rule makes all the later choices.
+   * - Horizon
+     - How far ahead we look. Here it is 21 days.
+   * - Average future
+     - One imagined future in which demand is exactly as expected.
+   * - Random futures
+     - Many imagined futures, each with its own demand. Together they are a
+       forecast with a range: they show what is likely and how bad it can get.
+   * - Safety stock
+     - Extra stock that you keep because demand may be higher than expected.
+
 What you learned
 ----------------
 
@@ -281,7 +306,7 @@ out first". :doc:`learned_value` runs those simulations beforehand and lets a
 model remember the answers.
 
 The plan with a safety stock avoids most of that work. Before you settle for it,
-see how it does in the stress test in :doc:`recommendation`.
+see how it does in the test of :doc:`stress_test`.
 
 * :doc:`../concepts/compiled_code` lists what compiled methods and helpers can do.
 * :doc:`../guides/comparing` explains comparisons on the same random inputs.

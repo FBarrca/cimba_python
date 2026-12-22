@@ -1,5 +1,18 @@
-13. Train a neural network to decide
+22. Train a neural network to decide
 ====================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Can a model remember what good decisions look like?
+
+   **You will learn to**
+
+   * train a network on simulated costs
+   * collect the situations that really occur
+   * test an explanation before you believe it
+
+   **Builds on** :doc:`lookahead`.
 
 The planner in :doc:`lookahead` runs 1,600 small simulations for every decision,
 then forgets them. The next time the plant is in a similar state, it starts
@@ -20,34 +33,6 @@ It runs in about three minutes and needs the ``sklearn`` and ``optimize`` extras
 
    $ uv run --extra sklearn python -m tutorial.bottling_value
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Value
-     - What a choice will cost from now on, not only today.
-   * - Value function approximation (VFA)
-     - A model that estimates the value, so you don't have to simulate it each
-       time.
-   * - Training data
-     - Examples to learn from. Here: plant states with the simulated cost of
-       each option.
-   * - Neural network
-     - A flexible model that learns the link between inputs and outputs from
-       examples.
-   * - Visited states
-     - The situations that the plant really gets into when it follows the
-       policy.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 What the network learns
 -----------------------
 
@@ -58,7 +43,7 @@ The network sees what the planner sees:
 * which drink the line is set up for
 
 It returns 16 numbers, one per option: how much worse is this option than the
-best one? In the terms of :doc:`framing` this is a *value function
+best one? In the terms of :doc:`sequential_decisions` this is a *value function
 approximation*. We don't store a plan or a rule. We store an estimate of what
 each choice will cost later.
 
@@ -217,12 +202,72 @@ When not to use it
 
 * **The plant changes.** The network remembers one plant. With faster
   changeovers or a sixth drink, its answers are out of date and it won't tell
-  you. The planner only needs the new numbers. :doc:`recommendation` measures how
+  you. The planner only needs the new numbers. :doc:`stress_test` measures how
   much this matters.
 * **The state is unusual.** The network also answers for states unlike any in
   its training data, and the answer may be nonsense.
 * **People have to trust it.** "Make what runs out first" fits on a sticker. A
   map like the one above helps, but it shows only a small part of the policy.
+
+The score so far
+----------------
+
+We have come a long way from the plan in :doc:`averages`. Here is every policy on the same
+quarters. The plan costs more here than it did there, because the plant now runs promotions.
+
+.. code-block:: console
+
+   $ uv run --extra sklearn python -m tutorial.bottling_value --scoreboard
+
+.. figure:: ../static/bottling_scoreboard.svg
+   :alt: Weekly cost on the same quarters. Plan tuned on averages 23,046 euros, plan
+         tuned on real weeks 14,518, rule 12,360, rule and forecast 12,186, plan with
+         safety stock 12,096, plan with 100 futures 11,370, learned 10,986.
+   :width: 100%
+   :figclass: forecast-plot
+
+   Every way to run the line, on the 500 quarters with promotions that chapters 21 and
+   22 use.
+
+From top to bottom the cost falls by €12,060 a week, more than half. But look at *where* it falls:
+
+* **Tuning the plan on real weeks** instead of averages saves €8,528.
+* **Looking at the stock** before each decision saves another €2,158.
+* **Everything after that**, with the forecast, the futures and the network, saves €1,374.
+
+Almost 90% of the gain came from the two simplest steps. The clever methods are worth having:
+€1,374 a week is about €70,000 a year. But they come last. If you start with a neural network
+and never fix the plan, you are working on the smallest bar.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Do the hard thinking beforehand, and let the policy remember the answers.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Value
+     - What a choice will cost from now on, not only today.
+   * - Value function approximation (VFA)
+     - A model that estimates the value, so you don't have to simulate it each
+       time.
+   * - Training data
+     - Examples to learn from. Here: plant states with the simulated cost of
+       each option.
+   * - Neural network
+     - A flexible model that learns the link between inputs and outputs from
+       examples.
+   * - Visited states
+     - The situations that the plant really gets into when it follows the
+       policy.
 
 What you learned
 ----------------
@@ -237,8 +282,7 @@ Where next
 ----------
 
 We now have a rule, a plan with a safety stock, a planner and a network. Each is
-cheaper than the one before and harder to explain. :doc:`recommendation` tests
-them under stress and chooses one.
+cheaper than the one before and harder to explain. :doc:`stress_test` tests them under stress.
 
 * :doc:`../concepts/predictions` covers fitted models as inputs, recording and
   replay.

@@ -10,7 +10,7 @@ from tutorial.bottling_forecast import fit  # noqa: E402
 from tutorial.bottling_lookahead import (  # noqa: E402
     AHEAD, N, OPTIONS, SIZES, SPREAD, decode, imagine, rule, simulate)
 from tutorial.bottling_value import (  # noqa: E402
-    FUTURES, learn, learned, option_costs, random_states, visited_states)
+    FUTURES, learn, learned, option_costs, random_states, scoreboard, visited_states)
 
 
 def test_every_option_is_a_different_run():
@@ -42,3 +42,12 @@ def test_a_small_training_run_beats_the_rule():
     costs = [simulate(policy, fit(), 300).cost.values[0]
              for policy in (rule("No forecast"), learned(model))]
     assert cb.Samples(np.stack(costs)).compare(a=0, b=1).confidence_interval(0.95)[1] < 0
+
+
+def test_the_simple_steps_save_the_most():
+    costs = scoreboard(next(iter(learn(rounds=0, n=500)))[1])
+    assert round(costs["Plan tuned on averages"]) == 23046
+    assert round(costs["Plan tuned on real weeks"]) == 14518
+    assert round(costs["Rule"]) == 12360
+    assert round(costs["Rule and forecast"]) == 12186
+    assert round(costs["Plan with safety stock"]) == 12096

@@ -1,36 +1,32 @@
 .. _tut_14:
 
-Draw random outcomes from a classifier
-======================================
+12. Draw random outcomes from a classifier
+==========================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** When should the van leave to find people at home?
+
+   **You will learn to**
+
+   * turn a predicted chance into something that happens or doesn't
+   * let one outcome change the next prediction
+
+   **Builds on** :doc:`dispatch_forecast`.
+
+The models so far predicted a number, and we added an error to it. That doesn't work for a
+question with a yes or a no. Nobody is 70% home. A **classifier** predicts a chance, and in
+each run of the simulation the customer is either there or not.
 
 A van makes 12 residential deliveries. More customers are home later in
 the day, but the driver earns overtime after 19:00. Each missed delivery
 costs €12 for a second trip the next day. Overtime costs €1 per minute.
 Should the van leave at 14:00, 15:00 or 16:00?
 
-In :doc:`rush_orders` we used a probability to decide whether to accept
-a job. Here we'll use a probability to **sample what happens**. A driver
+We use the predicted chance to **sample what happens** at each stop. A driver
 who finds nobody home leaves sooner, so the outcome at one stop changes
 the arrival time at the next.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Class probability
-     - How likely each outcome is, such as a 30% chance that nobody is home.
-   * - Sampling an outcome
-     - Drawing what happens, so that it goes wrong in about 30% of the trials.
-   * - Uniform draw
-     - A random number between 0 and 1, where every value is equally likely.
-   * - Feedback
-     - What happens at one stop changes the next one. Here a miss makes the van
-       arrive earlier.
 
 Run the example
 ---------------
@@ -81,6 +77,10 @@ delivery and the second gives the probability of a miss.
 Sample each delivery
 --------------------
 
+At every door the simulation does what a board game does: it looks up the chance and rolls the
+dice. ``draw`` is the roll, a number between 0 and 1 where every value is equally likely.
+
+
 .. literalinclude:: ../../tutorial/delivery_classifier.py
    :language: python
    :pyobject: Van
@@ -123,11 +123,56 @@ lowest mean cost. Waiting another hour saves almost one repeat trip
 per route, worth about €11, and adds about €28 in overtime. The 95%
 intervals describe the precision of the estimated mean cost per route.
 
-This is the last page on Cimba concepts. :doc:`sequential_decision_analytics` uses
-these features to choose a policy for a bottling plant.
+.. figure:: ../static/delivery_risk.svg
+   :alt: The chance that nobody is home falls from about half at 14:00 to 5% at 20:00.
+         A van leaving at 16:00 meets low risks but works past 19:00.
+   :width: 100%
+   :figclass: forecast-plot
 
-For more on the inputs a fitted model accepts and how to inspect its
-predictions, see :doc:`../concepts/predictions`.
+   The line is the classifier and the dots are the past deliveries. The bars show how
+   long each route takes on average. Leaving at 15:00 avoids the worst risks and still
+   ends before overtime starts.
 
-For timings with 1, 8 and 16 workers, see the
-:ref:`comparison with SimPy <sklearn-simpy-benchmark>`.
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A risk of 30% has to go wrong 30% of the time.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Class probability
+     - How likely each outcome is, such as a 30% chance that nobody is home.
+   * - Sampling an outcome
+     - Drawing what happens, so that it goes wrong in about 30% of the trials.
+   * - Uniform draw
+     - A random number between 0 and 1, where every value is equally likely.
+   * - Feedback
+     - What happens at one stop changes the next one. Here a miss makes the van
+       arrive earlier.
+
+What you learned
+----------------
+
+* ``predict_proba`` writes one probability per class into a ``cb.Array``.
+* Compare the probability with a uniform draw to decide what happens in this trial.
+* Don't always take the most likely outcome. A risk of 30% has to go wrong in 30% of the
+  trials.
+* Ask for the prediction inside the loop when one outcome changes the next.
+
+Where next
+----------
+
+Here the chance described the world, and the simulation rolled the dice. In
+:doc:`rush_orders` *we* look at the chance and decide what to do with it.
+
+* :doc:`../concepts/predictions` covers the inputs a fitted model accepts and how to
+  inspect its predictions.
+* The :ref:`comparison with SimPy <sklearn-simpy-benchmark>` has timings for this example.

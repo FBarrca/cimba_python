@@ -1,42 +1,27 @@
-8. Turn a problem into a policy
-===============================
+17. Turn a problem into a policy
+================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** What exactly do we decide, and what do we know when we decide?
+
+   **You will learn to**
+
+   * put a price on both kinds of mistake
+   * describe a problem in five parts and write each part in PyCimba
+   * swap one policy for another without touching the plant
+
+   **Builds on** :doc:`averages`, for the bottling plant.
 
 The plan in :doc:`averages` was a list of drinks and two numbers, fixed in
 advance. But nobody has to decide a whole quarter on day one. Each time a tank
 is finished, someone can look at the stock and choose again.
 
-Problems like this are called **sequential decisions**: decide, see what
-happens, decide again. What we look for is not one best decision but a good
-**policy**, a rule that turns what we know now into a decision. This chapter
-describes the bottling plant that way, before we try to improve it.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Sequential decision
-     - A decision that comes back again and again, where each choice changes
-       what you can do next.
-   * - Policy
-     - A rule that turns what you know now into a decision. A plan says what to
-       do on Tuesday. A policy says how to decide on Tuesday.
-   * - State
-     - Everything you need to know now to decide and to work out what happens
-       next.
-   * - Objective
-     - The number by which you judge a policy.
-   * - Cost of a mistake
-     - What one pallet too many costs, and what one pallet too few costs. The two are
-       rarely the same.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
+So we look for a **policy**, as in :doc:`sequential_decisions`: a rule that turns what we know
+now into a decision. For the warehouse one line of text was enough. The plant is more
+complicated, and it is easy to start coding before you know what the question is. This
+chapter gives you a way to describe the problem first.
 
 Start from the decision
 -----------------------
@@ -102,8 +87,8 @@ uses. :doc:`recommendation` checks whether other prices would change the choice.
 The five parts of the model
 ---------------------------
 
-**Sequential decision analytics**, developed by Warren Powell, describes any
-problem of this kind with five parts. Each has a natural place in a PyCimba
+Remember the loop: look, decide, learn, change. Add a score, and you have the five parts that
+Warren Powell uses to describe any sequential decision. Each has a natural place in a PyCimba
 model.
 
 .. list-table::
@@ -139,6 +124,49 @@ In many textbooks the transition is one equation. Here it is the whole
 simulation. That is what a simulator adds: orders keep arriving during a
 changeover, and a repair delays every drink behind it, without us having to
 write a formula for it.
+
+Where does the uncertainty come from?
+-------------------------------------
+
+The third part, new information, is the one that people most often leave half empty. They add random
+demand and stop there. But a decision can go wrong for many reasons. Go through this list for your own
+problem:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 42 28
+   :class: input-choices
+
+   * - What you can't be sure of
+     - In the plant
+     - Where we deal with it
+   * - **What happens next**
+     - Orders arrive at random, and the line stops for repairs.
+     - :doc:`averages`
+   * - **How conditions drift**
+     - Demand stays high or low for weeks.
+     - :doc:`averages`
+   * - **How good the forecast is**
+     - Next week's demand differs from what we predicted.
+     - :doc:`forecast_policy`, :doc:`lookahead`
+   * - **What the data say**
+     - Sales hide the orders that we lost. A data feed gets stuck.
+     - :doc:`forecast_policy`, :doc:`stress_test`
+   * - **How things work**
+     - Nobody knows yet how often the data feed fails.
+     - :doc:`stress_test`
+   * - **Whether the model is right**
+     - Changeovers take longer than we assumed.
+     - :doc:`stress_test`, :doc:`proving`
+   * - **What we want**
+     - Is a lost pallet worth €40 or €300?
+     - :doc:`tuning`, :doc:`recommendation`
+   * - **Whether people follow the policy**
+     - A planner overrides it.
+     - :doc:`proving`
+
+You don't have to model all of them. Start with the ones that could change your decision, and
+write down which ones you left out.
 
 One decision, step by step
 --------------------------
@@ -201,7 +229,10 @@ To try another rule, we write another subclass.
 ``attached`` runs when the policy is assigned to a plant. It stores a
 reference, so the policy can read the plant's state. The fixed sequence from
 the last chapter is one such policy. Here is another, with the same two
-settings:
+settings. It asks two questions:
+
+1. Is the drink that we are making still below its target? Then carry on.
+2. If not, which drink will run out first? Make that one if it is low enough, or wait.
 
 .. literalinclude:: ../../tutorial/bottling_policies.py
    :pyobject: MostUrgent
@@ -239,11 +270,33 @@ between them comes from their decisions.
 Looking at the stock before choosing cuts the cost by **44%**, with the same
 line, the same customers and the same two settings.
 
-Four kinds of policy
---------------------
+Where does that come from? Here are four weeks of one quarter, with the same orders and the
+same repairs under both policies:
 
-Powell groups policies into four classes. It helps to know them, because each
-suits different problems.
+.. figure:: ../static/line_schedule.svg
+   :alt: Two charts of what the line makes over four weeks. Under the fixed sequence
+         every drink except Tonic is out of stock for days. Under the most urgent rule
+         the gaps are few and short.
+   :width: 100%
+   :figclass: forecast-plot
+
+   Blue: the line makes this drink. Orange: it is out of stock. With the fixed
+   sequence a drink was out of stock for 7.5 of the 28 days on average, and with the
+   rule for 1.8.
+
+Follow the upper chart from the end of the first week. Ginger is sold out. But on the list Tonic
+comes before Ginger, and there is still plenty of Tonic. So the line **stands still for a week**,
+next to an empty shelf, until Tonic is low enough to be made. Everyone in the plant can see that
+this is wrong. The plan can't, because it never looks.
+
+The rule isn't perfect either. Ginger still runs out in the third week. But after every run,
+the line turns to the drink that will run out first.
+
+The four ways to decide, in this plant
+--------------------------------------
+
+:doc:`sequential_decisions` introduced four ways to make such a decision. This is what they
+look like for the line:
 
 .. list-table::
    :header-rows: 1
@@ -270,6 +323,34 @@ the plant in :doc:`lookahead`.
 Start with the simple rule. It is easy to explain on the shop floor, and it
 sets the cost that anything more complex has to beat.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Describe the decision before you choose a method.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - State
+     - Everything you need to know now to decide and to work out what happens
+       next.
+   * - New information
+     - What you learn after you decided, and can't control.
+   * - Transition
+     - How the state changes, because of your decision and of what happened.
+   * - Objective
+     - The number by which you judge a policy.
+   * - Cost of a mistake
+     - What one pallet too many costs, and what one pallet too few costs. The two are
+       rarely the same.
+
 What you learned
 ----------------
 
@@ -277,6 +358,7 @@ What you learned
   what knowledge.
 * Put a price on too much and on too little, including the lost sales that no report
   shows.
+* Look for uncertainty beyond demand: in the data, the model, the prices and the people.
 * State, decision, new information, transition and objective map to fields,
   a policy function, inputs, processes and an output.
 * Swap policies by sweeping a child model, and let them use only what would be

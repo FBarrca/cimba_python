@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260"
+     viewBox="0 0 640 260" role="img" aria-labelledby="title desc">
+<title id="title">The cost of the plan as variability is added</title>
+<desc id="desc">The plan costs 6,179 euros a week when everything is average and 19,188 when stops, orders and demand vary.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Cost per week of the same plan (euros)</text>
+<text x="8" y="62" dy=".34em" text-anchor="start" fill="#18283d" class="">Everything average</text>
+<rect x="178.0" y="49.0" width="126.7" height="26.0" rx="3" fill="#174c94" stroke="none"/>
+<text x="314.669" y="62" dy=".34em" text-anchor="start" fill="#18283d" class="name">6,179</text>
+<text x="8" y="104" dy=".34em" text-anchor="start" fill="#18283d" class="">+ line stops vary</text>
+<rect x="178.0" y="91.0" width="126.7" height="26.0" rx="3" fill="#174c94" stroke="none"/>
+<rect x="306.7" y="91.0" width="12.5" height="26.0" rx="3" fill="#bd4717" stroke="none"/>
+<text x="327.216" y="104" dy=".34em" text-anchor="start" fill="#18283d" class="name">6,791</text>
+<text x="8" y="146" dy=".34em" text-anchor="start" fill="#18283d" class="">+ orders vary</text>
+<rect x="178.0" y="133.0" width="126.7" height="26.0" rx="3" fill="#174c94" stroke="none"/>
+<rect x="306.7" y="133.0" width="113.6" height="26.0" rx="3" fill="#bd4717" stroke="none"/>
+<text x="428.281" y="146" dy=".34em" text-anchor="start" fill="#18283d" class="name">11,721</text>
+<text x="8" y="188" dy=".34em" text-anchor="start" fill="#18283d" class="">+ demand shifts</text>
+<rect x="178.0" y="175.0" width="126.7" height="26.0" rx="3" fill="#174c94" stroke="none"/>
+<rect x="306.7" y="175.0" width="266.7" height="26.0" rx="3" fill="#bd4717" stroke="none"/>
+<text x="581.354" y="188" dy=".34em" text-anchor="start" fill="#18283d" class="name">19,188</text>
+<rect x="178.0" y="232.0" width="14.0" height="14.0" rx="3" fill="#174c94" stroke="none"/>
+<text x="200" y="239" dy=".34em" text-anchor="start" fill="#506276" class="">What the plan expected</text>
+<rect x="378.0" y="232.0" width="14.0" height="14.0" rx="3" fill="#bd4717" stroke="none"/>
+<text x="400" y="239" dy=".34em" text-anchor="start" fill="#506276" class="">What it didn&#x27;t</text>
+</svg>

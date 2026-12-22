@@ -1,5 +1,18 @@
-9. Tune and compare policies
-============================
+18. Tune and compare policies
+=============================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which policy is really better, and by how much?
+
+   **You will learn to**
+
+   * give every policy its best settings before you compare
+   * judge the winners on quarters that the search never saw
+   * see why a service level is a result and not a goal
+
+   **Builds on** :doc:`framing`.
 
 In :doc:`framing` we compared two policies for the bottling plant, both with
 settings chosen on averages. That isn't a fair contest yet. A rule can look
@@ -13,33 +26,6 @@ It takes about half a minute and needs the ``optimize`` extra.
 .. code-block:: console
 
    $ uv run python -m tutorial.bottling_policies
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Tuning
-     - Trying many settings of a policy in the simulation and keeping the best.
-   * - New quarters
-     - Simulated quarters that the search didn't use. They show how good the
-       settings really are.
-   * - Paired difference
-     - The cost of one policy minus the cost of the other in the *same*
-       quarter, averaged over all quarters.
-   * - 95% confidence interval (95% CI)
-     - The range in which the true average difference probably lies. If zero is
-       outside it, the difference is unlikely to be luck.
-   * - Service level
-     - The share of demand that you deliver from stock.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Tune each policy where it will be used
 --------------------------------------
@@ -189,6 +175,68 @@ Notice that we asked this *what if* with the same plant, demand and prices that 
 to choose the policy. If every question gets its own spreadsheet, the answers differ
 because the assumptions differ. With one model, only the question changes.
 
+Tune in the simulator or on the job?
+------------------------------------
+
+We tuned everything in the simulation. You could also do it in the real plant: use one setting for a
+while, look at the cost, change it a little and look again. The two are very different.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 38 38
+   :class: input-choices
+
+   * -
+     - In the simulator
+     - On the job
+   * - **A bad setting**
+     - Costs nothing. Only the final setting counts.
+     - Costs real money, so every try counts.
+   * - **How much you can try**
+     - Hundreds of settings, each on the same 100 quarters.
+     - One setting at a time, each in a different quarter.
+   * - **What it can miss**
+     - Anything that the model gets wrong.
+     - Nothing, but good and bad luck hide the effect.
+
+How much does luck hide? With ``MostUrgent``, a start level of 6 days costs about €300 a week more
+than 4.5 days. But the weekly cost of a single quarter is easily €3,000 higher or lower than the average.
+In the real plant you would need more than a thousand quarters of each to be reasonably sure. So
+tune in the simulator, start with those settings, and use the real plant to check the model
+(:doc:`proving` shows how).
+
+Sometimes the simulator can't help, because nobody has the numbers that it needs. Then you have
+to learn on the job, and choose your tries with care. :doc:`stress_test` comes back to this.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Give every policy its best settings. Then let them face the same quarters.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Tuning
+     - Trying many settings of a policy in the simulation and keeping the best.
+   * - New quarters
+     - Simulated quarters that the search didn't use. They show how good the
+       settings really are.
+   * - Paired difference
+     - The cost of one policy minus the cost of the other in the *same*
+       quarter, averaged over all quarters.
+   * - 95% confidence interval (95% CI)
+     - The range in which the true average difference probably lies. If zero is
+       outside it, the difference is unlikely to be luck.
+   * - Service level
+     - The share of demand that you deliver from stock.
+
 What you learned
 ----------------
 
@@ -197,6 +245,8 @@ What you learned
 * Judge the winners on simulated quarters that the search didn't use.
 * Look at the shape of the cost curve and at who bears the shortages, not only
   at the lowest mean.
+* Tune in the simulator, where a bad setting costs nothing. Learn on the job only what the
+  simulator can't know.
 * Let the service level follow from the price of a lost sale.
 * The same model can price an investment, such as faster changeovers.
 

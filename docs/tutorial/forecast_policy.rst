@@ -1,5 +1,18 @@
-10. Decide how far to trust a forecast
+19. Decide how far to trust a forecast
 ======================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** We can predict demand. Does that make the decisions better?
+
+   **You will learn to**
+
+   * put a forecast into a rule, and tune how far the rule trusts it
+   * see why the most accurate forecast isn't always the best one
+   * find out what a perfect forecast would be worth
+
+   **Builds on** :doc:`tuning`.
 
 The bottling plant now runs promotions. In a promotion week customers want
 about twice as much of a drink, and the week after they want less. ``MostUrgent``
@@ -18,34 +31,6 @@ It runs in about a minute and needs the ``sklearn`` and ``optimize`` extras.
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.bottling_forecast
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Forecast error
-     - How far the forecast is from what really happens.
-   * - Trust
-     - How much of the forecast the policy uses. 0 ignores it, 1 believes it
-       completely.
-   * - Outlook
-     - The forecast for the next week compared with normal demand. 1.6 means
-       60% more than normal.
-   * - Lost demand
-     - Orders you couldn't fill. Sales data don't show them, so sales are lower than
-       demand.
-   * - Perfect forecast
-     - A test with a forecast that is always right. It shows the most that any
-       forecast could be worth to this policy.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Train the forecast
 ------------------
@@ -325,6 +310,36 @@ for a better forecast in this policy.
 In :doc:`tuning`, choosing the drinks by urgency saved €2,192 a week. The
 plant gained more from a better decision rule than it could gain from a
 perfect forecast.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Judge a forecast by the decisions it leads to, not by its error.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Forecast error
+     - How far the forecast is from what really happens.
+   * - Trust
+     - How much of the forecast the policy uses. 0 ignores it, 1 believes it
+       completely.
+   * - Outlook
+     - The forecast for the next week compared with normal demand. 1.6 means
+       60% more than normal.
+   * - Lost demand
+     - Orders you couldn't fill. Sales data don't show them, so sales are lower than
+       demand.
+   * - Perfect forecast
+     - A test with a forecast that is always right. It shows the most that any
+       forecast could be worth to this policy.
 
 What you learned
 ----------------

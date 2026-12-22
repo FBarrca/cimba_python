@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="356"
+     viewBox="0 0 640 356" role="img" aria-labelledby="title desc">
+<title id="title">The best plan and the policy in eight months</title>
+<desc id="desc">The plan expedites on Tuesday of week 4 in every month. The policy expedites in different weeks, depending on the stock.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="210" y="24" dy=".34em" text-anchor="middle" fill="#18283d" class="heading">Best plan</text>
+<text x="124" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 1</text>
+<text x="182" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 2</text>
+<text x="240" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 3</text>
+<text x="298" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 4</text>
+<text x="492" y="24" dy=".34em" text-anchor="middle" fill="#18283d" class="heading">Policy</text>
+<text x="406" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 1</text>
+<text x="464" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 2</text>
+<text x="522" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 3</text>
+<text x="580" y="54" dy=".34em" text-anchor="middle" fill="#506276" class="">Wk 4</text>
+<text x="8" y="84" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 1</text>
+<rect x="97" y="71" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="84" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="71" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="84" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="71" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="84" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="71" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="84" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="71" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="406" y="84" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="437" y="71" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="464" y="84" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="495" y="71" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="522" y="84" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="553" y="71" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="580" y="84" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<text x="8" y="118" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 2</text>
+<rect x="97" y="105" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="118" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="105" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="118" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="105" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="118" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="105" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="118" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="105" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="406" y="118" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="437" y="105" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="464" y="118" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="495" y="105" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="522" y="118" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="553" y="105" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="580" y="118" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<text x="8" y="152" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 3</text>
+<rect x="97" y="139" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="152" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="139" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="152" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="139" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="152" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="139" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="152" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="139" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="406" y="152" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="437" y="139" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="464" y="152" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="495" y="139" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="522" y="152" dy=".34em" text-anchor="middle" fill="white" class="">Mon</text>
+<rect x="553" y="139" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="580" y="152" dy=".34em" text-anchor="middle" fill="white" class="">Mon</text>
+<text x="8" y="186" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 4</text>
+<rect x="97" y="173" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="186" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="173" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="186" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="173" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="186" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="173" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="186" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="173" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="406" y="186" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="437" y="173" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="464" y="186" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="495" y="173" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="522" y="186" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="553" y="173" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="580" y="186" dy=".34em" text-anchor="middle" fill="white" class="">Mon</text>
+<text x="8" y="220" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 5</text>
+<rect x="97" y="207" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="220" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="207" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="220" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="207" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="220" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="207" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="220" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="207" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="406" y="220" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="437" y="207" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="464" y="220" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="495" y="207" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="522" y="220" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="553" y="207" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="580" y="220" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<text x="8" y="254" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 6</text>
+<rect x="97" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="241" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="254" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="406" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="437" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="464" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="495" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="522" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="553" y="241" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="580" y="254" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<text x="8" y="288" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 7</text>
+<rect x="97" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="275" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="288" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="406" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="437" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="464" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="495" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="522" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="553" y="275" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="580" y="288" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<text x="8" y="322" dy=".34em" text-anchor="start" fill="#18283d" class="">Month 8</text>
+<rect x="97" y="309" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="124" y="322" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="155" y="309" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="182" y="322" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="213" y="309" width="54" height="26" rx="8" fill="#f4f6f8" stroke="#dce3e9" stroke-width="1.5"/>
+<text x="240" y="322" dy=".34em" text-anchor="middle" fill="#506276" class="">–</text>
+<rect x="271" y="309" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="298" y="322" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="379" y="309" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="406" y="322" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="437" y="309" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="464" y="322" dy=".34em" text-anchor="middle" fill="white" class="">Tue</text>
+<rect x="495" y="309" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="522" y="322" dy=".34em" text-anchor="middle" fill="white" class="">Mon</text>
+<rect x="553" y="309" width="54" height="26" rx="8" fill="#174c94" stroke="#174c94" stroke-width="1.5"/>
+<text x="580" y="322" dy=".34em" text-anchor="middle" fill="white" class="">Mon</text>
+</svg>

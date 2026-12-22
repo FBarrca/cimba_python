@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="306"
+     viewBox="0 0 640 306" role="img" aria-labelledby="title desc">
+<title id="title">Preempting and interrupting a job</title>
+<desc id="desc">A preempted job loses its machine and must ask again. An interrupted job keeps its machine and decides whether to go on.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Two ways to disturb a job</text>
+<text x="8" y="64" dy=".34em" text-anchor="start" fill="#18283d" class="name">Preempted</text>
+<rect x="8" y="84" width="236" height="48" rx="8" fill="#e8f0fa" stroke="#174c94" stroke-width="1.5"/>
+<text x="126" y="108" dy=".34em" text-anchor="middle" fill="#18283d" class="">Job has the machine</text>
+<line x1="262" y1="66" x2="262" y2="150" stroke="#bd4717" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="276" y="64" dy=".34em" text-anchor="start" fill="#18283d" class="">Urgent order takes the machine</text>
+<rect x="280" y="84" width="352" height="48" rx="8" fill="white" stroke="#bd4717" stroke-width="1.5"/>
+<text x="456" y="108" dy=".34em" text-anchor="middle" fill="#18283d" class="">No machine: ask again</text>
+<text x="276" y="154" dy=".34em" text-anchor="start" fill="#506276" class="">Signal -1: the wait ends early</text>
+<text x="8" y="194" dy=".34em" text-anchor="start" fill="#18283d" class="name">Interrupted</text>
+<rect x="8" y="214" width="236" height="48" rx="8" fill="#e8f0fa" stroke="#174c94" stroke-width="1.5"/>
+<text x="126" y="238" dy=".34em" text-anchor="middle" fill="#18283d" class="">Job has the machine</text>
+<line x1="262" y1="196" x2="262" y2="280" stroke="#174c94" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="276" y="194" dy=".34em" text-anchor="start" fill="#18283d" class="">The supervisor calls</text>
+<rect x="280" y="214" width="352" height="48" rx="8" fill="#e8f0fa" stroke="#174c94" stroke-width="1.5"/>
+<text x="456" y="238" dy=".34em" text-anchor="middle" fill="#18283d" class="">Still has it: decide what to do</text>
+<text x="276" y="284" dy=".34em" text-anchor="start" fill="#506276" class="">Signal -2: the wait ends early</text>
+</svg>

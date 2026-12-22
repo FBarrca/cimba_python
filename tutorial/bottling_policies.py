@@ -1,4 +1,4 @@
-"""Chapters 8 and 9: choose the next drink from the state of the plant.
+"""Chapters 17 and 18: choose the next drink from the state of the plant.
 
 Compares the fixed sequence with a rule that makes the most urgent drink,
 tuning both on simulated weeks. Run with ``python -m tutorial.bottling_policies``.

@@ -1,14 +1,64 @@
 .. _tut_7:
 
-Find the best settings with cb.Optimization
-===========================================
+14. Find the best settings with cb.Optimization
+===============================================
 
-In :doc:`../guides/policies` a store compared inventory policies with
-hand-picked settings: ``MinMax`` with a minimum of 40 and a maximum of 120.
-Why 40 and 120? They were guesses. This chapter lets PyCimba find good values
-instead. You'll mark the settings that may change, say what "better" means,
-and let a search try hundreds of candidates in parallel. Then you'll check
-the answer on trials the search never saw.
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** We picked every setting by hand so far. Can the computer find better ones?
+
+   **You will learn to**
+
+   * mark the settings that may change and say what "better" means
+   * search hundreds of settings in parallel
+   * report a result that isn't flattered by luck
+
+   **Builds on** :doc:`forecasting`, for the warehouse.
+
+The warehouse in :doc:`forecasting` brings a pallet forward when its stock falls below a
+threshold. We tried 0, 40 and 60, and 40 was the cheapest. But why those three? They were
+guesses. Maybe 30 is better, or 47.
+
+With one setting you could try them all. With two or more, the number of combinations
+explodes. ``cb.Optimization`` searches for you.
+
+Start with one setting
+----------------------
+
+For the warehouse we change one line. Where the sweep had three values, a **decision** has a
+range:
+
+.. literalinclude:: ../../tutorial/forecasting.py
+   :pyobject: tune_threshold
+
+You need two things: a setting that may change, here ``cb.decision(0, 100)``, and a number to
+make as small as possible, here the monthly cost. The search does the rest in about ten
+seconds.
+
+.. code-block:: pycon
+
+   >>> from tutorial.forecasting import tune_threshold
+   >>> threshold, cost = tune_threshold()
+   >>> print(threshold, round(cost.mean, 2))
+   30 839.89
+
+The best threshold is **30 cases**, not 40. It saves about €17 a month.
+
+.. figure:: ../static/tuning_threshold.svg
+   :alt: Monthly cost against the threshold. It falls from 984 euros at 0 to 839 at 30 and
+         rises again to 952 at 100. The three values tried by hand, 0, 40 and 60, are marked.
+   :width: 100%
+   :figclass: forecast-plot
+
+   What every threshold costs, on 100,000 months. We had tried three of them by hand.
+
+The curve explains the answer. With a low threshold we lose sales, and with a high one we pay
+for pallets that we didn't need. It is also flat at the bottom: anything from 25 to 35 is
+within €5 of the best. That is good news, because it means that a small error in the threshold hardly matters.
+
+The rest of this chapter shows how the search works and how to read its report. We use a store
+with *two* settings that depend on each other, so you couldn't find them one at a time.
 
 The script is ``tutorial/policy_optimization.py`` and runs in a few seconds:
 
@@ -16,40 +66,14 @@ The script is ``tutorial/policy_optimization.py`` and runs in a few seconds:
 
    $ uv run python -m tutorial.policy_optimization
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Decision
-     - A setting that the search may change, with the values it may take.
-   * - Candidate
-     - One choice for every decision, such as a minimum of 60 and a maximum of
-       118.
-   * - Objective
-     - The number that says how good a trial was. Here it is a cost, so lower
-       is better.
-   * - Search
-     - Try many candidates, keep the good ones and combine them into new ones.
-   * - Fresh trials
-     - Simulations that the search never used. They show how good the winner
-       really is.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 The store
 ---------
 
 The model comes from ``tutorial/policy_comparison.py``. Each day the store
 sells what it can from stock; demand it can't meet is lost. Then it asks its
-policy how much to order. Orders arrive after a random lead time of two to
-five days. Three outputs describe a year of trading: ``mean_stock``,
+**policy** how much to order. The policy is a model of its own, so we can replace it
+without touching the store (see :doc:`../guides/policies`). Orders arrive after a
+random lead time of two to five days. Three outputs describe a year of trading: ``mean_stock``,
 ``orders_per_week`` and ``fill_rate``, the share of demand served.
 
 The policy we will tune waits until the inventory position (stock on hand
@@ -62,7 +86,7 @@ plus stock on order) falls to ``minimum``, then orders back up to
 Step 1: say what may change
 ---------------------------
 
-A **decision** replaces a parameter's value with a range of allowed values:
+As before, a **decision** replaces a parameter's value with a range of allowed values:
 
 .. literalinclude:: ../../tutorial/policy_optimization.py
    :pyobject: tunable_min_max
@@ -246,6 +270,36 @@ as an output, so the objective just returns it:
 agents. Six agents leave callers waiting too long; eight cost more in wages
 than they save.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Search as hard as you like, but judge the winner on trials that it has never
+   seen.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Decision
+     - A setting that the search may change, with the values it may take.
+   * - Candidate
+     - One choice for every decision, such as a minimum of 60 and a maximum of
+       118.
+   * - Objective
+     - The number that says how good a trial was. Here it is a cost, so lower
+       is better.
+   * - Search
+     - Try many candidates, keep the good ones and combine them into new ones.
+   * - Fresh trials
+     - Simulations that the search never used. They show how good the winner
+       really is.
+
 What you learned
 ----------------
 
@@ -264,8 +318,14 @@ What you learned
 Where next
 ----------
 
-* :doc:`forecasting` uses a demand forecast to decide when to bring a
-  delivery forward.
+This is the end of the first section. You can build a copy of a system, feed it with data and
+forecasts, and find the best settings for it.
+
+Did you notice Step 5? ``MinMax`` with its best settings costs half as much as ``OrderUpTo``
+with its best settings. **Which rule you tune matters more than how well you tune it.** So
+where do good rules come from? That is what the second section is about. It starts with
+:doc:`sequential_decisions`.
+
 * :doc:`../guides/optimizing` covers the practical choices: replications,
   budgets, using every core, failed trials and reproducing a candidate.
 * :doc:`../concepts/optimization` explains why the search and the estimate

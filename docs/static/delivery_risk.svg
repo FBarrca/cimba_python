@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="388"
+     viewBox="0 0 640 388" role="img" aria-labelledby="title desc">
+<title id="title">The chance of a missed delivery and three routes</title>
+<desc id="desc">The chance falls from about half at 14:00 to 5% at 20:00. A van that leaves at 16:00 meets more people at home, but works into overtime after 19:00.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Chance that nobody is home</text>
+<rect x="512" y="52" width="90" height="198" fill="#fbeae3"/>
+<text x="557" y="61.9" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Overtime</text>
+<line x1="62" y1="250" x2="602" y2="250" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="250" dy=".34em" text-anchor="end" fill="#506276" class="">0%</text>
+<line x1="62" y1="184" x2="602" y2="184" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="184" dy=".34em" text-anchor="end" fill="#506276" class="">20%</text>
+<line x1="62" y1="118" x2="602" y2="118" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="118" dy=".34em" text-anchor="end" fill="#506276" class="">40%</text>
+<line x1="62" y1="52" x2="602" y2="52" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="52" dy=".34em" text-anchor="end" fill="#506276" class="">60%</text>
+<text x="62" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">14:00</text>
+<text x="152" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">15:00</text>
+<text x="242" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">16:00</text>
+<text x="332" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">17:00</text>
+<text x="422" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">18:00</text>
+<text x="512" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">19:00</text>
+<text x="602" y="270" dy=".34em" text-anchor="middle" fill="#506276" class="">20:00</text>
+<polyline points="62.0,71.5 69.5,74.9 77.0,78.4 84.5,81.9 92.0,85.3 99.5,88.8 107.0,92.2 114.5,95.7 122.0,99.1 129.5,102.5 137.0,106.0 144.5,109.3 152.0,112.7 159.5,116.1 167.0,119.4 174.5,122.7 182.0,125.9 189.5,129.2 197.0,132.4 204.5,135.5 212.0,138.6 219.5,141.7 227.0,144.7 234.5,147.7 242.0,150.7 249.5,153.5 257.0,156.4 264.5,159.2 272.0,161.9 279.5,164.6 287.0,167.2 294.5,169.8 302.0,172.3 309.5,174.8 317.0,177.2 324.5,179.5 332.0,181.8 339.5,184.1 347.0,186.2 354.5,188.4 362.0,190.4 369.5,192.5 377.0,194.4 384.5,196.3 392.0,198.2 399.5,200.0 407.0,201.8 414.5,203.5 422.0,205.1 429.5,206.7 437.0,208.3 444.5,209.8 452.0,211.2 459.5,212.6 467.0,214.0 474.5,215.3 482.0,216.6 489.5,217.8 497.0,219.0 504.5,220.2 512.0,221.3 519.5,222.4 527.0,223.4 534.5,224.4 542.0,225.4 549.5,226.4 557.0,227.3 564.5,228.1 572.0,229.0 579.5,229.8 587.0,230.6 594.5,231.3 602.0,232.0" fill="none" stroke="#174c94" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="62" cy="78.4" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<circle cx="152" cy="103" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<circle cx="242" cy="155.714" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<circle cx="332" cy="173.579" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<circle cx="422" cy="211.5" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<circle cx="512" cy="220.3" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<circle cx="602" cy="231.667" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<rect x="62.0" y="295.0" width="299.2" height="18.0" rx="3" fill="#006f65" stroke="none"/>
+<text x="70" y="304" dy=".34em" text-anchor="start" fill="white" class="">Leave at 14:00</text>
+<rect x="152.0" y="325.0" width="306.6" height="18.0" rx="3" fill="#006f65" stroke="none"/>
+<text x="160" y="334" dy=".34em" text-anchor="start" fill="white" class="">Leave at 15:00</text>
+<rect x="242.0" y="355.0" width="312.4" height="18.0" rx="3" fill="#006f65" stroke="none"/>
+<text x="250" y="364" dy=".34em" text-anchor="start" fill="white" class="">Leave at 16:00</text>
+</svg>

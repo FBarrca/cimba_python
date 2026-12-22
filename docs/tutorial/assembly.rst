@@ -3,41 +3,27 @@
 5. Find a bottleneck
 ====================
 
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which station limits the whole line, and what should we improve?
+
+   **You will learn to**
+
+   * follow parts from station to station
+   * look inside a run with recorded histories and diagrams
+   * test every combination of improvements
+
+   **Builds on** :doc:`park` and :doc:`harbor`.
+
 A production line is a chain of stations. Parts arrive, wait, get processed,
 and move on. Throughput is limited by the slowest station, the
 **bottleneck**, and finding it is the first question anyone asks. This chapter
 builds a three-station line where individual parts flow between stations,
 then uses captured data, diagrams and a crossed sweep to find the bottleneck
-and fix it.
+and fix it. That turns out to take three tries.
 
 The full script is ``tutorial/tut_5_1.py``.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Throughput
-     - How many parts leave the line per minute.
-   * - Bottleneck
-     - The slowest station. It sets the throughput of the whole line.
-   * - Work in progress (WIP)
-     - The parts that have arrived but not yet left.
-   * - Cycle time
-     - How long one part takes from arrival to finish, including all waiting.
-   * - Stable line
-     - Parts leave as fast as they arrive, on average. In an unstable line the
-       WIP keeps growing for as long as you run it.
-   * - Crossed sweep
-     - Try every combination of two or more settings.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Parts that carry their own history
 ----------------------------------
@@ -88,13 +74,14 @@ its downstream neighbour, and spawns parts into station 1:
 
 The ``system`` container counts parts in the system: up by one on arrival,
 down by one when ``FinishedParts`` releases a part. Its time-weighted mean
-level is the average work in progress.
+level is the average **work in progress** (WIP): the parts that have arrived but not yet
+left.
 
 Capturing what happened
 -----------------------
 
 The constructor also **captures** three kinds of history: the WIP container,
-the cycle-time dataset and each station's wait-time dataset. After the run,
+the cycle-time dataset (how long each part took from arrival to finish) and each station's wait-time dataset. After the run,
 each captured entity is a :class:`~cimba.Signal` indexed by design point and
 replication:
 
@@ -127,15 +114,16 @@ PyCimba uses in error messages and provenance:
 
 .. cimba-diagram:: tutorial.tut_5_1:AssemblyLine
    :kind: structure
-   :direction: LR
+   :narrow:
 
 The **process graph** follows a part through the line. Arrivals spawn it and
 put it in station 1's inbox. Each server gets it, acquires its resource,
 reads a processing time and puts the part downstream, until the finishing
-process records the cycle time:
+process records the cycle time. The graph stops at station 2, because stations 2 and 3 work
+exactly like station 1:
 
 .. cimba-diagram:: tutorial.tut_5_1:AssemblyLine
-   :direction: LR
+   :hide: station_3|finished_parts|cycle_time|station_2\.(wait|proc|res)
 
 Both return a :class:`cimba.diagrams.Graph` that renders to Mermaid or
 Graphviz DOT. The script saves both as ``.mmd`` files next to its plots. See
@@ -247,6 +235,83 @@ nested loops, with the first sweep found in the model tree as the outer loop.
 need to work the order out by hand. If you want two sweeps to move
 *together* instead of crossing, create them with ``cb.sweeps`` (see
 :doc:`../concepts/experiments`).
+
+Finish the job
+--------------
+
+Parts arrive at 0.33 a minute, and the line still makes only 0.25. So we aren't done. We speed
+up station 3 as well, to a mean of 2.5 minutes, and watch the number of parts in the line:
+
+.. figure:: ../static/assembly_wip.svg
+   :alt: Parts in the line over 10,000 minutes. With no, one or two faster stations
+         the number keeps growing, to about 2,000, 1,500 and 1,000. With three faster
+         stations it stays near zero.
+   :width: 100%
+   :figclass: forecast-plot
+
+   One run of each design. Upgrading one or two stations makes the queue grow more
+   slowly. Only the third upgrade stops it.
+
+.. code-block:: python
+
+   for station in (line.station_1, line.station_2, line.station_3):
+       station.processing_time = inputs.dist.exponential(mean=2.5)
+
+Now parts leave as fast as they arrive, and the average cycle time finally means something. Try
+it with the three run lengths from before:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 33 33
+   :class: input-choices
+
+   * - Minutes simulated
+     - Average cycle time, old line
+     - All three stations faster
+   * - 5,000
+     - 1,498
+     - 48
+   * - 10,000
+     - 2,932
+     - 46
+   * - 20,000
+     - 5,836
+     - 45
+
+A part now takes about **45 minutes**, however long we simulate. Of those, only 3 × 2.5 = 7.5
+minutes are work. The rest is waiting, because each station is busy 83% of the time. You saw
+in :doc:`mm1` what that does to a queue. The formula from that chapter gives 15 minutes per
+station, and three stations make 45.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Improving anything but the bottleneck changes nothing. And when you fix it, look
+   for the next one.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Throughput
+     - How many parts leave the line per minute.
+   * - Bottleneck
+     - The slowest station. It sets the throughput of the whole line.
+   * - Work in progress (WIP)
+     - The parts that have arrived but not yet left.
+   * - Cycle time
+     - How long one part takes from arrival to finish, including all waiting.
+   * - Stable line
+     - Parts leave as fast as they arrive, on average. In an unstable line the
+       WIP keeps growing for as long as you run it.
+   * - Crossed sweep
+     - Try every combination of two or more settings.
 
 What you learned
 ----------------

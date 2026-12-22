@@ -81,6 +81,14 @@ def check(risk, classifier, x):
     return float(np.abs(probabilities - classifier.predict_proba(x)).max())
 
 
+def calibration(classifier, days=5000):
+    """Group new jobs by predicted risk. Return the mean risk and the share that was late."""
+    x, late = job_log(days, seed=2)
+    risk = classifier.predict_proba(x)[:, 1]
+    group = np.digitize(risk, (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9))
+    return tuple(np.array([values[group == g].mean() for g in range(10)]) for values in (risk, late))
+
+
 class RepairShop(cb.Model):
     gap: cb.Input[float] = inputs.dist.exponential(mean=GAP_MEAN, tag="gap")
     quote: cb.Input[float] = inputs.dist.gamma(shape=QUOTE_SHAPE, scale=QUOTE_SCALE, tag="quote")

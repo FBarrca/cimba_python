@@ -1,7 +1,23 @@
 .. _tut_12:
 
-Decide with predicted probabilities
-===================================
+13. Decide with predicted probabilities
+=======================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which rush jobs should the shop accept?
+
+   **You will learn to**
+
+   * use a predicted risk to say yes or no
+   * work out the best threshold by hand and check it
+   * record a day and replay it
+
+   **Builds on** :doc:`delivery_classifier`, for class probabilities.
+
+In :doc:`delivery_classifier` a predicted chance decided whether the customer was home. Now
+a predicted chance goes to someone who has to make a choice.
 
 A repair shop takes jobs for eight hours a day. A customer can pay €30
 to have a job back within three hours. If the shop misses that promise,
@@ -18,7 +34,7 @@ We can't draw those risks before the simulation starts, because the
 state of the shop only exists inside a running trial. Instead, each
 arrival asks the classifier for a prediction. We train it with
 scikit-learn, bind it with ``inputs.sklearn`` and let each simulation worker evaluate
-it, as :doc:`the dispatch example <dispatch_forecast>` did for trip durations.
+it, as before.
 
 This chapter covers the full workflow:
 
@@ -35,33 +51,6 @@ It needs ``pycimba[sklearn]``.
 
    $ uv run --extra sklearn python -m tutorial.rush_orders
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Classifier
-     - A model that predicts which group something belongs to. Here: late or on
-       time.
-   * - Class probability
-     - How likely the classifier thinks each group is, such as an 80% chance of
-       late.
-   * - Threshold
-     - The risk above which we say no.
-   * - Held-out data
-     - Past jobs that weren't used for training, so they show how the model
-       does on new ones.
-   * - Replay
-     - Run the same day again with the recorded predictions.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 The shop
 --------
 
@@ -74,6 +63,39 @@ work, 36 minutes on average, but the actual work takes the quote times
 a random factor with mean 1. One technician repairs jobs in arrival
 order. Every customer is offered the rush service, and accepts it if
 the shop offers it.
+
+What does the shop know when a customer walks in? How many jobs are waiting, how much work they
+are, and how long the new job will take. Here are three arrivals from one simulated day, with
+the risk that our classifier will give them:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 19 19 25 21 16
+   :class: input-choices
+
+   * - Minutes after opening
+     - Jobs in the shop
+     - Work ahead (minutes)
+     - New job (minutes)
+     - Risk of being late
+   * - 34
+     - 0
+     - 0
+     - 67
+     - 1%
+   * - 173
+     - 2
+     - 127
+     - 30
+     - 10%
+   * - 204
+     - 3
+     - 157
+     - 78
+     - **75%**
+
+The first two are easy. The third one looks attractive too, because it brings €30. But it goes
+wrong three times out of four.
 
 Step 1. Train on past jobs
 --------------------------
@@ -110,8 +132,9 @@ of an on-time return and the second is the probability of a late return.
 We pass the **whole pipeline** so the worker applies the fitted scaler
 before the regression. PyCimba converts the pipeline once.
 
-The worker uses float32 features. To check the conversion, run one
-trial per held-out job and compare both probabilities with scikit-learn.
+The simulation computes these probabilities itself, without calling Python. It is good
+practice to check once that it gets the same answers as scikit-learn. We do that on the 620
+jobs that we kept apart.
 
 .. literalinclude:: ../../tutorial/rush_orders.py
    :pyobject: check
@@ -120,12 +143,19 @@ trial per held-out job and compare both probabilities with scikit-learn.
 
    1620 past jobs, 11% late. Largest probability difference on held-out jobs: 1.7e-07
 
-A difference of 1.7e-7 in a probability is harmless here. With a tree
-model, a feature that lies exactly on a split can take a
-different branch in float32. See :doc:`../guides/custom_sources`.
+The largest difference is 0.00000017, so the two agree.
 
 Step 3. Ask for a prediction at each arrival
 --------------------------------------------
+
+The shop has two processes. They share a queue and two numbers: the jobs in the shop and the
+minutes of work they are.
+
+* **A customer arrives.** Ask the classifier for the risk, given those two numbers and the new
+  job. If the risk is below the threshold, accept it as a rush job and take the fee. Either
+  way, the job joins the queue.
+* **The technician** takes the next job, repairs it and updates the two numbers. If it was a
+  rush job and it is late, the shop pays.
 
 .. literalinclude:: ../../tutorial/rush_orders.py
    :pyobject: RepairShop
@@ -137,15 +167,16 @@ calls
 
    self.risk.predict_proba(self.probabilities, self.jobs, self.backlog, quote)
 
-The three features follow the order of the training columns. PyCimba
-checks that a call passes three features, but not which is which, so
-keep the order the same as in the job log. ``jobs`` is an integer and
-``backlog`` and ``quote`` are floats. The worker converts all three to float32.
+.. admonition:: Under the hood
+   :class: under-the-hood
 
-The classifier returns two probabilities, for on time and for late.
-``predict_proba`` writes both into the ``probabilities`` array, which must have
-exactly that length. ``predict`` would fail the trial here, because it
-expects a single value.
+   The features follow the order of the training columns. PyCimba checks that a call passes
+   three of them, but not which is which. It converts them to float32, so with a tree model a
+   feature that lies exactly on a split can take another branch. See
+   :doc:`../guides/custom_sources`.
+
+   ``predict_proba`` writes one value per class into the ``probabilities`` array, which must
+   have exactly that length. ``predict`` would fail here, because it expects a single value.
 
 The prediction takes no simulation time. The process reads the late
 risk, decides whether to offer the rush service, and adds the job to
@@ -157,10 +188,6 @@ Step 4. Compare thresholds
 
 .. literalinclude:: ../../tutorial/rush_orders.py
    :pyobject: simulate
-
-We keep the feature and class names in ``metadata``. PyCimba stores them in the
-results next to the model's SHA-256 fingerprint, which documents what
-each prediction meant.
 
 The threshold is a ``cb.Param``, so a sweep compares six policies on
 the same 10,000 days. With a threshold of 1.0 the shop accepts every
@@ -180,13 +207,42 @@ rush job.
 Accepting every rush job means one late job a day on average. Turning
 away the riskiest jobs earns **€43.84 more per day**.
 
-We can also work out the best threshold by hand. An on-time job earns €30 and a late
-one loses €70. If the risk of being late is *p*, a rush job earns
-30 × (1 − *p*) − 70 × *p* = 30 − 100 × *p* on average. That is above zero when *p* is
-below 0.3. The simulation agrees, as long as the classifier's probabilities are
-accurate: of the jobs with a risk of 0.3, about 30% should really be late. The paired difference between
-0.3 and 0.4 is +€0.25 (95% CI [−0.19, +0.68]), too small to tell apart.
-Against 0.2 it is +€2.29 (95% CI [+1.77, +2.80]).
+**Why 0.3?** We can work it out by hand. An on-time job earns €30 and a late one loses €70. If
+the risk of being late is *p*, a rush job earns 30 × (1 − *p*) − 70 × *p* = 30 − 100 × *p* on
+average:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 20 20 20
+   :class: input-choices
+
+   * - Risk of being late
+     - 10%
+     - 30%
+     - 75%
+   * - Average earnings per rush job
+     - +€20
+     - €0
+     - -€45
+
+So accept a job when its risk is below 30%. The simulation agrees. The thresholds 0.3 and 0.4
+are too close to tell apart (+€0.25, 95% CI −0.19 to +0.68).
+
+This only works if the classifier's 30% really means 30%. That is a different question from how
+often its best guess is right, and it is easy to forget. Our shop is simulated, so we can check
+it on 5,000 new days. We group the jobs by predicted risk and count how many were really late:
+
+.. figure:: ../static/rush_calibration.svg
+   :alt: Ten groups of jobs by predicted risk. The share that was really late lies
+         close to the diagonal in every group.
+   :width: 100%
+   :figclass: forecast-plot
+
+   Each dot is a group of jobs. On the dashed line, the prediction and the outcome
+   match. In the middle the classifier is slightly too pessimistic.
+
+In a real shop, make this picture from past jobs that weren't used for training. If the dots are
+far from the line, a threshold that looks right on paper is wrong in the shop.
 
 Accepting a rush job doesn't move it up the queue, so the threshold
 never changes the state of the shop. Every policy therefore asks for
@@ -256,6 +312,35 @@ Replays only make sense when the requests stay the same. Here that holds
 because the threshold doesn't change the queue. For policies that change
 the features, keep the classifier bound and compare them with the same seeds.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A probability isn't a decision yet. The costs turn it into one.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Classifier
+     - A model that predicts which group something belongs to. Here: late or on
+       time.
+   * - Class probability
+     - How likely the classifier thinks each group is, such as an 80% chance of
+       late.
+   * - Threshold
+     - The risk above which we say no.
+   * - Held-out data
+     - Past jobs that weren't used for training, so they show how the model
+       does on new ones.
+   * - Replay
+     - Run the same day again with the recorded predictions.
+
 What you learned
 ----------------
 
@@ -272,9 +357,10 @@ What you learned
 Where next
 ----------
 
-In :doc:`parcel_forecast` we use a regression model to decide whether
-to book extra sorting capacity for the afternoon shift.
-
+Look back at the last seven chapters. Most had a setting that decides what we do: bring the
+pallet forward below 40 cases, book the sorter above 150 parcels, refuse the job above some
+risk. We tried a few values and took the best. :doc:`optimization` lets the computer do
+that search.
 
 :doc:`../concepts/predictions` explains how predictions during a trial
 work, and :func:`cimba.inputs.sklearn` lists the supported estimators and options.

@@ -1,10 +1,12 @@
-"""Chapter 13: learn what each run is worth instead of simulating it every time.
+"""Chapter 22: learn what each run is worth instead of simulating it every time.
 
-The simulations of chapter 12 run beforehand on many plant states. A neural
+The simulations of chapter 21 run beforehand on many plant states. A neural
 network learns their costs, and the policy asks the network.
 Run with ``python -m tutorial.bottling_value``. It takes about three minutes.
+Add ``--scoreboard`` to compare every policy since chapter 16 on the same quarters.
 """
 
+import sys
 import time
 
 import numpy as np
@@ -16,11 +18,11 @@ from sklearn.preprocessing import StandardScaler
 import cimba as cb
 from cimba import inputs
 
-from tutorial.bottling import DEMAND, WINDOW
+from tutorial.bottling import DEMAND, WINDOW, FixedSequence
 from tutorial.bottling_forecast import fit, forecasting_plant
 from tutorial.bottling_lookahead import (
-    AHEAD, MEMORY, N, OPTIONS, SIZES, SPREAD, RunPolicy, decode, imagine, planner, rule,
-    simulate)
+    AHEAD, MEMORY, N, OPTIONS, SAFETY_STOCK, SIZES, SPREAD, RunPolicy, buffered_planner, decode,
+    imagine, planner, rule, simulate)
 
 START, TARGET, HORIZON = 4.5, 9.5, 21.0         # as in PlanAhead
 FUTURES = 100
@@ -141,6 +143,21 @@ def cautious_planner(gain=400.0):
     return policy
 
 
+def scoreboard(network=None, replications=500):
+    """The weekly cost of every way to run the line, on the same quarters."""
+    if network is None:
+        *_, (_, network) = learn()
+    calendar = fit()
+    on_averages, tuned = FixedSequence(), FixedSequence()
+    tuned.start, tuned.target = 9.75, 12.0
+    policies = {"Plan tuned on averages": on_averages, "Plan tuned on real weeks": tuned,
+                "Rule": rule("No forecast"), "Rule and forecast": rule("Calendar, tuned"),
+                "Plan with safety stock": buffered_planner(**SAFETY_STOCK),
+                "Plan, 100 futures": planner(100), "Learned": learned(network)}
+    return {name: simulate(policy, calendar, replications).cost.mean()[0]
+            for name, policy in policies.items()}
+
+
 def main(replications=500):
     calendar = fit()
     print(f"{'':<22}{'Stock':>6}{'Changes':>8}{'Lost':>6}{'Cost/week':>10}"
@@ -175,4 +192,8 @@ def main(replications=500):
 
 
 if __name__ == "__main__":
-    main()
+    if "--scoreboard" in sys.argv[1:]:
+        for name, cost in scoreboard().items():
+            print(f"{name:<26}{cost:>8,.0f}")
+    else:
+        main()

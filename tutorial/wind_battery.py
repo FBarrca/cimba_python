@@ -1,4 +1,4 @@
-"""Chapter 11: operate a battery with a cost function approximation (CFA).
+"""Chapter 20: operate a battery with a cost function approximation (CFA).
 
 A wind farm and a battery serve a town that needs more power in the evening
 than the grid can deliver. Every hour the operator plans the next 12 hours by

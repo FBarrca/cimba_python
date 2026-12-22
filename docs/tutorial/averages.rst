@@ -1,5 +1,20 @@
-7. See why plans based on averages fail
-=======================================
+16. See why plans based on averages fail
+========================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Why does a plan that looks perfect on paper fail in the plant?
+
+   **You will learn to**
+
+   * build a plan from averages, as a spreadsheet would
+   * add one source of variability at a time and see what it costs
+
+   **Builds on** :doc:`sequential_decisions` and :doc:`optimization`.
+
+In :doc:`sequential_decisions` a warehouse lost €70 a month by following a plan. That is
+annoying, but you can live with it. Now we go to a place where a plan does real damage.
 
 A plant bottles five drinks on one line. It can only make one at a time, and
 switching takes five hours of cleaning. If a drink runs out, customers buy
@@ -18,34 +33,6 @@ in it are made up for the example. It needs the ``optimize`` extra.
 .. code-block:: console
 
    $ uv run python -m tutorial.bottling
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Changeover
-     - Stopping the line to clean it for another drink. It costs time and
-       money.
-   * - Days of stock
-     - How long the stock lasts at normal demand. 100 pallets of a drink that
-       sells 25 a day are four days. Also called *cover*.
-   * - Variability
-     - Things differ from day to day around their average: orders, repairs,
-       demand.
-   * - Scenario
-     - The same plant with another choice of what varies.
-   * - 95th percentile
-     - The value that 95% of the quarters stay below. It shows what a bad
-       quarter looks like.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The plant
 ---------
@@ -83,7 +70,17 @@ a week later.
 The model
 ---------
 
-Each drink has its own stock and its own customers.
+The model has two kinds of parts, and each does one simple thing.
+
+* **A drink** waits for the next order. It ships what it can from stock. What it can't ship
+  is lost. Then it waits for the next order.
+* **The line** asks: *which drink now?* It cleans if the drink is another one, fills one tank,
+  and asks again.
+
+The line is where the drinks get in each other's way. The chapters that follow are all
+about a better answer to that one question.
+
+Here is a drink:
 
 .. literalinclude:: ../../tutorial/bottling.py
    :pyobject: Drink
@@ -148,6 +145,15 @@ We simulate 2,000 quarters of each scenario, after four weeks of warmup.
    + orders vary             433         3.1   52.1     11,721    16,143
    + demand shifts           397         2.6  119.7     19,188    29,238
 
+.. figure:: ../static/cost_ladder.svg
+   :alt: The same plan costs 6,179 euros a week when everything is average, 6,791 with
+         varying line stops, 11,721 with varying orders and 19,188 with shifting
+         demand.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The plan never changes. Only the world around it does.
+
 ``Lost`` counts pallets per week. The plan expected none and loses 120, about
 18% of demand. In the worst 5% of quarters the cost passes €29,000 a week.
 
@@ -204,6 +210,37 @@ because the plant has three features that many supply chains share:
 * **Shared capacity.** Work on one product delays the others.
 * **Uneven costs.** Having too little is far worse than having too much.
 * **Memory.** Today's shortage depends on what the line did last week.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A plan can be perfect for the average week and fail in the real ones, because
+   good and bad weeks don't cancel out.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Changeover
+     - Stopping the line to clean it for another drink. It costs time and
+       money.
+   * - Days of stock
+     - How long the stock lasts at normal demand. 100 pallets of a drink that
+       sells 25 a day are four days. Also called *cover*.
+   * - Variability
+     - Things differ from day to day around their average: orders, repairs,
+       demand.
+   * - Scenario
+     - The same plant with another choice of what varies.
+   * - 95th percentile
+     - The value that 95% of the quarters stay below. It shows what a bad
+       quarter looks like.
 
 What you learned
 ----------------

@@ -1,18 +1,32 @@
 .. _tut_9:
 
-Keep related demands together
-=============================
+8. Keep related demands together
+================================
 
-Two depots share a spare van. The dispatcher can send it to either
-depot each morning. To decide whether to keep the van at a central
-hub or assign it to one depot for the month, we need to estimate how
-often both depots exceed capacity on the same day.
+.. admonition:: In this chapter
+   :class: chapter-goals
 
-In :doc:`the demand forecast example <forecasting>` a sample path contained daily orders
-for one warehouse. Here we build a **joint forecast** for both depots.
-We compare four policies on the same sample paths, then repeat the
-experiment with independent draws. This measures how the dependence
-between the two demand series affects the choice of policy.
+   **The question.** Where should a van stand when two depots share it?
+
+   **You will learn to**
+
+   * draw two forecasts that rise and fall together
+   * see how a decision changes when you ignore that link
+   * find the price at which the answer flips
+
+   **Builds on** :doc:`forecasting`.
+
+In :doc:`forecasting` one warehouse had one series of demand. Now there are two depots, and
+they share a spare van. The dispatcher can send it to either depot each morning.
+
+That is a great arrangement if the depots are busy on *different* days: one van does the work
+of two. It is a poor one if they are always busy on the *same* day, because the van can only
+be in one place. So the answer doesn't depend only on how much each depot sells. It depends
+on whether they move together.
+
+We build a **joint forecast** that keeps the two depots together, and compare four ways to
+use the van. Then we repeat the experiment with two separate forecasts, and see how much that
+mistake changes the answer.
 
 The script is :download:`tutorial/joint_forecasting.py <../../tutorial/joint_forecasting.py>`.
 It reuses ``DemandForecast`` from :download:`tutorial/forecasting.py <../../tutorial/forecasting.py>`.
@@ -20,30 +34,6 @@ It reuses ``DemandForecast`` from :download:`tutorial/forecasting.py <../../tuto
 .. code-block:: console
 
    $ uv run python -m tutorial.joint_forecasting
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Dependence
-     - Knowing one series tells you something about the other. Here, a busy day
-       at North is often busy at South too.
-   * - Correlation
-     - A number from -1 to 1 for how much two series move together. At 0 they
-       don't follow each other, at 1 they move in step.
-   * - Joint forecast
-     - A forecast that draws all series together, so they keep moving together.
-   * - Backlog
-     - Deliveries that couldn't be made today and wait for tomorrow.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The distribution network
 ------------------------
@@ -126,7 +116,8 @@ The two fits are linked when we sample their errors.
    :emphasize-lines: 7,10
 
 ``np.column_stack`` pairs the two forecast errors for each historical
-day. In this example their correlation is 0.85. When the forecast
+day. In this example their **correlation** is 0.85. (At 0 the errors wouldn't follow each other,
+and at 1 they would move in step.) When the forecast
 underestimates demand at one depot, it tends to underestimate demand
 at the other as well.
 
@@ -135,7 +126,7 @@ Each fitted model uses its column of errors to simulate 20 working
 days of orders. The result has shape ``(20, 2)``, one row per day and
 one column per depot.
 
-The joint bootstrap in :doc:`chapter 6 <inventory>` sampled blocks of
+The joint bootstrap in :doc:`inventory` sampled blocks of
 observed demand across sites. Here we sample pairs of errors, preserving
 their dependence within a day. We assume the pairs are independent
 across days.
@@ -143,9 +134,14 @@ across days.
 Step 3. Bind the joint forecast
 -------------------------------
 
-The network has two ``Series`` inputs. Each morning the process adds
-new orders to the previous day's backlog, assigns the regular routes
-and applies the selected policy.
+The network has two ``Series`` inputs, one per depot. Every working day goes like this:
+
+1. Add the new orders to what is left from yesterday.
+2. Each depot delivers up to 100 with its regular vans.
+3. The extra van helps where the policy sends it.
+4. What is still left waits until tomorrow, and we pay for the delay.
+
+The four plans differ only in step 3.
 
 .. literalinclude:: ../../tutorial/joint_forecasting.py
    :start-at: class Base
@@ -263,7 +259,7 @@ Monthly cost and service
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 Each replication gives one month's delay days, empty kilometres,
-outsourced deliveries and cost. As in :doc:`the demand forecast example <forecasting>`,
+outsourced deliveries and cost. As in :doc:`forecasting`,
 we calculate the **95% confidence interval for mean monthly cost**
 across replications. Days within a month share the same backlog
 history.
@@ -309,7 +305,7 @@ the model again.
    :pyobject: hub_premium
 
 ``cb.Samples`` wraps the new cost array. As in
-:doc:`the policy tuning example <optimization>`, ``compare`` subtracts one policy's
+:doc:`forecasting`, ``compare`` subtracts one policy's
 cost from the other's in each replication. A positive difference
 means that the hub costs more than North.
 
@@ -351,6 +347,33 @@ simultaneous peaks with orders held out of the fit. Check runs of
 consecutive busy days as well, since today's backlog uses part of
 tomorrow's delivery capacity.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   It matters how much things vary. It matters just as much whether they vary
+   together.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Dependence
+     - Knowing one series tells you something about the other. Here, a busy day
+       at North is often busy at South too.
+   * - Correlation
+     - A number from -1 to 1 for how much two series move together. At 0 they
+       don't follow each other, at 1 they move in step.
+   * - Joint forecast
+     - A forecast that draws all series together, so they keep moving together.
+   * - Backlog
+     - Deliveries that couldn't be made today and wait for tomorrow.
+
 What you learned
 ----------------
 
@@ -364,9 +387,9 @@ What you learned
 Where next
 ----------
 
-In :doc:`the dispatch example <dispatch_forecast>` the first trip determines
-when the second starts. We use that departure time to predict how
-long the second trip will take.
+Both forecasts so far were ready before the month began. Sometimes the information only
+arrives during the day. In :doc:`parcel_forecast` a supervisor counts the morning's parcels
+and must decide at noon, so the model has to predict *while the simulation runs*.
 
 * :doc:`../guides/custom_sources` shows how to draw a whole batch of
   replications at a time and replay a particular path.

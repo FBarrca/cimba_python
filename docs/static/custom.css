@@ -116,3 +116,61 @@
 .rst-content figure.forecast-plot .caption-text {
     font-style: normal;
 }
+
+/* The box that opens each tutorial chapter. */
+.rst-content .admonition.chapter-goals {
+    background: #f4f8fb;
+    border-left: 4px solid #2980b9;
+    padding: 14px 18px 6px;
+}
+.rst-content .admonition.chapter-goals .admonition-title {
+    background: none;
+    color: #1f618d;
+    margin: 0 0 8px;
+    padding: 0;
+}
+.rst-content .admonition.chapter-goals .admonition-title:before { content: none; }
+.rst-content .admonition.chapter-goals p { margin-bottom: 8px; }
+.rst-content .admonition.chapter-goals ul { margin-bottom: 10px; }
+
+/* Headings on the tutorial's overview pages that stay out of the sidebar. */
+.rst-content p.rubric.page-part {
+    font-family: "Roboto Slab", ff-tisa-web-pro, Georgia, Arial, sans-serif;
+    font-size: 150%;
+    font-weight: 700;
+    margin: 28px 0 16px;
+}
+
+/* One sentence to remember, near the end of each chapter. */
+.rst-content .admonition.idea-to-keep {
+    background: #fdf6ef;
+    border-left: 4px solid #bd4717;
+    padding: 14px 18px 4px;
+    font-size: 112%;
+}
+.rst-content .admonition.idea-to-keep .admonition-title {
+    background: none;
+    color: #a03c12;
+    font-size: 85%;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.rst-content .admonition.idea-to-keep .admonition-title:before { content: none; }
+
+/* Technical details that a first reading can skip. */
+.rst-content .admonition.under-the-hood {
+    background: #f7f8f9;
+    border-left: 4px solid #b8c2cc;
+    padding: 12px 18px 4px;
+    font-size: 92%;
+}
+.rst-content .admonition.under-the-hood .admonition-title {
+    background: none;
+    color: #52606d;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.rst-content .admonition.under-the-hood .admonition-title:before { content: none; }
+
+/* A small diagram, which would otherwise be scaled up to the page width. */
+.rst-content .narrow-diagram { max-width: 420px; margin: 0 auto; }
