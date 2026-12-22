@@ -114,15 +114,16 @@ PyCimba uses in error messages and provenance:
 
 .. cimba-diagram:: tutorial.tut_5_1:AssemblyLine
    :kind: structure
-   :direction: LR
+   :narrow:
 
 The **process graph** follows a part through the line. Arrivals spawn it and
 put it in station 1's inbox. Each server gets it, acquires its resource,
 reads a processing time and puts the part downstream, until the finishing
-process records the cycle time:
+process records the cycle time. The graph stops at station 2, because stations 2 and 3 work
+exactly like station 1:
 
 .. cimba-diagram:: tutorial.tut_5_1:AssemblyLine
-   :direction: LR
+   :hide: station_3|finished_parts|cycle_time|station_2\.(wait|proc|res)
 
 Both return a :class:`cimba.diagrams.Graph` that renders to Mermaid or
 Graphviz DOT. The script saves both as ``.mmd`` files next to its plots. See

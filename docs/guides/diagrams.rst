@@ -88,10 +88,11 @@ A bigger example
 ~~~~~~~~~~~~~~~~
 
 The harbor from tutorial chapter 4: ships are spawned by the traffic model
-and, through their ``harbor`` reference, compete for the facilities.
+and, through their ``harbor`` reference, compete for the facilities. This picture leaves out some of the facilities and inputs. The
+complete graph has twice as many nodes.
 
 .. cimba-diagram:: tutorial.tut_4_1:Harbor
-   :direction: LR
+   :hide: _(large|small)$|traffic\.(movement|radio|depart)|comms
 
 Options
 ~~~~~~~
@@ -116,7 +117,7 @@ The structure graph
 
 .. cimba-diagram:: tutorial.tut_5_1:AssemblyLine
    :kind: structure
-   :direction: LR
+   :narrow:
 
 Rendering
 ---------

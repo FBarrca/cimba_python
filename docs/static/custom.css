@@ -171,3 +171,6 @@
     padding: 0;
 }
 .rst-content .admonition.under-the-hood .admonition-title:before { content: none; }
+
+/* A small diagram, which would otherwise be scaled up to the page width. */
+.rst-content .narrow-diagram { max-width: 420px; margin: 0 auto; }

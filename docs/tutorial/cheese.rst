@@ -37,11 +37,12 @@ every mechanism in it shows up in serious models:
 The complete script is ``tutorial/tut_2_1.py``. Drawn with
 :func:`cimba.diagrams.process_graph`, the model is seven foraging processes,
 one per rodent, all acquiring, preempting and releasing one shared pile of
-cheese. The cat's interrupts go through process **handles**, a way to
+cheese. The graph shows two of the seven. The other five look the same. The cat's interrupts go through process **handles**, a way to
 point at another process, which the static diagram can't follow.
 
 .. cimba-diagram:: tutorial.tut_2_1:CheeseGame
    :direction: LR
+   :hide: rodents\[[2-6]
 
 A resource with capacity
 ------------------------

@@ -46,10 +46,11 @@ The scenario, from the C library's tutorial 3:
 The full script is ``tutorial/tut_3_1.py``. Here is its process graph. The
 park spawns visitors; each visitor may join, and leave, any of the eleven ride
 lines and records its day in the park's datasets. Each line feeds its ride
-servers.
+servers. We draw one line here. The other ten work the same way.
 
 .. cimba-diagram:: tutorial.tut_3_1:Park
    :direction: LR
+   :hide: ride_queues\[([1-9]|10)\]
 
 A visitor is a model too
 ------------------------

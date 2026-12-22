@@ -167,8 +167,11 @@ how they meet. Each ship's single ``voyage`` process touches every facility,
 every traffic input and both datasets. Weather and tide run on their own and
 talk to the ships only through the harbormaster condition.
 
+To keep the graph readable, we leave out the berths, the radio channel, the handling times,
+the departures and the datasets. A ship uses the berths and the radio just as it uses the tugs.
+
 .. cimba-diagram:: tutorial.tut_4_1:Harbor
-   :direction: LR
+   :hide: _(large|small)$|traffic\.(movement|radio|depart)|comms
 
 Ships as values in a store
 --------------------------
