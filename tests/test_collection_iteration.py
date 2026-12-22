@@ -133,9 +133,9 @@ class Pools(cb.Model):
             # The loop survives a wait in its body
             resource.acquire()
             cb.hold(1.0)
-            self.looped = self.looped * 10 + int(resource.available())
+            self.looped = self.looped * 10 + resource.available()
         for i in range(len(self.resources)):
-            self.indexed = self.indexed * 10 + int(self.resources[i].available())
+            self.indexed = self.indexed * 10 + self.resources[i].available()
         for tank in self.tanks:
             tank.get(3)
         for number, store in enumerate(self.stores):
@@ -144,12 +144,12 @@ class Pools(cb.Model):
 
     @cb.on_end
     def check(self):
-        self.looped = self.looped * 10 + int(self.tank.level())
-        self.indexed = self.indexed * 10 + int(self.tank.level())
+        self.looped = self.looped * 10 + self.tank.level()
+        self.indexed = self.indexed * 10 + self.tank.level()
         for store in self.stores:
-            self.looped += 1000 * int(store.length())
+            self.looped += 1000 * store.length()
         for i in range(len(self.stores)):
-            self.indexed += 1000 * int(self.stores[i].length())
+            self.indexed += 1000 * self.stores[i].length()
 
 
 def test_entity_references():
@@ -179,7 +179,7 @@ class Combined(cb.Model):
         for number, drink in enumerate(self.drinks, 1):
             self.enumerated += number * drink.cost(1)
         for drink, amount, pool in zip(self.drinks, self.amounts, self.pools):
-            self.zipped += drink.cost(amount) + int(pool.capacity())
+            self.zipped += drink.cost(amount) + pool.capacity()
         # Two loops over one list keep separate positions
         for outer in self.drinks:
             for inner in self.drinks:

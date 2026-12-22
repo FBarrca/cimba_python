@@ -9,7 +9,7 @@ from numba import types
 
 from cimba.engine.symbols import external
 from cimba.modeling import Resource, acquire_any
-from .calls import handle_call
+from .calls import handle_call, signed_count
 from .handles import handle_field, record_method
 from .numba_compat import cgutils, intrinsic, native_function, overload
 from .views import CollectionViewType, ProcessHandleType
@@ -132,7 +132,7 @@ def resource_preempt(record, amount=1, priority=None):
 def resource_held(record, process):
     if _resource_handle(record) and isinstance(process, ProcessHandleType):
         def implementation(record, process):
-            return _native_resource_held(record.resource_handle, process.pointer)
+            return signed_count(_native_resource_held(record.resource_handle, process.pointer))
         return implementation
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 from numba import types
 
 from cimba.engine.symbols import external
@@ -119,7 +120,8 @@ def process_status(handle):
 @overload_method(ProcessHandleType, "timer_set")
 def process_timer_set(handle, delay, signal):
     def implementation(handle, delay, signal):
-        return _process_timer_set(handle.pointer, float(delay), int(signal))
+        # A timer handle is a running count: the same bits, never clamped
+        return np.int64(_process_timer_set(handle.pointer, float(delay), int(signal)))
     return implementation
 
 

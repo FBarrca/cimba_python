@@ -8,6 +8,25 @@
 - **`None` items can be tested.** `item is None` was always `False` in
   compiled code for an item of a `list[cb.Ref[M]]`, read by index or in a
   loop. It is now `True` for a `None` item.
+- **Changed return types: every integer is a signed `int64`.** These calls
+  returned `uint64` in compiled code, which Numba combines with `int64` into
+  `float64`, so `min(wanted, self.stock.level())` was not an amount that
+  `get()` accepts:
+
+  - `Container.level()`
+  - `Store.length()`, `PriorityStore.length()`, `PriorityStore.enqueue()` and
+    `PriorityStore.position()`
+  - `Resource.available()`, `Resource.capacity()` and `Resource.held()`
+  - `Dataset.sample_count()`
+  - `Process.timer_set()`
+  - `cb.random.bernoulli()`, `binomial()`, `geometric()`,
+    `negative_binomial()` and `poisson()`
+
+  Models that convert these results with `int()` or `np.int64()` keep working,
+  and the conversion is no longer needed. Check code that relied on
+  unsigned arithmetic or on the mixed result being a float. A count above
+  `2**63 - 1` now reads as `2**63 - 1`. `Container.get()` and `put()` still
+  reject floats, including whole numbers.
 
 # PyCimba 0.12.0
 

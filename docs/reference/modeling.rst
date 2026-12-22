@@ -7,6 +7,15 @@ Everything on this page is imported from ``cimba``, conventionally as
 ``import cimba as cb``. Calls marked *compiled* work only inside compiled
 model methods; on the host they raise ``cimba.modeling.NotInCompiledCode``.
 
+.. _integer-types:
+
+In compiled code every integer these calls return is a signed ``int64``, as
+are ``int`` fields and ``Input[int]`` values. They mix without becoming
+floats: ``min(wanted, self.stock.level())`` is an amount that
+``self.stock.get()`` accepts, and ``self.stock.level() - wanted`` can be
+negative. A count above ``2**63 - 1``, such as the capacity of a
+``Resource(capacity=2**64 - 1)``, reads as ``2**63 - 1``.
+
 Model
 -----
 
