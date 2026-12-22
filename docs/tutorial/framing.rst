@@ -125,6 +125,49 @@ simulation. That is what a simulator adds: orders keep arriving during a
 changeover, and a repair delays every drink behind it, without us having to
 write a formula for it.
 
+Where does the uncertainty come from?
+-------------------------------------
+
+The third part, new information, is the one that people most often leave half empty. They add random
+demand and stop there. But a decision can go wrong for many reasons. Go through this list for your own
+problem:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 42 28
+   :class: input-choices
+
+   * - What you can't be sure of
+     - In the plant
+     - Where we deal with it
+   * - **What happens next**
+     - Orders arrive at random, and the line stops for repairs.
+     - :doc:`averages`
+   * - **How conditions drift**
+     - Demand stays high or low for weeks.
+     - :doc:`averages`
+   * - **How good the forecast is**
+     - Next week's demand differs from what we predicted.
+     - :doc:`forecast_policy`, :doc:`lookahead`
+   * - **What the data say**
+     - Sales hide the orders that we lost. A data feed gets stuck.
+     - :doc:`forecast_policy`, :doc:`stress_test`
+   * - **How things work**
+     - Nobody knows yet how well a new campaign sells.
+     - :doc:`learning`
+   * - **Whether the model is right**
+     - Changeovers take longer than we assumed.
+     - :doc:`stress_test`, :doc:`proving`
+   * - **What we want**
+     - Is a lost pallet worth €40 or €300?
+     - :doc:`tuning`, :doc:`recommendation`
+   * - **Whether people follow the policy**
+     - A planner overrides it.
+     - :doc:`proving`
+
+You don't have to model all of them. Start with the ones that could change your decision, and
+write down which ones you left out.
+
 One decision, step by step
 --------------------------
 
@@ -315,6 +358,7 @@ What you learned
   what knowledge.
 * Put a price on too much and on too little, including the lost sales that no report
   shows.
+* Look for uncertainty beyond demand: in the data, the model, the prices and the people.
 * State, decision, new information, transition and objective map to fields,
   a policy function, inputs, processes and an output.
 * Swap policies by sweeping a child model, and let them use only what would be

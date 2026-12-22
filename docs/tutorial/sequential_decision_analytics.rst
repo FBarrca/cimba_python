@@ -13,6 +13,7 @@ Sequential decision analytics
    wind_battery
    lookahead
    learned_value
+   learning
    stress_test
    recommendation
    proving
@@ -63,6 +64,8 @@ chapter tries to beat the way of deciding from the chapter before.
      - Can the policy try out its options before it chooses?
    * - :doc:`learned_value`
      - Can a model remember what good decisions look like?
+   * - :doc:`learning`
+     - What if only trying can tell us what works?
 
 .. rubric:: Part 3: Which one do we use?
    :class: page-part
@@ -106,9 +109,11 @@ decision, and don't need any code. This is where you can try each idea in a simu
        isn't an objective: :doc:`tuning`
    * - 3. `Forecasting Is Not the Point <https://thedecisionfactory.com/forecasting/>`_
      - Accuracy against cost: :doc:`forecast_policy`. A forecast as many possible
-       futures: :doc:`lookahead`
+       futures: :doc:`lookahead`. Testing where you have no data:
+       :doc:`learning`
    * - 4. `The Decision Factory <https://thedecisionfactory.com/decision-architecture/>`_
-     - Sales that hide lost orders: :doc:`forecast_policy`. What a test is worth:
+     - Sales that hide lost orders: :doc:`forecast_policy`. A familiar campaign or a
+       new one: :doc:`learning`. What a test is worth:
        :doc:`stress_test`. Learning from overrides: :doc:`proving`
    * - 5. `Who Does What Now <https://thedecisionfactory.com/staffing/>`_
      - Average cost against bad quarters: :doc:`recommendation`. Who owns each choice:

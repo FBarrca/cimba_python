@@ -1,4 +1,4 @@
-23. Stress-test a policy and guard it
+24. Stress-test a policy and guard it
 =====================================
 
 .. admonition:: In this chapter
@@ -12,7 +12,7 @@
    * turn an unknown risk into a question that people can answer
    * catch bad data before a policy acts on them
 
-   **Builds on** :doc:`learned_value`.
+   **Builds on** :doc:`learned_value`, for the policies of the line.
 
 We have four policies for the bottling plant. The rule is the simplest. The plan
 with a safety stock, the planner with 100 futures and the network are each
@@ -151,7 +151,7 @@ the team is right, we switch only when it pays. That is worth €535 a week on a
 as long as the policy is used. The test pays because **a bad result costs nothing more:
 we simply keep the rule**.
 
-The same reasoning works for a new promotion or a new supplier. Ask which uncertainty
+This is the same idea as in :doc:`learning`, with one test instead of many small ones. Ask which uncertainty
 could change your decision, and what it would cost to remove it. If no answer would
 change the decision, skip the test.
 

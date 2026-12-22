@@ -195,6 +195,9 @@ None of the four is always best. A rule is easy to explain and hard to beat when
 simple. Looking ahead pays when one choice gets in the way of another. So we try them in
 order, from simple to clever, and each has to prove that it is worth the extra effort.
 
+All four can also be used to *learn*. If you don't know how well an option works, a good policy
+sometimes tries it to find out. :doc:`learning` shows how.
+
 The Powell names for the four are *policy function approximation* (PFA), *cost function
 approximation* (CFA), *direct lookahead* (DLA) and *value function approximation* (VFA). You
 will see these names in books and papers. The ideas matter more than the names.

@@ -284,6 +284,9 @@ Where next
 We now have a rule, a plan with a safety stock, a planner and a network. Each is
 cheaper than the one before and harder to explain. :doc:`stress_test` tests them under stress.
 
+But first we look at a question that none of them can answer: what if you don't know how well an
+option works until you try it? That is :doc:`learning`.
+
 * :doc:`../concepts/predictions` covers fitted models as inputs, recording and
   replay.
 * :doc:`../guides/custom_sources` shows other kinds of models.

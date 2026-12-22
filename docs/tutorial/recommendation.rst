@@ -1,4 +1,4 @@
-24. Weigh the risks and choose a policy
+25. Weigh the risks and choose a policy
 =======================================
 
 .. admonition:: In this chapter

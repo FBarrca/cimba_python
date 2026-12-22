@@ -13,7 +13,8 @@ from tutorial.bottling import (
     SCENARIOS, WINDOW, FixedSequence, Plant, bind, simulate)
 from tutorial.bottling_forecast import study
 from tutorial import (
-    bottling_lookahead as lookahead, bottling_stress as stress, bottling_value as value)
+    bottling_learning as learning, bottling_lookahead as lookahead, bottling_stress as stress,
+    bottling_value as value)
 from tutorial.bottling_policies import MostUrgent
 
 BLUE, ORANGE = "#2a78d6", "#bd4717"
@@ -260,6 +261,66 @@ def scoreboard():
          "save far more than all the later steps together.", plot)
 
 
+def campaign_beliefs(replication=6):
+    """What marketing believes about the three new campaigns during one year."""
+    history = learning.beliefs(*learning.one_year(replication))
+    n = len(history)
+
+    def y(effect):
+        return 266 - (np.asarray(effect) - 1) * 108
+
+    plot = [label(8, 24, "What marketing believes about each new campaign", style="heading")]
+    for effect in (1.0, 1.5, 2.0, 2.5):
+        plot.append(label(34, y(effect), f"{effect:.1f}", MUTED, "end"))
+    for k in (1, 2, 3):
+        left = 44 + (k - 1) * 200
+
+        def x(promotion):
+            return left + np.asarray(promotion) * 184 / (n - 1)
+
+        plot.extend(line(x(0), y(effect), x(n - 1), y(effect)) for effect in (1.0, 1.5, 2.5))
+        mean, doubt = history[:, 0, k], history[:, 1, k]
+        steps = np.repeat(np.arange(n), 2)[1:]
+        mean, doubt = np.repeat(mean, 2)[:-1], np.repeat(doubt, 2)[:-1]
+        plot.extend([ribbon(x(steps), y(mean - doubt), y(mean + doubt), BLUE_BAND),
+                     line(x(0), y(2), x(n - 1), y(2), ORANGE, 2, "6 4"),
+                     curve(x(steps), y(mean), BLUE, 2.5),
+                     label(left, 52, f"Campaign {'ABC'[k - 1]}", INK, style="name")])
+        for tick in (0, 10, 20, 30):
+            plot.append(label(x(tick), 284, tick, MUTED, "middle"))
+    plot.extend([label(330, 308, "Promotions so far this year", MUTED, "middle"),
+                 label(454, y(1.12), "Dashed: the familiar one", MUTED)])
+    save("campaign_beliefs", 324, "Beliefs about three new campaigns during one year",
+         "Campaigns A and B are tried once, look poor and are dropped. Campaign C looks good, "
+         "is used for the rest of the year, and the doubt about it shrinks.", plot)
+
+
+def campaign_horizons():
+    """The value of trying new campaigns, for three lengths of time."""
+    def x(bonus):
+        return 66 + np.asarray(bonus) * 150
+
+    def y(euros):
+        return 190 - np.asarray(euros) * 0.145
+
+    plot = [label(8, 24, "Profit against the familiar campaign only (euros a week)", style="heading")]
+    for tick in range(-600, 901, 300):
+        plot.extend([line(x(0), y(tick), x(3), y(tick), INK if tick == 0 else GRID),
+                     label(56, y(tick), f"{tick:+,d}" if tick else "0", MUTED, "end")])
+    for tick in (0, 0.5, 1, 1.5, 2, 2.5, 3):
+        plot.append(label(x(tick), 300, tick, MUTED, "middle"))
+    plot.append(label(x(1.5), 326, "Bonus for doubt", MUTED, "middle"))
+    for name, weeks, color in (("Two years", 104, "#1b7f6b"), ("One year", 52, BLUE),
+                               ("One quarter", 13, ORANGE)):
+        change, _ = learning.horizons(weeks)
+        plot.extend([curve(x(learning.BONUSES), y(change), color),
+                     *(dot(x(b), y(c), color, 4.5) for b, c in zip(learning.BONUSES, change)),
+                     label(x(3) + 10, y(change[-1]), name, INK, style="name")])
+    save("campaign_horizons", 342, "The value of trying new campaigns",
+         "Over one quarter, trying new campaigns only costs money. Over one or two years a "
+         "bonus between 0.5 and 1 earns most.", plot)
+
+
 def trial_quarters():
     """The saving in the same quarters and between different quarters."""
     old, new = stress.pilot_costs()
@@ -290,6 +351,8 @@ def trial_quarters():
 
 
 if __name__ == "__main__":
+    campaign_beliefs()
+    campaign_horizons()
     scoreboard()
     trial_quarters()
     stress_test()

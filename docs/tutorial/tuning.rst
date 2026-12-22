@@ -175,6 +175,39 @@ Notice that we asked this *what if* with the same plant, demand and prices that 
 to choose the policy. If every question gets its own spreadsheet, the answers differ
 because the assumptions differ. With one model, only the question changes.
 
+Tune in the simulator or on the job?
+------------------------------------
+
+We tuned everything in the simulation. You could also do it in the real plant: use one setting for a
+while, look at the cost, change it a little and look again. The two are very different.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 38 38
+   :class: input-choices
+
+   * -
+     - In the simulator
+     - On the job
+   * - **A bad setting**
+     - Costs nothing. Only the final setting counts.
+     - Costs real money, so every try counts.
+   * - **How much you can try**
+     - Hundreds of settings, each on the same 100 quarters.
+     - One setting at a time, each in a different quarter.
+   * - **What it can miss**
+     - Anything that the model gets wrong.
+     - Nothing, but good and bad luck hide the effect.
+
+How much does luck hide? With ``MostUrgent``, a start level of 6 days costs about €300 a week more
+than 4.5 days. But the weekly cost of a single quarter is easily €3,000 higher or lower than the average.
+In the real plant you would need more than a thousand quarters of each to be reasonably sure. So
+tune in the simulator, start with those settings, and use the real plant to check the model
+(:doc:`proving` shows how).
+
+Sometimes the simulator can't help, because nobody has the numbers that it needs. Then you have
+to learn on the job, and choose your tries with care. That is the subject of :doc:`learning`.
+
 .. admonition:: The idea to keep
    :class: idea-to-keep
 
@@ -212,6 +245,8 @@ What you learned
 * Judge the winners on simulated quarters that the search didn't use.
 * Look at the shape of the cost curve and at who bears the shortages, not only
   at the lowest mean.
+* Tune in the simulator, where a bad setting costs nothing. Learn on the job only what the
+  simulator can't know.
 * Let the service level follow from the price of a lost sale.
 * The same model can price an investment, such as faster changeovers.
 

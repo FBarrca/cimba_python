@@ -1,4 +1,4 @@
-25. Prove a policy and keep it working
+26. Prove a policy and keep it working
 ======================================
 
 .. admonition:: In this chapter
