@@ -41,6 +41,7 @@ SIGNATURES = MappingProxyType({
     "cpy_solver_begin": (None, ptr, string),
     "cpy_solver_solve": (None, ptr, string),
     "cpy_solver_check": (None, ptr, u64, string),
+    "cpy_solver_objective": (f64, ptr, u64, string),
     "cpy_solver_at": (ptr, ptr, i64, ptr, u64, string),
     "cpy_prediction_logs_release": (None, ptr, u64),
     "cpy_series_at": (f64, ptr, f64),

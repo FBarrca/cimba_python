@@ -218,10 +218,11 @@ class Plan:
 
     Read each variable by its Pyomo name and integer indices
     (``plan.make[p, t]``). A plan is valid until the method is called again.
+    Without a solution, reading a variable or the objective fails the trial.
     """
 
     status: SolveStatus     #: What the solver found.
-    objective: float        #: Value of the objective, nan without a solution.
+    objective: float        #: Value of the objective.
 
     if TYPE_CHECKING:
         def __getattr__(self, name: str) -> Any: ...

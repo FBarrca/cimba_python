@@ -100,6 +100,9 @@ CPY_EXPORT void cpy_solver_solve(cpy_solver_state *state, const char *label);
  * problem being filled in. */
 CPY_EXPORT void cpy_solver_check(const cpy_solver_state *state, uint64_t serial,
                                  const char *label);
+/* The objective and variables fail the trial when there is no solution. */
+CPY_EXPORT double cpy_solver_objective(const cpy_solver_state *state, uint64_t serial,
+                                       const char *label);
 CPY_EXPORT double *cpy_solver_at(cpy_solver_state *state, int64_t member,
                                  const int64_t *indices, uint64_t serial,
                                  const char *label);

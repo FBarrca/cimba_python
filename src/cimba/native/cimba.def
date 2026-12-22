@@ -128,6 +128,7 @@ EXPORTS
     cpy_solver_begin
     cpy_solver_solve
     cpy_solver_check
+    cpy_solver_objective
     cpy_solver_at
     cpy_buffer_history
     cpy_buffer_report_file

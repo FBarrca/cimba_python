@@ -147,7 +147,9 @@ The wrappers below give a field a role on top of that.
    *Compiled.* The result of a solver method. Read each variable and
    parameter by its Pyomo name: ``plan.make[p, t]``, or ``plan.rate`` without an
    index. An index outside the Pyomo index set fails the trial, and so does
-   reading a plan after a later call to the same method.
+   reading a plan after a later call to the same method. Without a solution,
+   reading a variable or the objective fails the trial. The status and the
+   parameters can always be read.
 
    .. attribute:: status
 
@@ -155,8 +157,7 @@ The wrappers below give a field a role on top of that.
 
    .. attribute:: objective
 
-      The value of the objective. Without a solution it is ``nan``, like every
-      variable.
+      The value of the objective.
 
 .. class:: SolveStatus
 

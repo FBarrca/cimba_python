@@ -1,7 +1,6 @@
 """@cb.solvers.highs: Pyomo problems solved natively inside trials."""
 
 from enum import IntEnum
-from math import isnan
 
 import numpy as np
 import pytest
@@ -210,8 +209,9 @@ def make_small(problem=None):
         def run(self):
             plan = self.plan()
             self.status = int(plan.status)
-            self.value = plan.objective
-            self.x = plan.x
+            if plan.status == OPTIMAL:
+                self.value = plan.objective
+                self.x = plan.x
 
     return Small()
 
@@ -230,7 +230,7 @@ def test_maximize_and_statuses():
     np.testing.assert_allclose(np.asarray(result.x).ravel(), [4.0, np.nan, np.nan])
 
 
-def test_recovers_after_an_infeasible_solve_and_clears_old_values():
+def test_recovers_after_an_infeasible_solve():
     class Repeated(cb.Model):
         correct: cb.Output[bool]
 
@@ -242,12 +242,33 @@ def test_recovers_after_an_infeasible_solve_and_clears_old_values():
         def run(self):
             first = self.plan(3.0).x == 3.0
             plan = self.plan(-5.0)
-            missing = (plan.status == cb.SolveStatus.INFEASIBLE and isnan(plan.x)
-                       and isnan(plan.objective))
+            missing = plan.status == cb.SolveStatus.INFEASIBLE and plan.a == -5.0
             again = self.plan(7.0)
             self.correct = first and missing and again.status == OPTIMAL and again.x == 7.0
 
     assert np.asarray(run(Repeated()).correct).all()
+
+
+@pytest.mark.parametrize("read", ["x", "objective"])
+@pytest.mark.parametrize("a, b, reason", [(-1.0, 0.0, "infeasible"), (4.0, -1.0, "unbounded")])
+def test_reading_a_plan_without_a_solution_fails_the_trial(read, a, b, reason):
+    """A nan output would be left out of averages without notice."""
+    namespace = {}
+    exec(f"def run(self):\n    self.plan()\n    self.out = self.plan().{read}\n", namespace)
+
+    def plan(self, m):
+        m.a, m.b = self.a, self.b
+
+    model = type("Unchecked", (cb.Model,), {
+        "__module__": __name__, "plan": small()(plan), "run": cb.process(namespace["run"]),
+        "__annotations__": {"a": cb.Param[float], "b": cb.Param[float],
+                            "out": cb.Output[float]}})()
+    model.a, model.b = cb.sweeps([4.0, a], [0.0, b])
+    results = cb.Experiment(model).run()
+    assert results.failed.ravel().tolist() == [False, True]
+    assert results.failures()[0].reason == (
+        f"Unchecked.plan has no solution (the problem is {reason}): "
+        f"check plan.status before reading {read}")
 
 
 def test_parameters_start_every_call_at_their_pyomo_values():
@@ -339,6 +360,8 @@ def test_node_limit_reports_whether_a_solution_was_found():
         def run(self):
             plan = self.plan()
             self.status = int(plan.status)
+            if plan.status == cb.SolveStatus.NO_SOLUTION:
+                return
             whole, count = True, 0.0
             for i in range(1, 41):
                 whole = whole and plan.take[i] in (0.0, 1.0)
@@ -350,8 +373,6 @@ def test_node_limit_reports_whether_a_solution_was_found():
     assert status in (cb.SolveStatus.FEASIBLE, cb.SolveStatus.NO_SOLUTION)
     if status == cb.SolveStatus.FEASIBLE:
         assert np.asarray(result.whole).all()
-    else:
-        assert np.isnan(np.asarray(result.count)).all()
 
 
 def test_branch_and_bound_runs_inside_processes_and_hooks_on_many_workers():

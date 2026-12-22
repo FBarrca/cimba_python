@@ -174,11 +174,12 @@ class ProblemAttributes(AttributeTemplate):
 @lower_getattr_generic(_ProblemView)
 def get_attribute(context, builder, view, value, attr):
     parts = cgutils.create_struct_proxy(view)(context, builder, value=value)
-    if attr in _RESULTS:
-        builder.call(native_function(builder, "cpy_solver_check"),
-                     [parts.state, parts.serial, _label(context, builder, view)])
-        return _state_field(builder, parts.state, attr,
-                            context.get_value_type(_RESULTS[attr]))
+    call = [parts.state, parts.serial, _label(context, builder, view)]
+    if attr == "objective":
+        return builder.call(native_function(builder, "cpy_solver_objective"), call)
+    if attr == "status":
+        builder.call(native_function(builder, "cpy_solver_check"), call)
+        return _state_field(builder, parts.state, "status", _I64)
     position, member = view.member(attr)
     if member.dimensions:
         return value        # The member type carries the rest.

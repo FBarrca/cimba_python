@@ -162,6 +162,29 @@ void cpy_solver_check(const cpy_solver_state *state, uint64_t serial, const char
     cpy_trial_fail(failure);
 }
 
+/* A nan would drop out of averages over trials and bias them unnoticed. */
+static void require_solution(const cpy_solver_state *state, const char *name, const char *label)
+{
+    const char *reason;
+    switch (state->status) {
+    case CPY_SOLVE_INFEASIBLE: reason = "the problem is infeasible"; break;
+    case CPY_SOLVE_UNBOUNDED: reason = "the problem is unbounded"; break;
+    case CPY_SOLVE_NO_SOLUTION: reason = "none found within node_limit"; break;
+    default: return;
+    }
+    char failure[256];
+    snprintf(failure, sizeof failure, "%s has no solution (%s): check plan.status before "
+             "reading %s", label, reason, name);
+    cpy_trial_fail(failure);
+}
+
+double cpy_solver_objective(const cpy_solver_state *state, uint64_t serial, const char *label)
+{
+    cpy_solver_check(state, serial, label);
+    require_solution(state, "objective", label);
+    return state->objective;
+}
+
 double *cpy_solver_at(cpy_solver_state *state, int64_t index, const int64_t *indices,
                       uint64_t serial, const char *label)
 {
@@ -182,6 +205,7 @@ double *cpy_solver_at(cpy_solver_state *state, int64_t index, const int64_t *ind
         snprintf(failure, sizeof failure, "%s is not in the Pyomo model", name);
         cpy_trial_fail(failure);
     }
+    if (slot >= state->solver->program.parameters) require_solution(state, member->name, label);
     return &state->values[slot];
 }
 

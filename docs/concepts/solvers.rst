@@ -54,9 +54,7 @@ prices change from day to day, so they are ``Param`` components with
        @cb.process
        def run(self):
            for day in range(20):
-               plan = self.plan(10.0)
-               if plan.status == cb.SolveStatus.OPTIMAL:
-                   self.income += plan.objective
+               self.income += self.plan(10.0).objective
                cb.hold(1.0)
 
    shop = Shop()
@@ -135,23 +133,34 @@ What the solver found
      - Variables
    * - ``OPTIMAL``
      - The best solution, within ``mip_gap`` for integer problems.
-     - set
+     - can be read
    * - ``FEASIBLE``
      - Stopped at ``node_limit`` with a solution.
-     - set
+     - can be read
    * - ``INFEASIBLE``
      - No solution satisfies every constraint.
-     - ``nan``
+     - reading one fails the trial
    * - ``UNBOUNDED``
      - The objective can improve forever.
-     - ``nan``
+     - reading one fails the trial
    * - ``NO_SOLUTION``
      - Stopped at ``node_limit`` before finding a solution.
-     - ``nan``
+     - reading one fails the trial
 
-Variables become ``nan`` when there is no solution, so an old plan can't be
-mistaken for a new one. Check the status whenever the problem could be
-infeasible. Integer variables hold exact whole numbers.
+Without a solution, reading a variable or ``plan.objective`` fails the trial and
+gives the reason. If your problem can be infeasible and the model knows what to
+do then, check the status first:
+
+.. code-block:: python
+
+   plan = self.plan(10.0)
+   if plan.status == cb.SolveStatus.INFEASIBLE:
+       ...                          # what the shop does without a plan
+   else:
+       made = plan.make[0]
+
+If it should never be infeasible, you don't need to check. The failed trials
+appear in ``results.failures()``. Integer variables hold exact whole numbers.
 
 What can be converted
 ---------------------
