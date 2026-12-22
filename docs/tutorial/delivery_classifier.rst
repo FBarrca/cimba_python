@@ -1,7 +1,7 @@
 .. _tut_14:
 
-Classifying delivery attempts with scikit-learn
-===============================================
+Draw random outcomes from a classifier
+======================================
 
 A van makes 12 residential deliveries. More customers are home later in
 the day, but the driver earns overtime after 19:00. Each missed delivery

@@ -1,7 +1,7 @@
 .. _tut_10:
 
-Dispatch order and delivery times
-=================================
+Call a regression model during a simulation
+===========================================
 
 A van makes two round trips each morning. North has more stops and
 an earlier deadline. South is closer to the depot. Which trip should

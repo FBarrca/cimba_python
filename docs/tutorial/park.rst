@@ -1,7 +1,7 @@
 .. _tut_3:
 
-3. An amusement park
-====================
+3. Model customers who queue, wait and leave
+============================================
 
 So far the "customers" in our models were anonymous: a number in a container.
 Many questions need individuals. How long did *this* visitor spend in the

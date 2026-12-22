@@ -1,5 +1,5 @@
-7. When averages mislead
-========================
+7. See why plans based on averages fail
+=======================================
 
 A plant bottles five drinks on one line. It can only make one at a time, and
 switching takes five hours of cleaning. If a drink runs out, customers buy

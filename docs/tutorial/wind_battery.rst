@@ -1,7 +1,7 @@
 .. _tut_15:
 
-11. Operating a battery with a CFA policy
-=========================================
+11. Use an optimizer inside a policy (CFA)
+==========================================
 
 A wind farm and a battery serve a town. In the evening the town needs more
 power than the grid can deliver, so the rest has to come from the wind or from

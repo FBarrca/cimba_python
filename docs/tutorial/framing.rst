@@ -1,5 +1,5 @@
-8. Framing the decision
-=======================
+8. Turn a problem into a policy
+===============================
 
 The plan in :doc:`averages` was a list of drinks and two numbers, fixed in
 advance. But nobody has to decide a whole quarter on day one. Each time a tank
@@ -30,6 +30,9 @@ describes the bottling plant that way, before we try to improve it.
        next.
    * - Objective
      - The number by which you judge a policy.
+   * - Cost of a mistake
+     - What one pallet too many costs, and what one pallet too few costs. The two are
+       rarely the same.
 
 .. contents:: In this chapter
    :local:
@@ -59,6 +62,42 @@ starts at the other end, with four questions for the people who run the plant.
 
 The answers tell us what to model and what to leave out. For example, we don't
 model who drives the trucks, because it doesn't affect which drink to make.
+
+Put a price on both mistakes
+----------------------------
+
+"A low weekly cost" needs prices. We can have too much of a drink or too little, so
+each mistake gets one:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 22 24 30
+   :class: input-choices
+
+   * - Mistake
+     - Price
+     - Who knows it
+     - Where you see it
+   * - Too much stock
+     - €1 per pallet per day
+     - Finance
+     - In the warehouse and in the accounts
+   * - Too little stock
+     - €120 per lost pallet
+     - Sales, with finance
+     - Usually **nowhere**: the customer just buys another brand
+   * - Too many changeovers
+     - €800 each
+     - Production
+     - In lost hours and cleaning costs
+
+The second row is the dangerous one. No invoice arrives for an order that you lost. If
+people only answer for costs they can see, they cut stock, and every report looks good
+while customers leave.
+
+So agree on the prices first, and write down who agreed. They don't have to be exact. A
+range that finance and sales both accept is better than a perfect number that nobody
+uses. :doc:`recommendation` checks whether other prices would change the choice.
 
 The five parts of the model
 ---------------------------
@@ -90,6 +129,11 @@ model.
    * - **Objective**: how we score a policy
      - Mean cost per week over many possible quarters
      - The ``cost`` output, averaged over replications
+
+Keep the second and third row apart. A **decision** is what you control. **New
+information** is what you don't. Demand on a hot day is information. A promotion is a
+decision, even if another department makes it. In our plant marketing has already made
+it, so we treat the calendar as given.
 
 In many textbooks the transition is one equation. Here it is the whole
 simulation. That is what a simulator adds: orders keep arriving during a
@@ -231,6 +275,8 @@ What you learned
 
 * Describe the decision before the data: what we choose, why, when and with
   what knowledge.
+* Put a price on too much and on too little, including the lost sales that no report
+  shows.
 * State, decision, new information, transition and objective map to fields,
   a policy function, inputs, processes and an output.
 * Swap policies by sweeping a child model, and let them use only what would be

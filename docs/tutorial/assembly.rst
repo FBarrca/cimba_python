@@ -1,7 +1,7 @@
 .. _tut_5:
 
-5. An assembly line
-===================
+5. Find a bottleneck
+====================
 
 A production line is a chain of stations. Parts arrive, wait, get processed,
 and move on. Throughput is limited by the slowest station, the

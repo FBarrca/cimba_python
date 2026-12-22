@@ -1,5 +1,5 @@
-13. Learning what a run is worth
-================================
+13. Train a neural network to decide
+====================================
 
 The planner in :doc:`lookahead` runs 1,600 small simulations for every decision,
 then forgets them. The next time the plant is in a similar state, it starts

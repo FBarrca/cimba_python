@@ -1,7 +1,7 @@
 .. _tut_9:
 
-Vehicle positioning with joint demand forecasts
-===============================================
+Keep related demands together
+=============================
 
 Two depots share a spare van. The dispatcher can send it to either
 depot each morning. To decide whether to keep the van at a central

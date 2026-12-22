@@ -2,7 +2,8 @@
 
 The plant or its data change, and nobody tells the policies.
 Run with ``python -m tutorial.bottling_stress``. It takes about four minutes.
-Add ``--bad-quarters`` to look at the worst 10% of quarters instead.
+Add ``--bad-quarters`` to look at the worst 10% of quarters instead, or
+``--pilot`` to plan a trial in the real plant.
 """
 
 import sys
@@ -178,6 +179,24 @@ def bad_quarters(replications=10_000):
         print(f"The rule's worst quarters that are also among the worst for {name}: {shared:.0%}")
 
 
+def pilot(replications=4000):
+    """How easily would a trial show that the guarded network is cheaper than the rule?"""
+    models, policies = fit(), candidates()
+    costs = []
+    for name in ("Rule", "Guarded"):
+        plant, results = simulate(policies[name], Condition(), models, replications, seed=43)
+        costs.append(results[plant].cost.values[0])
+    old, new = costs
+    saving = old - new
+    other_quarters = np.random.default_rng(0).permutation(new)
+    # Quarters needed for a clear answer (5% level) in 80% of trials.
+    factor = (1.96 + 0.84)**2 / saving.mean()**2
+    print(f"{'Compare':<24}{'New policy looks better':>24}{'Quarters needed':>17}")
+    print(f"{'The same quarters':<24}{(new < old).mean():>24.0%}{factor * saving.var():>17.0f}")
+    print(f"{'Different quarters':<24}{(other_quarters < old).mean():>24.0%}"
+          f"{factor * (old.var() + new.var()):>17.0f} each")
+
+
 def main(replications=200):
     models, policies = fit(), candidates()
     print(f"{'Cost per week':<22}" + "".join(f"{name:>8}" for name in policies)
@@ -210,5 +229,7 @@ def main(replications=200):
 if __name__ == "__main__":
     if "--bad-quarters" in sys.argv[1:]:
         bad_quarters()
+    elif "--pilot" in sys.argv[1:]:
+        pilot()
     else:
         main()

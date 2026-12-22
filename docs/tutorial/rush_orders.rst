@@ -1,7 +1,7 @@
 .. _tut_12:
 
-Accepting rush jobs with a late-delivery classifier
-===================================================
+Decide with predicted probabilities
+===================================
 
 A repair shop takes jobs for eight hours a day. A customer can pay €30
 to have a job back within three hours. If the shop misses that promise,

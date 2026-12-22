@@ -1,7 +1,7 @@
 .. _tut_11:
 
-Updating a replenishment forecast as orders arrive
-==================================================
+Update a forecast as new data arrive
+====================================
 
 In :doc:`the demand forecast example <forecasting>` the warehouse brought a pallet
 forward whenever stock fell below 40 cases on Monday or Tuesday.

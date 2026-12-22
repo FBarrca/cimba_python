@@ -3,12 +3,14 @@
 The plant now runs promotions. A regression forecasts each drink's demand for
 the next week, and the policy decides how far to trust it.
 Run with ``python -m tutorial.bottling_forecast``. Add ``--tune`` to repeat the
-searches for the policy settings.
+searches for the policy settings, or ``--checks`` to test the forecast's data and
+accuracy.
 """
 # Decisions replace Param values on the host; pyright types those fields as floats.
 # pyright: reportAttributeAccessIssue=false
 
 import argparse
+import copy
 
 import numpy as np
 from sklearn.linear_model import LinearRegression
@@ -50,8 +52,13 @@ class ForecastDrink(Drink):
             cb.hold(1.0)
             for i in range(len(self.days) - 1, 0, -1):
                 self.days[i] = self.days[i - 1]
-            self.days[0] = self.ordered - before
-            before = self.ordered
+            self.days[0] = self.recorded() - before
+            before = self.recorded()
+
+    @cb.function
+    def recorded(self) -> float:
+        """Pallets ordered so far, shipped or not."""
+        return self.ordered
 
     @cb.function
     def predict(self) -> float:
@@ -72,6 +79,16 @@ class ForecastDrink(Drink):
             if day > 0:
                 share += self.promo.at(day) / WEEK
         return share
+
+
+class ShippedDrink(ForecastDrink):
+    """The data feed counts what was shipped, so lost orders are invisible."""
+
+    @cb.function
+    def recorded(self) -> float:
+        if self.lost.sample_count() == 0:
+            return self.ordered
+        return self.ordered - self.lost.sample_mean() * self.lost.sample_count()
 
 
 class KnownDemand(ForecastDrink):
@@ -201,6 +218,65 @@ def study(replications=4000, *, search=False, workers=None):
         yield name, policy, simulate(plant, replications, workers=workers)[plant]
 
 
+def history(drink, *, seed, replications=1, weeks=152):
+    """What each drink's data feed records while the plant runs without a forecast."""
+    policy = TrustForecast()
+    policy.start, policy.target, policy.trust_next, policy.trust_length = (7.25, 12.5, 0.0, 0.0)
+    plant = forecasting_plant(policy, fit(), drink)
+    for d, model in zip(plant.drinks, fit()):
+        source = inputs.generated(promotion_weeks, columns=("trend", "promo"), length=160)
+        d.trend, d.promo = source["trend"], source["promo"]
+        d.forecast = inputs.sklearn(model, record=True)
+    results = cb.Experiment(plant, replications=replications, seed=seed,
+                            window=cb.Window(duration=7.0 * weeks)).run(on_failure="raise")
+    rows = []
+    for d in plant.drinks:
+        nights = [np.array([call.features for call in results[d].forecast.requests(0, r)])
+                  for r in range(replications)]
+        rows.append((np.concatenate([x[2 * WEEK:-WEEK] for x in nights]),
+                     np.concatenate([x[3 * WEEK:, 0] for x in nights])))
+    return rows
+
+
+def hidden_demand():
+    """Mean forecast error, and forecast and demand in promotion weeks, for each feed."""
+    truth = [orders for _, orders in history(ForecastDrink, seed=77, replications=10)]
+    for name, drink in (("Orders", ForecastDrink), ("Shipments", ShippedDrink)):
+        models = [LinearRegression().fit(*rows) for rows in history(drink, seed=5, replications=3)]
+        tests = [features for features, _ in history(drink, seed=77, replications=10)]
+        predicted = [model.predict(x) for model, x in zip(models, tests)]
+        promoted = [x[:, 2] > 0.99 for x in tests]
+        yield (name, np.mean([(p - y).mean() for p, y in zip(predicted, truth)]),
+               np.mean([p[k].mean() for p, k in zip(predicted, promoted)]),
+               np.mean([y[k].mean() for y, k in zip(truth, promoted)]))
+
+
+def shifted(models, amount):
+    """The same forecasts, all higher or lower by ``amount``."""
+    models = copy.deepcopy(models)
+    for model in models:
+        model.intercept_ += amount
+    return models
+
+
+def checks(replications=2000):
+    print(f"{'Trained on':<14}{'Mean error':>11}{'Promotion week: forecast':>26}{'real':>7}")
+    for name, bias, forecast, real in hidden_demand():
+        print(f"{name:<14}{bias:>+11.3f}{forecast:>26.2f}{real:>7.2f}")
+    print(f"\n{'Forecast':<18}{'Abs. error':>11}{'Full trust':>12}{'Tuned trust':>13}")
+    for amount in (0.0, -0.2, 0.2):
+        models = shifted(fit(), amount)
+        costs = []
+        for design in ("Calendar, full trust", "Calendar, tuned"):
+            policy = TrustForecast()
+            policy.start, policy.target, policy.trust_next, policy.trust_length = (
+                DESIGNS[design][2])
+            plant = forecasting_plant(policy, models)
+            costs.append(simulate(plant, replications)[plant].cost.mean()[0])
+        name = "As fitted" if amount == 0 else f"{amount:+.0%} of the mean"
+        print(f"{name:<18}{error(models):>11.3f}{costs[0]:>12,.0f}{costs[1]:>13,.0f}")
+
+
 def main(search=False):
     print("Mean absolute error of next week's demand")
     for name, models in (("Always the mean", [None] * 5), ("Recent orders", fit(calendar=False)),
@@ -226,4 +302,9 @@ def main(search=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--tune", action="store_true", help="repeat the searches, about 5 minutes")
-    main(parser.parse_args().tune)
+    parser.add_argument("--checks", action="store_true", help="test the data and the accuracy")
+    arguments = parser.parse_args()
+    if arguments.checks:
+        checks()
+    else:
+        main(arguments.tune)

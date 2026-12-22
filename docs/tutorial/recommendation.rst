@@ -1,5 +1,5 @@
-14. Choosing a policy
-=====================
+14. Stress-test, choose and prove a policy
+==========================================
 
 We have four policies for the bottling plant. The rule is the simplest. The plan
 with a safety stock, the planner with 100 futures and the network are each
@@ -38,6 +38,12 @@ It runs in about four minutes and needs the ``sklearn`` and ``optimize`` extras.
      - The average cost of the worst cases, here the worst 10% of quarters.
    * - Fallback
      - The simpler policy you return to when something is wrong.
+   * - Frontier
+     - The policies where you can't lower one cost without raising another.
+   * - Backtest
+     - Replaying the past to see what a policy would have cost.
+   * - Override
+     - A person makes another choice than the policy suggests.
 
 .. contents:: In this chapter
    :local:
@@ -128,6 +134,44 @@ stuck high, the limit is under 4%.
 
 This is a good question to take to a meeting. Nobody knows the exact chance of a
 failure, but people can often say whether it is above or below 10%.
+
+What is it worth to find out?
+-----------------------------
+
+Suppose they can't say. Half the team thinks the feed fails 2% of the time, the other
+half says 30%, and both seem equally likely. (We made up these two numbers.) We can
+switch now, keep the rule, or watch the feed for a while first.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 20 20 20
+   :class: input-choices
+
+   * - Saving per week
+     - Fails 2%
+     - Fails 30%
+     - Average
+   * - Switch now
+     - €1,070
+     - -€2,549
+     - -€739
+   * - Keep the rule
+     - €0
+     - €0
+     - €0
+   * - Watch first, then choose
+     - €1,070
+     - €0
+     - **€535**
+
+Without more information we should keep the rule. But if we first find out which half of
+the team is right, we switch only when it pays. That is worth €535 a week on average, for
+as long as the policy is used. The test pays because **a bad result costs nothing more:
+we simply keep the rule**.
+
+The same reasoning works for a new promotion or a new supplier. Ask which uncertainty
+could change your decision, and what it would cost to remove it. If no answer would
+change the decision, skip the test.
 
 Add a guard
 -----------
@@ -240,6 +284,16 @@ are €2,473 cheaper than with today's rule. On average, faster changeovers save
 €618 a week with the rule and €961 with the network. Compare that with what they
 would cost.
 
+**You have to choose what matters more.** The guarded network beats the safety stock plan
+on both the average and the bad quarters, so nobody should pick that plan. Between the
+network and ``Rule 9/14`` it isn't so simple. In our runs the network costs €1,564 a
+week less on average, and the rule costs €123 less in the bad quarters. Policies like
+these form a **frontier**: to improve one number you have to give up some of the other.
+
+The simulation finds the frontier. It can't pick the point on it. How much risk the
+company can bear is a decision for its leaders, and it should be written down. Here the
+choice is easy, because the network gives up so little.
+
 If every policy fails in the same quarters, stop tuning the policy and look at the
 capacity. In other problems the tail does change the decision, so measure
 it before you decide that the average is enough.
@@ -293,7 +347,7 @@ The recommendation
      - No. It does about as well as the rule there. Faster changeovers would help.
    * - How do we start?
      - Run the plant with the rule. Let the network make its choices next to it for
-       a few weeks, and compare them before you switch.
+       a few weeks. The next section shows the steps.
    * - When do we go back to the rule?
      - When changeovers take more than twice as long as planned.
    * - What do we watch?
@@ -318,6 +372,136 @@ that follows demand might fix some of that. We haven't tested them.
 The simulation doesn't make that choice for you. It tells
 you what each choice costs.
 
+Prove it in the real plant
+--------------------------
+
+So far, everything is true *in the simulation*. Before a company relies on the policy, it
+needs stronger evidence. Collect it step by step. Each step costs more and answers a
+doubt that the one before leaves open.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 38 38
+   :class: input-choices
+
+   * - Step
+     - What it shows
+     - What it can't show
+   * - 1. **Backtest**: replay last year with the new policy
+     - Better decisions were possible with the data you had
+     - How it does in a year unlike the last one
+   * - 2. **Simulation**: thousands of possible quarters
+     - How it does in good, normal and bad quarters
+     - Anything the model gets wrong
+   * - 3. **Parallel run**: the policy advises, people still decide
+     - It works with live data, and people can tell you what it misses
+     - What its choices would really have led to
+   * - 4. **Live trial**: some plants use it, others don't, chosen at random
+     - The policy *caused* the saving
+     - That the saving will last
+
+**First check the simulation.** Give it the decisions that the plant really made, and
+compare the results with what really happened. For each week, take the range that holds
+80% of the simulated costs. About 8 in 10 real weeks should fall inside it. If only half
+do, the model is too sure of itself, and so are its comparisons. It helps when
+someone other than the author of the policy does this check.
+
+**Three mistakes make a backtest look too good:**
+
+* You use sales as demand, so the lost orders are missing (:doc:`forecast_policy`).
+* The policy sees something that wasn't known yet, such as a corrected forecast.
+* You pick a quiet period. Choose the dates before you see any results, and include a bad
+  season.
+
+If a backtest shows a huge saving, look for one of these first.
+
+**Then plan the trial with the simulation.** Many companies switch, and compare this
+quarter with the last one. Our plant shows how risky that is:
+
+.. code-block:: console
+
+   $ uv run --extra sklearn python -m tutorial.bottling_stress --pilot
+
+.. code-block:: text
+
+   Compare                  New policy looks better  Quarters needed
+   The same quarters                            86%                8
+   Different quarters                           67%              191 each
+
+The guarded network really is cheaper here. Still, if you compare one quarter of the
+rule with one *other* quarter of the network, the network looks worse **one time in
+three**. Demand changes more between quarters than the policy does. You would need about
+191 quarters of each to be reasonably sure.
+
+In the simulation we can run both policies through the same quarters, and then 8 are
+enough. In the real world that is impossible, but we can come closer:
+
+* With many plants or warehouses, pick at random which ones switch. A strike or a hot
+  summer then hits both groups.
+* Don't give half the drinks to each policy. They share one line, so one policy would
+  take time from the other.
+* With a single plant, a live trial can't settle it soon. Rely on the first three steps,
+  and keep comparing the real cost with what the simulation expected.
+
+Agree beforehand which result means *stop*, *go on testing* or *switch everywhere*. If
+you decide that afterwards, every result looks like a success.
+
+Keep it working
+---------------
+
+Policies rarely fail with a bang. People stop trusting them, and the old spreadsheet
+comes back. These signs show it early:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 64
+   :class: input-choices
+
+   * - What to watch
+     - What it tells you
+   * - Real cost against expected cost
+     - If they drift apart, the prices or the model are out of date.
+   * - Saving against the simple rule
+     - Near zero? Then go back to the rule. It is easier to look after.
+   * - Overrides in normal weeks
+     - Should become fewer. If not, people don't trust the policy, or it misses
+       something.
+   * - Overrides in unusual weeks
+     - Should *not* disappear. People know things that the data don't.
+   * - Private spreadsheets still in use
+     - Each one is a decision that the policy doesn't really make.
+
+**Learn from overrides.** Planners must be able to overrule the policy. Ask for three
+things only: what they chose, the reason, and what they expect to happen. For example:
+
+   *Make Lemon instead of Cola. A supermarket chain opens eight shops on Monday. We expect
+   60 extra pallets.*
+
+Afterwards, check who was right. If the same reason keeps being right, it isn't an
+exception. It is an input that the model is missing, so add the calendar of shop
+openings. If a reason keeps being wrong, talk about it.
+
+**Give every part an owner.** "The model said so" is not an answer.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 64
+   :class: input-choices
+
+   * - Who
+     - Answers for
+   * - Finance, with sales
+     - The prices of too much and too little. Review them every quarter.
+   * - Leadership
+     - The objective, and how much risk to take.
+   * - Planners
+     - Unusual situations, and their overrides.
+   * - Analysts
+     - The forecast, the policy and the simulation: are they still right?
+
+In a small company one person may do several of these jobs. What counts is that somebody
+does each of them.
+
 What you learned
 ----------------
 
@@ -326,8 +510,12 @@ What you learned
 * Look at the worst quarters as well as the average. If every policy fails in the
   same ones, the plant needs something other than a better policy.
 * Turn an unknown chance into a break-even point that people can judge.
+* A test is worth its price when the result could change your decision.
 * Guard the inputs of a learned policy, and measure what the guard costs.
 * A recommendation says what to do, what it is worth and when to change your mind.
+* Don't judge a policy by comparing two different quarters. Use the same quarters in
+  the simulation, and a random split in the real world.
+* Record overrides and check them. They show what the model is missing.
 
 Looking back
 ------------
@@ -347,8 +535,8 @@ Further reading
 * Warren B. Powell, `Sequential Decision Analytics and Modeling
   <https://castle.princeton.edu/sda/>`_: the framework behind these chapters,
   taught with examples.
-* Adam DeJans Jr. and John Brandon Elam, `The Decision Factory
-  <https://thedecisionfactory.com/>`_: a novel about a logistics company that
-  learns to replace plans with policies. Their `articles
-  <https://bitbros.consulting/insights/>`_ cover safety margins, stable decisions
-  and testing policies.
+* Adam DeJans Jr. and John Brandon Elam, `The Decision Factory papers
+  <https://thedecisionfactory.com/#papers>`_: six short papers on pricing mistakes,
+  judging forecasts, and proving and running a policy. The sections on tests, evidence
+  and overrides in this chapter build on papers 4 to 6. Their novel with the same name
+  tells the story of a team that learns to work this way.

@@ -1,7 +1,7 @@
 .. _tut_2:
 
-2. Mice, rats and a cat
-=======================
+2. Share resources and interrupt processes
+==========================================
 
 Chapter 1's processes were polite: they queued up and took turns. Real systems
 are messier. Urgent jobs jump the line, machines break down in the middle of a

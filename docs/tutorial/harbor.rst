@@ -1,7 +1,7 @@
 .. _tut_4:
 
-4. A weather-gated harbor
-=========================
+4. Combine models and wait for conditions
+=========================================
 
 Larger models are built from parts: the physical plant, the environment, the
 flow of work. Each part has its own fields and processes, and the parts need to

@@ -1,5 +1,5 @@
-9. Tuning a policy
-==================
+9. Tune and compare policies
+============================
 
 In :doc:`framing` we compared two policies for the bottling plant, both with
 settings chosen on averages. That isn't a fair contest yet. A rule can look
@@ -34,6 +34,8 @@ It takes about half a minute and needs the ``optimize`` extra.
    * - 95% confidence interval (95% CI)
      - The range in which the true average difference probably lies. If zero is
        outside it, the difference is unlikely to be luck.
+   * - Service level
+     - The share of demand that you deliver from stock.
 
 .. contents:: In this chapter
    :local:
@@ -131,6 +133,37 @@ without changing the total much. If Ginger matters to an important customer,
 the objective should say so. That is a question for the business, and the
 simulation brings it up before the policy goes live.
 
+Why not aim for 98% service?
+----------------------------
+
+Many companies don't put a price on a lost sale. They set a target instead, such as
+"deliver 98% from stock". We tried 189 settings of ``MostUrgent`` and picked the
+cheapest twice: once at a given price, and once among the settings that reach 98%.
+
+.. literalinclude:: ../../tutorial/bottling_policies.py
+   :pyobject: service_levels
+
+.. code-block:: console
+
+   $ uv run python -m tutorial.bottling_policies --service-level
+
+.. code-block:: text
+
+   Lost pallet   Best service  Cost/week  Cost at 98%  Extra
+   €40                  93.5%      7,296       10,086   +38%
+   €120                 96.3%      9,747       11,115   +14%
+   €300                 97.7%     13,112       13,430    +2%
+
+If a lost pallet costs €40, the best plan delivers 93.5%. Insisting on 98% costs 38%
+more. At €300 the same target is nearly right.
+
+**The right service level is a result, not a goal.** It follows from the prices. One
+target for all products is too high for some and too low for others. If somebody gives
+you a target, ask what a lost sale costs.
+
+A contract that demands 98% is different. That is a real limit, and the table shows
+what it costs you.
+
 What is a faster changeover worth?
 ----------------------------------
 
@@ -152,6 +185,10 @@ Changing the rule was worth €2,192 a week, four times as much, and needs no
 new equipment. Without a simulation it would be easy to buy the equipment
 first.
 
+Notice that we asked this *what if* with the same plant, demand and prices that we used
+to choose the policy. If every question gets its own spreadsheet, the answers differ
+because the assumptions differ. With one model, only the question changes.
+
 What you learned
 ----------------
 
@@ -160,6 +197,7 @@ What you learned
 * Judge the winners on simulated quarters that the search didn't use.
 * Look at the shape of the cost curve and at who bears the shortages, not only
   at the lowest mean.
+* Let the service level follow from the price of a lost sale.
 * The same model can price an investment, such as faster changeovers.
 
 Where next

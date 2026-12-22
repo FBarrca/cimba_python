@@ -1,7 +1,7 @@
 .. _tut_8:
 
-Inventory replenishment with demand forecasts
-=============================================
+Simulate with a demand forecast
+===============================
 
 A warehouse has 100 cases in stock on Monday morning. Its next
 delivery is due on Thursday. At the **point forecast** of 32 cases

@@ -1,7 +1,7 @@
 .. _tut_6:
 
-6. A data-driven supply chain
-=============================
+6. Drive a model with real data
+===============================
 
 Every model so far invented its randomness: an exponential here, a PERT
 there. Real studies start from **data**, such as a few years of daily sales

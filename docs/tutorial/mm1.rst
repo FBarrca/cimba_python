@@ -1,7 +1,7 @@
 .. _tut_1:
 
-1. A single-server queue
-========================
+1. Build and run your first model
+=================================
 
 In this chapter we develop one small model from scratch, then grow it: we
 watch it run, measure it properly, package it as a reusable component, sweep a

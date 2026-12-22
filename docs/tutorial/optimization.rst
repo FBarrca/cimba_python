@@ -1,7 +1,7 @@
 .. _tut_7:
 
-Tuning inventory and staffing
-=============================
+Find the best settings with cb.Optimization
+===========================================
 
 In :doc:`../guides/policies` a store compared inventory policies with
 hand-picked settings: ``MinMax`` with a minimum of 40 and a maximum of 120.

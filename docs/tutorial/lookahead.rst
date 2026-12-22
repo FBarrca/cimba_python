@@ -1,5 +1,5 @@
-12. Planning ahead
-==================
+12. Plan ahead with simulated futures
+=====================================
 
 So far the bottling line has followed a rule. It looks at the stock and makes
 the drink that will run out first. It never asks what happens to the other four
@@ -42,8 +42,8 @@ It runs in about two minutes and needs the ``sklearn`` and ``optimize`` extras.
    * - Average future
      - One imagined future in which demand is exactly as expected.
    * - Random futures
-     - Many imagined futures, each with its own demand. Together they show the
-       risk.
+     - Many imagined futures, each with its own demand. Together they are a
+       forecast with a range: they show what is likely and how bad it can get.
    * - Safety stock
      - Extra stock that you keep because demand may be higher than expected.
 

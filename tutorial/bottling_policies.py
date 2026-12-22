@@ -2,13 +2,19 @@
 
 Compares the fixed sequence with a rule that makes the most urgent drink,
 tuning both on simulated weeks. Run with ``python -m tutorial.bottling_policies``.
+Add ``--service-level`` to compare a service target with a price for lost sales.
 """
+
+import sys
+
+import numpy as np
 
 import cimba as cb
 from cimba import inputs
 
 from tutorial.bottling import (
-    CHANGEOVER, DRINKS, FixedSequence, HEADER, Plant, Policy, bind, report, simulate, tune)
+    CHANGEOVER, CHANGEOVER_COST, DEMAND, DRINKS, STORAGE, FixedSequence, HEADER, Plant, Policy,
+    bind, report, simulate, tune)
 
 
 class MostUrgent(Policy):
@@ -38,6 +44,30 @@ def compare(*policies, replications=2000, workers=None):
 def faster_changeovers(factor):
     """Changeovers that take ``factor`` times as long."""
     return inputs.dist.gamma(shape=4, scale=factor * CHANGEOVER / 4)
+
+
+def service_levels(prices=(40, 120, 300), target=0.98, replications=1000, workers=None):
+    """The cheapest settings at each price of a lost pallet, with and without a target."""
+    policy = MostUrgent()
+    starts, targets = np.arange(2.0, 12.5, 0.5).tolist(), np.arange(8.0, 17.0).tolist()
+    policy.start, policy.target = cb.sweep(*starts), cb.sweep(*targets)
+    plant = bind(Plant(policy))
+    days = simulate(plant, replications, workers=workers)[plant]
+    lost = days.lost.mean()
+    service = 1 - lost / (7 * sum(DEMAND))
+    enough = np.flatnonzero(service >= target)
+    for price in prices:
+        cost = (7 * STORAGE * days.stock.mean() + price * lost
+                + CHANGEOVER_COST * days.changeovers.mean())
+        best, forced = cost.argmin(), enough[cost[enough].argmin()]
+        yield price, service[best], cost[best], cost[forced]
+
+
+def show_service_levels():
+    print(f"{'Lost pallet':<13}{'Best service':>13}{'Cost/week':>11}{'Cost at 98%':>13}{'Extra':>7}")
+    for price, service, cost, forced in service_levels():
+        print(f"{f'€{price}':<13}{service:>13.1%}{cost:>11,.0f}{forced:>13,.0f}"
+              f"{forced / cost - 1:>+7.0%}")
 
 
 def settings(policy):
@@ -79,4 +109,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--service-level" in sys.argv[1:]:
+        show_service_levels()
+    else:
+        main()

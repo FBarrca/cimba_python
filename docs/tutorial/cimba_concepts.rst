@@ -34,34 +34,34 @@ C library you will recognize the models.
 
 .. list-table::
    :header-rows: 1
-   :widths: 8 32 60
+   :widths: 32 22 46
    :class: input-choices
 
-   * - Ch.
-     - Model
+   * - Chapter
+     - Example
      - What you learn
-   * - :doc:`1 <mm1>`
+   * - :doc:`mm1`
      - A single-server queue
      - Models, inputs, processes, entities, outputs, the measurement window,
        logging, datasets, captures, composition, sweeps and parallel runs.
        Ends by driving the same queue with recorded data.
-   * - :doc:`2 <cheese>`
+   * - :doc:`cheese`
      - Mice, rats and a cat
      - Resources with capacity, priorities, preemption, interrupts, signals,
        process handles and model-internal randomness.
-   * - :doc:`3 <park>`
+   * - :doc:`park`
      - An amusement park
      - Dynamic models (``spawn``/``release``), priority stores, process
        timers, ``suspend``/``resume``, and balking, reneging and jockeying.
-   * - :doc:`4 <harbor>`
+   * - :doc:`harbor`
      - A weather-gated harbor
      - Composing several models, references between siblings, conditions and
        predicates, process priorities, and comparing designs fairly.
-   * - :doc:`5 <assembly>`
+   * - :doc:`assembly`
      - An assembly line
      - Handing model objects between stores, captured histories, plotting,
        structure diagrams and finding a bottleneck.
-   * - :doc:`6 <inventory>`
+   * - :doc:`inventory`
      - A multi-echelon supply chain
      - Data-driven simulation: time-indexed ``Series`` inputs, joint
        bootstraps, checking an input model before trusting it, provenance, and
@@ -74,27 +74,36 @@ forecast continues the replenishment example.
 
 .. list-table::
    :header-rows: 1
-   :widths: 38 62
+   :widths: 32 22 46
    :class: input-choices
 
    * - Page
+     - Example
      - What you learn
-   * - :doc:`Tuning inventory and staffing <optimization>`
+   * - :doc:`optimization`
+     - Stock levels and staffing
      - ``cb.decision`` and ``cb.Optimization``, checking the winner on new trials, and
        comparing tuned policies.
-   * - :doc:`Replenishment with a forecast <forecasting>`
+   * - :doc:`forecasting`
+     - Warehouse replenishment
      - Replaying a point forecast with ``inputs.trace`` and sampling demand paths with
        ``inputs.generated``.
-   * - :doc:`A van shared by two depots <joint_forecasting>`
+   * - :doc:`joint_forecasting`
+     - A van shared by two depots
      - Binding several related demand series to the same sample path.
-   * - :doc:`Dispatch order and trip times <dispatch_forecast>`
+   * - :doc:`dispatch_forecast`
+     - Two delivery trips
      - Calling a scikit-learn regression from a process with ``inputs.sklearn``, and
        ``IndexedInput``.
-   * - :doc:`Updating a forecast as orders arrive <rolling_forecast>`
+   * - :doc:`rolling_forecast`
+     - Warehouse replenishment
      - Forecasting from the history of each trial, and ``available_after``.
-   * - :doc:`Accepting rush jobs <rush_orders>`
+   * - :doc:`rush_orders`
+     - Rush jobs in a workshop
      - Class probabilities, recording each prediction and replaying a day.
-   * - :doc:`Afternoon parcel volume <parcel_forecast>`
+   * - :doc:`parcel_forecast`
+     - A parcel depot
      - Adding past forecast errors to a prediction.
-   * - :doc:`Delivery attempts <delivery_classifier>`
+   * - :doc:`delivery_classifier`
+     - A delivery van
      - Drawing what happens from a predicted probability.

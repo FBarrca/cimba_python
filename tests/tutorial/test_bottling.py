@@ -5,7 +5,7 @@ import cimba as cb
 from tutorial.bottling import (
     CHANGEOVER_COST, DEMAND, LOST_SALE, SCENARIOS, STORAGE, WINDOW, FixedSequence, Plant,
     Policy, bind, simulate, tune)
-from tutorial.bottling_policies import MostUrgent, compare
+from tutorial.bottling_policies import MostUrgent, compare, service_levels
 
 AVERAGE = SCENARIOS["Everything average"]
 
@@ -83,3 +83,11 @@ def test_reacting_to_stock_is_cheaper_with_the_same_settings(settings):
     drink = results[plant.drinks[0]]
     np.testing.assert_array_equal(drink.trend.prefix(0, 3), drink.trend.prefix(1, 3))
     assert results[plant].cost.compare(a=0, b=1).confidence_interval(0.95)[1] < 0
+
+
+def test_the_best_service_level_follows_from_the_price_of_a_lost_sale():
+    prices, service, best, forced = zip(*service_levels(target=0.97, replications=100))
+    assert prices == (40, 120, 300)
+    assert service[0] < service[1] < service[2]
+    extra = np.array(forced) / best - 1
+    assert (extra >= 0).all() and extra[0] > 0.1 and extra[0] > extra[1] >= extra[2]

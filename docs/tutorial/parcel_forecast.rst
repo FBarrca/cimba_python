@@ -1,7 +1,7 @@
 .. _tut_13:
 
-Forecasting afternoon parcel volume with scikit-learn
-=====================================================
+Add forecast errors to a prediction
+===================================
 
 A depot can sort 140 parcels in the afternoon. At noon the supervisor
 can book an extra sorter for €36, raising capacity to 180. A contractor

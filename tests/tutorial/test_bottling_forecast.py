@@ -8,7 +8,8 @@ import cimba as cb  # noqa: E402
 from cimba import inputs  # noqa: E402
 from tutorial.bottling import ORDERS_AVERAGE, simulate  # noqa: E402
 from tutorial.bottling_forecast import (  # noqa: E402
-    DESIGNS, TrustForecast, error, fit, forecasting_plant, promotion_weeks, study)
+    DESIGNS, TrustForecast, error, fit, forecasting_plant, hidden_demand, promotion_weeks,
+    shifted, study)
 from tutorial.bottling_policies import MostUrgent  # noqa: E402
 
 
@@ -65,3 +66,23 @@ def test_forecasts_only_pay_with_the_right_trust():
     assert interval("  run length only")[0] > 0
     assert interval("Calendar, tuned")[1] < 0
     assert interval("Known demand, tuned")[1] < interval("Calendar, tuned")[0]
+
+
+def test_shipments_hide_lost_demand():
+    (_, orders, _, real), (_, shipments, forecast, same) = hidden_demand()
+    assert abs(orders) < 0.05 and shipments < orders - 0.05
+    assert real == same and forecast < real - 0.05
+
+
+def test_the_more_accurate_forecast_can_cost_more():
+    low, high = shifted(fit(), -0.2), shifted(fit(), 0.2)
+    assert error(low) < error(high)
+    costs = []
+    for models in (low, high):
+        policy = TrustForecast()
+        policy.start, policy.target, policy.trust_next, policy.trust_length = (
+            DESIGNS["Calendar, full trust"][2])
+        plant = forecasting_plant(policy, models)
+        costs.append(simulate(plant, 300)[plant].cost.values[0])
+    change = cb.Samples(np.stack(costs)).compare(a=0, b=1)
+    assert change.confidence_interval(0.95)[1] < 0

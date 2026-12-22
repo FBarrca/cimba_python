@@ -1,5 +1,5 @@
-10. When does a forecast help?
-==============================
+10. Decide how far to trust a forecast
+======================================
 
 The bottling plant now runs promotions. In a promotion week customers want
 about twice as much of a drink, and the week after they want less. ``MostUrgent``
@@ -36,6 +36,9 @@ It runs in about a minute and needs the ``sklearn`` and ``optimize`` extras.
    * - Outlook
      - The forecast for the next week compared with normal demand. 1.6 means
        60% more than normal.
+   * - Lost demand
+     - Orders you couldn't fill. Sales data don't show them, so sales are lower than
+       demand.
    * - Perfect forecast
      - A test with a forecast that is always right. It shows the most that any
        forecast could be worth to this policy.
@@ -58,6 +61,27 @@ numbers that the plant really knows at midnight:
 Each drink gets its own linear regression, fitted on three years of past
 orders. We count what customers **ordered**, not what was shipped. Shipments
 would make a drink that was out of stock look unpopular.
+
+How much does that matter? ``ShippedDrink`` is the same plant with a data feed that only
+sees shipments. We trained the forecast on each feed and compared it with real orders:
+
+.. code-block:: console
+
+   $ uv run --extra sklearn python -m tutorial.bottling_forecast --checks
+
+.. code-block:: text
+
+   Trained on     Mean error  Promotion week: forecast   real
+   Orders             -0.017                      1.94   1.93
+   Shipments          -0.108                      1.76   1.93
+
+Trained on shipments, the forecast is about 11% of mean demand too low, and the gap is
+wider in promotion weeks, when the stock runs out most. A policy that trusts it makes too
+little, runs out again, and records low sales again.
+
+If you only have sales data, mark the days when you were out of stock. Real demand was
+*at least* what you sold. Don't delete those days, because then the model never sees
+your busiest weeks.
 
 To see what the calendar adds, we also fit a version that only sees past
 orders. Here is how far each forecast is off on orders it hasn't seen, as a
@@ -165,6 +189,80 @@ For choosing the next drink, the forecast makes little difference. When a drink
 sells fast, its stock falls fast, so the old rule already notices. **The
 stock is information too**, and much of the forecast repeats it.
 
+Accurate isn't the same as cheap
+--------------------------------
+
+Error measures treat too high and too low alike. The business doesn't. Take one drink
+and four weeks. We stock exactly what the forecast says. A pallet left over costs €7 for
+the week, and a pallet short costs €120.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 10 10 10 10 18 18
+   :class: input-choices
+
+   * -
+     - Wk 1
+     - Wk 2
+     - Wk 3
+     - Wk 4
+     - Mean abs. error
+     - Cost
+   * - Real demand
+     - 100
+     - 130
+     - 80
+     - 110
+     -
+     -
+   * - Forecast A
+     - 80
+     - 110
+     - 90
+     - 120
+     - 15
+     - €4,940
+   * - Forecast B
+     - 120
+     - 150
+     - 70
+     - 100
+     - 15
+     - €2,680
+   * - A plus 30 pallets
+     - 110
+     - 140
+     - 120
+     - 150
+     - 25
+     - **€700**
+
+A and B are equally accurate, but A is too low when it hurts. The third forecast is the
+least accurate and by far the cheapest.
+
+For one drink and one week, there is even a formula for how much to stock. Cover demand
+with a chance of 120 / (120 + 7), or about 94%. So we don't need the middle of the
+forecast, but a point near the top of its range. That is why a forecast should come
+with a **range**, not only one number.
+
+The plant has no such formula, because the drinks share a line. But we can simulate it.
+We make the calendar forecast too low or too high on purpose:
+
+.. code-block:: text
+
+   Forecast           Abs. error  Full trust  Tuned trust
+   As fitted               0.305      12,991       12,358
+   -20% of the mean        0.334      13,543       12,367
+   +20% of the mean        0.364      12,879       12,356
+
+At full trust, the forecast that is too low is *more accurate* than the one that is too
+high, and costs €664 a week more. In the last column all three cost about the same. That
+policy keeps its own safety stock and only partly trusts the forecast, so these errors
+hardly matter.
+
+**Choose between forecasts by the cost of the decisions they lead to.** An error
+measure can't show you that.
+
 Tune the trust
 --------------
 
@@ -233,6 +331,9 @@ What you learned
 
 * A more accurate forecast can lead to worse decisions. Judge it by what it does
   to the objective.
+* Two equally accurate forecasts can cost very different amounts, because too little and
+  too much don't cost the same.
+* Train on what customers wanted, not on what you shipped.
 * A forecast helps when it knows something the state doesn't show yet, such as
   a planned promotion.
 * Tune how far the policy trusts a forecast, separately for each question it
