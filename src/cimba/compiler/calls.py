@@ -3,24 +3,60 @@
 The Python signature supplies argument names and default values. The native
 signature supplies scalar conversions. This avoids compiling a separate
 Numba helper for every combination of literal, argument and handle types.
+
+Every integer that model code can see is an ``int64``: Numba unifies ``int64``
+with ``uint64`` to ``float64``. The engine counts in ``uint64``, so an unsigned
+result is converted here, once, on its way out of the native call.
 """
 
 from __future__ import annotations
 
 import inspect
 
+from llvmlite import ir
 from numba import types
 
 from cimba.engine.symbols import native_signature
 from .handles import handle_field
 from .numba_compat import (
-    AbstractTemplate, AttributeTemplate, cgutils, infer_getattr, infer_global,
+    AbstractTemplate, AttributeTemplate, cgutils, infer_getattr, infer_global, intrinsic,
     lower_builtin, native_function, signature,
 )
+
+_INT64_MAX = 2**63 - 1
 
 # These calls always convert arguments to fixed scalar ABI types. A closure
 # parameter used here cannot select a different overload by its literal value.
 scalar_functions: set = set()
+
+
+def _signed_type(native):
+    """The type model code sees for a native result."""
+    return types.int64 if native == types.uint64 else native
+
+
+def _signed_value(builder, value, native):
+    """A count as int64. One beyond its range, such as the UINT64_MAX the engine
+    uses for "unlimited", becomes the largest int64 rather than -1."""
+    if native != types.uint64:
+        return value
+    largest = ir.Constant(value.type, _INT64_MAX)
+    return builder.select(builder.icmp_unsigned(">", value, largest), largest, value)
+
+
+@intrinsic
+def signed_count(typing_context, value):
+    """Convert a native count in an overload written in Python.
+
+    Not for handles: a changed handle would name something else.
+    """
+    if value != types.uint64:
+        return None
+
+    def codegen(context, builder, sig, args):
+        return _signed_value(builder, args[0], types.uint64)
+
+    return types.int64(value), codegen
 
 
 def _accepts(context, public, expected, args, keywords):
@@ -35,7 +71,8 @@ def scalar_call(function, native, *, order=None):
     """Register a scalar function with an optional argument permutation."""
     scalar_functions.add(function)
     public = inspect.signature(function)
-    sig = native.sig.replace(pysig=public)
+    returns = native.sig.return_type
+    sig = native.sig.replace(pysig=public, return_type=_signed_type(returns))
     if order is not None:
         # LLVM receives the arguments in native order. Numba casts them in
         # public argument order, before lowering the call.
@@ -54,7 +91,7 @@ def scalar_call(function, native, *, order=None):
         result = builder.call(native_function(builder, native.symbol), args)
         if sig.return_type is types.none:
             return context.get_dummy_value()
-        return result
+        return _signed_value(builder, result, returns)
 
 
 def native_method(method, symbol, result_type, codegen, *, receiver: type = types.Record):
@@ -96,7 +133,8 @@ def native_method(method, symbol, result_type, codegen, *, receiver: type = type
 
 def handle_call(handle, method, symbol, *, discard=False):
     """Pass the entity pointer held in a handle to its native operation."""
-    returns = types.none if discard else native_signature(symbol).return_type
+    native = native_signature(symbol).return_type
+    returns = types.none if discard else _signed_type(native)
 
     def invoke(context, builder, sig, args, function):
         offset = sig.args[0].offset(handle)
@@ -104,7 +142,7 @@ def handle_call(handle, method, symbol, *, discard=False):
         result = builder.call(function, [builder.load(location), *args[1:]])
         if returns is types.none:
             return context.get_dummy_value()
-        return result
+        return _signed_value(builder, result, native)
 
     def result_type(record):
         return returns if handle_field(record) == handle else None

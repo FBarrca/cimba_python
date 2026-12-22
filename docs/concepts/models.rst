@@ -287,8 +287,9 @@ Override :meth:`cimba.Model.attached` to bind a child back to its owner. The hoo
 runs for each assigned child, including every option of a child sweep.
 
 In compiled code, following a child or reference is a pointer load:
-``self.plant.dispatcher.queue.put(job)``. A list supports ``len()`` and
-indexing; loop over it with ``for i in range(len(self.items))``. Indices are
+``self.plant.dispatcher.queue.put(job)``. A list supports ``len()``,
+indexing and ``for item in self.items``, with ``enumerate()`` and ``zip()``
+too. Indices are
 bounds-checked: an index outside the list, including a negative one, abandons
 the trial with an error rather than reading stray memory. Following a
 required reference that is missing does the same, and using an optional

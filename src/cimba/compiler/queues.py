@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+import numpy as np
 from numba import from_dtype, types
 
 from cimba.engine.symbols import external
 from cimba.layout import STORE_MODEL_TARGETS, RecordLayout
 from cimba.modeling import PriorityStore, Store
 from cimba.schema import ClassSchema
-from .calls import handle_call
+from .calls import handle_call, signed_count
 from .handles import handle_field, record_address, record_method
 from .numba_compat import intrinsic
 from .views import model_class_of, register_reachable_views
@@ -139,8 +140,9 @@ def priority_enqueue(record, value, priority=0):
         if actual is None or target is None or not issubclass(actual, target):
             raise TypeError("PriorityStore value must match its model type")
         def implementation(record, value, priority=0):
-            return _priority_enqueue_model(record.priority_model_handle,
-                                           record_address(value), int(priority))
+            # A ticket is a running count: the same bits, never clamped
+            return np.int64(_priority_enqueue_model(
+                record.priority_model_handle, record_address(value), int(priority)))
         return implementation
 
 
@@ -157,7 +159,8 @@ def priority_cancel(record, handle):
 def priority_position(record, handle):
     if "priority_model_handle" in record.fields:
         def implementation(record, handle):
-            return _priority_position(record.priority_model_handle, int(handle))
+            return signed_count(_priority_position(
+                record.priority_model_handle, int(handle)))
         return implementation
 
 
@@ -224,7 +227,7 @@ def fractional_round(record, amount):
 def container_level(record):
     if _container_handle(record):
         def implementation(record):
-            return _native_container_level(record.container_handle)
+            return signed_count(_native_container_level(record.container_handle))
         return implementation
     if _fractional_handle(record):
         def implementation(record):

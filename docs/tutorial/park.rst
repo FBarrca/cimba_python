@@ -120,7 +120,8 @@ may *leave* the line needs a ticket, so model-valued priority stores offer
 three more calls:
 
 * ``ticket = line.enqueue(item, priority)`` joins and returns a ticket;
-* ``line.position(ticket)`` tells how many are ahead;
+* ``line.position(ticket)`` gives the item's place in line, counting from 1,
+  or 0 if it is no longer there;
 * ``line.cancel(ticket)`` leaves the line. It returns ``False`` if the item
   was already taken.
 

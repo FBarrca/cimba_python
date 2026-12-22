@@ -7,6 +7,15 @@ Everything on this page is imported from ``cimba``, conventionally as
 ``import cimba as cb``. Calls marked *compiled* work only inside compiled
 model methods; on the host they raise ``cimba.modeling.NotInCompiledCode``.
 
+.. _integer-types:
+
+In compiled code every integer these calls return is a signed ``int64``, as
+are ``int`` fields and ``Input[int]`` values. They mix without becoming
+floats: ``min(wanted, self.stock.level())`` is an amount that
+``self.stock.get()`` accepts, and ``self.stock.level() - wanted`` can be
+negative. A count above ``2**63 - 1``, such as the capacity of a
+``Resource(capacity=2**64 - 1)``, reads as ``2**63 - 1``.
+
 Model
 -----
 
@@ -195,6 +204,13 @@ and ``list[cb.Ref[M]]`` (references, items may be ``None``; for an entity
 class ``M``, entity references, items may not be ``None``). Unannotated
 attributes are host-only.
 
+*Compiled:* every list supports ``items[i]``, ``len(items)`` and ``for item in
+items``, also inside ``enumerate()`` and ``zip()``. An item is the same
+whichever way it is read: calls dispatch on its actual class, and an entity
+reference is the entity. An index outside ``0 .. len(items) - 1`` fails the
+trial. Test an item of ``list[cb.Ref[M]]`` that may be ``None`` with ``item is
+None`` before using it: reading a ``None`` item's fields is not checked.
+
 Entities
 --------
 
@@ -297,7 +313,8 @@ Entity methods are *compiled*, except ``capture()`` and the constructors.
 
    .. method:: position(ticket)
 
-      Number of items ahead of the ticket.
+      Place of the ticketed item in line, counted from ``1`` for the next item
+      out, or ``0`` if the item is no longer in the store.
 
    .. method:: cancel(ticket)
 
