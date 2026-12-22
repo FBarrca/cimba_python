@@ -24,10 +24,11 @@ from numba import from_dtype, types
 
 from cimba.layout import RecordLayout
 from cimba.modeling import Model
-from cimba.schema import ClassSchema, FunctionSignature, is_int_enum
+from cimba.schema import ClassSchema, FunctionSignature, is_int_enum, solver_field
 from . import views
 from .enums import member_type
 from .numba_compat import AbstractTemplate, cpu_target, lower_builtin, signature
+from .solvers import PlanType, SolverFillType, current_plan
 
 
 def _record_type(model_class: type[Model]) -> types.Record:
@@ -60,6 +61,11 @@ def _ir_type(kind) -> ir.Type:
     return ir.IntType(64)
 
 
+def _solver_offset(schema: ClassSchema, name: str) -> int:
+    """Where a record points to the state of solver method ``name``."""
+    return RecordLayout.of(schema).offset(solver_field(name))
+
+
 # ------------------------------------------------------------------ callee side
 def function_signature(schema: ClassSchema, name: str, record_type):
     """The ``njit`` signature of this class's implementation of ``name``.
@@ -67,8 +73,10 @@ def function_signature(schema: ClassSchema, name: str, record_type):
     Its native entry point (see ``compiler.entries``) adapts it to the slot ABI.
     """
     signature = schema.signature(name)
+    problem = () if signature.solver is None else (SolverFillType(
+        f"{schema.cls.__name__}.{name}", signature.solver, _solver_offset(schema, name)),)
     return _numba_type(signature.returns)(
-        record_type, *(_numba_type(kind) for kind in signature.types))
+        record_type, *problem, *(_numba_type(kind) for kind in signature.types))
 
 
 # ------------------------------------------------------------------ caller side
@@ -152,9 +160,13 @@ def _register_lowering(name: str) -> None:
         owner = views.model_class_of(record_type)
         assert owner is not None
         schema = ClassSchema.of(owner)
-        return _emit_call(context, builder, arguments[0], list(arguments[1:]),
-                          list(sig.args[1:]), schema.slot_indices[name],
-                          schema.signature(name), sig.return_type)
+        result = _emit_call(context, builder, arguments[0], list(arguments[1:]),
+                            list(sig.args[1:]), schema.slot_indices[name],
+                            schema.signature(name), sig.return_type)
+        if isinstance(sig.return_type, PlanType):
+            return current_plan(context, builder, sig.return_type, arguments[0],
+                                _solver_offset(schema, name))
+        return result
 
     getattr(cpu_target.target_context, "refresh")()
 
@@ -187,8 +199,10 @@ def resolve_function(context, record, name: str):
             if kws:
                 raise TypeError(f"{owner.__name__}.{name}: pass arguments by position")
             _check_arguments(owner, name, function_signature, args)
-            return signature(_numba_type(function_signature.returns), *args,
-                             recvr=record)
+            returns = (_numba_type(function_signature.returns)
+                       if function_signature.solver is None else
+                       PlanType(f"{owner.__name__}.{name}", function_signature.solver))
+            return signature(returns, *args, recvr=record)
 
     return types.BoundFunction(FunctionCall, record)
 

@@ -47,12 +47,12 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --locked
 
-      - name: Check binary wheels for core dependencies, statistics and sklearn
+      - name: Check binary wheels for core dependencies, statistics, highs and sklearn
         if: matrix.python == '3.11'
         env:
           MACOSX_DEPLOYMENT_TARGET: "12.0"
         run: |
-          uv export --locked --no-default-groups --extra stats --extra optimize \
+          uv export --locked --no-default-groups --extra stats --extra optimize --extra highs \
             --no-emit-project --no-hashes > build/runtime-dependencies.txt
           uv export --locked --no-default-groups --extra sklearn \
             --no-emit-project --no-hashes > build/sklearn-dependencies.txt
@@ -84,6 +84,12 @@ jobs:
             tests/tutorial/test_bottling_forecast.py tests/tutorial/test_bottling_lookahead.py \
             tests/tutorial/test_bottling_value.py
 
+      - name: Solve Pyomo problems in native workers
+        run: |
+          uv run --locked --extra highs python -m tutorial.wind_battery
+          uv run --locked --extra highs python -m pytest -q tests/test_solver.py \
+            tests/tutorial/test_wind_battery.py
+
       - name: Test the minimum supported Numba release
         if: matrix.python == '3.10'
         run: uv run --locked --with 'numba==0.68.0' python -m pytest
@@ -92,7 +98,7 @@ jobs:
         if: matrix.python == '3.11'
         run: |
           # Pyright resolves optional imports in the project .venv, not uv's --with overlay.
-          uv sync --locked --extra sklearn
+          uv sync --locked --extra sklearn --extra highs
           uv pip install --python .venv/bin/python lightgbm
           .venv/bin/pyright
 
@@ -125,7 +131,7 @@ jobs:
           mkdir -p build/asan-wheel-unpacked
           uv run python -m zipfile -e build/test-wheel/*.whl build/asan-wheel-unpacked
           cp build/asan/libcimba_py.so build/asan-wheel-unpacked/cimba/libcimba_py.so
-          TEST_PATH="$(uv run --locked --extra sklearn python -c \
+          TEST_PATH="$(uv run --locked --extra sklearn --extra highs python -c \
             "import os, sys; print(os.pathsep.join(p for p in sys.path if p.endswith('site-packages')))")"
           # The RSS limit assumes a normal allocator. The regular job covers it.
           LD_PRELOAD="$(gcc -print-file-name=libasan.so):$(g++ -print-file-name=libstdc++.so)" \
@@ -134,7 +140,7 @@ jobs:
             tests/test_{capture,execution,compiled_lifetime,compiler_entries,fulfillment}.py \
             tests/test_{indexed_inputs,generated_inputs,input_exhaustion,samples}.py \
             tests/test_{input_fill,onnx_inputs,series_availability}.py \
-            tests/test_{condition_observe,arrays}.py \
+            tests/test_{condition_observe,arrays,solver}.py \
             tests/test_{spawn,spawn_inputs,spawn_retirement,static_release,stores}.py \
             tests/test_{native_inputs,resource_native,resource_requests,resource_capacity}.py \
             tests/test_{acquire_any,acquire_any_list,experiment,fractional_container}.py \
@@ -178,7 +184,7 @@ jobs:
           uv run meson test -C build/native-arm embedding coroutine --print-errorlogs
 
       - name: Run tests
-        run: uv run --locked --extra sklearn python -m pytest
+        run: uv run --locked --extra sklearn --extra highs python -m pytest
 
   test-windows:
     name: Test Windows
@@ -212,7 +218,7 @@ jobs:
       - name: Run tests
         shell: pwsh
         run: |
-          uv run --locked --extra sklearn python -m pytest 2>&1 | Tee-Object -FilePath ci-pytest.log
+          uv run --locked --extra sklearn --extra highs python -m pytest 2>&1 | Tee-Object -FilePath ci-pytest.log
           $pytestExit = $LASTEXITCODE
           if ($pytestExit -ne 0) {
             $message = (Get-Content ci-pytest.log -Tail 100) -join "`n"
@@ -266,7 +272,7 @@ jobs:
           uv run meson test -C build/native-macos embedding coroutine --print-errorlogs
 
       - name: Run tests
-        run: uv run --locked --extra sklearn python -m pytest
+        run: uv run --locked --extra sklearn --extra highs python -m pytest
 
   build:
     name: Build distributions

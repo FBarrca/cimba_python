@@ -149,8 +149,9 @@ as a tie, even when the confidence interval excludes zero. The interval
 covers the luck in the final comparison, not the luck in the search.
 
 This kind of policy is a simple form of a *cost function approximation*: we
-adjust the numbers that go into a decision rule, and tune the adjustment on
-the real objective.
+adjust the numbers that go into a decision, and tune the adjustment on the real
+objective. In :doc:`wind_battery` the decision itself comes from an optimization
+problem.
 
 .. note::
 

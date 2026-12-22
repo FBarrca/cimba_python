@@ -210,6 +210,8 @@ class TrialBlocks:
                         buffer=self.blocks, offset=part.start * stride + array.offset,
                         strides=(stride, dtype.itemsize))
                     elements[:] = option.values
+        for offset, state in self.prepared.solvers:
+            self._bytes[region, offset:offset + len(state)] = state
         self.predictions.clear()
         for binding in self.inputs:
             binding.bind(self.seeds, self.reps, start, stop, self.predictions)

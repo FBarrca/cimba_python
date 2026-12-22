@@ -12,6 +12,7 @@ import numpy as np
 from cimba.inputs.sources import Source
 from cimba.modeling import Model, Sweep
 from cimba.results import Results, TrialFailure
+from cimba.solvers import HighsProblem
 from cimba.schema import STRUCTURAL, Assembly, ModelDefinitionError
 from .design import Design, DesignPoint, seed_grid, trial_seed
 from .execution import Group
@@ -135,9 +136,9 @@ class Experiment:
         for instance in self.assembly.instances:
             for field in instance.schema.fields:
                 value = instance.values[field.name]
-                rows.append({"instance": instance.label, "field": field.name,
+                rows.append({"instance": instance.label, "field": field.label,
                              "kind": field.kind,
-                             "source": value.describe() if isinstance(value, Source) else None})
+                             "source": value.describe() if isinstance(value, (Source, HighsProblem)) else None})
         return rows
 
     def _trial_seeds(self, selected: tuple[tuple[int, int], ...] | None) -> np.ndarray:

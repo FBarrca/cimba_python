@@ -1,4 +1,4 @@
-"""Chapter 11: plan the bottling line several weeks ahead.
+"""Chapter 12: plan the bottling line several weeks ahead.
 
 At the end of every run the policy imagines what each choice could lead to, in
 one average future or in many random ones, and takes the cheapest.
@@ -95,7 +95,7 @@ class RunPolicy(Policy):
     """Score every next run, start the cheapest and finish it."""
 
     target: cb.Param[float] = 9.5           # MostUrgent's setting, from chapter 9
-    caution: cb.Param[float] = 0.0          # gain needed to change drinks (chapter 12)
+    caution: cb.Param[float] = 0.0          # gain needed to change drinks (chapter 13)
     score: cb.Array[float] = cb.Array(OPTIONS)
     tanks_left: int = 0
     next_plan: float = 0.0

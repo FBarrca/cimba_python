@@ -21,6 +21,7 @@ for that model instance, not the Python object. Through it you can:
 * follow children, references and lists
   (``self.network.facilities[i].on_hand``), and point a reference at
   another model (``link.next = head``);
+* loop over a list (``for facility in self.network.facilities``);
 * index, assign and loop over array fields (``case.joins[slot] += 1``);
 * pass predicates and events (``wait_until(self.is_ready)``,
   ``cb.schedule(self.fire, 2.0)``).

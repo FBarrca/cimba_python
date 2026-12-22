@@ -1,4 +1,4 @@
-12. Learning what a run is worth
+13. Learning what a run is worth
 ================================
 
 The planner in :doc:`lookahead` runs 1,600 small simulations for every decision,
@@ -94,14 +94,14 @@ with four cores.
 
 .. code-block:: text
 
-                            Stock Changes  Lost Cost/week 95th pct vs plan           95% CI Seconds
-   Plan, 100 futures          645     2.7  38.9    11,370   20,346                             39.8
-     switch for €400          644     2.2  42.0    11,304   20,328     -66      -153 to +21    46.0
-   Rule                       753     2.8  40.5    12,360   20,385    +990   +881 to +1,098     0.9
-   Learned, 8,000 states      734     2.3  36.8    11,359   19,861     -12      -115 to +92     0.7
-   Learned, 16,000 states     686     2.3  36.6    11,034   19,417    -336     -424 to -248     0.7
-   Learned, 24,000 states     654     2.4  38.6    11,111   20,030    -260     -357 to -162     0.6
-   Learned, 32,000 states     636     2.4  38.6    10,986   19,784    -385     -476 to -293     0.6
+                          Stock Changes  Lost Cost/week vs plan           95% CI Seconds
+   Plan, 100 futures        645     2.7  38.9    11,370                             36.6
+     switch for €400        644     2.2  42.0    11,304     -66      -153 to +21    46.4
+   Rule                     753     2.8  40.5    12,360    +990   +881 to +1,098     0.5
+   Learned, 8,000 states    734     2.3  36.8    11,359     -12      -115 to +92     0.6
+   Learned, 16,000 states   686     2.3  36.6    11,034    -336     -424 to -248     0.6
+   Learned, 24,000 states   654     2.4  38.6    11,111    -260     -357 to -162     0.6
+   Learned, 32,000 states   636     2.4  38.6    10,986    -385     -476 to -293     0.6
 
 The first network already matches the planner, without having seen the real
 plant. Learning from visited states makes it better, mostly in the first round.
@@ -109,7 +109,7 @@ The later rounds differ by about as much as you get from training with another
 random seed, so don't read much into their order.
 
 Training takes about a minute. After that, 500 quarters take less than a second
-instead of 42. That matters when you want to tune the plant around the policy,
+instead of 37. That matters when you want to tune the plant around the policy,
 or test it under many conditions.
 
 Why is it better than its teacher?

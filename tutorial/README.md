@@ -1,6 +1,6 @@
 # PyCimba Tutorials
 
-The first six chapters follow the upstream C tutorial. Chapters 7 to 12 use
+The first six chapters follow the upstream C tutorial. Chapters 7 to 13, except 11, use
 one bottling plant to teach sequential decisions. The other scripts are
 standalone examples of optimization and forecasting.
 
@@ -30,8 +30,8 @@ standalone examples of optimization and forecasting.
   tunes both and prices faster changeovers (chapters 8 and 9).
 - `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
   tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
-- `bottling_lookahead.py` imagines several weeks before each decision (chapter 11).
-- `bottling_value.py` trains a network on those simulations (chapter 12).
+- `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
+- `bottling_value.py` trains a network on those simulations (chapter 13).
 - `policy_comparison.py` compares four inventory policies in one experiment.
   It prints per-point means and paired differences with standard errors.
   Add `--intervals` with `pycimba[stats]` for Student's t intervals.
@@ -58,6 +58,9 @@ standalone examples of optimization and forecasting.
   scikit-learn regressor and samples forecast errors to compare staffing rules.
 - [Classifying delivery attempts](delivery_classifier.py) samples outcomes
   from a scikit-learn classifier to compare van departure times.
+- [Operating a battery](wind_battery.py) solves a Pyomo problem every simulated
+  hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`.
+  It uses `pycimba[highs,optimize]`.
 
 The forecasting examples use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development
@@ -84,4 +87,5 @@ uv run --extra sklearn python -m tutorial.rolling_forecast
 uv run --extra sklearn python -m tutorial.rush_orders
 uv run --extra sklearn python -m tutorial.parcel_forecast
 uv run --extra sklearn python -m tutorial.delivery_classifier
+uv run --extra highs python -m tutorial.wind_battery
 ```

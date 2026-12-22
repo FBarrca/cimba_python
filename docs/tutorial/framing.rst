@@ -149,6 +149,9 @@ suits different problems.
      - Estimate what each stock position is worth later, and choose the drink
        that leaves the best one.
 
+The next chapters try all four. The tuned optimization gets its own example, a
+battery next to a wind farm, in :doc:`wind_battery`.
+
 Start with the simple rule. It is easy to explain on the shop floor, and it
 sets the cost that anything more complex has to beat.
 

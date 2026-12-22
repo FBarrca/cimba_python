@@ -7,6 +7,15 @@ Everything on this page is imported from ``cimba``, conventionally as
 ``import cimba as cb``. Calls marked *compiled* work only inside compiled
 model methods; on the host they raise ``cimba.modeling.NotInCompiledCode``.
 
+.. _integer-types:
+
+In compiled code every integer these calls return is a signed ``int64``, as
+are ``int`` fields and ``Input[int]`` values. They mix without becoming
+floats: ``min(wanted, self.stock.level())`` is an amount that
+``self.stock.get()`` accepts, and ``self.stock.level() - wanted`` can be
+negative. A count above ``2**63 - 1``, such as the capacity of a
+``Resource(capacity=2**64 - 1)``, reads as ``2**63 - 1``.
+
 Model
 -----
 
@@ -104,6 +113,58 @@ The wrappers below give a field a role on top of that.
    released spawned model's arrays are freed: their length is ``0``. Arrays
    are not results.
 
+.. decorator:: solvers.highs(model, *, mip_gap=1e-4, node_limit=None, warm_start=True)
+
+   Turn a method into one that solves a Pyomo ``ConcreteModel``. Requires
+   ``pycimba[highs]``. See :doc:`../concepts/solvers`.
+
+   .. code-block:: python
+
+      @cb.solvers.highs(problem)
+      def plan(self, m, day: int):
+          m.need[0] = self.demand[day]
+
+   The method receives the problem as its second parameter and sets each
+   ``Param`` declared with ``mutable=True`` that it needs, by name and with
+   integer indices. Further parameters are annotated as in
+   :func:`function`. The method returns nothing. A subclass may override it
+   with a problem that has the same names and numbers of dimensions.
+
+   *Compiled:* ``self.plan(day)`` resets the parameters to their Pyomo values,
+   runs the method, solves the problem and returns a :class:`~solvers.Plan`. It
+   takes no simulated time. A parameter that is ``nan`` or infinite fails the
+   trial.
+
+   ``mip_gap`` is the relative gap at which an integer problem counts as
+   optimal. ``node_limit`` bounds the search of each solve.
+   ``warm_start=False`` solves every problem from scratch. The model is
+   converted once, when the class is defined. A model that can't be solved
+   this way raises ``solvers.SolverError`` (a ``ValueError``) naming the
+   component.
+
+.. class:: solvers.Plan
+
+   *Compiled.* The result of a solver method. Read each variable and
+   parameter by its Pyomo name: ``plan.make[p, t]``, or ``plan.rate`` without an
+   index. An index outside the Pyomo index set fails the trial, and so does
+   reading a plan after a later call to the same method. Without a solution,
+   reading a variable or the objective fails the trial. The status and the
+   parameters can always be read.
+
+   .. attribute:: status
+
+      A :class:`SolveStatus`.
+
+   .. attribute:: objective
+
+      The value of the objective.
+
+.. class:: SolveStatus
+
+   ``OPTIMAL``, ``FEASIBLE`` (stopped at ``node_limit`` with a solution),
+   ``INFEASIBLE``, ``UNBOUNDED`` or ``NO_SOLUTION`` (stopped at
+   ``node_limit`` without one). An ``enum.IntEnum``.
+
 .. class:: Input[T]
 
    A sequence or prediction input of ``float``, ``int`` or ``bool``. Bind a source
@@ -194,6 +255,13 @@ Other annotations: a model class (child; it may be assigned a
 and ``list[cb.Ref[M]]`` (references, items may be ``None``; for an entity
 class ``M``, entity references, items may not be ``None``). Unannotated
 attributes are host-only.
+
+*Compiled:* every list supports ``items[i]``, ``len(items)`` and ``for item in
+items``, also inside ``enumerate()`` and ``zip()``. An item is the same
+whichever way it is read: calls dispatch on its actual class, and an entity
+reference is the entity. An index outside ``0 .. len(items) - 1`` fails the
+trial. Test an item of ``list[cb.Ref[M]]`` that may be ``None`` with ``item is
+None`` before using it: reading a ``None`` item's fields is not checked.
 
 Entities
 --------
@@ -297,7 +365,8 @@ Entity methods are *compiled*, except ``capture()`` and the constructors.
 
    .. method:: position(ticket)
 
-      Number of items ahead of the ticket.
+      Place of the ticketed item in line, counted from ``1`` for the next item
+      out, or ``0`` if the item is no longer in the store.
 
    .. method:: cancel(ticket)
 

@@ -5,19 +5,21 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 from enum import Enum, IntEnum
+from functools import wraps
 from itertools import count
 from math import copysign, inf, isclose, isfinite, isnan
 from numbers import Integral, Real
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from typing import (
-    Any, Generic, Literal, TypeVar, cast, get_args, get_origin,
+    TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast, get_args, get_origin,
 )
 
-from typing_extensions import TypeAliasType
+from typing_extensions import Concatenate, ParamSpec, TypeAliasType
 
 from .declarations import assignment
 
 T = TypeVar("T")
+P = ParamSpec("P")
 M = TypeVar("M", bound="Model | Entity")
 
 # A FractionalContainer counts quanta in a uint64; its largest value means unlimited.
@@ -199,6 +201,75 @@ class Decision:
 def decision(low, high, *, step=None, log=False) -> Decision:
     """Choose a Param's value in inclusive bounds during an Optimization."""
     return Decision(low, high, step, log)
+
+
+class SolveStatus(IntEnum):
+    """What the solver found, in ``plan.status``."""
+
+    OPTIMAL = 0      #: The best solution, within ``mip_gap`` for integer problems.
+    FEASIBLE = 1     #: Stopped at ``node_limit`` with a usable solution.
+    INFEASIBLE = 2   #: No solution satisfies every constraint.
+    UNBOUNDED = 3    #: The objective can improve forever.
+    NO_SOLUTION = 4  #: Stopped at ``node_limit`` before finding a solution.
+
+
+class Plan:
+    """What a solver method returns in compiled model code.
+
+    Read each variable by its Pyomo name and integer indices
+    (``plan.make[p, t]``). A plan is valid until the method is called again.
+    Without a solution, reading a variable or the objective fails the trial.
+    """
+
+    status: SolveStatus     #: What the solver found.
+    objective: float        #: Value of the objective.
+
+    if TYPE_CHECKING:
+        def __getattr__(self, name: str) -> Any: ...
+
+
+@dataclass(frozen=True)
+class SolverMember:
+    """A parameter or variable of a problem, as compiled code addresses it."""
+
+    name: str
+    dimensions: int
+    writable: bool
+
+
+class SolverProblem:
+    """An optimization problem that decorates the method filling it in.
+
+    The method receives the problem after ``self``. Calling it in compiled
+    code runs its body, solves the problem and returns a :class:`Plan`.
+    """
+
+    members: tuple[SolverMember, ...]
+    #: Members that compiled code cannot address, with the reason.
+    unavailable: Mapping[str, str]
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __call__(self, method: Callable[Concatenate[Any, Any, P], None]
+                 ) -> Callable[Concatenate[Any, P], Plan]:
+        # Decorating a base class's method again reuses its body.
+        body = getattr(method, "cimba_body", method)
+
+        @wraps(body)
+        def call(*args, **kwargs) -> Plan:
+            raise NotInCompiledCode(f"{body.__name__}() is available in compiled model code")
+
+        role: Any = call
+        role.cimba_role = "solver"
+        role.cimba_body = body
+        role.cimba_solver = self
+        return role
+
+
+def implementation(method):
+    """The Python function to compile for a decorated method."""
+    return getattr(method, "cimba_body", method)
 
 
 class Array(Generic[T]):
@@ -690,6 +761,9 @@ class Model(metaclass=ModelMeta):
     def __setattr__(self, name: str, value: Any) -> None:
         from cimba.inputs.sources import Source
 
+        if getattr(getattr(type(self), name, None), "cimba_role", None) == "solver":
+            raise TypeError(f"{type(self).__name__}.{name} is a solver method; override it "
+                            "in a subclass to use another problem")
         declaration, optional = assignment(type(self), name)
         origin = get_origin(declaration) or declaration
         if isinstance(value, Decision) and origin is not Param:

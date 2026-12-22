@@ -18,7 +18,8 @@ Public and internal
 
    * - Public (stable)
      - ``cimba`` (the facade), ``cimba.inputs``,
-       ``cimba.optimize``, ``cimba.random`` and ``cimba.diagrams``.
+       ``cimba.solvers``, ``cimba.optimize``, ``cimba.random`` and
+       ``cimba.diagrams``.
    * - Deprecated
      - ``cimba.analysis`` through 0.12.
    * - Internal
@@ -87,6 +88,22 @@ to ``engine.onnx`` when binding a fitted estimator.
 The compiler never imports ``cimba.inputs``,
 so compiled code is independent of the bound sources.
 
+.. _arch-pkg-solvers:
+
+``cimba.solvers``: problems solved during a trial
+-------------------------------------------------
+
+``highs`` turns a Pyomo model into the decorator of a solver method.
+
+* ``pyomo.py`` reads the model. It expresses every cost, bound and matrix
+  entry as an affine function of the mutable parameters and rejects what
+  isn't linear. It is imported only when ``highs`` is called.
+* ``problem.py`` holds the result in a form that doesn't depend on Pyomo,
+  builds the arrays for the native code and maps names and indices to
+  positions.
+
+``engine.highs`` loads the optional HiGHS library and owns the native problem.
+
 .. _arch-pkg-schema:
 
 ``cimba.schema``: the logical model
@@ -127,7 +144,7 @@ Turns logical descriptions into memory:
 ``TrialImageLayout.of(assembly)``
    Where every instance's record sits inside one trial's memory block, after
    the trial header, where static arrays keep their elements after the
-   records, and the total block size.
+   records, the parameters and variables of each solver, and the total block size.
 
 .. _arch-pkg-compiler:
 
@@ -145,6 +162,10 @@ Compiles each model **class** once and never looks at instances or sources.
 * **Arrays** (``arrays.py``): ``cb.Array`` fields as views of their record
   words, with checked ``getitem``, ``setitem``, ``len`` and iteration (see
   :ref:`arch-native-arrays`).
+* **Solvers** (``solvers.py``): methods with ``@cb.solvers.highs``. They are
+  virtual like a ``@function``. The entry point begins the call, runs the
+  method and solves. Names are resolved against the problem while compiling and
+  indices are checked at run time.
 * **Handles.** ``handles.py`` registers methods on records. The overloads
   live in ``queues.py``, ``resources.py``, ``inputs.py``, ``observations.py``
   and ``processes.py``. Numba checks the model's types before emitting a
@@ -207,7 +228,7 @@ use a common execution path.
   ``descriptors.py`` validates observations and constructs native tables.
 * ``inputs.py`` resolves sources, stream names and lengths. ``rows.py``
   schedules chunks and caches rows by bytes across the experiment.
-* ``execution.py`` prepares ONNX sessions and coordinates native calls and timing.
+* ``execution.py`` prepares ONNX sessions and HiGHS instances and coordinates native calls and timing.
   ``bindings.py`` initializes blocks at their final addresses, owns prediction
   logs and checks that replays used their whole recording.
   ``retries.py`` extends exhausted slots and reruns contiguous ranges.
@@ -291,7 +312,7 @@ The dependency graph
 
 .. code-block:: text
 
-   cimba (facade) ──► modeling, results, inputs, random
+   cimba (facade) ──► modeling, results, inputs, solvers, random
                   ··► experiments, optimize, analysis         (lazy)
 
    optimize    ──► experiments, results, schema, modeling, inputs, scipy
@@ -300,6 +321,7 @@ The dependency graph
    layout      ──► schema, modeling, engine.abi
    schema      ──► modeling, inputs
    inputs      ──► modeling, engine.onnx                      (field types and optional inference)
+   solvers     ──► modeling, engine.abi, engine.highs         (pyomo on use)
    analysis    ──► inputs, results, experiments.inputs
    results     ──► inputs.sources, inputs.predictions, features
    diagrams    ──► schema, modeling

@@ -141,8 +141,7 @@ class Plant(cb.Model):
         self.changeovers = self.changes.sample_count() / WEEKS
         self.lost = 0.0
         self.stock = 0.0
-        for i in range(len(self.drinks)):
-            drink = self.drinks[i]
+        for drink in self.drinks:
             self.lost += drink.lost.sample_mean() * drink.lost.sample_count() / WEEKS
             self.stock += drink.stock.mean_level()
         self.cost = (7 * STORAGE * self.stock + LOST_SALE * self.lost

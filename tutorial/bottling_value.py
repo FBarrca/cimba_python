@@ -1,6 +1,6 @@
-"""Chapter 12: learn what each run is worth instead of simulating it every time.
+"""Chapter 13: learn what each run is worth instead of simulating it every time.
 
-The simulations of chapter 11 run beforehand on many plant states. A neural
+The simulations of chapter 12 run beforehand on many plant states. A neural
 network learns their costs, and the policy asks the network.
 Run with ``python -m tutorial.bottling_value``. It takes about three minutes.
 """
@@ -64,8 +64,9 @@ def option_costs(states, surprises):
                 future[i] *= outlook[i]
             for option in range(OPTIONS):
                 drink, size = decode(option)
-                costs[s, option] += imagine(cover * demand, demand, future, setup, drink, size,
-                                            START, TARGET, HORIZON) / FUTURES
+                costs[s, option] += imagine(
+                    cover * demand, demand, future, setup, drink, size,
+                    START, TARGET, HORIZON) / FUTURES
     return costs
 
 
@@ -142,7 +143,7 @@ def cautious_planner(gain=400.0):
 
 def main(replications=500):
     calendar = fit()
-    print(f"{'':<24}{'Stock':>6}{'Changes':>8}{'Lost':>6}{'Cost/week':>10}{'95th pct':>9}"
+    print(f"{'':<22}{'Stock':>6}{'Changes':>8}{'Lost':>6}{'Cost/week':>10}"
           f"{'vs plan':>8}{'95% CI':>17}{'Seconds':>8}")
     base = None
 
@@ -158,8 +159,8 @@ def main(replications=500):
             change = cb.Samples(np.stack((base, cost))).compare(a=0, b=1)
             lower, upper = change.confidence_interval(0.95)
             comparison = f"{change.difference:>+8,.0f}{f'{lower:+,.0f} to {upper:+,.0f}':>17}"
-        print(f"{name:<24}{days.stock.mean()[0]:>6.0f}{days.changeovers.mean()[0]:>8.1f}"
-              f"{days.lost.mean()[0]:>6.1f}{cost.mean():>10,.0f}{np.quantile(cost, 0.95):>9,.0f}"
+        print(f"{name:<22}{days.stock.mean()[0]:>6.0f}{days.changeovers.mean()[0]:>8.1f}"
+              f"{days.lost.mean()[0]:>6.1f}{cost.mean():>10,.0f}"
               f"{comparison}{seconds:>8.1f}", flush=True)
 
     show("Plan, 100 futures", planner(100))

@@ -68,6 +68,9 @@ may have its own dependencies. Optional PyCimba features come as extras.
    * - ``sklearn``
      - scikit-learn, skforecast, skl2onnx, onnxmltools and ONNX Runtime
      - Run a fitted scikit-learn or LightGBM model in native workers
+   * - ``highs``
+     - Pyomo and HiGHS
+     - Solve optimization problems inside a trial with ``@cb.solvers.highs``
    * - ``analysis`` (deprecated)
      - SciPy, statsmodels
      - Legacy input diagnostics through 0.12, removed in 0.13
@@ -82,6 +85,7 @@ may have its own dependencies. Optional PyCimba features come as extras.
 
    pip install "pycimba[stats]"
    pip install "pycimba[sklearn]"
+   pip install "pycimba[highs]"
 
 ``Samples`` uses NumPy for all statistics except confidence intervals. It
 imports SciPy when an interval is requested.

@@ -60,9 +60,9 @@ know the C library you will recognize the models.
 Sequential decisions
 --------------------
 
-One bottling plant runs through this part. Its line is shared by five drinks,
-so every choice affects what the plant can do next. A last chapter will
-compare the policies under stress and make a recommendation.
+One bottling plant runs through most of this part. Its line is shared by five
+drinks, so every choice affects what the plant can do next. Chapter 11 turns to
+a battery next to a wind farm. A last chapter will compare the policies under stress and make a recommendation.
 
 .. list-table::
    :header-rows: 1
@@ -88,11 +88,15 @@ compare the policies under stress and make a recommendation.
      - When does a forecast help?
      - Binding a fitted model, tuning how far the policy trusts it, and finding
        what a perfect forecast would be worth.
-   * - :doc:`11 <lookahead>`
+   * - :doc:`11 <wind_battery>`
+     - Can an optimizer make the decision?
+     - Solving a Pyomo problem every simulated hour, and tuning what it ignores: a
+       cost function approximation (CFA).
+   * - :doc:`12 <lookahead>`
      - Should the policy plan ahead?
      - Simulating many possible futures inside each decision, and why one average
        future isn't enough.
-   * - :doc:`12 <learned_value>`
+   * - :doc:`13 <learned_value>`
      - Can a model learn the answers?
      - Training a neural network on simulated costs, collecting the states a policy
        visits, and checking an explanation before believing it.
@@ -126,6 +130,7 @@ use.
    framing
    tuning
    forecast_policy
+   wind_battery
    lookahead
    learned_value
    optimization

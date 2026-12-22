@@ -1,4 +1,4 @@
-11. Planning ahead
+12. Planning ahead
 ==================
 
 So far the bottling line has followed a rule. It looks at the stock and makes
@@ -108,7 +108,10 @@ It holds less stock and loses more sales. That is the mistake from
 :doc:`averages`, now made inside the policy. In an average future nothing goes
 wrong, so the planner sees no reason to keep extra stock.
 
-A detailed plan isn't a better plan if it leaves out the uncertainty.
+A detailed plan isn't a better plan if it leaves out the uncertainty. The battery
+in :doc:`wind_battery` had the same problem, and we solved it by planning for
+less wind than the forecast. Here we keep the forecast and imagine what could
+happen around it.
 
 Many random futures
 -------------------

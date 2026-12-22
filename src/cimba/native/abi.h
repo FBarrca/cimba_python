@@ -10,7 +10,7 @@
 #define CPY_EXPORT __attribute__((visibility("default")))
 #endif
 
-enum { CPY_ABI_VERSION = 10 };
+enum { CPY_ABI_VERSION = 11 };
 /* Also the standard-size struct codes used in prediction recordings. */
 enum { CPY_ELEMENT_FLOAT = 'd', CPY_ELEMENT_INT = 'q',
        CPY_ELEMENT_UINT = 'Q', CPY_ELEMENT_BOOL = '?' };
