@@ -75,8 +75,8 @@ Where to start
      - Use a fitted scikit-learn pipeline or LightGBM model to predict
        travel times, forecast orders or estimate the chance of a late delivery.
    * - :doc:`tutorial/index`
-     - Learn to build models, then use one to make sequential decisions in a
-       bottling plant. More examples cover optimization and forecasts.
+     - Two sections: Cimba concepts teaches you to build and run models, and
+       sequential decision analytics uses them to choose a policy.
    * - :doc:`concepts/index`
      - The mental model: models, processes, entities, inputs, experiments,
        results and optimization, each explained on its own page.

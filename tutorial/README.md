@@ -1,8 +1,11 @@
 # PyCimba Tutorials
 
-The first six chapters follow the upstream C tutorial. Chapters 7 to 14, except 11, use
-one bottling plant to teach sequential decisions. The other scripts are
-standalone examples of optimization and forecasting.
+The scripts belong to the two sections of the tutorial. **Cimba concepts** teaches
+the library, and its first six chapters follow the upstream C tutorial.
+**Sequential decision analytics** (chapters 7 to 14) uses it to choose policies,
+mostly for one bottling plant.
+
+## Cimba concepts
 
 - `hello.py` prints the PyCimba version and the bundled Cimba engine version.
 - `tut_1_1.py` through `tut_1_7.py` follow the M/M/1 queue tutorial from first
@@ -24,16 +27,6 @@ standalone examples of optimization and forecasting.
   a fixed trace, a plain sampling function, a native distribution and a forecast. `job_correlation` checks
   dependence on the recorded jobs with NumPy. Run with `--fitting` to
   include the external SciPy and statsmodels examples.
-- `bottling.py` tunes a production plan on averages and shows what it costs
-  once orders, line stops and demand vary (chapter 7).
-- `bottling_policies.py` compares that plan with a rule that reacts to stock,
-  tunes both and prices faster changeovers (chapters 8 and 9).
-- `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
-  tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
-- `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
-- `bottling_value.py` trains a network on those simulations (chapter 13).
-- `bottling_stress.py` tests every policy with a changed plant and broken data
-  (chapter 14). `--bad-quarters` compares the worst 10% of quarters.
 - `policy_comparison.py` compares four inventory policies in one experiment.
   It prints per-point means and paired differences with standard errors.
   Add `--intervals` with `pycimba[stats]` for Student's t intervals.
@@ -60,9 +53,24 @@ standalone examples of optimization and forecasting.
   scikit-learn regressor and samples forecast errors to compare staffing rules.
 - [Classifying delivery attempts](delivery_classifier.py) samples outcomes
   from a scikit-learn classifier to compare van departure times.
+
+## Sequential decision analytics
+
+- `bottling.py` tunes a production plan on averages and shows what it costs
+  once orders, line stops and demand vary (chapter 7).
+- `bottling_policies.py` compares that plan with a rule that reacts to stock,
+  tunes both and prices faster changeovers (chapters 8 and 9).
+- `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
+  tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
 - [Operating a battery](wind_battery.py) solves a Pyomo problem every simulated
-  hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`.
-  It uses `pycimba[highs,optimize]`.
+  hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`
+  (chapter 11). It uses `pycimba[highs,optimize]`.
+- `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
+- `bottling_value.py` trains a network on those simulations (chapter 13).
+- `bottling_stress.py` tests every policy with a changed plant and broken data
+  (chapter 14). `--bad-quarters` compares the worst 10% of quarters.
+
+## Running them
 
 The forecasting examples use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development

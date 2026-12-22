@@ -102,6 +102,9 @@ lowest mean cost. Waiting another hour saves almost one repeat trip
 per route, worth about €11, and adds about €28 in overtime. The 95%
 intervals describe the precision of the estimated mean cost per route.
 
+This is the last page on Cimba concepts. :doc:`sequential_decision_analytics` uses
+these features to choose a policy for a bottling plant.
+
 For more on the inputs a fitted model accepts and how to inspect its
 predictions, see :doc:`../concepts/predictions`.
 

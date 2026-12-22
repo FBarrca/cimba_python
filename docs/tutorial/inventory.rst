@@ -315,9 +315,12 @@ What you learned
 Where next
 ----------
 
-The next chapter, :doc:`averages`, starts a new part of the tutorial about
-making decisions with a simulation. For other directions:
+You can now build a model and drive it with data.
+:doc:`sequential_decision_analytics` uses that to make decisions, starting with a
+plan that fails in :doc:`averages`. For other directions:
 
+* :doc:`cimba_concepts` lists more pages, on optimization, forecasts and fitted
+  models.
 * :doc:`../concepts/index` explains each idea more precisely, including edge
   cases the tutorial glossed over.
 * :doc:`../guides/index` has focused recipes for recurring jobs.
