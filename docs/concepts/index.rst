@@ -1,5 +1,5 @@
-Concepts
-========
+PyCimba explained
+=================
 
 The tutorial shows the ideas in action. These pages explain them one at a
 time, precisely, including the edge cases. Start with the big picture; after
