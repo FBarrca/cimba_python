@@ -1,7 +1,23 @@
 .. _tut_12:
 
-Decide with predicted probabilities
-===================================
+13. Decide with predicted probabilities
+=======================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which rush jobs should the shop accept?
+
+   **You will learn to**
+
+   * use a predicted risk to say yes or no
+   * work out the best threshold by hand and check it
+   * record a day and replay it
+
+   **Builds on** :doc:`delivery_classifier`, for class probabilities.
+
+In :doc:`delivery_classifier` a predicted chance decided whether the customer was home. Now
+a predicted chance goes to someone who has to make a choice.
 
 A repair shop takes jobs for eight hours a day. A customer can pay €30
 to have a job back within three hours. If the shop misses that promise,
@@ -18,7 +34,7 @@ We can't draw those risks before the simulation starts, because the
 state of the shop only exists inside a running trial. Instead, each
 arrival asks the classifier for a prediction. We train it with
 scikit-learn, bind it with ``inputs.sklearn`` and let each simulation worker evaluate
-it, as :doc:`the dispatch example <dispatch_forecast>` did for trip durations.
+it, as before.
 
 This chapter covers the full workflow:
 
@@ -34,33 +50,6 @@ It needs ``pycimba[sklearn]``.
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.rush_orders
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Classifier
-     - A model that predicts which group something belongs to. Here: late or on
-       time.
-   * - Class probability
-     - How likely the classifier thinks each group is, such as an 80% chance of
-       late.
-   * - Threshold
-     - The risk above which we say no.
-   * - Held-out data
-     - Past jobs that weren't used for training, so they show how the model
-       does on new ones.
-   * - Replay
-     - Run the same day again with the recorded predictions.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The shop
 --------
@@ -256,6 +245,30 @@ Replays only make sense when the requests stay the same. Here that holds
 because the threshold doesn't change the queue. For policies that change
 the features, keep the classifier bound and compare them with the same seeds.
 
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Classifier
+     - A model that predicts which group something belongs to. Here: late or on
+       time.
+   * - Class probability
+     - How likely the classifier thinks each group is, such as an 80% chance of
+       late.
+   * - Threshold
+     - The risk above which we say no.
+   * - Held-out data
+     - Past jobs that weren't used for training, so they show how the model
+       does on new ones.
+   * - Replay
+     - Run the same day again with the recorded predictions.
+
 What you learned
 ----------------
 
@@ -272,9 +285,10 @@ What you learned
 Where next
 ----------
 
-In :doc:`parcel_forecast` we use a regression model to decide whether
-to book extra sorting capacity for the afternoon shift.
-
+Look back at the last seven chapters. Most had a setting that decides what we do: bring the
+pallet forward below 40 cases, book the sorter above 150 parcels, refuse the job above some
+risk. We tried a few values and took the best. :doc:`optimization` lets the computer do
+that search.
 
 :doc:`../concepts/predictions` explains how predictions during a trial
 work, and :func:`cimba.inputs.sklearn` lists the supported estimators and options.

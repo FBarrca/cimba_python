@@ -1,16 +1,30 @@
 .. _tut_10:
 
-Call a regression model during a simulation
-===========================================
+10. Predict from what happens in the simulation
+===============================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which trip should leave first?
+
+   **You will learn to**
+
+   * predict from something that only the simulation knows, such as a departure
+     time
+   * give each route its own luck, whatever the order
+
+   **Builds on** :doc:`parcel_forecast`, for models bound with ``inputs.sklearn``.
 
 A van makes two round trips each morning. North has more stops and
 an earlier deadline. South is closer to the depot. Which trip should
 leave first?
 
-In :doc:`the shared van example <joint_forecasting>` we could draw all the orders
-before the simulation started. Here the duration of a trip depends on
-when the van leaves. We only know the second departure time once the
-van has returned from its first trip.
+In :doc:`parcel_forecast` the model needed a count that we could have drawn beforehand. Here
+it needs the time at which the van leaves, because later trips take longer.
+We only know the second departure time once the van is back from its first trip, and that
+depends on which trip we chose to do first. No table made in advance can tell us. The
+simulation has to run to find out.
 
 .. figure:: ../static/tut_10_dispatch.svg
    :alt: On day 3, North first finishes at 08:44, a minute before
@@ -22,9 +36,8 @@ van has returned from its first trip.
    The same deliveries in a different order. The shorter working day
    incurs a late return charge.
 
-We'll fit a model of trip duration with scikit-learn and bind it with
-``cb.inputs.sklearn``. The process asks that model for a prediction
-each time the van leaves the depot. The departure time for the second
+We fit a model of trip duration with scikit-learn and bind it as before. The
+process asks that model for a prediction each time the van leaves the depot. The departure time for the second
 trip is the return time from the first, which varies across replications.
 
 The script is :download:`tutorial/dispatch_forecast.py <../../tutorial/dispatch_forecast.py>`.
@@ -33,32 +46,6 @@ Install ``pycimba[sklearn]`` to train and run the predictor.
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.dispatch_forecast
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Feature
-     - A number that the model uses to make its prediction, such as the
-       departure time.
-   * - Prediction during the trial
-     - Ask the model while the simulation runs. We need this when a feature
-       isn't known beforehand.
-   * - Residual
-     - A past error of the model: the real duration minus the predicted one.
-       Adding one to a prediction makes it realistic.
-   * - Indexed input
-     - A random number that belongs to a *thing*, here a route, and not to the
-       order in which you ask for it.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The two trips
 -------------
@@ -190,6 +177,29 @@ estimates a saving of **€4.05 per morning**. The interval measures
 Monte Carlo uncertainty for this fit. More replications won't tell
 us whether the 20 example trips represent next month's traffic.
 
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Feature
+     - A number that the model uses to make its prediction, such as the
+       departure time.
+   * - Prediction during the trial
+     - Ask the model while the simulation runs. We need this when a feature
+       isn't known beforehand.
+   * - Residual
+     - A past error of the model: the real duration minus the predicted one.
+       Adding one to a prediction makes it realistic.
+   * - Indexed input
+     - A random number that belongs to a *thing*, here a route, and not to the
+       order in which you ask for it.
+
 What you learned
 ----------------
 
@@ -203,6 +213,6 @@ What you learned
 Where next
 ----------
 
-In :doc:`the rolling forecast example <rolling_forecast>` we train a random forest with
-skforecast and pass its estimator to PyCimba. Each replication uses its own
-order history to forecast demand for the next day.
+The van's model looked at the clock. The next one looks back. In :doc:`rolling_forecast` we
+return to the warehouse, and every evening the newest orders go into the forecast for
+tomorrow.

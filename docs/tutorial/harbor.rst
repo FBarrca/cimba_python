@@ -3,6 +3,19 @@
 4. Combine models and wait for conditions
 =========================================
 
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** How do we build something large from small parts?
+
+   **You will learn to**
+
+   * split a system into models that can see each other
+   * make a process wait until several things are true at once
+   * compare two designs fairly
+
+   **Builds on** :doc:`park`, for models created during a run.
+
 Larger models are built from parts: the physical plant, the environment, the
 flow of work. Each part has its own fields and processes, and the parts need to
 see each other. This chapter builds a harbor from four cooperating models and
@@ -21,34 +34,6 @@ The scenario, from the C library's tutorial 4:
 
 We want the time ships spend in the harbor, and how busy the tugs and berths
 are. The full script is ``tutorial/tut_4_1.py``.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Condition
-     - A place to wait until something is true, such as "the water is deep
-       enough and a berth is free".
-   * - Predicate
-     - The yes-or-no question a waiting process asks.
-   * - Signal the condition
-     - Tell the waiting processes that something has changed, so they ask their
-       question again.
-   * - Reference
-     - A pointer from one model to another. It lets a ship look at the tide
-       without owning it.
-   * - Paired comparison
-     - Compare two designs replication by replication, with the same random
-       numbers, and average the differences.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Designing the model tree
 ------------------------
@@ -295,9 +280,9 @@ one model per variant and run each with the **same seed**:
 
    20 pairs, -0.00015 h [-0.00023, -0.00008]
 
-Same seed plus same model structure means the same random stream for every
+This is a **paired comparison**. Same seed plus same model structure means the same random stream for every
 input. Ship *k* of replication *r* arrives at the same moment with the same
-cargo in both variants, so the comparison is **paired**. The effect of two
+cargo in both variants, and we average the differences. The effect of two
 extra tugs is tiny: less than a second per ship. That fits the table above, where the
 tugs were hardly used. Adding capacity helps only where it's scarce. Yet the interval excludes
 zero, because pairing strips out almost all the noise. Common random numbers
@@ -306,6 +291,31 @@ let you detect small effects; whether they *matter* is your call.
 ``tutorial/tut_4_2.py`` uses the same technique to compare one versus two
 large berths in a harbor that handles only large ships. With one berth, that
 harbor can't keep up at all.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Condition
+     - A place to wait until something is true, such as "the water is deep
+       enough and a berth is free".
+   * - Predicate
+     - The yes-or-no question a waiting process asks.
+   * - Signal the condition
+     - Tell the waiting processes that something has changed, so they ask their
+       question again.
+   * - Reference
+     - A pointer from one model to another. It lets a ship look at the tide
+       without owning it.
+   * - Paired comparison
+     - Compare two designs replication by replication, with the same random
+       numbers, and average the differences.
 
 What you learned
 ----------------

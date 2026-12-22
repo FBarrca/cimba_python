@@ -3,6 +3,19 @@
 2. Share resources and interrupt processes
 ==========================================
 
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** What happens when several processes want the same thing?
+
+   **You will learn to**
+
+   * share a limited resource between processes
+   * let urgent work go first, or take a resource away
+   * find out why a waiting process woke up
+
+   **Builds on** :doc:`mm1`.
+
 Chapter 1's processes were polite: they queued up and took turns. Real systems
 are messier. Urgent jobs jump the line, machines break down in the middle of a
 task, and a supervisor pulls a worker off one job to do another. This chapter
@@ -24,38 +37,11 @@ every mechanism in it shows up in serious models:
 The complete script is ``tutorial/tut_2_1.py``. Drawn with
 :func:`cimba.diagrams.process_graph`, the model is seven foraging processes,
 one per rodent, all acquiring, preempting and releasing one shared pile of
-cheese. The cat's interrupts go through process handles, which the static
-diagram can't follow.
+cheese. The cat's interrupts go through process **handles**, a way to
+point at another process, which the static diagram can't follow.
 
 .. cimba-diagram:: tutorial.tut_2_1:CheeseGame
    :direction: LR
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Resource
-     - A limited number of identical units, such as machines or workers.
-       Processes take units and give them back.
-   * - Priority
-     - A number that says who goes first. Higher goes first.
-   * - Preempt
-     - Take units away from a process with a lower priority.
-   * - Interrupt
-     - Wake a process early, without taking anything from it.
-   * - Signal
-     - The number a waiting call returns. It says *why* the wait ended.
-   * - Handle
-     - A way to point at another process, so you can interrupt it.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 A resource with capacity
 ------------------------
@@ -290,6 +276,30 @@ preempted far less often. That is what priority does: it doesn't create more
 cheese, it decides who gets it. The final assertion checks
 that every rodent's own bookkeeping matches the resource's record of what it
 holds: ``accounting_errors`` is zero in every trial.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Resource
+     - A limited number of identical units, such as machines or workers.
+       Processes take units and give them back.
+   * - Priority
+     - A number that says who goes first. Higher goes first.
+   * - Preempt
+     - Take units away from a process with a lower priority.
+   * - Interrupt
+     - Wake a process early, without taking anything from it.
+   * - Signal
+     - The number a waiting call returns. It says *why* the wait ended.
+   * - Handle
+     - A way to point at another process, so you can interrupt it.
 
 What you learned
 ----------------

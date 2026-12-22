@@ -1,4 +1,4 @@
-"""Chapter 12: plan the bottling line several weeks ahead.
+"""Chapter 21: plan the bottling line several weeks ahead.
 
 At the end of every run the policy imagines what each choice could lead to, in
 one average future or in many random ones, and takes the cheapest.
@@ -101,7 +101,7 @@ def decode(option):
 class RunPolicy(Policy):
     """Score every next run, start the cheapest and finish it."""
 
-    target: cb.Param[float] = 9.5           # MostUrgent's setting, from chapter 9
+    target: cb.Param[float] = 9.5           # MostUrgent's setting, from chapter 18
     caution: cb.Param[float] = 0.0          # euros a change of drink must save
     score: cb.Array[float] = cb.Array(OPTIONS)
     tanks_left: int = 0
@@ -181,7 +181,7 @@ class PlanAhead(RunPolicy):
 
 
 def rule(name):
-    """A tuned policy from chapter 10."""
+    """A tuned policy from chapter 19."""
     policy = TrustForecast()
     policy.start, policy.target, policy.trust_next, policy.trust_length = DESIGNS[name][2]
     return policy

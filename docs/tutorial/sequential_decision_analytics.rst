@@ -1,73 +1,93 @@
 Sequential decision analytics
 =============================
 
-Many decisions come back again and again: what to make next, how much to order,
-when to store energy. Each one changes what you can do later, and you make it
-before you know what will happen. **Sequential decision analytics** looks for a
-good *policy*, a rule for making such decisions, and uses a simulation to find
-out how good it is.
+.. toctree::
+   :maxdepth: 1
+   :hidden:
 
-One bottling plant runs through most of this section. Its line is shared by five
-drinks, so every choice affects what the plant can do next. Chapter 11 turns to
-a battery next to a wind farm, and chapters 14 and 15
-choose a policy for the plant and show how to prove that it works.
+   sequential_decisions
+   averages
+   framing
+   tuning
+   forecast_policy
+   wind_battery
+   lookahead
+   learned_value
+   recommendation
+   proving
 
-Read the chapters in order, because each one tries to beat the policy before it.
-You should know how to build a model (:doc:`chapter 1 <mm1>`). The pages on
-:doc:`tuning <optimization>` and :doc:`predictions <dispatch_forecast>` explain
-features that these chapters use.
+In the first section you learned to copy a system and ask it questions. Now you use the
+copy to **decide better**.
+
+Start with :doc:`sequential_decisions`. It explains the main idea with the warehouse that
+you already know. After that, one bottling plant stays with us almost to the end. Its line
+is shared by five drinks, so every choice affects what the plant can do next. Each
+chapter tries to beat the way of deciding from the chapter before.
+
+.. rubric:: Part 1: What is the problem?
+   :class: page-part
 
 .. list-table::
    :header-rows: 1
-   :widths: 30 26 44
+   :widths: 34 66
    :class: input-choices
 
    * - Chapter
-     - Question
-     - What you learn
+     - The question
+   * - :doc:`sequential_decisions`
+     - What makes some decisions different from others, and what do we look for?
    * - :doc:`averages`
-     - Why does a good plan fail?
-     - Planning on averages, then adding each source of variability to see what
-       it costs.
+     - Why does a plan that looks perfect on paper fail in the plant?
    * - :doc:`framing`
-     - What exactly are we deciding?
-     - Decision intelligence, a price for each kind of mistake, the five parts of a
-       sequential decision, and policies as swappable models.
+     - What exactly do we decide, and what do we know when we decide?
+
+.. rubric:: Part 2: How could we decide?
+   :class: page-part
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+   :class: input-choices
+
+   * - Chapter
+     - The question
    * - :doc:`tuning`
-     - Which policy is best, and what is it worth?
-     - Tuning policies on the varying plant, comparing them on new quarters, why a
-       service level isn't an objective, and pricing an investment.
+     - How good can a simple rule get?
    * - :doc:`forecast_policy`
-     - When does a forecast help?
-     - Binding a fitted model, why the most accurate forecast isn't always the
-       best, tuning how far to trust it, and what a perfect one would be worth.
+     - Does the rule get better when it can see a forecast?
    * - :doc:`wind_battery`
-     - Can an optimizer make the decision?
-     - Solving a Pyomo problem every simulated hour, and tuning what it ignores: a
-       cost function approximation (CFA).
+     - Can an optimizer make each decision? For this chapter we leave the plant and
+       visit a battery next to a wind farm.
    * - :doc:`lookahead`
-     - Should the policy plan ahead?
-     - Simulating the coming weeks inside each decision: with one average future,
-       with a tuned safety stock and with many random futures.
+     - Can the policy try out its options before it chooses?
    * - :doc:`learned_value`
-     - Can a model learn the answers?
-     - Training a neural network on simulated costs, collecting the states a policy
-       visits, and checking an explanation before believing it.
+     - Can a model remember what good decisions look like?
+
+.. rubric:: Part 3: Which one do we use?
+   :class: page-part
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+   :class: input-choices
+
+   * - Chapter
+     - The question
    * - :doc:`recommendation`
-     - Which policy should we use?
-     - Stress tests with a changed plant and broken data, a guard, average cost against
-       bad quarters (CVaR), and a recommendation that says when to change your mind.
+     - What happens when things go wrong, and what do we recommend?
    * - :doc:`proving`
-     - Does it work in the real plant?
-     - Checking the simulation, backtests, planning a live trial, learning from
-       overrides, and signs that a policy is wearing out.
+     - How do we show that it works in the real plant, and keep it working?
 
-.. rubric:: The Decision Factory papers
+Read the chapters in order. The more advanced policies only make sense once you know what
+a simple rule can do.
 
-These chapters also put the ideas of Adam DeJans Jr. and John Brandon Elam to work.
-Their six short `papers <https://thedecisionfactory.com/#papers>`_ are written for the
-people who own the decision, and don't need any code. This is where you can try each
-idea in a simulation:
+.. rubric:: Where the ideas come from
+   :class: page-part
+
+The framework is `Warren Powell's <https://castle.princeton.edu/sda/>`_. The chapters also
+put the ideas of Adam DeJans Jr. and John Brandon Elam to work. Their six short `papers
+<https://thedecisionfactory.com/#papers>`_ are written for the people who own the
+decision, and don't need any code. This is where you can try each idea in a simulation:
 
 .. list-table::
    :header-rows: 1
@@ -93,17 +113,3 @@ idea in a simulation:
    * - 6. `Proving It <https://thedecisionfactory.com/proving-it/>`_
      - From backtest to live trial, and signs that a policy is wearing out:
        :doc:`proving`
-
-.. toctree::
-   :maxdepth: 1
-   :hidden:
-
-   averages
-   framing
-   tuning
-   forecast_policy
-   wind_battery
-   lookahead
-   learned_value
-   recommendation
-   proving

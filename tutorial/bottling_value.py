@@ -1,6 +1,6 @@
-"""Chapter 13: learn what each run is worth instead of simulating it every time.
+"""Chapter 22: learn what each run is worth instead of simulating it every time.
 
-The simulations of chapter 12 run beforehand on many plant states. A neural
+The simulations of chapter 21 run beforehand on many plant states. A neural
 network learns their costs, and the policy asks the network.
 Run with ``python -m tutorial.bottling_value``. It takes about three minutes.
 """

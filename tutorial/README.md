@@ -2,7 +2,7 @@
 
 The scripts belong to the two sections of the tutorial. **Cimba concepts** teaches
 the library, and its first six chapters follow the upstream C tutorial.
-**Sequential decision analytics** (chapters 7 to 14) uses it to choose policies,
+**Sequential decision analytics** (chapters 15 to 24) uses it to choose policies,
 mostly for one bottling plant.
 
 ## Cimba concepts
@@ -56,22 +56,24 @@ mostly for one bottling plant.
 
 ## Sequential decision analytics
 
+- `plan_or_policy.py` compares the best of all fixed plans with a one-line rule, in the
+  warehouse of `forecasting.py` (chapter 15).
 - `bottling.py` tunes a production plan on averages and shows what it costs
-  once orders, line stops and demand vary (chapter 7).
+  once orders, line stops and demand vary (chapter 16).
 - `bottling_policies.py` compares that plan with a rule that reacts to stock,
-  tunes both and prices faster changeovers (chapters 8 and 9).
+  tunes both and prices faster changeovers (chapters 17 and 18).
   `--service-level` compares a service target with a price for lost sales.
 - `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
-  tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
+  tunes how far the policy trusts it (chapter 19). `--tune` repeats the searches.
   `--checks` tests the data and the accuracy of the forecast.
 - [Operating a battery](wind_battery.py) solves a Pyomo problem every simulated
   hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`
-  (chapter 11). It uses `pycimba[highs,optimize]`.
-- `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
-- `bottling_value.py` trains a network on those simulations (chapter 13).
+  (chapter 20). It uses `pycimba[highs,optimize]`.
+- `bottling_lookahead.py` imagines several weeks before each decision (chapter 21).
+- `bottling_value.py` trains a network on those simulations (chapter 22).
 - `bottling_stress.py` tests every policy with a changed plant and broken data
-  (chapter 14). `--bad-quarters` compares the worst 10% of quarters, and
-  `--pilot` plans a trial in the real plant (chapter 15).
+  (chapter 23). `--bad-quarters` compares the worst 10% of quarters, and
+  `--pilot` plans a trial in the real plant (chapter 24).
 
 ## Running them
 
@@ -85,6 +87,7 @@ Run from the repository root, for example:
 ```bash
 uv run python tutorial/tut_1_7.py -n 10 -d 1000000 -w 1000 -t
 uv run python tutorial/tut_5_1.py
+uv run python -m tutorial.plan_or_policy
 uv run python -m tutorial.bottling
 uv run python -m tutorial.bottling_policies
 uv run python -m tutorial.input_scenarios

@@ -1,5 +1,20 @@
-7. See why plans based on averages fail
-=======================================
+16. See why plans based on averages fail
+========================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Why does a plan that looks perfect on paper fail in the plant?
+
+   **You will learn to**
+
+   * build a plan from averages, as a spreadsheet would
+   * add one source of variability at a time and see what it costs
+
+   **Builds on** :doc:`sequential_decisions` and :doc:`optimization`.
+
+In :doc:`sequential_decisions` a warehouse lost €70 a month by following a plan. That is
+annoying, but you can live with it. Now we go to a place where a plan does real damage.
 
 A plant bottles five drinks on one line. It can only make one at a time, and
 switching takes five hours of cleaning. If a drink runs out, customers buy
@@ -18,34 +33,6 @@ in it are made up for the example. It needs the ``optimize`` extra.
 .. code-block:: console
 
    $ uv run python -m tutorial.bottling
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Changeover
-     - Stopping the line to clean it for another drink. It costs time and
-       money.
-   * - Days of stock
-     - How long the stock lasts at normal demand. 100 pallets of a drink that
-       sells 25 a day are four days. Also called *cover*.
-   * - Variability
-     - Things differ from day to day around their average: orders, repairs,
-       demand.
-   * - Scenario
-     - The same plant with another choice of what varies.
-   * - 95th percentile
-     - The value that 95% of the quarters stay below. It shows what a bad
-       quarter looks like.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The plant
 ---------
@@ -204,6 +191,31 @@ because the plant has three features that many supply chains share:
 * **Shared capacity.** Work on one product delays the others.
 * **Uneven costs.** Having too little is far worse than having too much.
 * **Memory.** Today's shortage depends on what the line did last week.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Changeover
+     - Stopping the line to clean it for another drink. It costs time and
+       money.
+   * - Days of stock
+     - How long the stock lasts at normal demand. 100 pallets of a drink that
+       sells 25 a day are four days. Also called *cover*.
+   * - Variability
+     - Things differ from day to day around their average: orders, repairs,
+       demand.
+   * - Scenario
+     - The same plant with another choice of what varies.
+   * - 95th percentile
+     - The value that 95% of the quarters stay below. It shows what a bad
+       quarter looks like.
 
 What you learned
 ----------------

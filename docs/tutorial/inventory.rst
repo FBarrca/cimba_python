@@ -3,6 +3,19 @@
 6. Drive a model with real data
 ===============================
 
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** How do we replace invented randomness with our own data?
+
+   **You will learn to**
+
+   * drive a model with daily values and with sequences
+   * check generated data before you trust them
+   * measure whether the choice of input model changes the answer
+
+   **Builds on** :doc:`mm1` and :doc:`harbor`.
+
 Every model so far invented its randomness: an exponential here, a PERT
 there. Real studies start from **data**, such as a few years of daily sales
 or a log of delivery delays. The hard questions are about that data. Does a
@@ -10,45 +23,14 @@ distribution fit it? Should we replay history or resample it? Does it matter
 that the sites' demands move together?
 
 PyCimba treats these as first-class questions. This chapter builds a
-multi-echelon inventory network driven by recorded demand and lead times,
+supply chain with several levels, or *echelons*, driven by recorded demand and **lead
+times** (the days between placing an order and receiving it). It
 **checks** the input model before trusting it, and then **compares input
 models head to head** in one experiment. The model code never changes along
 the way.
 
 The full script is ``tutorial/multi_echelon_inventory.py``; the data is in
 ``tutorial/data/multi_echelon_inventory/``.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Echelon
-     - A level in a supply chain, such as the distribution centre or the
-       stores.
-   * - Inventory position
-     - Stock on hand plus stock already on order. With 20 on the shelf and 50
-       on the way, it is 70.
-   * - Reorder point
-     - Order when the inventory position falls to this level.
-   * - Base stock
-     - The level that an order brings the stock back to.
-   * - Lead time
-     - The time between placing an order and receiving it.
-   * - Bootstrap
-     - Make new, realistic histories by drawing from the recorded one. A
-       **block** bootstrap draws runs of days, so a busy day is still followed
-       by the day that really came after it.
-   * - Joint
-     - Drawn together. If one store has the numbers of 3 May, so do the others.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The network
 -----------
@@ -65,9 +47,10 @@ supplies nodes 4 and 5:
                                           └──► 5 store
 
 Every stocking node (1–5) faces daily customer demand (node 3's is zero: it
-only serves other nodes) and follows a *base-stock* policy. When its
-inventory position falls to the reorder point, it orders up to the base
-stock from its upstream node. Shipments take a base lead time plus a random
+only serves other nodes) and follows a *base-stock* policy. It watches its **inventory
+position**, the stock on hand plus the stock already on order. When that falls to the
+**reorder point**, it orders enough from its upstream node to get back to a fixed level,
+the **base stock**. Shipments take a base lead time plus a random
 number of extra days.
 
 Two kinds of input
@@ -331,6 +314,35 @@ The same pattern compares any input models: a fitted AR model
 against a resample, or a fitted distribution against the data it was fitted
 to.
 
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Echelon
+     - A level in a supply chain, such as the distribution centre or the
+       stores.
+   * - Inventory position
+     - Stock on hand plus stock already on order. With 20 on the shelf and 50
+       on the way, it is 70.
+   * - Reorder point
+     - Order when the inventory position falls to this level.
+   * - Base stock
+     - The level that an order brings the stock back to.
+   * - Lead time
+     - The time between placing an order and receiving it.
+   * - Bootstrap
+     - Make new, realistic histories by drawing from the recorded one. A
+       **block** bootstrap draws runs of days, so a busy day is still followed
+       by the day that really came after it.
+   * - Joint
+     - Drawn together. If one store has the numbers of 3 May, so do the others.
+
 What you learned
 ----------------
 
@@ -350,12 +362,12 @@ What you learned
 Where next
 ----------
 
-You can now build a model and drive it with data.
-:doc:`sequential_decision_analytics` uses that to make decisions, starting with a
-plan that fails in :doc:`averages`. For other directions:
+You can now build a model and drive it with what happened in the past. But the decisions you
+want to make are about next month. In :doc:`forecasting` the past becomes a forecast, and
+the forecast becomes many months that could happen.
 
-* :doc:`cimba_concepts` lists more pages, on optimization, forecasts and fitted
-  models.
+For more on what you have seen so far:
+
 * :doc:`../concepts/index` explains each idea more precisely, including edge
   cases the tutorial glossed over.
 * :doc:`../guides/index` has focused recipes for recurring jobs.

@@ -105,6 +105,18 @@ def simulate(demand, *, replications=100_000):
     return study.run(on_failure="raise")[warehouse]
 
 
+def tune_threshold(*, replications=4000, validation=100_000, workers=None):
+    """Let the optimizer choose the threshold instead of trying three by hand."""
+    warehouse = Warehouse()
+    warehouse.demand = cb.inputs.generated(DemandForecast(HISTORY))
+    warehouse.threshold = cb.decision(0, 100)  # pyright: ignore[reportAttributeAccessIssue]
+    study = cb.Optimization(warehouse, minimize=lambda results: results[warehouse].cost,
+                            window=cb.Window(duration=7 * WEEKS),
+                            replications=replications, seed=11)
+    best = study.run(validation=validation, workers=workers)
+    return best[warehouse.threshold], best.estimate
+
+
 def main():
     forecast = DemandForecast(HISTORY)
     point = np.rint(forecast.fitted.forecast(7 * WEEKS)).astype(int)

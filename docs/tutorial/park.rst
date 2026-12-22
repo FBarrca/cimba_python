@@ -3,6 +3,19 @@
 3. Model customers who queue, wait and leave
 ============================================
 
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** How do we follow individual customers who come, wait and give up?
+
+   **You will learn to**
+
+   * create a model during a run and remove it again
+   * give a waiting customer patience and a deadline
+   * let people finish after closing time
+
+   **Builds on** :doc:`cheese`, for priorities and signals.
+
 So far the "customers" in our models were anonymous: a number in a container.
 Many questions need individuals. How long did *this* visitor spend in the
 park? Did gold-card holders wait less? How many people gave up and left a
@@ -37,35 +50,6 @@ servers.
 
 .. cimba-diagram:: tutorial.tut_3_1:Park
    :direction: LR
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Static model
-     - Built before the trial and there until the end, like a ride.
-   * - Dynamic model
-     - Created during the trial and removed again, like a visitor.
-   * - Timer
-     - An alarm clock on a process. It wakes the process after a given time,
-       unless something else does first.
-   * - Suspend and resume
-     - A process goes to sleep until another process wakes it.
-   * - Balking, jockeying, reneging
-     - Not joining a line, changing to another line, and giving up while
-       waiting.
-   * - Cooldown
-     - Extra time after the measured period, so that visitors who are still
-       inside can finish.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 A visitor is a model too
 ------------------------
@@ -269,6 +253,32 @@ Nobody balks or jockeys at these patience settings, but reneging is common: 195.
 times a day, or about four times for every ten visitors. That's a hint that some ride lines move
 slowly relative to visitors' patience. Try raising ``ARRIVAL_RATE`` or
 lowering ``RENEGING_THRESHOLD`` and watch the behaviors change.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Static model
+     - Built before the trial and there until the end, like a ride.
+   * - Dynamic model
+     - Created during the trial and removed again, like a visitor.
+   * - Timer
+     - An alarm clock on a process. It wakes the process after a given time,
+       unless something else does first.
+   * - Suspend and resume
+     - A process goes to sleep until another process wakes it.
+   * - Balking, jockeying, reneging
+     - Not joining a line, changing to another line, and giving up while
+       waiting.
+   * - Cooldown
+     - Extra time after the measured period, so that visitors who are still
+       inside can finish.
 
 What you learned
 ----------------

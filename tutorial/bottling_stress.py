@@ -1,4 +1,4 @@
-"""Chapters 14 and 15: stress the bottling policies, then choose one and plan a trial.
+"""Chapters 23 and 24: stress the bottling policies, then choose one and plan a trial.
 
 The plant or its data change, and nobody tells the policies.
 Run with ``python -m tutorial.bottling_stress``. It takes about four minutes.
@@ -52,7 +52,7 @@ CONDITIONS = {
 
 
 def stressed_weeks(level, shift):
-    """The demand and calendar of chapter 10, with this drink's changes."""
+    """The demand and calendar of chapter 19, with this drink's changes."""
     def draw(rng, n):
         trend, promo = promotion_weeks(rng, n).T
         return np.column_stack((level * trend, np.roll(promo, shift)))

@@ -1,13 +1,6 @@
 Cimba concepts
 ==============
 
-This section teaches the library: how to build a model, give it data and run
-experiments with it. Each page introduces a few features on a small problem, and
-starts with a table of key ideas in plain words.
-
-Read chapters 1 to 6 in order. After that, pick the pages you need. For a
-precise description of each feature, see :doc:`../concepts/index`.
-
 .. toctree::
    :maxdepth: 1
    :hidden:
@@ -18,92 +11,102 @@ precise description of each feature, see :doc:`../concepts/index`.
    harbor
    assembly
    inventory
-   optimization
    forecasting
    joint_forecasting
+   parcel_forecast
    dispatch_forecast
    rolling_forecast
-   rush_orders
-   parcel_forecast
    delivery_classifier
+   rush_orders
+   optimization
 
-.. rubric:: Build a model
+This section teaches you to build a copy of a system and to ask it questions. It has
+three parts, and each part answers a question that the one before leaves open.
 
-These six chapters follow the upstream `Cimba C tutorial`_, so if you know the
-C library you will recognize the models.
+.. rubric:: Part 1: How does the system behave?
+   :class: page-part
+
+You start with one queue and one server. In each chapter the system gets something that
+real systems have: shared resources, customers with patience, weather, a production line.
+At the end you replace invented randomness with recorded data.
 
 .. list-table::
    :header-rows: 1
-   :widths: 32 22 46
+   :widths: 34 20 46
    :class: input-choices
 
    * - Chapter
      - Example
-     - What you learn
+     - What is new
    * - :doc:`mm1`
-     - A single-server queue
-     - Models, inputs, processes, entities, outputs, the measurement window,
-       logging, datasets, captures, composition, sweeps and parallel runs.
-       Ends by driving the same queue with recorded data.
+     - A queue
+     - Models, processes, inputs, and averages you can trust
    * - :doc:`cheese`
      - Mice, rats and a cat
-     - Resources with capacity, priorities, preemption, interrupts, signals,
-       process handles and model-internal randomness.
+     - Competing for resources, priorities and interruptions
    * - :doc:`park`
      - An amusement park
-     - Dynamic models (``spawn``/``release``), priority stores, process
-       timers, ``suspend``/``resume``, and balking, reneging and jockeying.
+     - Individual customers who come, wait and give up
    * - :doc:`harbor`
-     - A weather-gated harbor
-     - Composing several models, references between siblings, conditions and
-       predicates, process priorities, and comparing designs fairly.
+     - A harbor
+     - Large models from small parts, and waiting for conditions
    * - :doc:`assembly`
      - An assembly line
-     - Handing model objects between stores, captured histories, plotting,
-       structure diagrams and finding a bottleneck.
+     - Looking inside a run, and testing combinations of changes
    * - :doc:`inventory`
-     - A multi-echelon supply chain
-     - Data-driven simulation: time-indexed ``Series`` inputs, joint
-       bootstraps, checking an input model before trusting it, provenance, and
-       comparing input models head to head.
+     - A supply chain
+     - Driving a model with your own data, and checking that data
 
-.. rubric:: Optimize, forecast and predict
+These six chapters follow the upstream `Cimba C tutorial`_. If you know the C library, you
+will recognize most of the models.
 
-Each page introduces its own features, so start with the one you need. The updated
-forecast continues the replenishment example.
+.. rubric:: Part 2: What could happen next?
+   :class: page-part
+
+Recorded data describe the past. Decisions are about the future, so now the models get
+**forecasts**. A forecast can enter a simulation in several ways. The chapters go through
+them one at a time, from the simplest to the one that needs the most care:
 
 .. list-table::
    :header-rows: 1
-   :widths: 32 22 46
+   :widths: 34 20 46
    :class: input-choices
 
-   * - Page
+   * - Chapter
      - Example
-     - What you learn
-   * - :doc:`optimization`
-     - Stock levels and staffing
-     - ``cb.decision`` and ``cb.Optimization``, checking the winner on new trials, and
-       comparing tuned policies.
+     - How the forecast is used
    * - :doc:`forecasting`
-     - Warehouse replenishment
-     - Replaying a point forecast with ``inputs.trace`` and sampling demand paths with
-       ``inputs.generated``.
+     - A warehouse
+     - Before the run: draw many possible months
    * - :doc:`joint_forecasting`
-     - A van shared by two depots
-     - Binding several related demand series to the same sample path.
-   * - :doc:`dispatch_forecast`
-     - Two delivery trips
-     - Calling a scikit-learn regression from a process with ``inputs.sklearn``, and
-       ``IndexedInput``.
-   * - :doc:`rolling_forecast`
-     - Warehouse replenishment
-     - Forecasting from the history of each trial, and ``available_after``.
-   * - :doc:`rush_orders`
-     - Rush jobs in a workshop
-     - Class probabilities, recording each prediction and replaying a day.
+     - Two depots, one van
+     - Before the run: draw two series that belong together
    * - :doc:`parcel_forecast`
      - A parcel depot
-     - Adding past forecast errors to a prediction.
+     - During the run: ask a fitted model, and add its errors
+   * - :doc:`dispatch_forecast`
+     - Two delivery trips
+     - During the run: predict from a time that only the simulation knows
+   * - :doc:`rolling_forecast`
+     - The warehouse again
+     - During the run: predict again every day, with the newest orders
    * - :doc:`delivery_classifier`
      - A delivery van
-     - Drawing what happens from a predicted probability.
+     - During the run: let a predicted chance decide what happens
+   * - :doc:`rush_orders`
+     - A repair shop
+     - During the run: let a predicted risk decide what *we do*
+
+Look at the last two rows. In one, a prediction describes the world. In the other it guides
+a choice. Keep that difference in mind, because the second section is built on it.
+
+.. rubric:: Part 3: What is the best setting?
+   :class: page-part
+
+By then you have tried many thresholds, three or six at a time, always picked by hand.
+:doc:`optimization` lets the computer search for the best one.
+
+That is also where this section ends and the next one begins. A search can find the best
+setting *of a rule*. But who says that it is the right rule?
+
+For a precise description of any feature, see :doc:`../concepts/index`.

@@ -1,5 +1,18 @@
-13. Train a neural network to decide
+22. Train a neural network to decide
 ====================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Can a model remember what good decisions look like?
+
+   **You will learn to**
+
+   * train a network on simulated costs
+   * collect the situations that really occur
+   * test an explanation before you believe it
+
+   **Builds on** :doc:`lookahead`.
 
 The planner in :doc:`lookahead` runs 1,600 small simulations for every decision,
 then forgets them. The next time the plant is in a similar state, it starts
@@ -20,34 +33,6 @@ It runs in about three minutes and needs the ``sklearn`` and ``optimize`` extras
 
    $ uv run --extra sklearn python -m tutorial.bottling_value
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Value
-     - What a choice will cost from now on, not only today.
-   * - Value function approximation (VFA)
-     - A model that estimates the value, so you don't have to simulate it each
-       time.
-   * - Training data
-     - Examples to learn from. Here: plant states with the simulated cost of
-       each option.
-   * - Neural network
-     - A flexible model that learns the link between inputs and outputs from
-       examples.
-   * - Visited states
-     - The situations that the plant really gets into when it follows the
-       policy.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 What the network learns
 -----------------------
 
@@ -58,7 +43,7 @@ The network sees what the planner sees:
 * which drink the line is set up for
 
 It returns 16 numbers, one per option: how much worse is this option than the
-best one? In the terms of :doc:`framing` this is a *value function
+best one? In the terms of :doc:`sequential_decisions` this is a *value function
 approximation*. We don't store a plan or a rule. We store an estimate of what
 each choice will cost later.
 
@@ -223,6 +208,31 @@ When not to use it
   its training data, and the answer may be nonsense.
 * **People have to trust it.** "Make what runs out first" fits on a sticker. A
   map like the one above helps, but it shows only a small part of the policy.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Value
+     - What a choice will cost from now on, not only today.
+   * - Value function approximation (VFA)
+     - A model that estimates the value, so you don't have to simulate it each
+       time.
+   * - Training data
+     - Examples to learn from. Here: plant states with the simulated cost of
+       each option.
+   * - Neural network
+     - A flexible model that learns the link between inputs and outputs from
+       examples.
+   * - Visited states
+     - The situations that the plant really gets into when it follows the
+       policy.
 
 What you learned
 ----------------

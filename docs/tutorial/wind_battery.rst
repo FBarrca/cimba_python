@@ -1,7 +1,23 @@
 .. _tut_15:
 
-11. Use an optimizer inside a policy (CFA)
+20. Use an optimizer inside a policy (CFA)
 ==========================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Can an optimizer make each decision, even if it ignores the uncertainty?
+
+   **You will learn to**
+
+   * solve an optimization problem in every simulated hour
+   * correct what the problem ignores with one tuned number
+
+   **Builds on** :doc:`tuning`. A little Pyomo helps.
+
+The rule for the bottling plant is one sentence long. Sometimes one sentence isn't enough,
+because many quantities have to fit together. Then an optimizer can work out the decision. We
+leave the plant for one chapter and visit a problem where that is natural.
 
 A wind farm and a battery serve a town. In the evening the town needs more
 power than the grid can deliver, so the rest has to come from the wind or from
@@ -20,35 +36,10 @@ repository:
 
    $ uv run --extra highs python -m tutorial.wind_battery
 
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Optimization problem
-     - A description of decisions, limits and costs. A solver finds the
-       cheapest decisions within the limits.
-   * - Rolling horizon
-     - Plan the next 12 hours, carry out only the first one, then plan again
-       with new information.
-   * - Cost function approximation (CFA)
-     - A simple optimization problem with an extra number in it that makes up
-       for what the problem ignores.
-   * - Theta
-     - That number here: the share of the wind forecast that we plan with.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
-
 The problem in five parts
 -------------------------
 
-Sequential Decision Analytics describes every such problem in the same way:
+We describe it with the five parts of :doc:`framing`:
 
 .. list-table::
    :header-rows: 1
@@ -174,6 +165,28 @@ This model avoids the problem in two ways. Every hour has a different price,
 and the objective multiplies later costs by ``0.99 ** t``. A simple check is to
 declare the variables in another order: if the results change, the problem has
 ties.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Optimization problem
+     - A description of decisions, limits and costs. A solver finds the
+       cheapest decisions within the limits.
+   * - Rolling horizon
+     - Plan the next 12 hours, carry out only the first one, then plan again
+       with new information.
+   * - Cost function approximation (CFA)
+     - A simple optimization problem with an extra number in it that makes up
+       for what the problem ignores.
+   * - Theta
+     - That number here: the share of the wind forecast that we plan with.
 
 What you learned
 ----------------

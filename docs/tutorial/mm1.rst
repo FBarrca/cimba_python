@@ -3,30 +3,47 @@
 1. Build and run your first model
 =================================
 
-In this chapter we develop one small model from scratch, then grow it: we
-watch it run, measure it properly, package it as a reusable component, sweep a
-parameter across all CPU cores, and finally drive it with recorded data
-instead of a textbook distribution.
+.. admonition:: In this chapter
+   :class: chapter-goals
 
-Our system is the **M/M/1 queue**. In queueing notation that means arrivals
-are memoryless (exponentially distributed gaps), service times are
-exponential too, there is **1** server, and the waiting line has no limit. It
-is about the best-understood system in queueing theory, which is exactly what
-we want for a first model: if our simulation disagrees with the formula, the
-bug is ours.
+   **The question.** How long is the line, and can we trust the answer?
 
-The formula we will check is the expected number of customers *waiting* (not
-counting the one being served):
+   **You will learn to**
+
+   * describe a system as a model with processes, queues and random inputs
+   * run it many times and read the average with its uncertainty
+   * replace invented randomness with recorded data
+
+   **Builds on** a little Python. No simulation experience needed.
+
+A shop has one clerk. Every minute 0.75 customers come in on average, and serving one takes a
+minute on average. So the clerk is free a quarter of the time. How many customers are waiting?
+
+It's tempting to say *none*: there is more time than work. The real answer is 2.25. This
+chapter shows where that number comes from, and how to find it when no formula exists.
+
+We build one small model from scratch and then let it grow. We watch it run, measure it
+properly, turn it into a reusable part, and test 39 different levels of business on all CPU
+cores. At the end we swap the invented randomness for recorded data.
+
+Mathematicians call our shop the **M/M/1 queue**. The two Ms say that the time between
+customers and the time to serve one are both random, with many short times and a few long
+ones (an *exponential* distribution). The 1 is the single clerk. It is about the
+best-understood system in queueing theory, and that is why we start here. If our
+simulation disagrees with the formula, the bug is ours.
+
+The formula gives the average number of customers *waiting*, not counting the one being
+served:
 
 .. math::
 
    L_q = \frac{\rho^2}{1 - \rho}
 
-where :math:`\rho` is the utilization, the arrival rate divided by the service
-rate. With arrivals at rate 0.75 and service at rate 1.0, :math:`\rho = 0.75`
-and :math:`L_q = 2.25`.
+where :math:`\rho` is the **utilization**, the share of the time that the clerk is busy. You
+get it by dividing the arrival rate by the service rate. Here that is 0.75 / 1.0 = 0.75, so
+:math:`L_q = 2.25`.
 
-Why is there a queue at all, when the server is idle a quarter of the time?
+Why is there a queue at all, when the clerk is free a quarter of the time?
 Because arrivals bunch up. If four customers come at once, three must wait. If
 nobody comes for a while, the server can't use that time to work ahead. **Idle time
 is lost, but busy time leaves a queue.** The less spare time there is, the longer a
@@ -51,40 +68,6 @@ queue takes to clear:
 From 90% to 95% the server works only a little more, and the queue more than doubles.
 With gaps and services that never vary, there would be no queue in any of these
 rows. If you plan with averages only, you don't see it coming.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Model
-     - A description of the system: its queues, its random inputs and what
-       happens in it.
-   * - Process
-     - Something that acts over time, such as customers arriving. It waits,
-       acts and waits again.
-   * - Simulated time
-     - The clock inside the model. It jumps from one event to the next, so a
-       simulated year can take a fraction of a second.
-   * - Trial
-     - One complete run of the model, from start to end, with its own random
-       numbers.
-   * - Replication
-     - The same setup run again with other random numbers. One trial shows what
-       *could* happen. Many show what usually happens.
-   * - Design point
-     - One setup to try, such as one arrival rate. An **experiment** runs every
-       design point for a number of replications.
-   * - Utilization
-     - The share of time the server is busy.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Arrival, service and the queue
 ------------------------------
@@ -129,7 +112,8 @@ entity: a counted level that processes can ``put`` into and ``get`` from. A
 also keeps time-weighted statistics about its level.
 
 **An output** (line 5). ``avg_queue_length: cb.Output[float]`` is a number the
-trial reports when it finishes. Each trial gets its own copy.
+trial reports when it finishes. A **trial** is one complete run of the model, from start
+to end, with its own random numbers. Each trial gets its own copy.
 
 **Processes** (lines 7–17). Methods decorated with ``@cb.process`` run as
 simulated processes. They start when the trial starts and run concurrently in
@@ -178,8 +162,9 @@ random numbers, on any machine and with any number of worker threads.
 ``run()`` compiles the model class (the first time only), runs the trial on
 the native engine and returns a :class:`~cimba.Results`. We read the output
 back **through the model object**: ``results[model].avg_queue_length``. That
-is an array shaped ``(design points, replications)``, here ``(1, 1)``, so
-``[0, 0]`` picks our only trial.
+is an array shaped ``(design points, replications)``. A **design point** is one setup to
+try, and a **replication** is one more run of the same setup with other random numbers. We
+have one of each, so ``[0, 0]`` picks our only trial.
 
 .. code-block:: console
 
@@ -508,8 +493,39 @@ The example opts into extension up to ``max_length``. When a trial needs
 more values, PyCimba regenerates a longer row that starts with the same
 values and reruns the affected trial.
 
-Chapter 6 builds a full data-driven study on this idea. The concepts behind it
+:doc:`inventory` builds a full study on this idea. The concepts behind it
 are in :doc:`../concepts/inputs`.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Model
+     - A description of the system: its queues, its random inputs and what
+       happens in it.
+   * - Process
+     - Something that acts over time, such as customers arriving. It waits,
+       acts and waits again.
+   * - Simulated time
+     - The clock inside the model. It jumps from one event to the next, so a
+       simulated year can take a fraction of a second.
+   * - Trial
+     - One complete run of the model, from start to end, with its own random
+       numbers.
+   * - Replication
+     - The same setup run again with other random numbers. One trial shows what
+       *could* happen. Many show what usually happens.
+   * - Design point
+     - One setup to try, such as one arrival rate. An **experiment** runs every
+       design point for a number of replications.
+   * - Utilization
+     - The share of time the server is busy.
 
 What you learned
 ----------------

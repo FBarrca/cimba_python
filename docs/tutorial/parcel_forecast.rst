@@ -1,34 +1,33 @@
 .. _tut_13:
 
-Add forecast errors to a prediction
-===================================
+9. Add forecast errors to a prediction
+======================================
 
-A depot can sort 140 parcels in the afternoon. At noon the supervisor
-can book an extra sorter for €36, raising capacity to 180. A contractor
-takes any remaining parcels for €4 each.
+.. admonition:: In this chapter
+   :class: chapter-goals
 
-Suppose the forecast is 145 parcels. If exactly 145 arrive, sending five
-to the contractor costs €20. Booking the sorter costs €36. But how often
-will more than 145 arrive? We'll use past forecast errors to compare three
-rules for booking the sorter.
+   **The question.** Should we book an extra sorter at noon?
 
-.. rubric:: Key ideas
+   **You will learn to**
 
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
+   * ask a fitted scikit-learn model for a prediction inside a run
+   * add realistic errors to that prediction
+   * explain why the best threshold isn't the capacity
 
-   * - Term
-     - In plain words
-   * - Regression
-     - A model that predicts a number, here the afternoon parcels from the
-       morning count.
-   * - Forecast error
-     - The actual number minus the forecast. We measure it on days that weren't
-       used for training.
-   * - Break-even point
-     - The forecast at which booking and not booking cost the same on average.
+   **Builds on** :doc:`forecasting`, for the difference between a forecast and what happens.
+
+In the last two chapters we drew all demand before the run began. Here that isn't possible.
+The forecast depends on something that happens *during* the day.
+
+A depot can sort 140 parcels in the afternoon. At noon the supervisor knows how many came in
+the morning, and a regression model predicts the afternoon. The supervisor can then book an
+extra sorter for €36, raising capacity to 180. A contractor takes any remaining parcels for
+€4 each.
+
+Suppose the forecast is 145 parcels. If exactly 145 arrive, sending five to the contractor
+costs €20, and the sorter costs €36. So don't book? The forecast is never exactly right.
+This is the same trap as the point forecast in :doc:`forecasting`, now inside the simulation.
+The cure is the same too: we add the errors that the model made in the past.
 
 Run the example
 ---------------
@@ -121,8 +120,41 @@ The intervals measure Monte Carlo uncertainty
 in mean daily cost for this fitted model. They don't account for having
 only 24 days of data.
 
-In :doc:`delivery_classifier` we'll use a classifier to estimate the
-probability of a failed delivery and sample the outcome at each stop.
+Words to remember
+-----------------
 
-For timings with 1, 8 and 16 workers, see the
-:ref:`comparison with SimPy <sklearn-simpy-benchmark>`.
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Regression
+     - A model that predicts a number, here the afternoon parcels from the
+       morning count.
+   * - Forecast error
+     - The actual number minus the forecast. We measure it on days that weren't
+       used for training.
+   * - Break-even point
+     - The forecast at which booking and not booking cost the same on average.
+
+What you learned
+----------------
+
+* Bind a fitted scikit-learn model with ``cb.inputs.sklearn`` and call ``predict`` in a
+  process, when the information is there.
+* A prediction is an average. Add a past error to it to get something that could happen.
+* Measure those errors on days that the model wasn't trained on.
+* Decide first and draw the error afterwards, so that the supervisor can't see the future.
+* The best threshold follows from the costs, not from the capacity.
+
+Where next
+----------
+
+The morning count was still random and had nothing to do with our decisions. In
+:doc:`dispatch_forecast` our own choice changes what the model has to predict: a trip takes
+longer if the van leaves later.
+
+* :doc:`../concepts/predictions` explains how predictions during a trial work.
+* The :ref:`comparison with SimPy <sklearn-simpy-benchmark>` has timings for this example.

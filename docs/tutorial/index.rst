@@ -3,36 +3,74 @@
 Tutorial
 ========
 
-The tutorial has two sections. The first teaches you to use PyCimba. The second
-uses it to make better decisions.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 32 68
-   :class: input-choices
-
-   * - Section
-     - Read it to
-   * - :doc:`cimba_concepts`
-     - Build models, drive them with data, forecasts and fitted models, and run
-       and optimize experiments.
-   * - :doc:`sequential_decision_analytics`
-     - Turn a planning problem into a policy, tune it, compare it with better ones
-       and decide which to use.
-
-New to PyCimba? Start with :doc:`chapter 1 <mm1>`. If you only have half an hour,
-read that and then :doc:`chapter 7 <averages>`, where a good plan fails.
-
-Every page has a matching script in the repository's ``tutorial/`` directory. Run
-them from the repository root:
-
-.. code-block:: bash
-
-   uv run python tutorial/tut_1_1.py
-
 .. toctree::
    :maxdepth: 2
    :hidden:
 
    cimba_concepts
    sequential_decision_analytics
+
+This is a textbook in 24 short chapters. It starts with a single queue and ends with
+a policy that you could defend in front of your colleagues. You need some Python. You don't
+need to know simulation, statistics or optimization.
+
+.. rubric:: Why simulate?
+   :class: page-part
+
+Think of a decision you make at work every week: how much to order, what to produce
+next, when to send the van. You choose, then demand surprises you, and next week you
+choose again with whatever is left.
+
+A spreadsheet handles this badly. It works with averages, and the trouble comes from
+the days that aren't average. Trying things out on real customers is slow and
+expensive. A **simulation** is the third way. You build a small copy of the system on
+your computer, let thousands of different months happen to it, and see how each way of
+deciding turns out.
+
+That takes two skills, so the book has two sections.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 18 52
+   :class: input-choices
+
+   * - Section
+     - Chapters
+     - After it you can
+   * - :doc:`cimba_concepts`
+     - 1 to 14
+     - build a copy of a system, feed it with data and forecasts, and find good
+       settings for it
+   * - :doc:`sequential_decision_analytics`
+     - 15 to 24
+     - find, test and defend a good way to make decisions that return again and again
+
+.. rubric:: How a chapter works
+   :class: page-part
+
+Every chapter answers **one question** about one small business. The box at the top
+gives the question, what you will learn, and the chapters it builds on. At the end you
+find the words to remember, a summary and what comes next.
+
+Type along if you can. Each chapter has a script in the repository's ``tutorial/``
+directory. Run them from the repository root:
+
+.. code-block:: bash
+
+   uv run python tutorial/tut_1_1.py
+
+The results on the pages come from these scripts. The businesses are made up, but the
+effects are real ones that you will meet in your own work.
+
+.. rubric:: Where to start
+   :class: page-part
+
+* **You are new to PyCimba.** Read chapters 1 to 6 in order. They build on each other.
+* **You know another simulation library.** Read :doc:`mm1`, look through chapters 2 to
+  6, and start properly with :doc:`forecasting`.
+* **You want to make better decisions.** Read :doc:`mm1`, :doc:`forecasting` and
+  :doc:`optimization`. Then go to :doc:`sequential_decisions`.
+* **You have one hour.** Read :doc:`sequential_decisions` and :doc:`averages`. They show
+  what this is all for, and you can skip the code.
+
+If you forget what a word means, look in the :doc:`glossary <../concepts/glossary>`.

@@ -1,18 +1,36 @@
 .. _tut_8:
 
-Simulate with a demand forecast
-===============================
+7. Simulate with a demand forecast
+==================================
 
-A warehouse has 100 cases in stock on Monday morning. Its next
-delivery is due on Thursday. At the **point forecast** of 32 cases
-a day, it will have four cases left on Wednesday evening. Whether
-it's worth paying €60 to bring a pallet forward depends on how often
-orders exceed those 100 cases and by how much.
+.. admonition:: In this chapter
+   :class: chapter-goals
 
-In :doc:`chapter 6 <inventory>` we drove an inventory model with blocks
-of past demand. Here we fit a forecast with **statsmodels** and draw
-**sample paths** from it. Each path gives one possible sequence of
-daily orders over the next four weeks.
+   **The question.** Is it worth paying to bring a delivery forward?
+
+   **You will learn to**
+
+   * turn a forecast into many possible months
+   * compare rules on the same months
+   * tell the uncertainty of demand from the uncertainty of your estimate
+
+   **Builds on** :doc:`inventory`, for daily ``Series`` inputs.
+
+In :doc:`inventory` we replayed and resampled the past. That works if next month looks like
+the months you recorded. Often it doesn't. Sales grow, and the decision you have to make is
+about the weeks ahead. Then you need a **forecast**.
+
+Here is such a decision. A warehouse has 100 cases in stock on Monday morning, and its next
+delivery is due on Thursday. The forecast says 32 cases a day, so four cases should be left
+on Wednesday evening. For €60 we can bring one pallet forward. Should we?
+
+With one number per day, a **point forecast**, you would say no: the stock just lasts. But
+some days bring 40 orders. What matters is how *often* orders exceed those 100 cases, and by
+how much. One number can't tell you that.
+
+So we don't use one forecast of the month, but many. We fit a forecast with **statsmodels**
+and draw **sample paths** from it. Each path is one possible sequence of daily orders over
+the next four weeks.
 
 .. figure:: ../static/tut_8_forecast.svg
    :alt: Observed demand up to day zero, followed by six 28-day paths.
@@ -36,36 +54,6 @@ The development environment includes statsmodels and SciPy.
 .. code-block:: console
 
    $ uv run python -m tutorial.forecasting
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Point forecast
-     - One number per day: the best single guess.
-   * - Sample path
-     - One possible future: a whole month of daily orders, drawn from the
-       forecast.
-   * - Prediction interval
-     - The range in which most future orders should fall. It describes the
-       *demand*.
-   * - Confidence interval
-     - The range in which the true average cost probably lies. It describes
-       *our estimate*, and gets narrower with more replications.
-   * - Residual
-     - A past forecast error: what really happened minus what the forecast
-       said.
-   * - Stockout
-     - Running out of stock while customers still want to buy.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 The inventory model
 -------------------
@@ -95,7 +83,7 @@ keeps every delivery on its original schedule.
   ``self.demand.now()`` at each cut-off. ``available_after=0.5``
   keeps the day's orders unavailable until then.
 * **Replenishment** uses the same fixed threshold every day. In
-  :doc:`the rolling forecast example <rolling_forecast>` we'll change ``reorder_point``
+  :doc:`rolling_forecast` we'll change ``reorder_point``
   to use an updated estimate of tomorrow's orders.
 * **Deliveries** are scheduled events. Expediting cancels the event
   for one pallet and reschedules it half a day after the cut-off.
@@ -210,7 +198,7 @@ would repeat a single sampled month in every replication.
 
 We assume that expediting a pallet has no effect on incoming orders.
 This lets us try all three thresholds on the **same path** in each
-replication, using common random numbers as in :doc:`chapter 4 <harbor>`.
+replication, using common random numbers as in :doc:`harbor`.
 There are 100,000 independent demand paths and 300,000 trials.
 
 Prediction intervals and sample paths
@@ -361,7 +349,7 @@ Paired comparisons
 ~~~~~~~~~~~~~~~~~~
 
 To estimate the saving, compare the two costs **within each month**.
-As in :doc:`the policy tuning example <optimization>`, ``compare`` subtracts point 0
+As in :doc:`harbor`, ``compare`` subtracts point 0
 from point 1 and summarises the paired differences.
 
 .. literalinclude:: ../../tutorial/forecasting.py
@@ -402,6 +390,33 @@ stock available and by how much. Check runs of high demand as well.
 If large forecast errors tend to occur on successive days, drawing
 the errors independently can understate the cost of waiting.
 
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Point forecast
+     - One number per day: the best single guess.
+   * - Sample path
+     - One possible future: a whole month of daily orders, drawn from the
+       forecast.
+   * - Prediction interval
+     - The range in which most future orders should fall. It describes the
+       *demand*.
+   * - Confidence interval
+     - The range in which the true average cost probably lies. It describes
+       *our estimate*, and gets narrower with more replications.
+   * - Residual
+     - A past forecast error: what really happened minus what the forecast
+       said.
+   * - Stockout
+     - Running out of stock while customers still want to buy.
+
 What you learned
 ----------------
 
@@ -415,9 +430,13 @@ What you learned
 Where next
 ----------
 
-:doc:`The shared van example <joint_forecasting>` extends the generator to two demand
-series. The depots share a vehicle, so the timing of their demand peaks
-relative to one another affects the decision.
+This warehouse had one series of demand. Many businesses have several, and they get busy on
+the same days. :doc:`joint_forecasting` shows what goes wrong when you forecast them one by
+one.
+
+We tried three thresholds by hand. We'll come back to this warehouse twice: in
+:doc:`rolling_forecast`, to look at the newest orders before we pay, and in
+:doc:`optimization`, to find the best threshold.
 
 .. _Simple exponential smoothing: https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.SimpleExpSmoothing.html
 .. _simulates the path: https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.HoltWintersResults.simulate.html

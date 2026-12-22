@@ -1,5 +1,18 @@
-9. Tune and compare policies
-============================
+18. Tune and compare policies
+=============================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which policy is really better, and by how much?
+
+   **You will learn to**
+
+   * give every policy its best settings before you compare
+   * judge the winners on quarters that the search never saw
+   * see why a service level is a result and not a goal
+
+   **Builds on** :doc:`framing`.
 
 In :doc:`framing` we compared two policies for the bottling plant, both with
 settings chosen on averages. That isn't a fair contest yet. A rule can look
@@ -13,33 +26,6 @@ It takes about half a minute and needs the ``optimize`` extra.
 .. code-block:: console
 
    $ uv run python -m tutorial.bottling_policies
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Tuning
-     - Trying many settings of a policy in the simulation and keeping the best.
-   * - New quarters
-     - Simulated quarters that the search didn't use. They show how good the
-       settings really are.
-   * - Paired difference
-     - The cost of one policy minus the cost of the other in the *same*
-       quarter, averaged over all quarters.
-   * - 95% confidence interval (95% CI)
-     - The range in which the true average difference probably lies. If zero is
-       outside it, the difference is unlikely to be luck.
-   * - Service level
-     - The share of demand that you deliver from stock.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Tune each policy where it will be used
 --------------------------------------
@@ -188,6 +174,30 @@ first.
 Notice that we asked this *what if* with the same plant, demand and prices that we used
 to choose the policy. If every question gets its own spreadsheet, the answers differ
 because the assumptions differ. With one model, only the question changes.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Tuning
+     - Trying many settings of a policy in the simulation and keeping the best.
+   * - New quarters
+     - Simulated quarters that the search didn't use. They show how good the
+       settings really are.
+   * - Paired difference
+     - The cost of one policy minus the cost of the other in the *same*
+       quarter, averaged over all quarters.
+   * - 95% confidence interval (95% CI)
+     - The range in which the true average difference probably lies. If zero is
+       outside it, the difference is unlikely to be luck.
+   * - Service level
+     - The share of demand that you deliver from stock.
 
 What you learned
 ----------------

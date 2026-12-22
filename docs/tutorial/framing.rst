@@ -1,42 +1,27 @@
-8. Turn a problem into a policy
-===============================
+17. Turn a problem into a policy
+================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** What exactly do we decide, and what do we know when we decide?
+
+   **You will learn to**
+
+   * put a price on both kinds of mistake
+   * describe a problem in five parts and write each part in PyCimba
+   * swap one policy for another without touching the plant
+
+   **Builds on** :doc:`averages`, for the bottling plant.
 
 The plan in :doc:`averages` was a list of drinks and two numbers, fixed in
 advance. But nobody has to decide a whole quarter on day one. Each time a tank
 is finished, someone can look at the stock and choose again.
 
-Problems like this are called **sequential decisions**: decide, see what
-happens, decide again. What we look for is not one best decision but a good
-**policy**, a rule that turns what we know now into a decision. This chapter
-describes the bottling plant that way, before we try to improve it.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Sequential decision
-     - A decision that comes back again and again, where each choice changes
-       what you can do next.
-   * - Policy
-     - A rule that turns what you know now into a decision. A plan says what to
-       do on Tuesday. A policy says how to decide on Tuesday.
-   * - State
-     - Everything you need to know now to decide and to work out what happens
-       next.
-   * - Objective
-     - The number by which you judge a policy.
-   * - Cost of a mistake
-     - What one pallet too many costs, and what one pallet too few costs. The two are
-       rarely the same.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
+So we look for a **policy**, as in :doc:`sequential_decisions`: a rule that turns what we know
+now into a decision. For the warehouse one line of text was enough. The plant is more
+complicated, and it is easy to start coding before you know what the question is. This
+chapter gives you a way to describe the problem first.
 
 Start from the decision
 -----------------------
@@ -102,8 +87,8 @@ uses. :doc:`recommendation` checks whether other prices would change the choice.
 The five parts of the model
 ---------------------------
 
-**Sequential decision analytics**, developed by Warren Powell, describes any
-problem of this kind with five parts. Each has a natural place in a PyCimba
+Remember the loop: look, decide, learn, change. Add a score, and you have the five parts that
+Warren Powell uses to describe any sequential decision. Each has a natural place in a PyCimba
 model.
 
 .. list-table::
@@ -239,11 +224,11 @@ between them comes from their decisions.
 Looking at the stock before choosing cuts the cost by **44%**, with the same
 line, the same customers and the same two settings.
 
-Four kinds of policy
---------------------
+The four ways to decide, in this plant
+--------------------------------------
 
-Powell groups policies into four classes. It helps to know them, because each
-suits different problems.
+:doc:`sequential_decisions` introduced four ways to make such a decision. This is what they
+look like for the line:
 
 .. list-table::
    :header-rows: 1
@@ -269,6 +254,29 @@ the plant in :doc:`lookahead`.
 
 Start with the simple rule. It is easy to explain on the shop floor, and it
 sets the cost that anything more complex has to beat.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - State
+     - Everything you need to know now to decide and to work out what happens
+       next.
+   * - New information
+     - What you learn after you decided, and can't control.
+   * - Transition
+     - How the state changes, because of your decision and of what happened.
+   * - Objective
+     - The number by which you judge a policy.
+   * - Cost of a mistake
+     - What one pallet too many costs, and what one pallet too few costs. The two are
+       rarely the same.
 
 What you learned
 ----------------

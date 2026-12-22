@@ -1,5 +1,18 @@
-14. Stress-test and choose a policy
+23. Stress-test and choose a policy
 ===================================
+
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** We have four policies. Which one should the plant use?
+
+   **You will learn to**
+
+   * test policies in conditions they weren't made for
+   * turn an unknown risk into a question that people can answer
+   * write a recommendation that says when to change your mind
+
+   **Builds on** :doc:`learned_value`.
 
 We have four policies for the bottling plant. The rule is the simplest. The plan
 with a safety stock, the planner with 100 futures and the network are each
@@ -17,33 +30,6 @@ It runs in about four minutes and needs the ``sklearn`` and ``optimize`` extras.
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.bottling_stress
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Stress test
-     - Run the policies in conditions they weren't made for, to see what
-       breaks.
-   * - Break-even point
-     - How often something may go wrong before a better policy stops paying.
-   * - Guard
-     - A simple check that catches bad input before the policy uses it.
-   * - CVaR
-     - The average cost of the worst cases, here the worst 10% of quarters.
-   * - Fallback
-     - The simpler policy you return to when something is wrong.
-   * - Frontier
-     - The policies where you can't lower one cost without raising another.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Decide what could go wrong
 --------------------------
@@ -367,6 +353,30 @@ that follows demand might fix some of that. We haven't tested them.
 
 The simulation doesn't make that choice for you. It tells
 you what each choice costs.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Stress test
+     - Run the policies in conditions they weren't made for, to see what
+       breaks.
+   * - Break-even point
+     - How often something may go wrong before a better policy stops paying.
+   * - Guard
+     - A simple check that catches bad input before the policy uses it.
+   * - CVaR
+     - The average cost of the worst cases, here the worst 10% of quarters.
+   * - Fallback
+     - The simpler policy you return to when something is wrong.
+   * - Frontier
+     - The policies where you can't lower one cost without raising another.
 
 What you learned
 ----------------

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="358"
+     viewBox="0 0 640 358" role="img" aria-labelledby="title desc">
+<title id="title">Monthly cost for every expediting threshold</title>
+<desc id="desc">The cost falls until a threshold of 30 cases and rises after it.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Mean cost per month (euros)</text>
+<line x1="62" y1="290" x2="612" y2="290" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="290" dy=".34em" text-anchor="end" fill="#506276" class="">800</text>
+<line x1="62" y1="230" x2="612" y2="230" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="230" dy=".34em" text-anchor="end" fill="#506276" class="">850</text>
+<line x1="62" y1="170" x2="612" y2="170" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="170" dy=".34em" text-anchor="end" fill="#506276" class="">900</text>
+<line x1="62" y1="110" x2="612" y2="110" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="110" dy=".34em" text-anchor="end" fill="#506276" class="">950</text>
+<line x1="62" y1="50" x2="612" y2="50" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="50" dy=".34em" text-anchor="end" fill="#506276" class="">1,000</text>
+<text x="62" y="314" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<text x="172" y="314" dy=".34em" text-anchor="middle" fill="#506276" class="">20</text>
+<text x="282" y="314" dy=".34em" text-anchor="middle" fill="#506276" class="">40</text>
+<text x="392" y="314" dy=".34em" text-anchor="middle" fill="#506276" class="">60</text>
+<text x="502" y="314" dy=".34em" text-anchor="middle" fill="#506276" class="">80</text>
+<text x="612" y="314" dy=".34em" text-anchor="middle" fill="#506276" class="">100</text>
+<text x="337" y="342" dy=".34em" text-anchor="middle" fill="#506276" class="">Bring a pallet forward below this many cases</text>
+<polyline points="62.0,69.2 89.5,170.0 117.0,187.4 144.5,204.9 172.0,222.7 199.5,237.3 227.0,243.3 254.5,237.7 282.0,223.2 309.5,204.7 337.0,188.3 364.5,175.5 392.0,165.2 419.5,156.9 447.0,148.4 474.5,140.3 502.0,132.8 529.5,125.9 557.0,119.6 584.5,113.5 612.0,107.8" fill="none" stroke="#174c94" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="62" cy="69.2461" r="6" fill="#506276" stroke="white" stroke-width="1.8"/>
+<text x="76" y="65.2461" dy=".34em" text-anchor="start" fill="#18283d" class="">Tried: 0</text>
+<circle cx="282" cy="223.21" r="6" fill="#506276" stroke="white" stroke-width="1.8"/>
+<text x="294" y="239.21" dy=".34em" text-anchor="start" fill="#18283d" class="">Tried: 40</text>
+<circle cx="392" cy="165.241" r="6" fill="#506276" stroke="white" stroke-width="1.8"/>
+<text x="398" y="187.241" dy=".34em" text-anchor="start" fill="#18283d" class="">Tried: 60</text>
+<circle cx="227" cy="243.261" r="7" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="227" y="267.261" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Best: 30</text>
+</svg>

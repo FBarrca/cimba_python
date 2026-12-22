@@ -3,6 +3,19 @@
 5. Find a bottleneck
 ====================
 
+.. admonition:: In this chapter
+   :class: chapter-goals
+
+   **The question.** Which station limits the whole line, and what should we improve?
+
+   **You will learn to**
+
+   * follow parts from station to station
+   * look inside a run with recorded histories and diagrams
+   * test every combination of improvements
+
+   **Builds on** :doc:`park` and :doc:`harbor`.
+
 A production line is a chain of stations. Parts arrive, wait, get processed,
 and move on. Throughput is limited by the slowest station, the
 **bottleneck**, and finding it is the first question anyone asks. This chapter
@@ -11,33 +24,6 @@ then uses captured data, diagrams and a crossed sweep to find the bottleneck
 and fix it.
 
 The full script is ``tutorial/tut_5_1.py``.
-
-.. rubric:: Key ideas
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 74
-   :class: input-choices
-
-   * - Term
-     - In plain words
-   * - Throughput
-     - How many parts leave the line per minute.
-   * - Bottleneck
-     - The slowest station. It sets the throughput of the whole line.
-   * - Work in progress (WIP)
-     - The parts that have arrived but not yet left.
-   * - Cycle time
-     - How long one part takes from arrival to finish, including all waiting.
-   * - Stable line
-     - Parts leave as fast as they arrive, on average. In an unstable line the
-       WIP keeps growing for as long as you run it.
-   * - Crossed sweep
-     - Try every combination of two or more settings.
-
-.. contents:: In this chapter
-   :local:
-   :depth: 1
 
 Parts that carry their own history
 ----------------------------------
@@ -88,13 +74,14 @@ its downstream neighbour, and spawns parts into station 1:
 
 The ``system`` container counts parts in the system: up by one on arrival,
 down by one when ``FinishedParts`` releases a part. Its time-weighted mean
-level is the average work in progress.
+level is the average **work in progress** (WIP): the parts that have arrived but not yet
+left.
 
 Capturing what happened
 -----------------------
 
 The constructor also **captures** three kinds of history: the WIP container,
-the cycle-time dataset and each station's wait-time dataset. After the run,
+the cycle-time dataset (how long each part took from arrival to finish) and each station's wait-time dataset. After the run,
 each captured entity is a :class:`~cimba.Signal` indexed by design point and
 replication:
 
@@ -247,6 +234,30 @@ nested loops, with the first sweep found in the model tree as the outer loop.
 need to work the order out by hand. If you want two sweeps to move
 *together* instead of crossing, create them with ``cb.sweeps`` (see
 :doc:`../concepts/experiments`).
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Throughput
+     - How many parts leave the line per minute.
+   * - Bottleneck
+     - The slowest station. It sets the throughput of the whole line.
+   * - Work in progress (WIP)
+     - The parts that have arrived but not yet left.
+   * - Cycle time
+     - How long one part takes from arrival to finish, including all waiting.
+   * - Stable line
+     - Parts leave as fast as they arrive, on average. In an unstable line the
+       WIP keeps growing for as long as you run it.
+   * - Crossed sweep
+     - Try every combination of two or more settings.
 
 What you learned
 ----------------
