@@ -331,6 +331,35 @@ ends, so they are valid for the whole call. A zero count fails the trial.
   ranked by the request. If another process took the unit between the grant
   and the wakeup, it looks again and waits again at the same place.
 
+.. _arch-native-solver:
+
+Solving a problem inside a trial
+--------------------------------
+
+``highs.c`` runs the problem behind a solver method. HiGHS is optional,
+so ``cimba.engine.highs`` finds its library and passes the addresses of the
+functions; ``libcimba_py`` doesn't link against it.
+
+* **Shared and private data.** All trials read one description of the
+  problem: the matrix structure and a sparse affine map from parameters to
+  costs, bounds and matrix entries. Each trial block holds a
+  ``cpy_solver_state`` for every model with a solver method. It has the
+  parameters, the values from the last solve and the number of the last call.
+  A plan carries that number, so reading an outdated plan can be detected.
+* **One HiGHS instance per worker.** They are created before the trials
+  start and stay with the problem for later runs. HiGHS uses one thread,
+  because the trials already run in parallel.
+* **Same results on any worker.** The first solve in a trial passes the
+  whole problem, which clears what an earlier trial left behind. Later solves
+  send only the numbers that depend on parameters and start from the previous
+  basis.
+* **Its own stack.** Branch and bound overflows the stack of a simulation
+  process. Each worker therefore solves on a separate 8 MB coroutine stack
+  with a guard page, and restores the caller afterwards so the process can
+  still wait.
+* **Failures.** A trial fails only after HiGHS has returned, so the jump out
+  of the trial never crosses C++ frames.
+
 The ABI
 -------
 
@@ -346,6 +375,7 @@ ABI 10 stores this distinction and the requested output type in two
 adjacent 32-bit fields in the prediction header. Replay compares the
 entire header byte for byte, so the layout avoids implicit padding.
 Workers format diagnostic messages only on failed requests.
+ABI 11 adds the solver functions and ``cpy_solver_state``.
 
 The loader checks the ABI version and input-slot and trial-header sizes
 before binding the functions in ``cimba.engine.signatures``. Tests verify

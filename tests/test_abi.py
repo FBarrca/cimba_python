@@ -1,5 +1,6 @@
 """Compile the Python layout assumptions against the actual C header."""
 
+import ctypes
 import os
 from pathlib import Path
 import shlex
@@ -8,7 +9,8 @@ import subprocess
 
 import pytest
 
-from cimba.engine import abi
+from cimba.engine import abi, highs
+from cimba.modeling import SolveStatus
 
 
 STRUCTS = (
@@ -48,14 +50,31 @@ def _assertions():
         yield f"CPY_DIST_{suffix} == {value}"
 
 
+def _solver_assertions():
+    state = abi.SOLVER_STATE
+    yield f"offsetof(cpy_solver_state, values) == {state.itemsize}"
+    for name in state.fields:
+        yield f"offsetof(cpy_solver_state, {name}) == {state.fields[name][1]}"
+    for name, mirror in (("program", highs._Program), ("member", highs._Member)):
+        yield f"sizeof(cpy_solver_{name}) == {ctypes.sizeof(mirror)}"
+        for field, *_ in mirror._fields_:
+            offset = getattr(mirror, field).offset
+            yield f"offsetof(cpy_solver_{name}, {field}) == {offset}"
+    yield f"sizeof(cpy_highs_api) == {len(highs.FUNCTIONS)} * sizeof(void *)"
+    yield f"CPY_SOLVER_DIMENSIONS == {abi.SOLVER_DIMENSIONS}"
+    for status in SolveStatus:
+        yield f"CPY_SOLVE_{status.name} == {status.value}"
+
+
 def test_native_structs_and_constants(tmp_path):
     native = Path(__file__).resolve().parents[1] / "src" / "cimba" / "native"
     compiler = shlex.split(os.environ.get("CC", "clang-cl" if os.name == "nt" else "cc"))
     if not shutil.which(compiler[0]):
         pytest.skip("layout verification needs a C compiler")
     probe = tmp_path / "layout.c"
-    checks = [f'_Static_assert({expr}, "{expr}");' for expr in _assertions()]
-    probe.write_text('#include "abi.h"\n' + "\n".join(checks) + "\n")
+    checks = [f'_Static_assert({expr}, "{expr}");' for expr in
+              (*_assertions(), *_solver_assertions())]
+    probe.write_text('#include "solver.h"\n' + "\n".join(checks) + "\n")
     if Path(compiler[-1]).stem in {"cl", "clang-cl"}:
         flags = ["/nologo", "/std:c11", "/c", f"/I{native}"]
     else:

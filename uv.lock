@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -406,6 +406,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/e0/36/b35747582fa4f1a5453f8f3002405dbac788e450cec7674dc2d204b6ccb5/greenlet-3.5.6-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:de9923832f2d8c1a5ecd8d7260465a6ca5a86888a0d129e3bd5cf0406d2fc5bf", size = 1702383, upload-time = "2026-09-14T14:35:58.143Z" },
     { url = "https://files.pythonhosted.org/packages/ed/69/6ec22ac9351e474d2a134d0ff9400dc80362d1c20f0721088ffffdfc205b/greenlet-3.5.6-cp315-cp315t-win_amd64.whl", hash = "sha256:2ab5f42ac6c238eb71770715e6e909ad9a1a92b6c681ccb64cd5a0f07edb953f", size = 331845, upload-time = "2026-09-14T14:27:41.723Z" },
     { url = "https://files.pythonhosted.org/packages/30/cf/697c051fd534e223461fb8b523890e21a24eeca229cd50624cff6f02fabd/greenlet-3.5.6-cp315-cp315t-win_arm64.whl", hash = "sha256:f9fe868463ec7e1363733af77e38a5fda3e9b63940337048c945d69e0c80ff24", size = 315070, upload-time = "2026-09-14T14:22:21.476Z" },
+]
+
+[[package]]
+name = "highsbox"
+version = "1.15.1"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/2b/8e326e066f72e40c967544595b589ca056b637c568a5c50c2473625d48d1/highsbox-1.15.1-py3-none-macosx_10_13_x86_64.whl", hash = "sha256:bfc6176c73b7653e2aa7d6890d50d862819ef55db801cc0296c12320fcf82500", size = 3191020, upload-time = "2026-10-20T09:32:04.221Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/19/3e1816b772e7ed6c7cd80d97c4a5a2e7ff367f850adc102a08bab021151c/highsbox-1.15.1-py3-none-macosx_11_0_arm64.whl", hash = "sha256:69dde421f36098b9aac4d2dc315350e4c21afb689ee16b51542b933eb099b318", size = 2819350, upload-time = "2026-10-20T09:32:06.005Z" },
+    { url = "https://files.pythonhosted.org/packages/25/3c/43ba68fb6157cff1ec3896f927760c449da37c946cb01586be498dc7fce9/highsbox-1.15.1-py3-none-manylinux2014_aarch64.whl", hash = "sha256:d1a3c1742d6fae36a3a18e0c7500530e46de5faa1a42dee65677bf0ae80acda3", size = 7805661, upload-time = "2026-10-20T09:32:08.151Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/0e/db4d742d2e3579fc06915b26c437e95a7c5d82bd547fe2b4bce9deb210e8/highsbox-1.15.1-py3-none-manylinux2014_x86_64.whl", hash = "sha256:17f30d23ef37488467732b45f141146f7c287826a576b4514ae39a8cc4068b28", size = 9794901, upload-time = "2026-10-20T09:32:09.957Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/fb/56f441bc5d1f4083d2095b63712bfff9d7022a94cb0f11974a7f91513908/highsbox-1.15.1-py3-none-win_amd64.whl", hash = "sha256:03f230716dca09dc1cb36454887f6f24df3d4459f9a5668ca71bcb1d603106e7", size = 9373071, upload-time = "2026-10-20T09:32:12.07Z" },
 ]
 
 [[package]]
@@ -1690,7 +1702,6 @@ wheels = [
 name = "pycimba"
 version = "0.12.0"
 source = { editable = "." }
-default-groups = ["build", "dev"]
 dependencies = [
     { name = "numba" },
     { name = "typing-extensions" },
@@ -1698,12 +1709,14 @@ dependencies = [
 
 [package.optional-dependencies]
 all = [
+    { name = "highsbox" },
     { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "matplotlib", version = "3.11.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "onnxmltools", version = "1.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "onnxmltools", version = "1.17.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "onnxruntime", version = "1.23.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "onnxruntime", version = "1.32.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pyomo" },
     { name = "scikit-learn", version = "1.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scikit-learn", version = "1.9.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "scikit-learn", version = "1.10.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -1719,6 +1732,10 @@ analysis = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "statsmodels" },
+]
+highs = [
+    { name = "highsbox" },
+    { name = "pyomo" },
 ]
 optimize = [
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -1763,11 +1780,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "highsbox", marker = "extra == 'highs'", specifier = ">=1.11" },
     { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.8" },
     { name = "numba", specifier = ">=0.68" },
     { name = "onnxmltools", marker = "extra == 'sklearn'", specifier = ">=1.16" },
     { name = "onnxruntime", marker = "extra == 'sklearn'", specifier = ">=1.23.2" },
-    { name = "pycimba", extras = ["stats", "analysis", "optimize", "plot", "sklearn"], marker = "extra == 'all'" },
+    { name = "pycimba", extras = ["stats", "analysis", "optimize", "highs", "plot", "sklearn"], marker = "extra == 'all'" },
+    { name = "pyomo", marker = "extra == 'highs'", specifier = ">=6.8" },
     { name = "scikit-learn", marker = "extra == 'sklearn'", specifier = ">=1.6" },
     { name = "scipy", marker = "extra == 'analysis'", specifier = ">=1.15" },
     { name = "scipy", marker = "extra == 'optimize'", specifier = ">=1.15" },
@@ -1777,7 +1796,7 @@ requires-dist = [
     { name = "statsmodels", marker = "extra == 'analysis'", specifier = ">=0.14" },
     { name = "typing-extensions", specifier = ">=4.6" },
 ]
-provides-extras = ["sklearn", "stats", "analysis", "optimize", "plot", "all"]
+provides-extras = ["sklearn", "stats", "analysis", "optimize", "highs", "plot", "all"]
 
 [package.metadata.requires-dev]
 build = [
@@ -1799,6 +1818,49 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz", hash = "sha256:6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f", size = 4955991, upload-time = "2026-03-29T13:29:33.898Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f4/7e/a72dd26f3b0f4f2bf1dd8923c85f7ceb43172af56d63c7383eb62b332364/pygments-2.20.0-py3-none-any.whl", hash = "sha256:81a9e26dd42fd28a23a2d169d86d7ac03b46e2f8b59ed4698fb4785f946d0176", size = 1231151, upload-time = "2026-03-29T13:29:30.038Z" },
+]
+
+[[package]]
+name = "pyomo"
+version = "6.11.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/47/50966624c6b232831dfd6e9c65df0a538896cbaea46b49ed446fdf832800/pyomo-6.11.0.tar.gz", hash = "sha256:5eba11b6ec1325954a5a6751329a314c54e1260baffd5112814ff699be0d29e0", size = 3357519, upload-time = "2026-11-19T23:29:51.327Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2d/ea/b603d7dafb82498a8d96bce982e66b6236e514e00dd4b970233647b9fd30/pyomo-6.11.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:84f4f554a57f53572a3ab4471131c82c4cc34f7050b27c977588b983c8301474", size = 8046182, upload-time = "2026-11-19T23:34:35.541Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/68/4b6db0cddadb1b00ce64d0fc0326e71d850cee2b81966eabd64c93ebd670/pyomo-6.11.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:254b188d564b530f93d5d3797b7afe1f095403b93a1365c87a7cf97a8e758790", size = 7893368, upload-time = "2026-11-19T23:34:41.147Z" },
+    { url = "https://files.pythonhosted.org/packages/27/6c/6128f0c283535554ab889479c45dd2383cb61a5429589e0e503607c4eb3e/pyomo-6.11.0-cp310-cp310-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:23c3785e7f6f90f5fc60d93621aa9f2b4f33c3082b57d71c83adf4ce98337ade", size = 16118204, upload-time = "2026-11-20T00:01:42.146Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/ed/19e81c229efde435c5bcfe2d2068ecfc9f4507fd56f4242c4f02edd569ad/pyomo-6.11.0-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:56fe812791f425792b310dc691428d72717e72a38a5231278f207fd63e802617", size = 16456529, upload-time = "2026-11-19T23:30:39.478Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/d0/4c4ed699a8e68a6d947f72dc0ed97d4994cfda9bded2ec2243614320f6a3/pyomo-6.11.0-cp310-cp310-win_amd64.whl", hash = "sha256:b6963304441db5d4d2916b00bd66c8c83ab55bb5abbfe353a74802d2164ae799", size = 7491514, upload-time = "2026-11-19T23:34:42.912Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/5f/5483a7c234777433f4e150db991c2053460c71612487fdc2baaf99aec9fd/pyomo-6.11.0-cp310-cp310-win_arm64.whl", hash = "sha256:bea59af26ab2d459c4fb7c41762a2c5ba78eba2373d3a5a054be8b9e4e6d64cb", size = 7320383, upload-time = "2026-11-19T23:34:44.926Z" },
+    { url = "https://files.pythonhosted.org/packages/24/e4/e41a18740a2467b10b31b92bf65d3e1683b3920479687d856d5352efeff0/pyomo-6.11.0-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:d7a745f809fd26e82db8e56dcf64209d6ea8cad544c9c66b1e4462c472840b86", size = 4647081, upload-time = "2026-11-19T23:30:42.232Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/91/168a85b0c492449b9b8d724102edaf2ced7251eb9c1273ebf50a979efb6a/pyomo-6.11.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:edd6a4930d06368e231c61d00d0662baef231ac0fe623c10a0ff02e55b1436a7", size = 4637429, upload-time = "2026-11-19T23:30:44.068Z" },
+    { url = "https://files.pythonhosted.org/packages/63/f2/ec00fc69ca4ad2b9f303c3cf485f50d6339653719fa51ce131b30ba55f6c/pyomo-6.11.0-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:afd03f7c672263999e7b567c8f68f5723a22865edc3343780fc39080b88d1ef6", size = 4710791, upload-time = "2026-11-19T23:34:46.621Z" },
+    { url = "https://files.pythonhosted.org/packages/68/34/7a0dcd29e79b94e0b968c516a9cada4ef678729c7534feef31acf84db06d/pyomo-6.11.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8478285d7cc0eeafbee7adb04a6e85f74149a8335248b968f4da53689596a0c9", size = 4736788, upload-time = "2026-11-19T23:30:46.13Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/62/af7f2a1d79cbfdeb0b4f17d9f0d47904129b205b3457492c76e194578708/pyomo-6.11.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:98eb72c703abbde84a27a9756817d40d596bfb0ffaf120720f9cb86a8496b07f", size = 4650555, upload-time = "2026-11-19T23:30:47.831Z" },
+    { url = "https://files.pythonhosted.org/packages/27/1a/ad366f484ec31d4ddf22edc24825d89393abe9426208cc2bd40f979b96f9/pyomo-6.11.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:f886e17913d9991ede55fe437e57a1d80a2b7c16764b9c30f4aa6f62d7c1d4c2", size = 4638020, upload-time = "2026-11-19T23:30:49.409Z" },
+    { url = "https://files.pythonhosted.org/packages/37/f6/74c5aebb0ef755f53265f090372833fa611cd09e3c380b6d2c00f696deca/pyomo-6.11.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9dcea028d5c954d1a518422c240d784acbcbf6ec9a98a377eea934f4b133eb34", size = 4714349, upload-time = "2026-11-19T23:34:48.211Z" },
+    { url = "https://files.pythonhosted.org/packages/32/d5/feaa48e59de2356c218a55c155d4072cae8629e22c2042ef7c1cfcdd9fe4/pyomo-6.11.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:42c878bada5718dd5a9c5f279765afeb63261a306b879b2c872fb71c7a7d013a", size = 4742016, upload-time = "2026-11-19T23:30:51.177Z" },
+    { url = "https://files.pythonhosted.org/packages/01/e8/3d297ed57d06b771b67de4d6c1253877ba2911a873a09bcc2c520d20285d/pyomo-6.11.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:c984efc543b87a2c52ab3a589d30b9e2951bf9883fc4ab79d9ab194757fc20cf", size = 4650565, upload-time = "2026-11-19T23:30:53.035Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/fd/89f29db434c92f64fe12581bc30061455139c69f5f4b088f56533590cc7b/pyomo-6.11.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:e914f87d13be4aab2384d3c0505e8876604308829898f514c30d499591ea51d8", size = 4637972, upload-time = "2026-11-19T23:30:54.593Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/8a/27dbdda1514cfcc1cdb3231971598bb42bba3b053df3adf3375cb774a93c/pyomo-6.11.0-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f10ee65d5cc2d8fbb60092fb24976b8f8a9a993622de8c5e638a1b9fc6afe454", size = 4714742, upload-time = "2026-11-19T23:34:49.755Z" },
+    { url = "https://files.pythonhosted.org/packages/91/ea/0eb24c06338e4bd596bfd6e475b1b4034dce0275cd7757100c5040bbdfe6/pyomo-6.11.0-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e605ac97dbf792c2cdf0b9865be1a67227d7c53b6a3d8512613c374df0dd72f6", size = 4741869, upload-time = "2026-11-19T23:30:56.426Z" },
+    { url = "https://files.pythonhosted.org/packages/21/78/2af3fbccb79db196842b50332fc47c69477eef23e05cf0eaf8b8f6a75be0/pyomo-6.11.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:de4c00f857f32558045fd9c13f327aa947bdd2288e5ca418c3dc8479d7c94db2", size = 4651714, upload-time = "2026-11-19T23:30:58.402Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/4b/1ef9940d0b10aa4f88698453777fa096b67c2a3a3eefcb1a7e5f45c82816/pyomo-6.11.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:c5322a2a849f1ef0fb1a4cca5258497a9151677f0ea4aa7b7d2a43548d30b035", size = 4639145, upload-time = "2026-11-19T23:30:59.941Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/00/4d5eb31791646eedf02a0c94176f7051bea5eb7354cc0b16eb5b48d9563b/pyomo-6.11.0-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2ae9ad5818c4a13f4d6e1e7d16af43c5739693782107fe46cf526e850e97d9dc", size = 4716449, upload-time = "2026-11-20T00:01:44.896Z" },
+    { url = "https://files.pythonhosted.org/packages/23/e5/b026bd3a5ae96a1c2d344dead692f74b929aeef7cc8ebd86afafb49c8467/pyomo-6.11.0-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:436873665f60d3bdddecdb06ba5bb6a96435689850e16e5505b66083f0b5365a", size = 4742361, upload-time = "2026-11-19T23:31:01.785Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/5e/68f77a0428382a252060eecbf79833f16c8cffcf62c1337a09a921af10d2/pyomo-6.11.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:cfad16258e622b769677c4a31a2027d7951fdce0a66cd9c36550a22e8a42d35e", size = 4671558, upload-time = "2026-11-19T23:31:03.656Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/e8/c4576b7cb18b6c6fedc4e332a8c5691efc9364696e218b7cc6d597757005/pyomo-6.11.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:00f18bac25166bce660f7ccf466b8abc783074ee02daf3230565683d3791cd91", size = 4661278, upload-time = "2026-11-19T23:31:05.588Z" },
+    { url = "https://files.pythonhosted.org/packages/63/4c/cd9255729202d0717b4f31b2956fae15a9cffea7621c325211b4f668d8da/pyomo-6.11.0-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4d34875db3467792635f268e36f0d52acf28bb5cea12f83a3b737b8b8256900b", size = 4710884, upload-time = "2026-11-20T00:01:46.6Z" },
+    { url = "https://files.pythonhosted.org/packages/34/10/c0f54641216568170d7d6dd5ac0fe0ed827a3c64e7a642169bbf80b46a87/pyomo-6.11.0-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f8adcaa02cbc5bbe0b19e2e0416adb7b71b11f8f178fce18ce033e29c2e5a6a0", size = 4738573, upload-time = "2026-11-19T23:31:07.867Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/a4/4855770a7a5cfcbb166df37e456bbf6fa836840c02f7251305987dfb2571/pyomo-6.11.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:4db50a95ced0ac5aeb172843dbb67eabe9946172332e21d5cc291da09fdea230", size = 4651711, upload-time = "2026-11-19T23:34:51.372Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/e6/317dda88b1a2d71dbc927d8c497440f4875ffbf074efb2ef6f0d135eb93b/pyomo-6.11.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:6848b439e5da2933ebc82c8be19873351266140c6c03ab855e0725ab56fb2c87", size = 4639326, upload-time = "2026-11-19T23:34:52.953Z" },
+    { url = "https://files.pythonhosted.org/packages/10/bc/9cd1751a64e69555539469e81caac5ac7fe4508c971c835cf5eb01d6350d/pyomo-6.11.0-cp315-cp315-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5194ea384ee073e66a87962809064a425e83ecceb9180f990061c098ff944b34", size = 4716463, upload-time = "2026-11-20T00:01:48.298Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/8e/656fe45dee5b59b27d7cc279240d4920d112ca2fd0a0ff58eec33e6bde13/pyomo-6.11.0-cp315-cp315-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7384f8f74d46b939364e25c55e19bf6b19487aa15d756cd7a5e7d50805c0d58f", size = 4741848, upload-time = "2026-11-19T23:31:09.775Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/89/fbdf39b2d7f271810f9a1554ad89c7d6566b6f4b25bb35aa9a6e78a1d66b/pyomo-6.11.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:21b256905591a4a8246dff6f4ce56b16f60c7cd42bf5ca671ad43741b0907e9c", size = 4671483, upload-time = "2026-11-19T23:34:54.83Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/09/ae83348ce81fdb43afc3cdcfc3f378bd9cf27deeb547a51d218920d812cc/pyomo-6.11.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:57e49853b694571caad57e4b4f6b7a2628230eff83187008ffd592c8f391968a", size = 4661510, upload-time = "2026-11-19T23:34:56.691Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/97/9c5a7aa95917025827457738b8e105d09ae9314b89d8580860a357c12a9d/pyomo-6.11.0-cp315-cp315t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:1afc6d34c886d05104b5c847d21f79aced550b1407e4ebd2cd28aeaa630b92cb", size = 4716021, upload-time = "2026-11-20T00:01:49.86Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/97/9351ff2647f0fd9858b3490a6fd080e28308597fadef6398ef3ebde72f8e/pyomo-6.11.0-cp315-cp315t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:866c2b4e33f1271eff07cf3f60e206b2efcc03ee1abda933caf250760d449839", size = 4742518, upload-time = "2026-11-19T23:31:11.416Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/fa/c441bb692cd0791ebe8c0d7c24c1eb05bbb11a425523a6ffd1ed02fdb474/pyomo-6.11.0-py3-none-any.whl", hash = "sha256:230cc49f9367ab561de691a9effdd3a67f1461939ed6d6429439750a32e3f8e7", size = 4270009, upload-time = "2026-11-19T23:31:13.047Z" },
 ]
 
 [[package]]

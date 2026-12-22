@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from cimba.compiler import ensure
-from cimba.engine.abi import TRIAL_HEADER
+from cimba.engine.abi import SOLVER_STATE, TRIAL_HEADER
 from cimba.layout import TrialImageLayout, array_dtype
 from cimba.modeling import Array, Decision, Sweep
 from cimba.schema import INPUT_KINDS, Assembly
@@ -19,6 +19,9 @@ from .design import Design, Key
 from .inputs import InputColumn, InputField
 from .rows import RowSchedule
 from .settings import Window
+
+if TYPE_CHECKING:
+    from cimba.engine.highs import Problem
 
 
 @dataclass(frozen=True, eq=False)
@@ -62,6 +65,18 @@ class PreparedTree:
     prefix: np.ndarray
     references: tuple[tuple[Key, int], ...]
     collections: tuple[tuple[Key, np.ndarray], ...]
+    solvers: tuple[tuple[int, np.ndarray], ...]   # initial cpy_solver_state by offset
+    problems: tuple[Problem, ...]                 # one native problem may serve many models
+
+
+def _solver_state(solver) -> np.ndarray:
+    state = np.zeros(SOLVER_STATE.itemsize + solver.initial.nbytes, dtype=np.uint8)
+    header = np.ndarray((), dtype=SOLVER_STATE, buffer=state)
+    header["solver"] = solver.native.address
+    header["objective"] = np.nan
+    state[SOLVER_STATE.itemsize:] = solver.initial.view(np.uint8)
+    state.flags.writeable = False
+    return state
 
 
 class TrialPlan:
@@ -123,7 +138,8 @@ class TrialPlan:
 
         # One read-only image of the header and records, independent of trial
         # count and array lengths. It contains no pointers into a trial block.
-        size = min(self.layout.arrays.values(), default=self.layout.size)
+        size = min((*self.layout.arrays.values(), *self.layout.solvers.values()),
+                   default=self.layout.size)
         prefix = np.zeros(size, dtype=np.uint8)
         header = np.ndarray((), dtype=TRIAL_HEADER, buffer=prefix)
         header["warmup"] = self.window.warmup
@@ -131,6 +147,8 @@ class TrialPlan:
         header["cooldown"] = self.window.cooldown
         references = []
         collections = []
+        solvers = []
+        problems: dict[Problem, None] = {}
         binding = 0
         for instance in instances:
             placement = self.layout.by_object[instance.model]
@@ -140,7 +158,7 @@ class TrialPlan:
             for field in instance.schema.fields:
                 name = field.name
                 key = instance.model, name
-                value = instance.values[name]
+                value: Any = instance.values[name]
                 if field.kind in {"param", "field", "output"} and key not in self._scalars:
                     if value is None:
                         value = np.nan if field.value_type is float else 0
@@ -149,6 +167,11 @@ class TrialPlan:
                     references.append((key, self._address(value)))
                 elif field.kind == "array":
                     references.append((key, self.layout.arrays[key]))
+                elif field.kind == "solver":
+                    assert value is not None
+                    references.append((key, self.layout.solvers[key]))
+                    solvers.append((self.layout.solvers[key], _solver_state(value)))
+                    problems[value.native] = None
                 elif field.kind == "collection":
                     assert isinstance(value, tuple)
                     offsets = np.asarray([self._address(child) if child is not None else 0
@@ -166,4 +189,4 @@ class TrialPlan:
                     binding += 1
         prefix.flags.writeable = False
         return PreparedTree(compiled, tables, tables.without_captures(), prefix,
-                            tuple(references), tuple(collections))
+                            tuple(references), tuple(collections), tuple(solvers), tuple(problems))

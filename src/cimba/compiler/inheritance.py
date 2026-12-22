@@ -16,7 +16,7 @@ class Compilation:
     The entry ABI passes the record address. Reads and writes depend on field
     offsets and types, and virtual calls load the concrete record's own table.
     A common implementation is valid only when every access agrees. An array
-    view embeds the concrete class name for bounds errors, so keep it local.
+    view or a plan embeds the concrete class name for errors, so keep it local.
     """
 
     def __init__(self):
@@ -53,6 +53,8 @@ class Compilation:
                 # The caller supplies omitted arguments. An override may change
                 # their values, including the sign of a floating-point zero.
                 sig = schema.signature(name)
+                if sig.solver is not None:
+                    return None
                 defaults = tuple(pack("d", d) if isinstance(d, float) else d
                                  for d in sig.defaults)
                 bindings.append((name, "function", schema.slot_indices[name],

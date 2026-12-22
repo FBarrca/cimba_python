@@ -16,7 +16,8 @@ from typing import Any, ForwardRef, TypeGuard, cast, get_args, get_origin, get_t
 from cimba.inputs.sources import EmptySource, Source
 from cimba.modeling import (
     Array, Condition, Container, Dataset, Decision, Entity, FractionalContainer,
-    IndexedInput, Input, Model, Output, Param, PriorityStore, Ref, Resource, Series, Store, Sweep,
+    IndexedInput, Input, Model, Output, Param, PriorityStore, Ref, Resource, Series,
+    SolverProblem, Store, Sweep, implementation,
 )
 from cimba.modeling.declarations import declarations
 
@@ -166,6 +167,17 @@ class Field:
     size: int | None = None
     available_after: float = -1.0  # Native sentinel for unrestricted reads.
 
+    @property
+    def label(self) -> str:
+        """The name the user wrote (see ``solver_field``)."""
+        return self.name.partition(".")[0]
+
+
+def solver_field(method: str) -> str:
+    """The record member behind a solver method. The dot keeps it out of the
+    way of model attributes."""
+    return f"{method}.problem"
+
 
 _SCALARS = (float, int, bool)
 
@@ -177,6 +189,7 @@ class FunctionSignature:
     parameters: tuple[tuple[str, Any], ...]
     defaults: tuple[Any, ...]          # for the trailing parameters
     returns: Any                       # float, int, bool, an IntEnum, a Model class or None
+    solver: SolverProblem | None = None     # a solver method: returns its plan
 
     @property
     def types(self) -> tuple[Any, ...]:
@@ -186,12 +199,24 @@ class FunctionSignature:
 def _function_signature(cls, name: str, method) -> FunctionSignature:
     import inspect
     where = f"{cls.__name__}.{name}"
+    solver = getattr(method, "cimba_solver", None)
+    method = implementation(method)
     try:
         hints = get_type_hints(method)
     except (NameError, AttributeError) as exc:
         raise ModelDefinitionError(f"{where}: cannot resolve annotations: {exc}") from exc
     parameters = list(inspect.signature(method).parameters.values())[1:]
     typed, defaults = [], []
+    if solver is not None:
+        if not parameters:
+            raise ModelDefinitionError(
+                f"{where}: the parameter after self is the problem to fill in: "
+                f"def {name}(self, m)")
+        parameters = parameters[1:]
+        if hints.setdefault("return", type(None)) is not type(None):
+            raise ModelDefinitionError(
+                f"{where}: the method only fills in the problem. Calling it returns the "
+                "plan, so leave out the return annotation")
     for parameter in parameters:
         if parameter.kind not in (parameter.POSITIONAL_ONLY, parameter.POSITIONAL_OR_KEYWORD):
             raise ModelDefinitionError(f"{where}: only positional parameters are supported")
@@ -232,7 +257,20 @@ def _function_signature(cls, name: str, method) -> FunctionSignature:
         raise ModelDefinitionError(
             f"{where}: return type must be float, int, bool, an IntEnum, "
             "a model class or None")
-    return FunctionSignature(tuple(typed), tuple(defaults), returns)
+    return FunctionSignature(tuple(typed), tuple(defaults), returns, solver)
+
+
+def _check_same_names(inherited: SolverProblem | None, actual: SolverProblem | None,
+                      where: str, base) -> None:
+    """Code compiled for the base class reads any subclass's plan."""
+    if inherited is None or actual is None or inherited.members == actual.members:
+        return
+    expected, found = ({m.name: m for m in p.members} for p in (inherited, actual))
+    changed = sorted(name for name in expected.keys() | found.keys()
+                     if expected.get(name) != found.get(name))
+    raise ModelDefinitionError(
+        f"{where}: the problem must have the same parameters and variables as in "
+        f"{base.__name__}, with the same index dimensions; differs in {', '.join(changed)}")
 
 
 @dataclass(frozen=True, eq=False)
@@ -370,6 +408,14 @@ class ClassSchema:
                                      default, step, initial_origin, optional, size, available_after)
                 if kind == "array" and default is not None:
                     check_array(fields[name], default, f"{model_class.__name__}.{name}")
+            # The state of each solver method, next to its class's own fields
+            # so that a base's fields keep their offsets in every subclass.
+            for name, method in vars(base).items():
+                if getattr(method, "cimba_role", None) == "solver":
+                    actual = getattr(getattr(model_class, name), "cimba_solver", None)
+                    if actual is not None:
+                        key = solver_field(name)
+                        fields[key] = Field(key, "solver", SolverProblem, actual)
         roles: dict[str, dict[str, Any]] = {
             "process": {}, "on_start": {}, "on_end": {},
         }
@@ -378,15 +424,17 @@ class ClassSchema:
             for name, method in getattr(base, "__dict__", {}).items():
                 role = getattr(method, "cimba_role", None)
                 if name in slotted and role != slotted[name]:
+                    expected = ("cb.solvers.highs(...)" if slotted[name] == "solver"
+                                else slotted[name])
                     raise ModelDefinitionError(
-                        f"{base.__name__}.{name} overrides a @{slotted[name]} "
-                        f"and must also be decorated with @{slotted[name]}")
+                        f"{base.__name__}.{name} overrides a @{expected} "
+                        f"and must also be decorated with @{expected}")
                 if role in roles:
                     # A process or hook override takes its new declaration
                     # position. Virtual overrides retain the inherited slot.
                     roles[role].pop(name, None)
                     roles[role][name] = method
-                elif role in {"event", "predicate", "function"}:
+                elif role in {"event", "predicate", "function", "solver"}:
                     slotted.setdefault(name, role)   # overrides keep their slot
         for name in slotted:
             if name in fields:
@@ -397,7 +445,7 @@ class ClassSchema:
                     f"{model_class.__name__}.{name}: this name is reserved by cimba.Model")
         signatures = []
         for name, role in slotted.items():
-            if role != "function":
+            if role not in {"function", "solver"}:
                 continue
             method = getattr(model_class, name)
             signature = _function_signature(model_class, name, method)
@@ -405,12 +453,14 @@ class ClassSchema:
                 declared = getattr(base, "__dict__", {}).get(name)
                 if declared is method:
                     break  # Inherited unchanged.
-                if getattr(declared, "cimba_role", None) == "function":
+                if getattr(declared, "cimba_role", None) == role:
                     inherited = _function_signature(base, name, declared)
                     if (inherited.types, inherited.returns) != (signature.types, signature.returns):
                         raise ModelDefinitionError(
                             f"{model_class.__name__}.{name}: an override must keep the "
                             f"signature declared in {base.__name__}")
+                    _check_same_names(inherited.solver, signature.solver,
+                                      f"{model_class.__name__}.{name}", base)
                     break
             signatures.append((name, signature))
         schema = cls(
@@ -421,7 +471,7 @@ class ClassSchema:
             tuple(roles["on_end"]),
             tuple(name for name, role in slotted.items() if role == "predicate"),
             tuple(name for name, role in slotted.items() if role == "event"),
-            tuple(name for name, role in slotted.items() if role == "function"),
+            tuple(name for name, role in slotted.items() if role in {"function", "solver"}),
             tuple(slotted),
             tuple(signatures),
         )

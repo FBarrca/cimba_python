@@ -35,6 +35,9 @@ that, read in any order.
    * - :doc:`optimization`
      - How decisions and objectives define a search, why candidates share
        seeds, and how fresh trials select and estimate a solution.
+   * - :doc:`solvers`
+     - Solving a Pyomo problem inside a trial: parameters, variables,
+       statuses, and what can be converted.
    * - :doc:`compiled_code`
      - What you can write inside process and hook methods, and why.
    * - :doc:`glossary`
@@ -52,5 +55,6 @@ that, read in any order.
    experiments
    results
    optimization
+   solvers
    compiled_code
    glossary

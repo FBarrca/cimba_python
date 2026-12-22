@@ -9,6 +9,9 @@ import numpy as np
 import cimba as cb
 from cimba.results import InputRecord, TrialFailure
 
+if TYPE_CHECKING:
+    from pyomo.environ import ConcreteModel
+
 
 class Station(cb.Model):
     scale: cb.Param[float] = 1.0
@@ -119,3 +122,23 @@ def bind(station: Station, estimator: object) -> None:
     station.by_case = single
     station.work = panel["work"]
     station.demand = panel["demand"]
+
+
+def planner(problem: "ConcreteModel") -> type[cb.Model]:
+    class Factory(cb.Model):
+        made: cb.Output[float]
+
+        @cb.solvers.highs(problem, mip_gap=0.01, node_limit=1000)
+        def plan(self, m, day: int):
+            m.need[0, 1] = 4.0
+            m.late_cost = day
+
+        @cb.process
+        def run(self) -> None:
+            plan = self.plan(3)
+            assert_type(plan, cb.solvers.Plan)
+            assert_type(plan.status, cb.SolveStatus)
+            assert_type(plan.objective, float)
+            self.made = plan.make[0, 1]
+
+    return Factory

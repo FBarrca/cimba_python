@@ -60,6 +60,11 @@ class SpawnTemplate(AbstractTemplate):
             return None
         schema = ClassSchema.of(args[0].model_class)
         fields = schema.fields_by_name
+        solvers = [field.label for field in schema.fields if field.kind == "solver"]
+        if solvers:
+            raise TypeError(f"{schema.cls.__name__}.{solvers[0]}: a spawned model cannot "
+                            "have a solver method. Move it to a model of the tree and "
+                            "call it through a cb.Ref field")
         unsupported = [field.name for field in schema.fields
                        if field.kind not in {"param", "field", "output",
                                              "ref", *INPUT_KINDS, "array"}]
