@@ -60,6 +60,11 @@ class SpawnTemplate(AbstractTemplate):
             return None
         schema = ClassSchema.of(args[0].model_class)
         fields = schema.fields_by_name
+        solvers = [field.label for field in schema.fields if field.kind == "solver"]
+        if solvers:
+            raise TypeError(f"{schema.cls.__name__}.{solvers[0]}: a spawned model cannot "
+                            "have a solver method. Move it to a model of the tree and "
+                            "call it through a cb.Ref field")
         unsupported = [field.name for field in schema.fields
                        if field.kind not in {"param", "field", "output",
                                              "ref", *INPUT_KINDS, "array"}]
@@ -68,8 +73,7 @@ class SpawnTemplate(AbstractTemplate):
                             f"support these fields: {', '.join(unsupported)}. "
                             "Entities, child models and lists are static structure; "
                             "give a spawned model cb.Array fields for per-instance "
-                            "tables, and cb.Ref fields to link it to other models, "
-                            "such as the model that holds a solver")
+                            "tables, and cb.Ref fields to link it to other models")
         unknown = set(kws) - fields.keys()
         if unknown:
             raise TypeError(f"{schema.cls.__name__}: unknown spawn fields: "

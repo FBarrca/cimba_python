@@ -93,7 +93,7 @@ so compiled code is independent of the bound sources.
 ``cimba.solvers``: problems solved during a trial
 -------------------------------------------------
 
-``highs`` turns a Pyomo model into the value of a ``cb.Solver`` field.
+``highs`` turns a Pyomo model into the decorator of a solver method.
 
 * ``pyomo.py`` reads the model. It expresses every cost, bound and matrix
   entry as an affine function of the mutable parameters and rejects what
@@ -162,8 +162,10 @@ Compiles each model **class** once and never looks at instances or sources.
 * **Arrays** (``arrays.py``): ``cb.Array`` fields as views of their record
   words, with checked ``getitem``, ``setitem``, ``len`` and iteration (see
   :ref:`arch-native-arrays`).
-* **Solvers** (``solvers.py``): ``cb.Solver`` fields. Names are resolved
-  against the class default while compiling. Indices are checked at run time.
+* **Solvers** (``solvers.py``): methods with ``@cb.solvers.highs``. They are
+  virtual like a ``@function``. The entry point begins the call, runs the
+  method and solves. Names are resolved against the problem while compiling and
+  indices are checked at run time.
 * **Handles.** ``handles.py`` registers methods on records. The overloads
   live in ``queues.py``, ``resources.py``, ``inputs.py``, ``observations.py``
   and ``processes.py``. Numba checks the model's types before emitting a

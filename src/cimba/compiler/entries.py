@@ -9,6 +9,7 @@ Entry ABI, by role (``self`` is the record address):
     process          intptr_t f(intptr_t process, intptr_t self)   returns 0
     event, hook      void     f(intptr_t self)
     predicate        uint8_t  f(intptr_t self)
+    solver method    void     f(intptr_t self, args...)     begins and solves
     function         ret      f(intptr_t self, args...)     float -> double,
                      int and IntEnum -> int64, bool -> uint8, model -> intptr_t
 """
@@ -24,6 +25,7 @@ from numba import types
 from cimba.schema import ClassSchema
 from .closures import CallbackBodies
 from .numba_compat import ClassLibrary, call_method, cpu_target
+from .solvers import SolverFillType, begin_fill, solve, solver_state
 
 _I64 = ir.IntType(64)
 _U8 = ir.IntType(8)
@@ -73,6 +75,8 @@ class EntryModule:
         context = self._context
         descriptor, constants = self._bodies.lower(self.library, context, method, signature)
         record, *arguments = signature.args
+        problem = arguments.pop(0) if arguments and isinstance(
+            arguments[0], SolverFillType) else None
         returns = types.intp if process else descriptor.restype
         parameters = [_I64] * (2 if process else 1)
         parameters += [_abi_type(context, t) for t in arguments]
@@ -85,10 +89,16 @@ class EntryModule:
         native = [builder.inttoptr(values[0], context.get_value_type(record))]
         native += [_to_native(context, builder, value, value_type)
                    for value, value_type in zip(values[1:], arguments)]
+        state = None
+        if problem is not None:
+            state = solver_state(builder, values[0], problem.offset)
+            native.insert(1, begin_fill(context, builder, problem, state))
         captures = descriptor.argtypes[len(signature.args):]
         native += [context.get_constant(kind, value)
                    for kind, value in zip(captures, constants, strict=True)]
         value = call_method(context, builder, descriptor, native)
+        if problem is not None:
+            solve(context, builder, problem, state)
         if process:
             builder.ret(ir.Constant(_I64, 0))
         elif returns is types.none:

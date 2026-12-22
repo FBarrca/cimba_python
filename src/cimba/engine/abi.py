@@ -34,9 +34,10 @@ class EstimatorKind(IntEnum):
     CLASSIFIER = 2
 
 
-# One cb.Solver field of one trial. The parameters follow, then the variables.
+# One solver method of one model in one trial. The parameters follow, then the variables.
 SOLVER_STATE = np.dtype([
-    ("solver", POINTER), ("solves", np.uint64), ("objective", np.float64),
+    ("solver", POINTER), ("serial", np.uint64), ("solves", np.uint64),
+    ("status", np.int64), ("objective", np.float64),
 ], align=True)
 SOLVER_DIMENSIONS = 8
 

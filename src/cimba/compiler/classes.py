@@ -14,6 +14,7 @@ from numba import from_dtype, types
 
 from cimba.layout import RecordLayout
 from cimba.engine.abi import HOOK_DESCRIPTOR, INPUT_DESCRIPTOR, PROCESS_DESCRIPTOR
+from cimba.modeling import implementation
 from cimba.schema import INPUT_KINDS, ClassSchema
 from .entries import EntryModule
 from .inheritance import Compilation, current_compilation
@@ -61,7 +62,7 @@ def _entries(layout: RecordLayout, shared: Compilation | None):
     pending: dict[str, tuple] = {}
     native = None
     for name, signature, is_process in _signatures(schema, record_type):
-        method = getattr(schema.cls, name)
+        method = implementation(getattr(schema.cls, name))
         try:
             if shared is not None and name not in vars(schema.cls):
                 key = shared.key(layout, method, signature, is_process)

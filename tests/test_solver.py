@@ -1,7 +1,5 @@
-"""cb.Solver: Pyomo problems solved natively inside trials."""
+"""@cb.solvers.highs: Pyomo problems solved natively inside trials."""
 
-import gc
-import weakref
 from enum import IntEnum
 from math import isnan
 
@@ -95,45 +93,43 @@ def reference(need, hours, late_cost, most, rent, integer=False):
     return found.fun + rent, found.x[:n].reshape(PRODUCTS, DAYS)
 
 
-class Planner(cb.Model):
+def make_planner(integer=False, **options):
     """Re-plan each day and carry the shortage or surplus forward."""
+    class Planner(cb.Model):
+        demand: cb.Input[float] = cb.inputs.dist.gamma(shape=4.0, scale=0.25)
+        theta: cb.Param[float] = 1.1
+        days: cb.Param[int] = 12
+        net: cb.Array[float] = cb.Array(PRODUCTS)
+        log: cb.Dataset
+        total: cb.Output[float]
 
-    plan: cb.Solver = highs(planning())
-    demand: cb.Input[float]
-    theta: cb.Param[float] = 1.1
-    days: cb.Param[int] = 12
-    net: cb.Array[float] = cb.Array(PRODUCTS)
-    log: cb.Dataset
-    total: cb.Output[float]
-
-    @cb.process
-    def run(self):
-        total = 0.0
-        for day in range(self.days):
+        @cb.solvers.highs(planning(integer), mip_gap=0.0, **options)
+        def plan(self, m, day: int):
             for p in range(PRODUCTS):
-                self.plan.hours[p] = 1.0 + 0.01 * ((day + p) % 4)
+                m.hours[p] = 1.0 + 0.01 * ((day + p) % 4)
                 for t in range(DAYS):
-                    self.plan.need[p, t] = self.theta * MEAN[p]
-                self.plan.need[p, 0] -= self.net[p]
-            self.plan.late_cost = 9.0 + day % 3
-            self.plan.most = 30 - day % 5
-            self.plan.rent = 2.0 * day
-            if self.plan.solve() != OPTIMAL:
-                cb.end_trial()
-            self.log.record(self.plan.objective)
-            total += self.plan.objective
-            for p in range(PRODUCTS):
-                self.log.record(self.plan.make[p, 0])
-                self.net[p] += self.plan.make[p, 0] - MEAN[p] * self.demand.next()
-            cb.hold(1.0)
-        self.total = total
+                    m.need[p, t] = self.theta * MEAN[p]
+                m.need[p, 0] -= self.net[p]
+            m.late_cost = 9.0 + day % 3
+            m.most = 30 - day % 5
+            m.rent = 2.0 * day
 
+        @cb.process
+        def run(self):
+            total = 0.0
+            for day in range(self.days):
+                plan = self.plan(day)
+                if plan.status != OPTIMAL:
+                    cb.end_trial()
+                self.log.record(plan.objective)
+                total += plan.objective
+                for p in range(PRODUCTS):
+                    self.log.record(plan.make[p, 0])
+                    self.net[p] += plan.make[p, 0] - MEAN[p] * self.demand.next()
+                cb.hold(1.0)
+            self.total = total
 
-def planner(integer=False, demand=None, **options):
-    model = IntegerPlanner() if integer else Planner()
-    model.plan = highs(planning(integer), mip_gap=0.0, **options)
-    model.demand = demand or cb.inputs.dist.gamma(shape=4.0, scale=0.25)
-    return model
+    return Planner()
 
 
 @pytest.mark.parametrize("integer", [False, True])
@@ -141,7 +137,8 @@ def planner(integer=False, demand=None, **options):
 def test_every_plan_matches_an_independent_simulation(integer, warm_start):
     days = 12
     demand = np.random.default_rng(4).gamma(4.0, 0.25, days * PRODUCTS)
-    model = planner(integer, cb.inputs.trace(demand), warm_start=warm_start)
+    model = make_planner(integer, warm_start=warm_start)
+    model.demand = cb.inputs.trace(demand)
     model.log = cb.Dataset()
     model.log.capture()
     results = cb.Experiment(model).run(on_failure="raise")
@@ -159,22 +156,9 @@ def test_every_plan_matches_an_independent_simulation(integer, warm_start):
         net += logged[day, 1:] - MEAN * demand[day * PRODUCTS:(day + 1) * PRODUCTS]
 
 
-class IntegerPlanner(cb.Model):
-    """The same policy. ``setup`` is a new name, so it needs its own class default."""
-
-    plan: cb.Solver = highs(planning(integer=True), mip_gap=0.0)
-    demand: cb.Input[float]
-    theta: cb.Param[float] = 1.1
-    days: cb.Param[int] = 12
-    net: cb.Array[float] = cb.Array(PRODUCTS)
-    log: cb.Dataset
-    total: cb.Output[float]
-    run = Planner.run
-
-
 @pytest.mark.parametrize("integer", [False, True])
 def test_results_do_not_depend_on_workers_chunks_or_earlier_runs(integer):
-    model = planner(integer)
+    model = make_planner(integer)
     model.days = 4 if integer else 12
     model.theta = cb.sweep(1.0, 1.3)
     experiment = cb.Experiment(model, replications=4 if integer else 25, seed=8)
@@ -188,7 +172,7 @@ def test_results_do_not_depend_on_workers_chunks_or_earlier_runs(integer):
 
 
 def test_solver_can_be_tuned_by_optimization():
-    model = planner()
+    model = make_planner()
     theta = cb.decision(0.8, 1.6)
     model.theta = theta
     study = cb.Optimization(model, minimize=lambda r: abs(r[model].total - 900.0),
@@ -208,21 +192,28 @@ def small(**options):
     return highs(m, **options)
 
 
-class Small(cb.Model):
-    plan: cb.Solver = small()
-    a: cb.Param[float] = 4.0
-    b: cb.Param[float] = 0.0
-    status: cb.Output[int]
-    value: cb.Output[float]
-    x: cb.Output[float]
+def make_small(problem=None):
+    """Solve once and copy the plan into outputs."""
+    class Small(cb.Model):
+        a: cb.Param[float] = 4.0
+        b: cb.Param[float] = 0.0
+        status: cb.Output[int]
+        value: cb.Output[float]
+        x: cb.Output[float]
 
-    @cb.process
-    def run(self):
-        self.plan.a = self.a
-        self.plan.b = self.b
-        self.status = int(self.plan.solve())
-        self.value = self.plan.objective
-        self.x = self.plan.x
+        @(problem or small())
+        def plan(self, m):
+            m.a = self.a
+            m.b = self.b
+
+        @cb.process
+        def run(self):
+            plan = self.plan()
+            self.status = int(plan.status)
+            self.value = plan.objective
+            self.x = plan.x
+
+    return Small()
 
 
 def run(model, **options):
@@ -230,7 +221,7 @@ def run(model, **options):
 
 
 def test_maximize_and_statuses():
-    model = Small()
+    model = make_small()
     model.a, model.b = cb.sweeps([4.0, -1.0, 4.0], [0.0, 0.0, -1.0])
     result = run(model)
     assert np.asarray(result.status).ravel().tolist() == [
@@ -241,23 +232,80 @@ def test_maximize_and_statuses():
 
 def test_recovers_after_an_infeasible_solve_and_clears_old_values():
     class Repeated(cb.Model):
-        plan: cb.Solver = small()
-        seen: cb.Dataset
         correct: cb.Output[bool]
+
+        @small()
+        def plan(self, m, a: float):
+            m.a = a
 
         @cb.process
         def run(self):
-            before = isnan(self.plan.x)
-            self.plan.a = 3
-            self.plan.solve()
-            first = self.plan.x == 3.0
-            self.plan.a = -5
-            missing = self.plan.solve() == cb.SolveStatus.INFEASIBLE and isnan(self.plan.x)
-            self.plan.a = 7
-            again = self.plan.solve() == OPTIMAL and self.plan.x == 7.0
-            self.correct = before and first and missing and again
+            first = self.plan(3.0).x == 3.0
+            plan = self.plan(-5.0)
+            missing = (plan.status == cb.SolveStatus.INFEASIBLE and isnan(plan.x)
+                       and isnan(plan.objective))
+            again = self.plan(7.0)
+            self.correct = first and missing and again.status == OPTIMAL and again.x == 7.0
 
     assert np.asarray(run(Repeated()).correct).all()
+
+
+def test_parameters_start_every_call_at_their_pyomo_values():
+    class Reset(cb.Model):
+        seen: cb.Dataset
+
+        @small()                    # a = 4, b = 0
+        def plan(self, m, change: bool = False, amount: int = 2):
+            if change:
+                m.a += amount
+                m.b = 1
+
+        @cb.process
+        def run(self):
+            for plan_changed in (True, False, True):
+                plan = self.plan(plan_changed)
+                self.seen.record(plan.x)
+                self.seen.record(plan.a)
+                self.seen.record(plan.b)
+            self.seen.record(self.plan(True, 5).x)
+
+    model = Reset()
+    model.seen = cb.Dataset()
+    model.seen.capture()
+    results = cb.Experiment(model).run(on_failure="raise")
+    assert np.asarray(results[model].seen.trial(0, 0)[1]).tolist() == [
+        6, 6, 1, 4, 4, 0, 6, 6, 1, 9]
+
+
+@pytest.mark.parametrize("read", ["x", "a", "objective", "status"])
+def test_reading_a_replaced_plan_fails_the_trial(read):
+    source = f"def run(self):\n    old = self.plan(1.0)\n    self.plan(2.0)\n    self.out = float(old.{read})\n"
+    namespace = {}
+    exec(source, namespace)
+
+    def plan(self, m, a: float):
+        m.a = a
+
+    model = type("Stale", (cb.Model,), {
+        "__module__": __name__, "__annotations__": {"out": cb.Output[float]},
+        "plan": small()(plan), "run": cb.process(namespace["run"])})
+    failure, = cb.Experiment(model()).run().failures()
+    assert failure.reason.startswith("Stale.plan: this plan was replaced by a later call")
+
+
+def test_overlapping_calls_fail_the_trial():
+    class Waiting(cb.Model):
+        @small()
+        def plan(self, m):
+            cb.hold(1.0)
+            m.a = 1.0
+
+        @cb.process(copies=2)
+        def run(self):
+            self.plan()
+
+    failure, = cb.Experiment(Waiting()).run().failures()
+    assert "Waiting.plan was called again before an earlier call finished" in failure.reason
 
 
 def knapsack(n=40, **options):
@@ -277,27 +325,27 @@ def knapsack(n=40, **options):
     return highs(m, **options)
 
 
-class Packing(cb.Model):
-    plan: cb.Solver = knapsack()
-    status: cb.Output[int]
-    whole: cb.Output[bool]
-    count: cb.Output[float]
-
-    @cb.process
-    def run(self):
-        self.status = int(self.plan.solve())
-        whole, count = True, 0.0
-        for i in range(1, 41):
-            value = self.plan.take[i]
-            whole = whole and value in (0.0, 1.0)
-            count += value
-        self.whole, self.count = whole, count
-
-
 def test_node_limit_reports_whether_a_solution_was_found():
-    model = Packing()
-    model.plan = knapsack(node_limit=0, mip_gap=0.0)
-    result = run(model)
+    class Packing(cb.Model):
+        status: cb.Output[int]
+        whole: cb.Output[bool]
+        count: cb.Output[float]
+
+        @knapsack(node_limit=0, mip_gap=0.0)
+        def plan(self, m):
+            pass
+
+        @cb.process
+        def run(self):
+            plan = self.plan()
+            self.status = int(plan.status)
+            whole, count = True, 0.0
+            for i in range(1, 41):
+                whole = whole and plan.take[i] in (0.0, 1.0)
+                count += plan.take[i]
+            self.whole, self.count = whole, count
+
+    result = run(Packing())
     status = int(np.asarray(result.status)[0, 0])
     assert status in (cb.SolveStatus.FEASIBLE, cb.SolveStatus.NO_SOLUTION)
     if status == cb.SolveStatus.FEASIBLE:
@@ -309,21 +357,22 @@ def test_node_limit_reports_whether_a_solution_was_found():
 def test_branch_and_bound_runs_inside_processes_and_hooks_on_many_workers():
     """HiGHS overflows a simulation process's own stack here."""
     class Both(cb.Model):
-        plan: cb.Solver = knapsack(25, mip_gap=0.05)
         a: cb.Output[float]
         b: cb.Output[float]
+
+        @knapsack(25, mip_gap=0.05)
+        def plan(self, m):
+            pass
 
         @cb.process
         def run(self):
             cb.hold(1.0)
-            self.plan.solve()
-            self.a = self.plan.objective
+            self.a = self.plan().objective
             cb.hold(1.0)
 
         @cb.on_end
         def finish(self):
-            self.plan.solve()
-            self.b = self.plan.objective
+            self.b = self.plan().objective
 
     result = run(Both(), replications=6)
     assert np.ptp(np.asarray(result.a)) == 0.0
@@ -346,19 +395,21 @@ def test_index_labels_holes_enums_and_fixed_variables():
     m.o = pyo.Objective(expr=m.flow[5, -1] + m.flow[8, 3] + m.held, sense=pyo.maximize)
 
     class Network(cb.Model):
-        plan: cb.Solver = highs(m)
         j: cb.Param[int] = -1
         north: cb.Output[float]
         south: cb.Output[float]
         rest: cb.Output[float]
 
+        @highs(m)
+        def plan(self, m):
+            m.cap[Site.SOUTH, 3] = 4
+
         @cb.process
         def run(self):
-            self.plan.cap[Site.SOUTH, 3] = 4
-            self.plan.solve()
-            self.north = self.plan.flow[5, self.j]
-            self.south = self.plan.flow[Site.SOUTH, 3]
-            self.rest = self.plan.held + self.plan.unused + self.plan.objective
+            plan = self.plan()
+            self.north = plan.flow[5, self.j]
+            self.south = plan.flow[Site.SOUTH, 3]
+            self.rest = plan.held + plan.unused + plan.objective
 
     result = run(Network())
     values = [float(np.asarray(v)[0, 0]) for v in (result.north, result.south, result.rest)]
@@ -369,39 +420,38 @@ def test_index_labels_holes_enums_and_fixed_variables():
     failed = cb.Experiment(network).run()
     assert failed.failed.all()
     assert [f.reason for f in failed.failures()][:2] == [
-        "Network.plan.flow[5, 3]: index is not in the Pyomo model",
-        "Network.plan.flow[5, 99]: index is not in the Pyomo model"]
+        "Network.plan: flow[5, 3] is not in the Pyomo model",
+        "Network.plan: flow[5, 99] is not in the Pyomo model"]
 
 
 def test_compiled_types():
     from numba import types
     from cimba.compiler.numba_compat import cpu_target
-    from cimba.compiler.solvers import SolverViewType
+    from cimba.compiler.solvers import PlanType
 
-    view = SolverViewType("Planner.plan", highs(planning()))
+    plan = PlanType("Planner.plan", highs(planning()))
     context = cpu_target.typing_context
     context.refresh()
-    solve = context.resolve_getattr(view, "solve")
-    status = context.resolve_function_type(solve, (), {}).return_type
+    status = context.resolve_getattr(plan, "status")
     assert isinstance(status, types.IntEnumMember) and status.dtype == types.int64
     for name in ("objective", "late_cost"):
-        assert context.resolve_getattr(view, name) == types.float64
+        assert context.resolve_getattr(plan, name) == types.float64
 
 
-def test_trials_and_fields_keep_separate_values():
-    shared = small()
-
+def test_trials_and_models_keep_separate_values():
     class Child(cb.Model):
-        plan: cb.Solver = shared
         a: cb.Param[float]
         x: cb.Output[float]
 
+        @small()
+        def plan(self, m):
+            m.a = self.a
+
         @cb.process
         def run(self):
-            self.plan.a = self.a
-            self.plan.solve()
+            plan = self.plan()
             cb.hold(1.0)            # the other child solves the same problem
-            self.x = self.plan.x
+            self.x = plan.x
 
     class Parent(cb.Model):
         children: list[Child]
@@ -409,7 +459,7 @@ def test_trials_and_fields_keep_separate_values():
 
         @cb.on_end
         def read(self):
-            self.seen = self.children[1].plan.a
+            self.seen = self.children[1].plan().a
 
     children = [Child(), Child()]
     children[0].a, children[1].a = 2.0, cb.sweep(5.0, 6.0)
@@ -421,66 +471,136 @@ def test_trials_and_fields_keep_separate_values():
     np.testing.assert_array_equal(np.asarray(results[parent].seen)[:, 0], [5.0, 6.0])
 
 
-def test_unset_and_infinite_parameters_fail_the_trial_by_name():
-    class Forgetful(cb.Model):
-        plan: cb.Solver = highs(planning())
-        value: cb.Param[float]
+def test_subclasses_override_the_problem_and_the_method():
+    def capped(n):
+        """The same names over sets of different sizes."""
+        m = pyo.ConcreteModel()
+        m.I = pyo.RangeSet(1, n)
+        m.cap = pyo.Param(m.I, mutable=True, initialize=1.0)
+        m.x = pyo.Var(m.I, domain=pyo.NonNegativeReals)
+        m.c = pyo.Constraint(m.I, rule=lambda m, i: m.x[i] <= m.cap[i])
+        m.o = pyo.Objective(expr=sum(m.x[i] for i in m.I), sense=pyo.maximize)
+        return m
+
+    class Rule(cb.Model):
+        base: cb.Param[float] = 1.0
+
+        @highs(capped(2))
+        def plan(self, m, cap: float):
+            m.cap[1] = cap * self.base
+
+    class Larger(Rule):             # another problem, the same method
+        extra: cb.Param[float] = 100.0
+        plan = highs(capped(5))(Rule.plan)
+
+    class Changed(Rule):
+        extra: cb.Param[float] = 100.0
+
+        @highs(capped(2))
+        def plan(self, m, cap: float):
+            m.cap[2] = cap * self.extra
+
+    class User(cb.Model):
+        rule: Rule
+        total: cb.Output[float]
+        first: cb.Output[float]
 
         @cb.process
         def run(self):
+            plan = self.rule.plan(3.0)      # typed as Rule
+            self.total, self.first = plan.objective, plan.x[1]
+
+    user = User()
+    user.rule = cb.sweep(Rule(), Larger(), Changed())
+    results = cb.Experiment(user).run(on_failure="raise")[user]
+    assert np.asarray(results.total).ravel().tolist() == [4.0, 7.0, 301.0]
+    assert np.asarray(results.first).ravel().tolist() == [3.0, 3.0, 1.0]
+
+
+def test_unset_and_infinite_parameters_fail_the_trial_by_name():
+    class Forgetful(cb.Model):
+        value: cb.Param[float]
+
+        @highs(planning())
+        def plan(self, m):
             for p in range(PRODUCTS):
                 for t in range(DAYS):
                     if (p, t) != (2, 1):
-                        self.plan.need[p, t] = 1.0
+                        m.need[p, t] = 1.0
             if self.value > 0:
-                self.plan.need[2, 1] = self.value
-            self.plan.solve()
+                m.need[2, 1] = self.value
+
+        @cb.process
+        def run(self):
+            self.plan()
 
     model = Forgetful()
     model.value = cb.sweep(0.0, float("inf"), 1.0)
     failures = cb.Experiment(model).run().failures()
     assert [f.reason for f in failures] == [
-        "Forgetful.plan.need[2, 1] has no value: set it before solve()",
-        "Forgetful.plan.need[2, 1] is infinite"]
+        "Forgetful.plan: need[2, 1] has no value: set it in the method",
+        "Forgetful.plan: need[2, 1] is infinite"]
 
 
-def body_error(body):
+def body_error(fill=None, use=None):
+    def nothing(self, m):
+        pass
+
+    def call(self):
+        self.plan()
+
     model = type("Wrong", (cb.Model,), {
-        "__module__": __name__, "__annotations__": {"plan": cb.Solver},
-        "plan": highs(planning()), "run": cb.process(body)})
+        "__module__": __name__, "plan": highs(planning())(fill or nothing),
+        "run": cb.process(use or call)})
     with pytest.raises(ModelCompileError) as caught:
         cb.Experiment(model()).run()
     return str(caught.value)
 
 
-def test_mistakes_in_model_code_are_compile_errors():
-    def misspelled(self):
-        self.plan.neeed[0, 0] = 1.0
+def test_mistakes_while_filling_in_are_compile_errors():
+    def misspelled(self, m):
+        m.neeed[0, 0] = 1.0
     assert "no parameter or variable 'neeed'" in body_error(misspelled)
 
-    def writes_variable(self):
-        self.plan.make[0, 0] = 1.0
-    assert "make is a variable: solve() chooses its value" in body_error(writes_variable)
+    def writes_variable(self, m):
+        m.make[0, 0] = 1.0
+    assert "make is a variable, which the solver chooses" in body_error(writes_variable)
 
-    def wrong_dimensions(self):
-        self.plan.need[0] = 1.0
-    assert "takes 2 indices, got 1" in body_error(wrong_dimensions)
+    def reads_objective(self, m):
+        m.rent = m.objective
+    assert "read objective from the plan" in body_error(reads_objective)
 
-    def whole(self):
-        self.plan.need = 1.0
-    assert "is indexed: assign its elements" in body_error(whole)
+    def solves(self, m):
+        m.solve()
+    assert "solved when the method ends" in body_error(solves)
 
-    def fractional(self):
-        self.plan.need[0.5, 1] = 1.0
+    def wrong_dimensions(self, m):
+        m.need[0] = 1.0
+    assert "need takes 2 indices, got 1" in body_error(wrong_dimensions)
+
+    def whole(self, m):
+        m.need = 1.0
+    assert "need is indexed: assign its elements" in body_error(whole)
+
+    def fractional(self, m):
+        m.need[0.5, 1] = 1.0
     assert "index with integers" in body_error(fractional)
 
-    def reassigned(self):
-        self.plan = self.plan
-    assert "assign the solver before the experiment" in body_error(reassigned)
 
-    def read_only(self):
-        self.plan.objective = 1.0
-    assert "objective is read-only" in body_error(read_only)
+def test_mistakes_while_reading_the_plan_are_compile_errors():
+    def writes(self):
+        plan = self.plan()
+        plan.need[0, 0] = 1.0
+    assert "a plan is read-only" in body_error(use=writes)
+
+    def writes_scalar(self):
+        plan = self.plan()
+        plan.rent = 1.0
+    assert "a plan is read-only" in body_error(use=writes_scalar)
+
+    def passes_the_problem(self):
+        self.plan(1.0)
+    assert "takes 0 to 0 arguments" in body_error(use=passes_the_problem)
 
 
 def test_components_without_integer_names_explain_themselves():
@@ -517,7 +637,7 @@ def problem(build):
     (lambda m: setattr(m, "o2", pyo.Objective(expr=m.x)), "found 2"),
     (lambda m: (setattr(m, "v", pyo.Var([1, 2])),
                 setattr(m, "s", pyo.SOSConstraint(var=m.v, sos=1))), "SOSConstraint"),
-    (lambda m: setattr(m, "solve", pyo.Var()), "belongs to the solver field"),
+    (lambda m: setattr(m, "status", pyo.Var()), "belongs to the plan"),
     (lambda m: setattr(m, "d", pyo.Var(domain=pyo.Set(initialize=[0, 2, 4]))), "domain"),
 ])
 def test_unsupported_problems_are_rejected_at_conversion(build, message):
@@ -548,42 +668,52 @@ def test_conversion_is_a_snapshot_and_leaves_the_model_alone():
     solver = highs(m)
     assert m.a.value == 4.0 and m.x.value is None
     m.a = 100.0
-    model = Small()
-    model.plan = solver
+    model = make_small(solver)
     assert np.asarray(run(model).x)[0, 0] == 4.0
 
 
-def test_field_declarations():
-    with pytest.raises(ModelDefinitionError, match="give the field a class default"):
-        class Missing(cb.Model):
-            plan: cb.Solver
-        cb.Experiment(Missing())
+def test_method_declarations():
+    def declare(method, base=cb.Model):
+        return type("Declared", (base,), {"__module__": __name__, "plan": method})()
 
-    model = Small()
-    with pytest.raises(TypeError, match="expects a solver"):
-        model.plan = 3
-    with pytest.raises(TypeError, match="sweep the models"):
-        model.plan = cb.sweep(small(), small())
-    model.plan = highs(planning())
+    with pytest.raises(ModelDefinitionError, match="the parameter after self is the problem"):
+        cb.Experiment(declare(small()(lambda self: None)))
+
+    def returns(self, m) -> float:
+        return 1.0
+    with pytest.raises(ModelDefinitionError, match="leave out the return annotation"):
+        cb.Experiment(declare(small()(returns)))
+
+    def untyped(self, m, day):
+        pass
+    with pytest.raises(ModelDefinitionError, match="annotate parameter 'day'"):
+        cb.Experiment(declare(small()(untyped)))
+
+    base = type(make_small())
+
+    def plan(self, m):
+        pass
     with pytest.raises(ModelDefinitionError, match="same parameters and variables"):
-        cb.Experiment(model)
+        cb.Experiment(declare(highs(planning())(plan), base))
+    with pytest.raises(ModelDefinitionError, match="must also be decorated with @cb.solvers"):
+        cb.Experiment(declare(plan, base))
 
-    class Other(Small):
-        plan: cb.Solver = highs(planning())
-    with pytest.raises(ModelDefinitionError, match="same parameters and variables"):
-        cb.Experiment(Other())
+    with pytest.raises(TypeError, match="override it in a subclass"):
+        base().plan = small()
 
 
-def test_spawned_models_cannot_hold_a_solver_but_can_use_one():
+def test_spawned_models_cannot_have_a_solver_method_but_can_call_one():
     class Holder(cb.Model):
-        plan: cb.Solver = small()
+        @small()
+        def plan(self, m):
+            pass
 
     class Parent(cb.Model):
         @cb.process
         def run(self):
             cb.spawn(Holder)
 
-    with pytest.raises(ModelCompileError, match="such as the model that holds a solver"):
+    with pytest.raises(ModelCompileError, match="Holder.plan: a spawned model cannot have"):
         cb.Experiment(Parent()).run()
 
     class Job(cb.Model):
@@ -591,14 +721,15 @@ def test_spawned_models_cannot_hold_a_solver_but_can_use_one():
 
         @cb.process
         def run(self):
-            self.owner.plan.a = 6.0
-            self.owner.plan.solve()
-            self.owner.x = self.owner.plan.x
+            self.owner.x = self.owner.plan(6.0).x
             cb.release(self)
 
     class Owner(cb.Model):
-        plan: cb.Solver = small()
         x: cb.Output[float]
+
+        @small()
+        def plan(self, m, a: float):
+            m.a = a
 
         @cb.process
         def run(self):
@@ -629,8 +760,7 @@ def test_parameter_bounds_combine_with_the_domain():
     m.x = pyo.Var(domain=pyo.Binary, bounds=(0, m.a))
     m.y = pyo.Var(domain=pyo.NonNegativeReals, bounds=(m.b, 9))
     m.o = pyo.Objective(expr=5 * m.x - m.y, sense=pyo.maximize)
-    model = Small()
-    model.plan = highs(m)
+    model = make_small(highs(m))
     model.a, model.b = cb.sweeps([0.0, 1.0, 7.0, 1.0], [-2.0, -2.0, 3.0, 10.0])
     result = run(model)
     np.testing.assert_allclose(np.asarray(result.x).ravel(), [0, 1, 1, np.nan])
@@ -638,21 +768,31 @@ def test_parameter_bounds_combine_with_the_domain():
 
 
 def test_describe_diagram_and_lifetime():
-    model = Small()
-    model.plan = small(node_limit=7)
+    problem = small(node_limit=7)
+
+    class Stocked(cb.Model):
+        shelf: cb.Container
+        x: cb.Output[float]
+
+        @problem
+        def plan(self, m, extra: float):
+            self.shelf.put(1)
+            m.a = extra
+
+        @cb.process
+        def run(self):
+            self.x = self.plan(1.0).x
+
+    model = Stocked()
     row = next(r for r in cb.Experiment(model).describe() if r["field"] == "plan")
     assert row["kind"] == "solver" and row["source"]["node_limit"] == 7
     from cimba import diagrams
-    assert diagrams.process_graph(model) is not None
+    graph = diagrams.process_graph(model)
+    assert any(edge.label == "put" for edge in graph.edges)
     assert diagrams.structure(model) is not None
-
-    released = weakref.ref(model.plan.native)
-    run(model)
-    del model, row
-    gc.collect()
-    assert released() is None
+    assert np.asarray(run(model).x)[0, 0] == 1.0
 
 
 def test_host_code_cannot_solve():
     with pytest.raises(RuntimeError, match="compiled model code"):
-        small().solve()
+        make_small().plan()

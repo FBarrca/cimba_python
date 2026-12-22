@@ -1,4 +1,4 @@
-/* cb.Solver: solve a linear or mixed-integer problem inside a trial.
+/* @cb.solvers.highs: solve a linear or mixed-integer problem inside a trial.
  *
  * Each worker owns one HiGHS instance per problem. A trial's first solve
  * passes it the whole problem, which discards everything left by an earlier
@@ -143,19 +143,29 @@ memory:
     return 0;
 }
 
-/* Write "Plant.plan.need[2, 0]" for a member and its indices. */
+/* Write "Plant.plan: need[2, 0]" for a member and its indices. */
 static void describe(char *text, size_t capacity, const char *label,
                      const cpy_solver_member *member, const int64_t *indices)
 {
-    int used = snprintf(text, capacity, "%s.%s", label, member->name);
+    int used = snprintf(text, capacity, "%s: %s", label, member->name);
     for (int64_t d = 0; d < member->dimensions && used >= 0 && (size_t)used < capacity; ++d)
         used += snprintf(text + used, capacity - (size_t)used, "%s%lld%s", d ? ", " : "[",
                          (long long)indices[d], d + 1 == member->dimensions ? "]" : "");
 }
 
-double *cpy_solver_at(cpy_solver_state *state, int64_t index, const int64_t *indices,
-                      const char *label)
+void cpy_solver_check(const cpy_solver_state *state, uint64_t serial, const char *label)
 {
+    if (serial == 0 || serial == state->serial) return;
+    char failure[224];
+    snprintf(failure, sizeof failure, "%s: this plan was replaced by a later call; "
+             "read what you need before calling again", label);
+    cpy_trial_fail(failure);
+}
+
+double *cpy_solver_at(cpy_solver_state *state, int64_t index, const int64_t *indices,
+                      uint64_t serial, const char *label)
+{
+    cpy_solver_check(state, serial, label);
     const cpy_solver_member *member = &state->solver->program.members[index];
     int64_t position = 0;
     bool inside = true;
@@ -169,7 +179,7 @@ double *cpy_solver_at(cpy_solver_state *state, int64_t index, const int64_t *ind
     if (slot < 0) {
         char name[128], failure[192];
         describe(name, sizeof name, label, member, indices);
-        snprintf(failure, sizeof failure, "%s: index is not in the Pyomo model", name);
+        snprintf(failure, sizeof failure, "%s is not in the Pyomo model", name);
         cpy_trial_fail(failure);
     }
     return &state->values[slot];
@@ -194,7 +204,7 @@ static void fail_parameter(const cpy_solver *solver, int32_t slot, double value,
         }
     }
     snprintf(failure, sizeof failure, isnan(value)
-             ? "%s has no value: set it before solve()" : "%s is infinite", name);
+             ? "%s has no value: set it in the method" : "%s is infinite", name);
     cpy_trial_fail(failure);
 }
 
@@ -289,7 +299,21 @@ static void on_solver_stack(invocation *call)
     *call = current;
 }
 
-int64_t cpy_solver_solve(cpy_solver_state *state, const char *label)
+void cpy_solver_begin(cpy_solver_state *state, const char *label)
+{
+    if (state->status == CPY_SOLVE_FILLING) {
+        char failure[224];
+        snprintf(failure, sizeof failure, "%s was called again before an earlier call "
+                 "finished; it cannot wait or call itself", label);
+        cpy_trial_fail(failure);
+    }
+    state->status = CPY_SOLVE_FILLING;
+    ++state->serial;
+    const cpy_solver_program *p = &state->solver->program;
+    memcpy(state->values, p->initial, (size_t)p->parameters * sizeof(double));
+}
+
+void cpy_solver_solve(cpy_solver_state *state, const char *label)
 {
     cpy_solver *s = state->solver;
     const cpy_solver_program *p = &s->program;
@@ -351,5 +375,5 @@ int64_t cpy_solver_solve(cpy_solver_state *state, const char *label)
         state->objective = NAN;
         for (int32_t j = 0; j < p->columns; ++j) columns[j] = NAN;
     }
-    return result;
+    state->status = result;
 }

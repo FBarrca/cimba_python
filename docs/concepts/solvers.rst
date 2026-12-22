@@ -6,10 +6,10 @@ factory make this week, with limited capacity? Which driver should take which
 job? You can describe such a decision as an **optimization problem** and
 let the simulated system solve it every time it has to decide.
 
-A ``cb.Solver`` field holds a problem written with Pyomo_, an open-source
-modeling library. PyCimba converts the problem once. During the simulation the
-HiGHS_ solver runs in native code inside each trial, without calling Pyomo or
-Python.
+You write the problem with Pyomo_, an open-source modeling library, and put
+``@cb.solvers.highs`` on the method that fills in its numbers. Calling that
+method returns the best plan. The HiGHS_ solver runs in native code inside each
+trial, without calling Pyomo or Python.
 
 .. _Pyomo: https://www.pyomo.org
 .. _HiGHS: https://highs.dev
@@ -42,58 +42,70 @@ prices change from day to day, so they are ``Param`` components with
                             sense=pyo.maximize)
 
    class Shop(cb.Model):
-       plan: cb.Solver = cb.solvers.highs(m)
        price: cb.Input[float] = cb.inputs.dist.uniform(low=1.0, high=3.0)
        income: cb.Output[float] = 0.0
+
+       @cb.solvers.highs(m)
+       def plan(self, m, hours: float):
+           m.hours = hours
+           for k in range(2):
+               m.price[k] = self.price.next()
 
        @cb.process
        def run(self):
            for day in range(20):
-               self.plan.hours = 10.0
-               for k in range(2):
-                   self.plan.price[k] = self.price.next()
-               if self.plan.solve() == cb.SolveStatus.OPTIMAL:
-                   self.income += self.plan.objective
+               plan = self.plan(10.0)
+               if plan.status == cb.SolveStatus.OPTIMAL:
+                   self.income += plan.objective
                cb.hold(1.0)
 
    shop = Shop()
    results = cb.Experiment(shop, replications=1000, seed=1).run()
    results[shop].income.mean()
 
-Each solve has three steps:
+The method describes today's problem. ``m`` is supplied by PyCimba, like
+``self``. Any other parameters are yours, annotated as in a ``@cb.function``.
+The method returns nothing itself: when it ends, the problem is solved and the
+caller gets the plan.
 
-1. **Set the parameters** that changed. The others keep their value.
-2. **Call** ``solve()``. It takes no simulated time and returns a status.
-3. **Read** the variables, here ``self.plan.make[k]``, or
-   ``self.plan.objective``.
+In the method you can set the parameters. In the plan you can read:
+
+* each variable, such as ``plan.make[k]``,
+* ``plan.objective`` and ``plan.status``,
+* the parameters that were used, such as ``plan.price[k]``.
 
 Names and indices are those of the Pyomo model. If ``m.T`` is
 ``pyo.RangeSet(6)``, which starts at 1, the indices in model code start at 1
 too. A misspelled name is a compile error. An index outside the Pyomo set
-fails the trial and names the field.
+fails the trial and names the method.
 
-Every trial has its own parameters and results. A parameter starts each trial
-at its Pyomo value, or without one if you didn't give it any. ``solve()``
-fails the trial if a parameter that the problem uses still has no value.
+**Every call starts afresh.** Parameters go back to their Pyomo values, so
+nothing is left over from yesterday. If a parameter that the problem uses has no
+value, the trial fails and names it.
 
-A solver works in any model, not only in one that represents a policy, and
-in processes, hooks and ``@cb.function`` methods.
+**A plan lasts until the next call** of that method on the same model. Reading
+an older plan fails the trial, so copy what you want to keep. The method can't
+wait, for example with ``cb.hold``, while another process calls it.
+
+Planning takes no simulated time. You can use a solver method in any model and
+call it from processes, hooks and ``@cb.function`` methods, also through a
+``cb.Ref``.
 
 Solver or Optimization?
 -----------------------
 
-PyCimba has two tools with similar names. They answer different questions and
-work well together.
+PyCimba has two tools that optimize. They answer different questions and work
+well together.
 
 .. list-table::
    :header-rows: 1
    :widths: 24 38 38
 
    * -
-     - ``cb.Solver``
+     - ``@cb.solvers.highs``
      - ``cb.Optimization``
    * - Runs
-     - inside a trial, whenever the model calls it
+     - inside a trial, whenever the model calls the method
      - around the experiment, running many trials
    * - Decides
      - what to do now, given today's state
@@ -106,13 +118,13 @@ An optimization problem usually ignores uncertainty: it plans as if the
 forecast were exact. You can correct for that with a parameter, such as a
 factor that inflates the forecast, and let ``cb.Optimization`` find its best
 value by simulation. In Sequential Decision Analytics this is called a *cost
-function approximation* (CFA). :doc:`../tutorial/production_planning` builds
+function approximation* (CFA). :doc:`../tutorial/wind_battery` builds
 one.
 
 What the solver found
 ---------------------
 
-``solve()`` returns a ``cb.SolveStatus``:
+``plan.status`` is a ``cb.SolveStatus``:
 
 .. list-table::
    :header-rows: 1
@@ -156,26 +168,28 @@ What can be converted
 * **Integer indices.** A component indexed by names, such as ``"north"``, can
   be part of the problem but model code can't use it. Number the set instead.
   Indices may have gaps and up to eight dimensions.
-* **Your own names.** ``solve`` and ``objective`` belong to the solver.
+* **Your own names.** ``status``, ``objective`` and ``solve`` can't name a
+  component that model code uses.
 
 The conversion is a snapshot. Changing the Pyomo model afterwards has no
-effect on the solver.
+effect on the simulation.
 
 Using another problem
 ---------------------
 
-Compiled code is checked against the names in the class default. An instance
-can use a different problem if the parameters and variables have the same
-names and numbers of dimensions. The data and the sizes may differ:
+Override the method in a subclass. The new problem must have the same parameter
+and variable names, with the same numbers of dimensions. Its data and sizes may
+differ:
 
 .. code-block:: python
 
-   large = Shop()
-   large.plan = cb.solvers.highs(other_problem)
+   class LargeShop(Shop):
+       plan = cb.solvers.highs(other_problem)(Shop.plan)   # the same method body
 
-A solver can't be swept directly. To compare two problems, sweep the models
-that hold them. A model created with ``cb.spawn`` can't hold a solver, but it
-can use one through a ``cb.Ref`` to its owner.
+Write the method again if it has to fill in the problem in another way. To
+compare the two, sweep the models, as in :doc:`../guides/policies`. A model
+created with ``cb.spawn`` can't have a solver method, but it can call one
+through a ``cb.Ref``.
 
 Speed and reproducibility
 -------------------------
@@ -189,7 +203,9 @@ experiment. For many simulations a 1% gap is enough:
 Each solve after the first in a trial starts from the previous solution. When
 several solutions are equally good, the one you get can depend on the earlier
 solves of that trial. It never depends on the number of workers or on other
-trials. With ``warm_start=False`` it depends only on the parameters.
+trials. Equally good plans can still lead to different simulation results, so
+avoid them when you compare policies. The :doc:`tutorial
+<../tutorial/wind_battery>` shows how. With ``warm_start=False`` it depends only on the parameters.
 
 There is no time limit, because results would then depend on how busy the
 computer is. Use ``node_limit`` to bound the work instead. Another version of

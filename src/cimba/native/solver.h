@@ -67,15 +67,18 @@ typedef struct cpy_solver_program {
     const int32_t *varying;           /* matrix entries that depend on a parameter */
     const cpy_solver_member *members;
     int64_t member_count;
+    const double *initial;            /* parameter values before each fill */
 } cpy_solver_program;
 
 typedef struct cpy_solver cpy_solver;
 
-/* One solver field of one trial, stored in the trial block. The parameters
- * come first in values[], followed by one value per column. */
+/* One solver method of one model in one trial, stored in the trial block. The
+ * parameters come first in values[], followed by one value per column. */
 typedef struct cpy_solver_state {
     cpy_solver *solver;
+    uint64_t serial;                  /* number of the latest call, from 1 */
     uint64_t solves;
+    int64_t status;                   /* SolveStatus, or CPY_SOLVE_FILLING */
     double objective;
     double values[];
 } cpy_solver_state;
@@ -83,14 +86,22 @@ typedef struct cpy_solver_state {
 /* cimba.modeling.SolveStatus */
 enum { CPY_SOLVE_OPTIMAL = 0, CPY_SOLVE_FEASIBLE = 1, CPY_SOLVE_INFEASIBLE = 2,
        CPY_SOLVE_UNBOUNDED = 3, CPY_SOLVE_NO_SOLUTION = 4 };
+enum { CPY_SOLVE_FILLING = -1 };
 
 CPY_EXPORT cpy_solver *cpy_solver_create(const cpy_highs_api *api,
                                          const cpy_solver_program *program);
 CPY_EXPORT uint32_t cpy_solver_prepare(cpy_solver *solver, uint32_t workers,
                                        char *error, size_t capacity);
 CPY_EXPORT void cpy_solver_release(cpy_solver *solver);
-CPY_EXPORT int64_t cpy_solver_solve(cpy_solver_state *state, const char *label);
+/* A call to a solver method: begin, the method's own code, then solve. */
+CPY_EXPORT void cpy_solver_begin(cpy_solver_state *state, const char *label);
+CPY_EXPORT void cpy_solver_solve(cpy_solver_state *state, const char *label);
+/* Fail the trial if a plan was superseded by a later call. Serial 0 is the
+ * problem being filled in. */
+CPY_EXPORT void cpy_solver_check(const cpy_solver_state *state, uint64_t serial,
+                                 const char *label);
 CPY_EXPORT double *cpy_solver_at(cpy_solver_state *state, int64_t member,
-                                 const int64_t *indices, const char *label);
+                                 const int64_t *indices, uint64_t serial,
+                                 const char *label);
 
 #endif

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from . import inputs, random, solvers
 from .modeling import (
     Array, Condition, Container, Dataset, acquire_any, Decision, FractionalContainer, IndexedInput, Input, Model, Output, Param,
-    PriorityStore, Process, Ref, Resource, Scheduled, Series, Solver, SolveStatus, Store,
+    PriorityStore, Process, Ref, Resource, Scheduled, Series, SolveStatus, Store,
     end_trial, event,
     function, hold, is_dynamic, log, now, on_end, on_start, options, predicate, process, release, schedule,
     decision, spawn, suspend, sweep, sweeps, this_process,
@@ -25,7 +25,7 @@ __version__ = "0.12.0"
 
 __all__ = [
     "Model", "Param", "Output", "Input", "Series", "IndexedInput", "Ref", "Array",
-    "Solver", "SolveStatus",
+    "SolveStatus",
     "Container", "FractionalContainer", "Store", "PriorityStore", "Resource", "Condition",
     "Dataset", "Process", "Scheduled", "process", "on_start", "on_end",
     "predicate", "event", "function", "acquire_any", "hold", "now", "suspend", "spawn", "release",

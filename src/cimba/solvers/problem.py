@@ -1,4 +1,4 @@
-"""A solver field's problem in neutral form, independent of the modeling library."""
+"""A solver method's problem in neutral form, independent of the modeling library."""
 
 from __future__ import annotations
 
@@ -10,15 +10,15 @@ from collections.abc import Mapping
 
 import numpy as np
 
-from cimba.modeling import Solver, SolverMember
+from cimba.modeling import SolverMember, SolverProblem
 
 if TYPE_CHECKING:
     from cimba.engine.highs import Problem
     from pyomo.environ import ConcreteModel
 
 MAX_BOX = 1 << 24
-# Attributes of the solver itself
-RESERVED = frozenset({"solve", "objective", "describe", "members", "unavailable"})
+# Attributes of the plan itself
+RESERVED = frozenset({"status", "objective", "solve"})
 
 
 class SolverError(ValueError):
@@ -91,8 +91,8 @@ class Program:
 
 
 @dataclass(frozen=True, eq=False)
-class HighsSolver(Solver):
-    """A problem prepared for native solution. Create it with :func:`highs`."""
+class HighsProblem(SolverProblem):
+    """A problem prepared for native solution, and the decorator that uses it."""
 
     members: tuple[SolverMember, ...]
     unavailable: Mapping[str, str]
@@ -133,7 +133,9 @@ def _native(program: Program, *, mip_gap: float, node_limit: int | None,
             values.append(number.constant)
         start.append(len(index))
     columns = np.array([column for column, _, _ in entries], dtype=np.int32)
+    initial = np.array(program.parameters or [0.0], dtype=np.float64)
     arrays = {
+        "initial": initial,
         "map_start": np.array(start, dtype=np.int64),
         "map_index": np.array(index, dtype=np.int32),
         "map_value": np.array(values, dtype=np.float64),
@@ -152,13 +154,16 @@ def _native(program: Program, *, mip_gap: float, node_limit: int | None,
 
 
 def highs(model: ConcreteModel, *, mip_gap: float = 1e-4, node_limit: int | None = None,
-          warm_start: bool = True) -> HighsSolver:
-    """Convert a linear or mixed-integer Pyomo model for a ``cb.Solver`` field.
+          warm_start: bool = True) -> HighsProblem:
+    """Decorate the method that fills in a linear or mixed-integer Pyomo model.
 
-    The conversion happens once, here. Later changes to ``model`` have no
-    effect. Compiled model code can set each ``Param`` declared with
-    ``mutable=True`` and read each ``Var``, both by name and with the integer
-    indices of the Pyomo model.
+    The method receives the problem as ``m``, after ``self``, and sets each
+    ``Param`` declared with ``mutable=True`` that it needs. Calling the method
+    in compiled code solves the problem and returns a plan with each ``Var``,
+    ``status`` and ``objective``. Names and integer indices are those of the
+    Pyomo model. Parameters start every call at their Pyomo values.
+
+    The model is converted once, here. Later changes to it have no effect.
 
     An integer problem counts as solved once its objective is proven to be
     within the relative ``mip_gap`` of the best possible. ``node_limit``
@@ -184,7 +189,7 @@ def highs(model: ConcreteModel, *, mip_gap: float = 1e-4, node_limit: int | None
     program = convert(model)
     for member in program.members:
         if member.name in RESERVED:
-            raise SolverError(f"{member.name}: this name belongs to the solver field; "
+            raise SolverError(f"{member.name}: this name belongs to the plan; "
                               "rename the Pyomo component")
     program.members.sort(key=lambda member: member.name)
     native = _native(program, mip_gap=float(mip_gap),
@@ -192,7 +197,7 @@ def highs(model: ConcreteModel, *, mip_gap: float = 1e-4, node_limit: int | None
                      warm_start=warm_start)
     initial = np.array(program.parameters + [np.nan] * len(program.integral), dtype=np.float64)
     initial.flags.writeable = False
-    return HighsSolver(
+    return HighsProblem(
         tuple(SolverMember(m.name, m.dimensions, m.writable) for m in program.members),
         program.unavailable, native, initial,
         {"version": 1, "method": "highs", "name": str(model.name),

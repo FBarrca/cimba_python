@@ -21,6 +21,7 @@ from typing import Any, get_args, get_origin
 import cimba.modeling as modeling
 from cimba.modeling import (
     Condition, Container, Dataset, FractionalContainer, Model, PriorityStore, Resource, Store, Sweep,
+    implementation,
 )
 from cimba.schema import INPUT_KINDS, Assembly, ClassSchema, entity_name
 
@@ -446,8 +447,11 @@ class _Visitor(ast.NodeVisitor):
                     # actual class, so polymorphic policies draw what they do.
                     cls = (ref.owner.cls if isinstance(ref.owner, _Spawned)
                            else type(ref.owner))
-                    method = getattr(cls, func.attr)
-                    parameters = method.__code__.co_varnames[1:method.__code__.co_argcount]
+                    declared = getattr(cls, func.attr)
+                    method = implementation(declared)
+                    # A solver method also receives the problem, after self.
+                    first = 1 if method is declared else 2
+                    parameters = method.__code__.co_varnames[first:method.__code__.co_argcount]
                     bound = {name: self.resolve(argument)
                              for name, argument in zip(parameters, node.args)}
                     bound = {k: v for k, v in bound.items() if v}

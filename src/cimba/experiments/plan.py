@@ -66,7 +66,7 @@ class PreparedTree:
     references: tuple[tuple[Key, int], ...]
     collections: tuple[tuple[Key, np.ndarray], ...]
     solvers: tuple[tuple[int, np.ndarray], ...]   # initial cpy_solver_state by offset
-    problems: tuple[Problem, ...]                 # one native problem may serve many fields
+    problems: tuple[Problem, ...]                 # one native problem may serve many models
 
 
 def _solver_state(solver) -> np.ndarray:

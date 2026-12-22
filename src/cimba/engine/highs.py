@@ -76,6 +76,7 @@ class _Program(ctypes.Structure):
             "map_start", "map_index", "map_value", "column_start", "entry_row",
             "entry_column", "integrality", "varying", "members")),
         ("member_count", ctypes.c_int64),
+        ("initial", ctypes.c_void_p),
     ]
 
 

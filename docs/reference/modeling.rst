@@ -113,46 +113,56 @@ The wrappers below give a field a role on top of that.
    released spawned model's arrays are freed: their length is ``0``. Arrays
    are not results.
 
-.. class:: Solver
+.. decorator:: solvers.highs(model, *, mip_gap=1e-4, node_limit=None, warm_start=True)
 
-   A linear or mixed-integer problem solved during a trial, declared as
-   ``plan: cb.Solver = cb.solvers.highs(problem)``. The class default is
-   required because compiled code is checked against its names. An instance
-   may use another problem with the same parameter and variable names and
-   index dimensions. See :doc:`../concepts/solvers`.
+   Turn a method into one that solves a Pyomo ``ConcreteModel``. Requires
+   ``pycimba[highs]``. See :doc:`../concepts/solvers`.
 
-   *Compiled:* each ``Param`` declared with ``mutable=True`` can be read and
-   set, and each ``Var`` can be read, by name and with integer indices:
-   ``self.plan.need[p, t] = v``, ``self.plan.make[p, t]``, or
-   ``self.plan.rate`` without an index. An index outside the Pyomo index set
-   fails the trial. Variables are ``nan`` until a solve finds a solution.
+   .. code-block:: python
 
-   .. method:: solve()
+      @cb.solvers.highs(problem)
+      def plan(self, m, day: int):
+          m.need[0] = self.demand[day]
 
-      *Compiled.* Solve with the current parameters and return a
-      :class:`SolveStatus`. Takes no simulated time. A parameter that is
-      ``nan`` or infinite fails the trial.
+   The method receives the problem as its second parameter and sets each
+   ``Param`` declared with ``mutable=True`` that it needs, by name and with
+   integer indices. Further parameters are annotated as in
+   :func:`function`. The method returns nothing. A subclass may override it
+   with a problem that has the same names and numbers of dimensions.
+
+   *Compiled:* ``self.plan(day)`` resets the parameters to their Pyomo values,
+   runs the method, solves the problem and returns a :class:`~solvers.Plan`. It
+   takes no simulated time. A parameter that is ``nan`` or infinite fails the
+   trial.
+
+   ``mip_gap`` is the relative gap at which an integer problem counts as
+   optimal. ``node_limit`` bounds the search of each solve.
+   ``warm_start=False`` solves every problem from scratch. The model is
+   converted once, when the class is defined. A model that can't be solved
+   this way raises ``solvers.SolverError`` (a ``ValueError``) naming the
+   component.
+
+.. class:: solvers.Plan
+
+   *Compiled.* The result of a solver method. Read each variable and
+   parameter by its Pyomo name: ``plan.make[p, t]``, or ``plan.rate`` without an
+   index. An index outside the Pyomo index set fails the trial, and so does
+   reading a plan after a later call to the same method.
+
+   .. attribute:: status
+
+      A :class:`SolveStatus`.
 
    .. attribute:: objective
 
-      *Compiled.* The objective of the last solution, or ``nan``.
+      The value of the objective. Without a solution it is ``nan``, like every
+      variable.
 
 .. class:: SolveStatus
 
    ``OPTIMAL``, ``FEASIBLE`` (stopped at ``node_limit`` with a solution),
    ``INFEASIBLE``, ``UNBOUNDED`` or ``NO_SOLUTION`` (stopped at
    ``node_limit`` without one). An ``enum.IntEnum``.
-
-.. function:: solvers.highs(model, *, mip_gap=1e-4, node_limit=None, warm_start=True)
-
-   Convert a Pyomo ``ConcreteModel`` for a :class:`Solver` field. Requires
-   ``pycimba[highs]``. The conversion is a snapshot: later changes to the
-   Pyomo model have no effect. A model that can't be solved this way raises
-   ``solvers.SolverError`` (a ``ValueError``) naming the component.
-
-   ``mip_gap`` is the relative gap at which an integer problem counts as
-   optimal. ``node_limit`` bounds the search of each solve.
-   ``warm_start=False`` solves every problem from scratch.
 
 .. class:: Input[T]
 

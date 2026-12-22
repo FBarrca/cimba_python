@@ -215,8 +215,8 @@ RECEIVERS: dict[type, dict[Any, Any]] = {
     cb.Scheduled: {views.SCHEDULED_HANDLE: None},
 }
 HOST_CLASSES = {cb.Model, cb.Decision}
-# A solver field needs optional libraries: test_solver.py checks its types.
-AUDITED_ELSEWHERE = {cb.Solver, cb.SolveStatus}
+# A plan needs optional libraries: test_solver.py checks its types.
+AUDITED_ELSEWHERE = {cb.SolveStatus}
 HOST_METHODS = {"capture", "observe"}
 HOST_FUNCTIONS = {"sweep", "sweeps", "options", "decision", "process", "on_start",
                   "on_end", "predicate", "event", "function"}

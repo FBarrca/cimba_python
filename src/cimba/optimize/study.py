@@ -71,7 +71,7 @@ class Optimization:
         for instance in self.assembly.instances:
             for field in instance.schema.fields:
                 value = instance.values[field.name]
-                rows.append({'instance': instance.label, 'field': field.name,
+                rows.append({'instance': instance.label, 'field': field.label,
                              'kind': field.kind,
                              'domain': value.describe() if isinstance(value, Decision) else None,
                              'source': value.describe() if field.kind in INPUT_KINDS else None,

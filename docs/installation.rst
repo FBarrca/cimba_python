@@ -70,7 +70,7 @@ may have its own dependencies. Optional PyCimba features come as extras.
      - Run a fitted scikit-learn or LightGBM model in native workers
    * - ``highs``
      - Pyomo and HiGHS
-     - Solve optimization problems inside a trial with :class:`cimba.Solver`
+     - Solve optimization problems inside a trial with ``@cb.solvers.highs``
    * - ``analysis`` (deprecated)
      - SciPy, statsmodels
      - Legacy input diagnostics through 0.12, removed in 0.13

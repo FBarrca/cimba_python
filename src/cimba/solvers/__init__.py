@@ -1,10 +1,12 @@
 """Optimization problems that a model solves during its trials.
 
-``highs`` converts a Pyomo model once. The simulation then solves it with
-HiGHS in native code, without calling Pyomo or Python. To search for the best
+``@highs(pyomo_model)`` decorates the method that fills in the problem's
+parameters. Calling the method in compiled code solves the problem with HiGHS,
+without calling Pyomo or Python, and returns the plan. To search for the best
 parameters of a whole simulation instead, see :class:`cimba.Optimization`.
 """
 
-from .problem import HighsSolver, SolverError, highs
+from cimba.modeling import Plan
+from .problem import HighsProblem, SolverError, highs
 
-__all__ = ["highs", "HighsSolver", "SolverError"]
+__all__ = ["highs", "HighsProblem", "Plan", "SolverError"]

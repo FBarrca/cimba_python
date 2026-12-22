@@ -99,8 +99,6 @@ cimba.Signal(trials: 'tuple[tuple[tuple[np.ndarray, np.ndarray], ...], ...]') ->
 cimba.Signal.join(chunks: "tuple['Signal', ...]") -> "'Signal'"
 cimba.Signal.trial(self, point: 'int', replication: 'int')
 cimba.SolveStatus
-cimba.Solver
-cimba.Solver.solve(self) -> 'SolveStatus'
 cimba.Store(*, capacity: 'int' = 1000000000)
 cimba.Store.get(self) -> 'T'
 cimba.Store.length(self) -> 'int'

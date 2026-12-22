@@ -89,10 +89,10 @@ straight from those scripts, so what you read is exactly what runs.
      - Classifying delivery attempts with scikit-learn
      - Sampling a delivery outcome from a class probability and using
        the new arrival time to predict the next stop.
-   * - :doc:`15 <production_planning>`
-     - Planning production with an optimization problem
-     - Writing a problem in Pyomo, solving it every simulated morning with
-       ``cb.Solver``, and tuning the plan with ``cb.Optimization``.
+   * - :doc:`15 <wind_battery>`
+     - Operating a battery next to a wind farm
+     - Sequential Decision Analytics with a CFA policy: solving a Pyomo
+       problem every simulated hour and tuning it with ``cb.Optimization``.
 
 If you only have half an hour, read chapter 1 and then chapter 6.
 
@@ -114,4 +114,4 @@ If you only have half an hour, read chapter 1 and then chapter 6.
    rush_orders
    parcel_forecast
    delivery_classifier
-   production_planning
+   wind_battery

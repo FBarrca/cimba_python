@@ -336,15 +336,16 @@ ends, so they are valid for the whole call. A zero count fails the trial.
 Solving a problem inside a trial
 --------------------------------
 
-``highs.c`` runs the problem behind a ``cb.Solver`` field. HiGHS is optional,
+``highs.c`` runs the problem behind a solver method. HiGHS is optional,
 so ``cimba.engine.highs`` finds its library and passes the addresses of the
 functions; ``libcimba_py`` doesn't link against it.
 
 * **Shared and private data.** All trials read one description of the
   problem: the matrix structure and a sparse affine map from parameters to
   costs, bounds and matrix entries. Each trial block holds a
-  ``cpy_solver_state`` with that trial's parameters and the values from its
-  last solve.
+  ``cpy_solver_state`` for every model with a solver method. It has the
+  parameters, the values from the last solve and the number of the last call.
+  A plan carries that number, so reading an outdated plan can be detected.
 * **One HiGHS instance per worker.** They are created before the trials
   start and stay with the problem for later runs. HiGHS uses one thread,
   because the trials already run in parallel.
