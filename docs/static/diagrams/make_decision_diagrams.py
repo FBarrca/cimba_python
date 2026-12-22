@@ -11,6 +11,7 @@ from docs.static.diagrams.make_forecast_diagrams import (
     GRID, INK, MUTED, curve, dot, label, line, ribbon, save)
 from tutorial.bottling import (
     SCENARIOS, WINDOW, FixedSequence, Plant, bind, simulate)
+from tutorial.bottling_forecast import study
 from tutorial.bottling_policies import MostUrgent
 
 BLUE, ORANGE = "#2a78d6", "#bd4717"
@@ -99,6 +100,41 @@ def start_levels():
          "The fixed sequence needs about 10 days and still costs more.", plot)
 
 
+def forecast_value():
+    costs = {name: days.cost.values[0] for name, _, days in study()}
+    base = costs["No forecast"]
+    rows = [("Recent orders", "Orders, full trust", "Orders, tuned"),
+            ("Orders and calendar", "Calendar, full trust", "Calendar, tuned"),
+            ("Known demand", None, "Known demand, tuned")]
+
+    def x(euros):
+        return 440 + np.asarray(euros) * 0.28
+
+    plot = [label(8, 24, "Change in weekly cost against no forecast (euros)", style="heading")]
+    for k, (color, text) in enumerate(((ORANGE, "Full trust"), (BLUE, "Tuned trust"))):
+        plot.extend([dot(16 + 130 * k, 56, color, 6), label(30 + 130 * k, 56, text)])
+    for tick in range(-800, 601, 200):
+        plot.extend([line(x(tick), 80, x(tick), 270, INK if tick == 0 else GRID,
+                          1.5 if tick == 0 else 1),
+                     label(x(tick), 290, f"{tick:+d}" if tick else "0", MUTED, "middle")])
+    for k, (text, *names) in enumerate(rows):
+        y = 110 + 65 * k
+        plot.append(label(8, y, text))
+        for name, color in zip(names, (ORANGE, BLUE)):
+            if name is None:
+                continue
+            change = cb.Samples(np.stack((base, costs[name]))).compare(a=0, b=1)
+            low, high = change.confidence_interval(0.95)
+            plot.extend([line(x(low), y, x(high), y, color, 3),
+                         dot(x(change.difference), y, color, 6),
+                         label(x(change.difference), y + 22, f"{change.difference:+,.0f}",
+                               INK, "middle")])
+    save("bottling_forecast", 310, "What each forecast is worth to the plant",
+         "Both forecasts raise the cost when trusted fully. With tuned trust, only the "
+         "forecast that knows the calendar lowers it. Known demand lowers it most.", plot)
+
+
 if __name__ == "__main__":
+    forecast_value()
     plan_and_reality()
     start_levels()

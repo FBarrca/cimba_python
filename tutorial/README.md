@@ -1,6 +1,6 @@
 # PyCimba Tutorials
 
-The first six chapters follow the upstream C tutorial. Chapters 7 to 9 use
+The first six chapters follow the upstream C tutorial. Chapters 7 to 10 use
 one bottling plant to teach sequential decisions. The other scripts are
 standalone examples of optimization and forecasting.
 
@@ -28,6 +28,8 @@ standalone examples of optimization and forecasting.
   once orders, line stops and demand vary (chapter 7).
 - `bottling_policies.py` compares that plan with a rule that reacts to stock,
   tunes both and prices faster changeovers (chapters 8 and 9).
+- `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
+  tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
 - `policy_comparison.py` compares four inventory policies in one experiment.
   It prints per-point means and paired differences with standard errors.
   Add `--intervals` with `pycimba[stats]` for Student's t intervals.
@@ -72,6 +74,7 @@ uv run python -m tutorial.policy_comparison --intervals
 uv run python -m tutorial.policy_optimization
 uv run python -m tutorial.forecasting
 uv run python -m tutorial.joint_forecasting
+uv run --extra sklearn python -m tutorial.bottling_forecast
 uv run --extra sklearn python -m tutorial.dispatch_forecast
 uv run --extra sklearn python -m tutorial.rolling_forecast
 uv run --extra sklearn python -m tutorial.rush_orders

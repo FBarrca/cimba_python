@@ -140,7 +140,7 @@ Where next
 
 ``MostUrgent`` measures urgency with *mean* demand. When Lemon sells 40% above
 normal for a month, the rule doesn't notice until the stock is low. A forecast
-could warn it earlier.
+could warn it earlier. :doc:`forecast_policy` tests whether that saves money.
 
 * :doc:`../guides/policies` has more on writing and sweeping policies.
 * :doc:`../guides/optimizing` covers search budgets and replications.

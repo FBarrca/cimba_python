@@ -62,7 +62,7 @@ Sequential decisions
 
 One bottling plant runs through this part. Its line is shared by five drinks,
 so every choice affects what the plant can do next. More chapters will add
-forecasts, planning ahead and learned policies.
+planning ahead and learned policies.
 
 .. list-table::
    :header-rows: 1
@@ -84,6 +84,10 @@ forecasts, planning ahead and learned policies.
      - Which policy is best, and what is it worth?
      - Tuning policies on the varying plant, comparing them on new quarters and
        pricing an investment.
+   * - :doc:`10 <forecast_policy>`
+     - When does a forecast help?
+     - Binding a fitted model, tuning how far the policy trusts it, and finding
+       what a perfect forecast would be worth.
 
 More examples
 -------------
@@ -113,6 +117,7 @@ use.
    averages
    framing
    tuning
+   forecast_policy
    optimization
    forecasting
    joint_forecasting

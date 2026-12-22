@@ -31,6 +31,8 @@ class Drink(cb.Model):
     gap: cb.Input[float]                    # time between orders, 1 is the mean
     size: cb.Input[float]                   # pallets in an order
     trend: cb.Series[float] = cb.Series(step=7.0)   # this week's demand, 1 is the mean
+    ordered: float = 0.0                    # pallets ordered so far, shipped or not
+    outlook: float = 1.0                    # expected demand, 1 is the mean (chapter 10)
     lost: cb.Dataset
     lost_share: cb.Output[float]            # lost pallets over mean demand
 
@@ -46,6 +48,7 @@ class Drink(cb.Model):
         while True:
             cb.hold(self.gap.next() * ORDER / (self.demand * self.trend.now()))
             wanted = self.size.next()
+            self.ordered += wanted
             shipped = min(wanted, self.stock.level())
             if shipped > 0:
                 self.stock.get(shipped)
@@ -107,8 +110,8 @@ class Plant(cb.Model):
     stock: cb.Output[float]
     cost: cb.Output[float]                  # euros per week
 
-    def __init__(self, policy=None):
-        self.drinks = [Drink(demand) for demand in DEMAND]
+    def __init__(self, policy=None, drink=Drink):
+        self.drinks = [drink(demand) for demand in DEMAND]
         self.policy = policy or FixedSequence()
 
     @cb.process

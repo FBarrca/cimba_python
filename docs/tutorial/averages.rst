@@ -66,7 +66,8 @@ Each drink has its own stock and its own customers.
 
 ``gap`` and ``trend`` are relative to the mean: a trend of 1.2 means demand is
 20% above normal this week. If an order is larger than the stock, the plant
-ships what it has and loses the rest.
+ships what it has and loses the rest. ``ordered`` and ``outlook`` are for the
+forecasts in :doc:`forecast_policy`.
 
 The plant has one process, the line. Before every tank it asks its ``policy``
 which drink to make. An answer of -1 leaves the line idle for an hour.
