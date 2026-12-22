@@ -94,8 +94,8 @@ a battery next to a wind farm, and chapter 14 chooses a policy for the plant.
        cost function approximation (CFA).
    * - :doc:`12 <lookahead>`
      - Should the policy plan ahead?
-     - Simulating many possible futures inside each decision, and why one average
-       future isn't enough.
+     - Simulating the coming weeks inside each decision: with one average future,
+       with a tuned safety stock and with many random futures.
    * - :doc:`13 <learned_value>`
      - Can a model learn the answers?
      - Training a neural network on simulated costs, collecting the states a policy

@@ -6,14 +6,15 @@ the drink that will run out first. It never asks what happens to the other four
 drinks in the meantime.
 
 A planner would. In this chapter the policy imagines the coming three weeks for
-every choice it has, and takes the cheapest. We do it twice:
+every choice it has, and takes the cheapest. We do it three times:
 
 * With **one average future**, the plant costs €1,036 a week *more* than with
   the rule.
+* With one average future and a tuned **safety stock**, it costs €264 a week less.
 * With **100 random futures**, it costs **€990 a week less**.
 
-The planner and its options are the same in both. Only the imagined demand
-differs.
+The options are the same each time. What differs is how the plan deals with
+uncertainty.
 
 The script is :download:`tutorial/bottling_lookahead.py <../../tutorial/bottling_lookahead.py>`.
 It runs in about two minutes and needs the ``sklearn`` and ``optimize`` extras.
@@ -85,6 +86,9 @@ Three details matter:
   run. When we let the planner change its mind after every tank, it kept
   finding small imagined gains and paid €800 for each switch.
 
+``inflate``, ``safety``, ``low_stock`` and ``caution`` are switched off at first. We'll
+need them for the safety stock.
+
 ``draw_future`` starts from the forecast of :doc:`forecast_policy` for the first
 week and from mean demand after that. Then it moves demand up or down at
 random. ``spread`` sets how far, and is close to how much the plant's weekly
@@ -108,15 +112,58 @@ It holds less stock and loses more sales. That is the mistake from
 :doc:`averages`, now made inside the policy. In an average future nothing goes
 wrong, so the planner sees no reason to keep extra stock.
 
-A detailed plan isn't a better plan if it leaves out the uncertainty. The battery
-in :doc:`wind_battery` had the same problem, and we solved it by planning for
-less wind than the forecast. Here we keep the forecast and imagine what could
-happen around it.
+A detailed plan isn't a better plan if it leaves out the uncertainty.
+
+Add a safety margin
+-------------------
+
+We can keep the single future and make the plan more careful. This is
+the *cost function approximation* of :doc:`wind_battery`: a simple plan with a margin that we tune in the simulation.
+
+The battery planned for less wind than the forecast. The same trick here is to
+plan for more demand. The best value we found is 15% more, and it hardly helps:
+
+.. code-block:: text
+
+                          Stock Changes  Lost Cost/week 95th pct vs rule           95% CI
+   Rule                     753     2.8  40.5    12,360   20,385
+   Plan, 1 average future   582     3.6  53.8    13,396   22,017  +1,036   +917 to +1,156
+     15% more demand        632     3.5  49.7    13,224   22,382    +864     +757 to +971
+
+Every drink looks more urgent, so the line changes over more often than the rule
+does and still runs out. Larger margins make it worse.
+
+The problem isn't that demand is higher than we think. It's that low stock is
+risky, and the plan doesn't know that. So we tell it. Every pallet missing from
+the ``safety`` stock costs ``low_stock`` euros a day, but only in the imagined
+plant. ``caution`` adds that a change of drink must save a minimum amount.
+
+.. literalinclude:: ../../tutorial/bottling_lookahead.py
+   :pyobject: tune_safety_stock
+
+We ran the search three times with different seeds and kept the settings that did
+best on another set of quarters: 7.5 days of safety stock at €6 a day per
+missing pallet, and at least €700 for a change.
+
+.. code-block:: text
+
+                          Stock Changes  Lost Cost/week 95th pct vs rule           95% CI
+   Rule                     753     2.8  40.5    12,360   20,385
+     with safety stock      745     2.1  43.2    12,096   20,374    -264     -378 to -151
+
+That's €1,300 a week better than the plain plan, and slightly better than the
+rule. It needs only one future for each option, so it is about as quick to
+simulate as a rule. A planner can also explain it: *we try to keep a week of
+stock, and we don't change drinks for less than €700.*
+
+The *kind* of margin matters. Test more than one before you decide that a simple
+plan can't work.
 
 Many random futures
 -------------------
 
-Now the planner scores each option by its total cost over many futures.
+Now we leave out the margins and let the planner see the risk itself. It scores
+each option by its total cost over many futures.
 
 .. code-block:: text
 
@@ -129,6 +176,10 @@ about as often and loses slightly fewer sales. ``start`` and ``target`` are
 still the values that :doc:`tuning` found for a plant without promotions. We
 picked the horizon, the spread and the run lengths by trying a few values on
 other quarters, so a proper search might save more.
+
+It also beats the tuned safety stock, by €726 a week (95% CI 619 to 833). A
+safety stock is the same every day. The imagined futures show *when* a low stock
+is dangerous, for example when two drinks will run out in the same week.
 
 The bad quarters don't improve, though. The 95th percentile stays about the
 same. If those are what worries you, score the options by something other than
@@ -178,7 +229,10 @@ What you learned
 
 * A policy can simulate its options before it chooses, starting from the real
   state each time.
-* One average future gives confident, fragile plans. Plan with many.
+* One average future gives confident, fragile plans.
+* A tuned margin repairs much of that at almost no cost. Try it before anything
+  more complex, and price the risk instead of inflating the forecast.
+* Many random futures can do better still, because they show when the risk is high.
 * Compare all options in the same futures, and use enough of them.
 * Let a simple, tested rule finish each imagined future.
 * The imagined plant is a model too. Test it, and compare the planner with a
@@ -191,6 +245,8 @@ Planning ahead has a price. The policy runs 1,600 small simulations for
 every decision, and it is harder to explain on the shop floor than "make what runs
 out first". :doc:`learned_value` runs those simulations beforehand and lets a
 model remember the answers.
+
+If that is too much, the plan with a safety stock is a good place to stop.
 
 * :doc:`../concepts/compiled_code` lists what compiled methods and helpers can do.
 * :doc:`../guides/comparing` explains comparisons on the same random inputs.

@@ -31,8 +31,11 @@ def tanks(stock, demand, target):
 
 
 @njit
-def pass_time(stock, demand, future, now, days, made, pallets):
-    """Sell for a while, add what was made, and return storage and lost sales."""
+def pass_time(stock, demand, future, now, days, made, pallets, safety=0.0, low_stock=0.0):
+    """Sell for a while, add what was made, and return storage and lost sales.
+
+    Stock below ``safety`` days costs ``low_stock`` euros per missing pallet a day.
+    """
     cost = 0.0
     week = int(now / 7)
     for i in range(N):
@@ -45,6 +48,7 @@ def pass_time(stock, demand, future, now, days, made, pallets):
         else:
             days_in_stock = days
         cost += STORAGE * (have + stock[i]) / 2 * days_in_stock
+        cost += low_stock * days * max(0.0, safety * demand[i] - (have + stock[i]) / 2)
     return cost
 
 
@@ -58,7 +62,8 @@ def most_urgent(stock, demand, start):
 
 
 @njit
-def imagine(stock, demand, future, setup, drink, size, start, target, horizon):
+def imagine(stock, demand, future, setup, drink, size, start, target, horizon,
+            safety=0.0, low_stock=0.0):
     """Cost of making ``drink`` now and following ``MostUrgent`` until the horizon.
 
     ``future`` holds each week's demand level per drink. ``stock`` is overwritten.
@@ -70,13 +75,15 @@ def imagine(stock, demand, future, setup, drink, size, start, target, horizon):
         else:
             if drink != setup:
                 cost += CHANGEOVER_COST
-                cost += pass_time(stock, demand, future, now, CHANGEOVER, -1, 0.0)
+                cost += pass_time(stock, demand, future, now, CHANGEOVER, -1, 0.0,
+                                  safety, low_stock)
                 now += CHANGEOVER
                 setup = drink
             left, step = tanks(stock[drink], demand[drink], size * target), TANK / SPEED
         while left > 0 and now < horizon:
             batch = min(left, 6)                            # about a day at a time
-            cost += pass_time(stock, demand, future, now, batch * step, drink, batch * TANK)
+            cost += pass_time(stock, demand, future, now, batch * step, drink, batch * TANK,
+                              safety, low_stock)
             now += batch * step
             left -= batch
         drink, size = most_urgent(stock, demand, start), 1.0
@@ -95,7 +102,7 @@ class RunPolicy(Policy):
     """Score every next run, start the cheapest and finish it."""
 
     target: cb.Param[float] = 9.5           # MostUrgent's setting, from chapter 9
-    caution: cb.Param[float] = 0.0          # gain needed to change drinks (chapter 13)
+    caution: cb.Param[float] = 0.0          # euros a change of drink must save
     score: cb.Array[float] = cb.Array(OPTIONS)
     tanks_left: int = 0
     next_plan: float = 0.0
@@ -135,6 +142,9 @@ class PlanAhead(RunPolicy):
     horizon: cb.Param[float] = 21.0         # days
     futures: cb.Param[int] = 100
     spread: cb.Param[float] = SPREAD
+    inflate: cb.Param[float] = 1.0          # plan for this many times the demand
+    safety: cb.Param[float] = 0.0           # days of stock the plan tries to keep
+    low_stock: cb.Param[float] = 0.0        # euros a day per pallet below that
     surprise: cb.Input[float]               # standard normal, for imagined demand only
 
     demand: cb.Array[float] = cb.Array(list(DEMAND))
@@ -153,7 +163,8 @@ class PlanAhead(RunPolicy):
                 drink, size = decode(option)
                 self.score[option] += imagine(
                     self.stock, self.demand, self.future, self.plant.setup, drink, size,
-                    self.start, self.target, self.horizon) / self.futures
+                    self.start, self.target, self.horizon,
+                    self.safety, self.low_stock) / self.futures
 
     @cb.function
     def draw_future(self) -> None:
@@ -166,7 +177,7 @@ class PlanAhead(RunPolicy):
                     memory = MEMORY if week > 0 else 0.0
                     level = memory * level + (1 - memory**2)**0.5 * self.surprise.next()
                     expected *= np.exp(self.spread * level - self.spread**2 / 2)
-                self.future[N * week + i] = expected
+                self.future[N * week + i] = self.inflate * expected
 
 
 def rule(name):
@@ -181,6 +192,31 @@ def planner(futures=100, spread=SPREAD):
     policy.futures, policy.spread = futures, spread
     policy.surprise = inputs.dist.normal()
     return policy
+
+
+def buffered_planner(**settings):
+    """One average future, with a safety margin."""
+    policy = planner(1, spread=0.0)
+    for name, value in settings.items():
+        setattr(policy, name, value)
+    return policy
+
+
+def tune_safety_stock(models, *, seed=1, replications=150, evaluations=400, workers=None):
+    """Find the safety stock and the settings that go with it. Takes a few minutes."""
+    policy = buffered_planner(
+        safety=cb.decision(0.0, 12.0, step=0.5), low_stock=cb.decision(0.0, 30.0, step=1.0),
+        start=cb.decision(2.0, 12.0, step=0.5), target=cb.decision(5.0, 18.0, step=0.5),
+        caution=cb.decision(0.0, 1500.0, step=100.0))
+    plant = forecasting_plant(policy, models)
+    cb.Optimization(plant, minimize=lambda results: results[plant].cost,
+                    replications=replications, window=WINDOW, seed=seed).run(
+                        evaluations=evaluations, workers=workers).apply()
+    return policy
+
+
+# The best of three searches with ``tune_safety_stock``, compared on other quarters.
+SAFETY_STOCK = dict(safety=7.5, low_stock=6.0, start=7.0, target=11.0, caution=700.0)
 
 
 def flat_forecast():
@@ -204,6 +240,8 @@ def study():
         "Rule": (rule("No forecast"), calendar),
         "Rule and forecast": (rule("Calendar, tuned"), calendar),
         "Plan, 1 average future": (planner(1, spread=0.0), calendar),
+        "  15% more demand": (buffered_planner(inflate=1.15), calendar),
+        "  with safety stock": (buffered_planner(**SAFETY_STOCK), calendar),
         "Plan, 10 futures": (planner(10), calendar),
         "Plan, 100 futures": (planner(100), calendar),
         "  without the forecast": (planner(100), flat_forecast()),
@@ -214,9 +252,10 @@ def main(replications=500):
     print(f"{'':<22}{'Stock':>6}{'Changes':>8}{'Lost':>6}{'Cost/week':>10}{'95th pct':>9}"
           f"{'vs rule':>8}{'95% CI':>17}")
     base = None
+    costs = {}
     for name, (policy, models) in study().items():
         days = simulate(policy, models, replications)
-        cost = days.cost.values[0]
+        cost = costs[name] = days.cost.values[0]
         comparison = ""
         if base is None:
             base = cost
@@ -227,6 +266,11 @@ def main(replications=500):
         print(f"{name:<22}{days.stock.mean()[0]:>6.0f}{days.changeovers.mean()[0]:>8.1f}"
               f"{days.lost.mean()[0]:>6.1f}{cost.mean():>10,.0f}{np.quantile(cost, 0.95):>9,.0f}"
               f"{comparison}", flush=True)
+    change = cb.Samples(np.stack((costs["  with safety stock"], costs["Plan, 100 futures"]))
+                        ).compare(a=0, b=1)
+    lower, upper = change.confidence_interval(0.95)
+    print(f"\n100 futures against the safety stock: {change.difference:+,.0f} "
+          f"(95% CI {lower:+,.0f} to {upper:+,.0f})")
 
 
 if __name__ == "__main__":

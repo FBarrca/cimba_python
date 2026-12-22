@@ -214,3 +214,15 @@ we decided this way?*
 
 To use this on your own problem, begin with :doc:`framing` and a simple rule. Add
 the next step only when the simulation shows that it pays.
+
+Further reading
+---------------
+
+* Warren B. Powell, `Sequential Decision Analytics and Modeling
+  <https://castle.princeton.edu/sda/>`_: the framework behind these chapters,
+  taught with examples.
+* Adam DeJans Jr. and John Brandon Elam, `The Decision Factory
+  <https://thedecisionfactory.com/>`_: a novel about a logistics company that
+  learns to replace plans with policies. Their `articles
+  <https://bitbros.consulting/insights/>`_ cover safety margins, stable decisions
+  and testing policies.
