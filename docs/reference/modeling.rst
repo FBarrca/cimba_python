@@ -195,6 +195,13 @@ and ``list[cb.Ref[M]]`` (references, items may be ``None``; for an entity
 class ``M``, entity references, items may not be ``None``). Unannotated
 attributes are host-only.
 
+*Compiled:* every list supports ``items[i]``, ``len(items)`` and ``for item in
+items``, also inside ``enumerate()`` and ``zip()``. An item is the same
+whichever way it is read: calls dispatch on its actual class, and an entity
+reference is the entity. An index outside ``0 .. len(items) - 1`` fails the
+trial. Test an item of ``list[cb.Ref[M]]`` that may be ``None`` with ``item is
+None`` before using it: reading a ``None`` item's fields is not checked.
+
 Entities
 --------
 

@@ -22,8 +22,9 @@ from .enums import member_type
 from .handles import handle_field
 from .inputs import InputView
 from .numba_compat import (
-    AbstractTemplate, AttributeTemplate, NumbaTypeError, cgutils, cpu_target, infer_getattr,
-    infer_global, lower_builtin, lower_cast, lower_getattr, native_function,
+    AbstractTemplate, AttributeTemplate, NumbaTypeError, RefType, cgutils, cpu_target,
+    infer_getattr, infer_global, iternext_impl, lower_builtin, lower_cast, lower_getattr,
+    native_function,
     lower_setattr, models, register_model,
 )
 
@@ -96,6 +97,18 @@ def _none_model(context, builder, fromty, toty, value):
                     f"cb.Ref[{name}] | None to allow None")
 
 
+# A missing item of a ``list[cb.Ref[M]]`` is a null handle of M's record type, so
+# that items keep one type everywhere. Numba would fold the test to False.
+@lower_builtin(operator.is_, types.Record, types.NoneType)
+def _model_is_none(context, builder, sig, args):
+    return cgutils.is_null(builder, args[0])
+
+
+@lower_builtin(operator.is_, types.NoneType, types.Record)
+def _none_is_model(context, builder, sig, args):
+    return cgutils.is_null(builder, args[1])
+
+
 def _register_reference_assignment(record_type, name, view_type, offset, label):
     """``model.field = value`` for a ``Ref`` field: store the pointer, or 0 for None."""
     @lower_setattr(record_type, name)
@@ -130,7 +143,7 @@ def _abandon_if(context, builder, condition):
         builder.call(function, [])
 
 
-class CollectionViewType(types.Type):
+class CollectionViewType(types.IterableType):
     def __init__(self, element: types.Record):
         self.element = element
         super().__init__(name=f"CollectionView[{element}]")
@@ -138,6 +151,16 @@ class CollectionViewType(types.Type):
     @property
     def key(self):
         return self.element
+
+    @property
+    def iterator_type(self):  # pyright: ignore[reportIncompatibleMethodOverride]
+        return CollectionIteratorType(self)
+
+
+class CollectionIteratorType(types.SimpleIteratorType):
+    def __init__(self, view: CollectionViewType):
+        self.view = view
+        super().__init__(f"iter({view})", view.element)
 
 
 @register_model(CollectionViewType)
@@ -148,6 +171,13 @@ class CollectionViewModel(models.StructModel):
 
 
 make_attribute_wrapper(CollectionViewType, "length", "length")
+
+
+@register_model(CollectionIteratorType)
+class CollectionIteratorModel(models.StructModel):
+    def __init__(self, dmm, fe_type):
+        super().__init__(dmm, fe_type, [("items", fe_type.view),
+                                        ("index", types.EphemeralPointer(types.intp))])
 
 
 @infer_global(operator.getitem)
@@ -181,6 +211,30 @@ def collection_length(context, builder, sig, args):
     # The ABI stores an unsigned pointer-sized length. len() is signed.
     view = cgutils.create_struct_proxy(sig.args[0])(context, builder, value=args[0])
     return context.cast(builder, view.length, types.uintp, types.intp)
+
+
+@lower_builtin("getiter", CollectionViewType)
+def collection_getiter(context, builder, sig, args):
+    iterator = cgutils.create_struct_proxy(sig.return_type)(context, builder)
+    iterator.items = args[0]
+    iterator.index = cgutils.alloca_once_value(builder, context.get_constant(types.intp, 0))
+    return iterator._getvalue()
+
+
+@lower_builtin("iternext", CollectionIteratorType)
+@iternext_impl(RefType.BORROWED)
+def collection_iternext(context, builder, sig, args, result):
+    view = sig.args[0].view
+    iterator = cgutils.create_struct_proxy(sig.args[0])(context, builder, value=args[0])
+    index = builder.load(iterator.index)
+    length = context.get_function(len, types.intp(view))(builder, (iterator.items,))
+    valid = builder.icmp_signed("<", index, length)
+    result.set_valid(valid)
+    with builder.if_then(valid):
+        # ``items[index]`` itself, so a loop and an index see the same item
+        getitem = context.get_function(operator.getitem, view.element(view, types.intp))
+        result.yield_(getitem(builder, (iterator.items, index)))
+        builder.store(cgutils.increment_index(builder, index), iterator.index)
 
 
 _view_fields: dict[tuple[types.Record, str], tuple[types.Type, int, int | None]] = {}

@@ -1,3 +1,14 @@
+# Unreleased
+
+- **Lists of models can be iterated.** `for drink in self.drinks` now compiles
+  in model code for every list field: `list[M]`, `list[cb.Ref[M]]` and lists
+  of entity references such as `list[cb.Ref[cb.Resource]]`. `enumerate()` and
+  `zip()` work too. Each step gives the same item as `self.drinks[i]`, so
+  calls run the override of the item's actual class.
+- **`None` items can be tested.** `item is None` was always `False` in
+  compiled code for an item of a `list[cb.Ref[M]]`, read by index or in a
+  loop. It is now `True` for a `None` item.
+
 # PyCimba 0.12.0
 
 **PyCimba can now use fitted scikit-learn and LightGBM models as simulation
