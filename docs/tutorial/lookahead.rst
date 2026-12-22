@@ -246,7 +246,8 @@ every decision, and it is harder to explain on the shop floor than "make what ru
 out first". :doc:`learned_value` runs those simulations beforehand and lets a
 model remember the answers.
 
-If that is too much, the plan with a safety stock is a good place to stop.
+The plan with a safety stock avoids most of that work. Before you settle for it,
+see how it does in the stress test in :doc:`recommendation`.
 
 * :doc:`../concepts/compiled_code` lists what compiled methods and helpers can do.
 * :doc:`../guides/comparing` explains comparisons on the same random inputs.

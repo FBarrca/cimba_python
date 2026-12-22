@@ -102,8 +102,8 @@ a battery next to a wind farm, and chapter 14 chooses a policy for the plant.
        visits, and checking an explanation before believing it.
    * - :doc:`14 <recommendation>`
      - Which policy should we use?
-     - Stress tests with a changed plant and broken data, a guard, and a
-       recommendation that says when to change your mind.
+     - Stress tests with a changed plant and broken data, a guard, the worst
+       quarters (CVaR), and a recommendation that says when to change your mind.
 
 More examples
 -------------

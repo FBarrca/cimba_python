@@ -209,14 +209,14 @@ def choice_maps():
 
 def stress_test():
     models, policies = value.fit(), stress.candidates()
-    colors = {"Planner": ORANGE, "Network": BLUE, "Guarded": "#1f9e77"}
+    colors = {"Safety": "#8c2f6b", "Planner": ORANGE, "Network": BLUE, "Guarded": "#1f9e77"}
 
     def x(euros):
         return 215 + (np.asarray(euros) + 3000) * 0.0148
 
     bottom = 100 + 34 * len(stress.CONDITIONS)
     plot = [label(8, 24, "Change in weekly cost against the rule (euros)", style="heading")]
-    names = ("Planner", "Network", "Network with guard")
+    names = ("Safety stock", "Planner", "Network", "Network with guard")
     for k, (color, text) in enumerate(zip(colors.values(), names)):
         plot.extend([dot(16 + 110 * k, 56, color, 6), label(30 + 110 * k, 56, text)])
     for tick in range(0, 20001, 5000):
@@ -233,7 +233,7 @@ def stress_test():
         plot.append(label(8, y, title))
         for k, (name, color) in enumerate(colors.items()):
             change = stress.interval(cost["Rule"], cost[name])[0]
-            plot.append(dot(x(change), y - 7 + 7 * k, color, 4.5))
+            plot.append(dot(x(change), y - 9 + 6 * k, color, 4))
         print(title, {name: round(values.mean()) for name, values in cost.items()}, flush=True)
     save("bottling_stress", bottom + 36, "Cost of each policy against the rule under stress",
          "Changes to the plant move the costs by a few thousand euros at most. A stuck "

@@ -2,8 +2,10 @@
 
 The plant or its data change, and nobody tells the policies.
 Run with ``python -m tutorial.bottling_stress``. It takes about four minutes.
+Add ``--bad-quarters`` to look at the worst 10% of quarters instead.
 """
 
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -15,7 +17,7 @@ from cimba import inputs
 
 from tutorial.bottling import CHANGEOVER, DRINKS, REPAIR, WINDOW
 from tutorial.bottling_forecast import fit, forecasting_plant, promotion_weeks
-from tutorial.bottling_lookahead import N, planner, rule
+from tutorial.bottling_lookahead import N, SAFETY_STOCK, buffered_planner, planner, rule
 from tutorial.bottling_value import LearnedValue, learn, learned
 
 
@@ -113,14 +115,73 @@ def score(days, lost_sale, changeover):
 
 def candidates():
     *_, (_, network) = learn()
-    return {"Rule": rule("No forecast"), "Planner": planner(100),
-            "Network": learned(network), "Guarded": guarded(network)}
+    return {"Rule": rule("No forecast"), "Safety": buffered_planner(**SAFETY_STOCK),
+            "Planner": planner(100), "Network": learned(network),
+            "Guarded": guarded(network)}
+
+
+def tail_costs(costs, worst=0.10):
+    """One value per quarter. Their mean is the CVaR: the mean of the worst quarters."""
+    limit = np.quantile(costs, 1 - worst, axis=-1, keepdims=True)
+    return limit + np.maximum(0, costs - limit) / worst
+
+
+def cvar(costs):
+    return tail_costs(costs).mean(axis=-1)
+
+
+def tune_for_tail(models, weights, replications=2000, *, seed=101, workers=None):
+    """The rule's best start and target for mean cost + weight * CVaR."""
+    policy = rule("No forecast")
+    starts, targets = np.arange(5.0, 13.0).tolist(), np.arange(10.0, 20.0).tolist()
+    policy.start, policy.target = cb.sweep(*starts), cb.sweep(*targets)
+    plant, results = simulate(policy, Condition(), models, replications,
+                              seed=seed, workers=workers)
+    costs = results[plant].cost.values          # one row per pair, target changes fastest
+    best = {}
+    for weight in weights:
+        objective = costs + weight * tail_costs(costs)
+        i, j = divmod(int(objective.mean(axis=-1).argmin()), len(targets))
+        best[weight] = starts[i], targets[j]
+    return best
+
+
+def bad_quarters(replications=10_000):
+    """Compare the worst 10% of quarters."""
+    models, policies = fit(), candidates()
+    # The planner would need more than ten minutes for this many quarters.
+    runs = [(name, policies[name], Condition()) for name in ("Rule", "Safety", "Guarded")]
+    for weight, (start, target) in tune_for_tail(models, (0, 1, 4)).items():
+        tuned = rule("No forecast")
+        tuned.start, tuned.target = start, target
+        runs.append((f"Rule {start:g}/{target:g}, weight {weight}", tuned, Condition()))
+    fast = Condition(line=changeovers(0.5))
+    runs += [(f"{name}, fast changes", policies[name], fast) for name in ("Rule", "Guarded")]
+
+    print(f"{'Cost per week':<24}{'Mean':>8}{'CVaR':>8}{'CVaR vs rule, 95% CI':>27}")
+    costs = {}
+    for name, policy, condition in runs:
+        plant, results = simulate(policy, condition, models, replications, seed=37)
+        costs[name] = results[plant].cost.values[0]
+        if name == "Rule":
+            lost = results[plant].lost.values[0]
+        change, lower, upper = interval(tail_costs(costs["Rule"]), tail_costs(costs[name]))
+        comparison = "" if name == "Rule" else (
+            f"{change:>+8,.0f}{f'{lower:+,.0f} to {upper:+,.0f}':>19}")
+        print(f"{name:<24}{costs[name].mean():>8,.0f}{cvar(costs[name]):>8,.0f}{comparison}",
+              flush=True)
+    bad = {name: values >= np.quantile(values, 0.9) for name, values in costs.items()}
+    print(f"\nPallets lost a week with the rule: {lost[bad['Rule']].mean():.0f} in the worst "
+          f"quarters, {lost[~bad['Rule']].mean():.0f} in the others")
+    for name in ("Safety", "Guarded"):
+        shared = (bad["Rule"] & bad[name]).sum() / bad["Rule"].sum()
+        print(f"The rule's worst quarters that are also among the worst for {name}: {shared:.0%}")
 
 
 def main(replications=200):
     models, policies = fit(), candidates()
-    print(f"{'Cost per week':<22}" + "".join(f"{name:>9}" for name in policies)
-          + f"{'Guarded vs rule, 95% CI':>28}")
+    print(f"{'Cost per week':<22}" + "".join(f"{name:>8}" for name in policies)
+          + f"{'Guarded vs rule, 95% CI':>25}")
     expected = {}
     for title, condition in CONDITIONS.items():
         costs = []
@@ -130,21 +191,24 @@ def main(replications=200):
             if title == "As expected":
                 expected[name] = plant, results
         change, lower, upper = interval(costs[0], costs[-1])
-        print(f"{title:<22}" + "".join(f"{cost.mean():>9,.0f}" for cost in costs)
-              + f"{change:>+9,.0f}{f'{lower:+,.0f} to {upper:+,.0f}':>19}", flush=True)
+        print(f"{title:<22}" + "".join(f"{cost.mean():>8,.0f}" for cost in costs)
+              + f"{change:>+8,.0f}{f'{lower:+,.0f} to {upper:+,.0f}':>17}", flush=True)
 
-    print(f"\n{'Demand lost, %':<22}" + "".join(f"{drink:>9}" for drink in DRINKS))
+    print(f"\n{'Demand lost, %':<22}" + "".join(f"{drink:>8}" for drink in DRINKS))
     for name, (plant, results) in expected.items():
         print(f"{name:<22}" + "".join(
-            f"{100 * results[drink].lost_share.mean()[0]:>9.1f}" for drink in plant.drinks))
+            f"{100 * results[drink].lost_share.mean()[0]:>8.1f}" for drink in plant.drinks))
 
-    print(f"\n{'Other prices':<22}" + "".join(f"{name:>9}" for name in policies))
+    print(f"\n{'Other prices':<22}" + "".join(f"{name:>8}" for name in policies))
     for title, lost_sale, changeover in (("Lost sale €40", 40, 800), ("Lost sale €300", 300, 800),
                                          ("Changeover €200", 120, 200),
                                          ("Changeover €2,000", 120, 2000)):
-        print(f"{title:<22}" + "".join(f"{score(results[plant], lost_sale, changeover):>9,.0f}"
+        print(f"{title:<22}" + "".join(f"{score(results[plant], lost_sale, changeover):>8,.0f}"
                                        for plant, results in expected.values()))
 
 
 if __name__ == "__main__":
-    main()
+    if "--bad-quarters" in sys.argv[1:]:
+        bad_quarters()
+    else:
+        main()
