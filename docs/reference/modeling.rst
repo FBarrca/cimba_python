@@ -313,7 +313,8 @@ Entity methods are *compiled*, except ``capture()`` and the constructors.
 
    .. method:: position(ticket)
 
-      Number of items ahead of the ticket.
+      Place of the ticketed item in line, counted from ``1`` for the next item
+      out, or ``0`` if the item is no longer in the store.
 
    .. method:: cancel(ticket)
 
