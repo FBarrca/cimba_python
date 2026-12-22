@@ -1,7 +1,7 @@
 .. _tut_12:
 
-12. Accepting rush jobs with a late-delivery classifier
-=======================================================
+Accepting rush jobs with a late-delivery classifier
+===================================================
 
 A repair shop takes jobs for eight hours a day. A customer can pay €30
 to have a job back within three hours. If the shop misses that promise,
@@ -18,7 +18,7 @@ We can't draw those risks before the simulation starts, because the
 state of the shop only exists inside a running trial. Instead, each
 arrival asks the classifier for a prediction. We train it with
 scikit-learn, bind it with ``inputs.sklearn`` and let each simulation worker evaluate
-it, as :doc:`chapter 10 <dispatch_forecast>` did for trip durations.
+it, as :doc:`the dispatch example <dispatch_forecast>` did for trip durations.
 
 This chapter covers the full workflow:
 

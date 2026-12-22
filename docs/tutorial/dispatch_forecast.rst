@@ -1,13 +1,13 @@
 .. _tut_10:
 
-10. Dispatch order and delivery times
-=====================================
+Dispatch order and delivery times
+=================================
 
 A van makes two round trips each morning. North has more stops and
 an earlier deadline. South is closer to the depot. Which trip should
 leave first?
 
-In :doc:`chapter 9 <joint_forecasting>` we could draw all the orders
+In :doc:`the shared van example <joint_forecasting>` we could draw all the orders
 before the simulation started. Here the duration of a trip depends on
 when the van leaves. We only know the second departure time once the
 van has returned from its first trip.
@@ -178,6 +178,6 @@ What you learned
 Where next
 ----------
 
-In :doc:`chapter 11 <rolling_forecast>` we train a random forest with
+In :doc:`the rolling forecast example <rolling_forecast>` we train a random forest with
 skforecast and pass its estimator to PyCimba. Each replication uses its own
 order history to forecast demand for the next day.

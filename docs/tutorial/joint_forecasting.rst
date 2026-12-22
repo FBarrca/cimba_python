@@ -1,14 +1,14 @@
 .. _tut_9:
 
-9. Vehicle positioning with joint demand forecasts
-==================================================
+Vehicle positioning with joint demand forecasts
+===============================================
 
 Two depots share a spare van. The dispatcher can send it to either
 depot each morning. To decide whether to keep the van at a central
 hub or assign it to one depot for the month, we need to estimate how
 often both depots exceed capacity on the same day.
 
-In :doc:`chapter 8 <forecasting>` a sample path contained daily orders
+In :doc:`the demand forecast example <forecasting>` a sample path contained daily orders
 for one warehouse. Here we build a **joint forecast** for both depots.
 We compare four policies on the same sample paths, then repeat the
 experiment with independent draws. This measures how the dependence
@@ -240,7 +240,7 @@ Monthly cost and service
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 Each replication gives one month's delay days, empty kilometres,
-outsourced deliveries and cost. As in :doc:`chapter 8 <forecasting>`,
+outsourced deliveries and cost. As in :doc:`the demand forecast example <forecasting>`,
 we calculate the **95% confidence interval for mean monthly cost**
 across replications. Days within a month share the same backlog
 history.
@@ -286,7 +286,7 @@ the model again.
    :pyobject: hub_premium
 
 ``cb.Samples`` wraps the new cost array. As in
-:doc:`chapter 7 <optimization>`, ``compare`` subtracts one policy's
+:doc:`the policy tuning example <optimization>`, ``compare`` subtracts one policy's
 cost from the other's in each replication. A positive difference
 means that the hub costs more than North.
 
@@ -341,7 +341,7 @@ What you learned
 Where next
 ----------
 
-In :doc:`chapter 10 <dispatch_forecast>` the first trip determines
+In :doc:`the dispatch example <dispatch_forecast>` the first trip determines
 when the second starts. We use that departure time to predict how
 long the second trip will take.
 

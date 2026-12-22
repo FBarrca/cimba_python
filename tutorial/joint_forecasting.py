@@ -1,4 +1,4 @@
-"""Chapter 9. Vehicle positioning with joint demand forecasts.
+"""Vehicle positioning with joint demand forecasts.
 
 Run with python -m tutorial.joint_forecasting. Sample 10,000 months of
 orders at two depots, then repeat with independent demand forecasts.

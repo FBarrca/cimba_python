@@ -1,0 +1,169 @@
+8. Framing the decision
+=======================
+
+The plan in :doc:`averages` was a list of drinks and two numbers, fixed in
+advance. But nobody has to decide a whole quarter on day one. Each time a tank
+is finished, someone can look at the stock and choose again.
+
+Problems like this are called **sequential decisions**: decide, see what
+happens, decide again. What we look for is not one best decision but a good
+**policy**, a rule that turns what we know now into a decision. This chapter
+describes the bottling plant that way, before we try to improve it.
+
+.. contents:: In this chapter
+   :local:
+   :depth: 1
+
+Start from the decision
+-----------------------
+
+It is tempting to start with the data or a forecast. **Decision intelligence**
+starts at the other end, with four questions for the people who run the plant.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+   :class: input-choices
+
+   * - Question
+     - Answer for the plant
+   * - What do we decide, and how often?
+     - Which drink to make next, after every tank.
+   * - What are we trying to achieve?
+     - A low weekly cost of storage, lost sales and changeovers.
+   * - What can go differently than expected?
+     - Orders, demand levels, repairs and cleaning times.
+   * - What do we know when we decide?
+     - The stock of each drink and what the line is set up for.
+
+The answers tell us what to model and what to leave out. For example, we don't
+model who drives the trucks, because it doesn't affect which drink to make.
+
+The five parts of the model
+---------------------------
+
+**Sequential decision analytics**, developed by Warren Powell, describes any
+problem of this kind with five parts. Each has a natural place in a PyCimba
+model.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 39 39
+   :class: input-choices
+
+   * - Part
+     - In the plant
+     - In PyCimba
+   * - **State**: what we know now
+     - Stock per drink, the current setup, whether the line is running
+     - Entities and plain fields: ``stock``, ``setup``, ``running``
+   * - **Decision**: what we choose
+     - The next drink, or wait
+     - The value returned by ``policy.next_drink()``
+   * - **New information**: what we learn afterwards
+     - Orders, repairs, cleaning times, this week's demand
+     - Inputs: ``gap``, ``size``, ``repair``, ``changeover``, ``trend``
+   * - **Transition**: how the state changes
+     - Tanks add stock, orders remove it, changeovers take time
+     - Processes: ``bottle`` and ``sell``
+   * - **Objective**: how we score a policy
+     - Mean cost per week over many possible quarters
+     - The ``cost`` output, averaged over replications
+
+In many textbooks the transition is one equation. Here it is the whole
+simulation. That is what a simulator adds: orders keep arriving during a
+changeover, and a repair delays every drink behind it, without us having to
+write a formula for it.
+
+A policy is a model with one function
+-------------------------------------
+
+The plant holds its policy as a child model and only calls ``next_drink``.
+To try another rule, we write another subclass.
+
+.. literalinclude:: ../../tutorial/bottling.py
+   :pyobject: Policy
+
+``attached`` runs when the policy is assigned to a plant. It stores a
+reference, so the policy can read the plant's state. The fixed sequence from
+the last chapter is one such policy. Here is another, with the same two
+settings:
+
+.. literalinclude:: ../../tutorial/bottling_policies.py
+   :pyobject: MostUrgent
+
+Both finish the current run in the same way. They differ in what comes next.
+The fixed sequence takes the next drink on the list and waits for it, even if
+another drink is about to run out. ``MostUrgent`` looks at all five and makes
+the one that will run out first.
+
+.. warning::
+
+   A policy may only use what the plant would know at that moment. The model
+   also contains ``trend``, the true demand level this week. A real planner
+   never sees it, so a policy that reads it would look better in the
+   simulation than it could ever be in the plant.
+
+Compare the two on the same quarters
+------------------------------------
+
+We give both policies the settings that were tuned on averages, and sweep the
+``policy`` field.
+
+.. literalinclude:: ../../tutorial/bottling_policies.py
+   :pyobject: compare
+
+Each policy faces the same orders, repairs and demand, so the difference
+between them comes from their decisions.
+
+.. code-block:: text
+
+                           Stock Changeovers   Lost  Cost/week  95th pct
+   Fixed sequence            397         2.6  119.7     19,188    29,238
+   Most urgent               454         3.0   42.3     10,654    17,508
+
+Looking at the stock before choosing cuts the cost by **44%**, with the same
+line, the same customers and the same two settings.
+
+Four kinds of policy
+--------------------
+
+Powell groups policies into four classes. It helps to know them, because each
+suits different problems.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+   :class: input-choices
+
+   * - Class
+     - For the plant
+   * - Simple rule (*policy function approximation*)
+     - Make the drink with the least cover. ``MostUrgent`` is one.
+   * - Tuned optimization (*cost function approximation*)
+     - Score every drink with a formula that has adjustable weights, and make
+       the best one.
+   * - Look-ahead (*direct lookahead*)
+     - Plan the next days with a forecast, make the first tank, then plan again.
+   * - Learned value (*value function approximation*)
+     - Estimate what each stock position is worth later, and choose the drink
+       that leaves the best one.
+
+Start with the simple rule. It is easy to explain on the shop floor, and it
+sets the cost that anything more complex has to beat.
+
+What you learned
+----------------
+
+* Describe the decision before the data: what we choose, why, when and with
+  what knowledge.
+* State, decision, new information, transition and objective map to fields,
+  a policy function, inputs, processes and an output.
+* Swap policies by sweeping a child model, and let them use only what would be
+  known at the time.
+
+Where next
+----------
+
+Both policies still use settings chosen for an average plant. In
+:doc:`tuning` we choose them for the real one.

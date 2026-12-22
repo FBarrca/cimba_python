@@ -1,7 +1,8 @@
 # PyCimba Tutorials
 
-The first six chapters follow the upstream C tutorial. The remaining
-chapters cover optimization and forecasting with Python.
+The first six chapters follow the upstream C tutorial. Chapters 7 to 9 use
+one bottling plant to teach sequential decisions. The other scripts are
+standalone examples of optimization and forecasting.
 
 - `hello.py` prints the PyCimba version and the bundled Cimba engine version.
 - `tut_1_1.py` through `tut_1_7.py` follow the M/M/1 queue tutorial from first
@@ -23,6 +24,10 @@ chapters cover optimization and forecasting with Python.
   a fixed trace, a plain sampling function, a native distribution and a forecast. `job_correlation` checks
   dependence on the recorded jobs with NumPy. Run with `--fitting` to
   include the external SciPy and statsmodels examples.
+- `bottling.py` tunes a production plan on averages and shows what it costs
+  once orders, line stops and demand vary (chapter 7).
+- `bottling_policies.py` compares that plan with a rule that reacts to stock,
+  tunes both and prices faster changeovers (chapters 8 and 9).
 - `policy_comparison.py` compares four inventory policies in one experiment.
   It prints per-point means and paired differences with standard errors.
   Add `--intervals` with `pycimba[stats]` for Student's t intervals.
@@ -50,16 +55,18 @@ chapters cover optimization and forecasting with Python.
 - [Classifying delivery attempts](delivery_classifier.py) samples outcomes
   from a scikit-learn classifier to compare van departure times.
 
-Chapters 8 to 14 use SciPy for 95% Student's t confidence
+The forecasting examples use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development
-environment includes both SciPy and statsmodels. Chapters 10 to 14 also use
-the `sklearn` extra for training and inference.
+environment includes both SciPy and statsmodels. Scripts run with
+`--extra sklearn` below also use that extra for training and inference.
 
 Run from the repository root, for example:
 
 ```bash
 uv run python tutorial/tut_1_7.py -n 10 -d 1000000 -w 1000 -t
 uv run python tutorial/tut_5_1.py
+uv run python -m tutorial.bottling
+uv run python -m tutorial.bottling_policies
 uv run python -m tutorial.input_scenarios
 uv run python -m tutorial.policy_comparison --intervals
 uv run python -m tutorial.policy_optimization

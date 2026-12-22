@@ -1,7 +1,7 @@
 .. _tut_8:
 
-8. Inventory replenishment with demand forecasts
-================================================
+Inventory replenishment with demand forecasts
+=============================================
 
 A warehouse has 100 cases in stock on Monday morning. Its next
 delivery is due on Thursday. At the **point forecast** of 32 cases
@@ -69,7 +69,7 @@ keeps every delivery on its original schedule.
   ``self.demand.now()`` at each cut-off. ``available_after=0.5``
   keeps the day's orders unavailable until then.
 * **Replenishment** uses the same fixed threshold every day. In
-  :doc:`chapter 11 <rolling_forecast>` we'll change ``reorder_point``
+  :doc:`the rolling forecast example <rolling_forecast>` we'll change ``reorder_point``
   to use an updated estimate of tomorrow's orders.
 * **Deliveries** are scheduled events. Expediting cancels the event
   for one pallet and reschedules it half a day after the cut-off.
@@ -329,7 +329,7 @@ Paired comparisons
 ~~~~~~~~~~~~~~~~~~
 
 To estimate the saving, compare the two costs **within each month**.
-As in :doc:`chapter 7 <optimization>`, ``compare`` subtracts point 0
+As in :doc:`the policy tuning example <optimization>`, ``compare`` subtracts point 0
 from point 1 and summarises the paired differences.
 
 .. literalinclude:: ../../tutorial/forecasting.py
@@ -383,7 +383,7 @@ What you learned
 Where next
 ----------
 
-:doc:`Chapter 9 <joint_forecasting>` extends the generator to two demand
+:doc:`The shared van example <joint_forecasting>` extends the generator to two demand
 series. The depots share a vehicle, so the timing of their demand peaks
 relative to one another affects the decision.
 

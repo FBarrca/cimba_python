@@ -1,7 +1,7 @@
 .. _tut_7:
 
-7. Tuning a policy
-==================
+Tuning a policy
+===============
 
 In :doc:`../guides/policies` a store compared inventory policies with
 hand-picked settings: ``MinMax`` with a minimum of 40 and a maximum of 120.

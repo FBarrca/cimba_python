@@ -315,8 +315,8 @@ What you learned
 Where next
 ----------
 
-The next chapter, :doc:`optimization`, searches for better policy parameters
-and estimates the performance of the chosen settings. For other directions:
+The next chapter, :doc:`averages`, starts a new part of the tutorial about
+making decisions with a simulation. For other directions:
 
 * :doc:`../concepts/index` explains each idea more precisely, including edge
   cases the tutorial glossed over.

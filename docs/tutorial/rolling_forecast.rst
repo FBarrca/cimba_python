@@ -1,9 +1,9 @@
 .. _tut_11:
 
-11. Updating a replenishment forecast as orders arrive
-======================================================
+Updating a replenishment forecast as orders arrive
+==================================================
 
-In :doc:`chapter 8 <forecasting>` the warehouse brought a pallet
+In :doc:`the demand forecast example <forecasting>` the warehouse brought a pallet
 forward whenever stock fell below 40 cases on Monday or Tuesday.
 On Tuesday evening there's only one more day of orders to fill
 before Thursday's truck arrives. Could we save some of the €60
@@ -39,7 +39,7 @@ Orders and forecasts
 The simulation needs two inputs with different roles.
 
 * ``demand`` gives the orders customers place each day. We use
-  the statsmodels generator from chapter 8 to draw one month of
+  the statsmodels generator from that example to draw one month of
   orders per replication. Expediting a pallet has no effect on
   incoming orders, so we can reuse the same paths for every policy.
 * ``forecast`` gives the warehouse's estimate of tomorrow's orders.
@@ -85,7 +85,7 @@ Step 2. Bind the fitted estimator
 The fitted forest is available as ``forecaster.estimator``. It expects
 two numbers, ``lag_1`` and ``lag_2``, and returns tomorrow's expected
 orders. We bind it to a warehouse just as we bound the trip duration
-in :doc:`chapter 10 <dispatch_forecast>`.
+in :doc:`the dispatch example <dispatch_forecast>`.
 
 .. code-block:: python
 
@@ -113,7 +113,7 @@ Step 3. Use the forecast in the replenishment rule
 
 The ``Warehouse`` process calls ``reorder_point(day, orders)`` after
 filling each day's orders. All the delivery events, stock accounting
-and costs stay as they were in chapter 8. We override just this
+and costs stay as they were in the demand forecast example. We override just this
 method.
 
 .. literalinclude:: ../../tutorial/rolling_forecast.py
@@ -197,7 +197,7 @@ make 280,000 predictions without calling Python for any of them.
 
 The three model classes have different names. The explicit tag
 ``"warehouse.demand"`` gives the demand input the same stream as in
-chapter 8. With the same experiment seed and replication numbers,
+the demand forecast example. With the same experiment seed and replication numbers,
 row 0 of each result refers to the same set of months.
 
 .. literalinclude:: ../../tutorial/rolling_forecast.py
@@ -240,7 +240,7 @@ What you learned
 Where next
 ----------
 
-* :doc:`Chapter 12 <rush_orders>` binds a classifier pipeline, checks
+* :doc:`The rush order example <rush_orders>` binds a classifier pipeline, checks
   the conversion and audits a recorded day by replaying it.
 * :doc:`../guides/custom_sources` shows how to request a whole forecast
   in one call, record the inputs and replay a decision.

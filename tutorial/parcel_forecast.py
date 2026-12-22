@@ -1,4 +1,4 @@
-"""Chapter 13. Forecasting afternoon parcel volume with scikit-learn.
+"""Forecasting afternoon parcel volume with scikit-learn.
 
 uv run --extra sklearn python -m tutorial.parcel_forecast
 """

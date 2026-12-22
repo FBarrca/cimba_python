@@ -1,4 +1,4 @@
-"""Chapter 12. Accepting rush jobs with a late-delivery classifier.
+"""Accepting rush jobs with a late-delivery classifier.
 
 A repair shop can promise a job back within three hours for a fee. A
 scikit-learn classifier trained on past jobs estimates the risk
