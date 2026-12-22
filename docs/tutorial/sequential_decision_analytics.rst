@@ -13,6 +13,7 @@ Sequential decision analytics
    wind_battery
    lookahead
    learned_value
+   stress_test
    recommendation
    proving
 
@@ -73,8 +74,10 @@ chapter tries to beat the way of deciding from the chapter before.
 
    * - Chapter
      - The question
+   * - :doc:`stress_test`
+     - What happens to a good policy when the world changes?
    * - :doc:`recommendation`
-     - What happens when things go wrong, and what do we recommend?
+     - Who pays for the saving, how bad can it get, and what do we recommend?
    * - :doc:`proving`
      - How do we show that it works in the real plant, and keep it working?
 

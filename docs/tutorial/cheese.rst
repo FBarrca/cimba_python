@@ -216,6 +216,15 @@ In a factory, both can hit the same repair job:
 * **Interrupted:** the supervisor calls. The job still has its machine, but must
   decide whether to go on.
 
+.. figure:: ../static/preempt_or_interrupt.svg
+   :alt: A preempted job loses its machine and must ask for it again. An interrupted
+         job keeps its machine and decides whether to go on.
+   :width: 100%
+   :figclass: forecast-plot
+
+   After a preemption the job starts from nothing. After an interrupt it still has
+   what it had.
+
 That is why you should always look at the signal. After ``0`` the call finished
 normally. After anything else, something came in between.
 
@@ -276,6 +285,11 @@ preempted far less often. That is what priority does: it doesn't create more
 cheese, it decides who gets it. The final assertion checks
 that every rodent's own bookkeeping matches the resource's record of what it
 holds: ``accounting_errors`` is zero in every trial.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Priority doesn't create more of anything. It only decides who waits.
 
 Words to remember
 -----------------

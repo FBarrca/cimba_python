@@ -311,6 +311,11 @@ In :doc:`tuning`, choosing the drinks by urgency saved €2,192 a week. The
 plant gained more from a better decision rule than it could gain from a
 perfect forecast.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Judge a forecast by the decisions it leads to, not by its error.
+
 Words to remember
 -----------------
 

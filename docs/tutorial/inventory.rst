@@ -40,11 +40,15 @@ stock. A **distribution centre** (node 1) orders from it and supplies two
 downstream sites. One of them, node 3, is a regional warehouse that in turn
 supplies nodes 4 and 5:
 
-.. code-block:: text
+.. figure:: ../static/supply_network.svg
+   :alt: Goods flow from the source to a distribution centre, then to a store and a
+         warehouse, and from the warehouse to two more stores. The last two stores
+         meet 31% and 26% of their demand.
+   :width: 100%
+   :figclass: forecast-plot
 
-   0 source ──► 1 DC ──┬──► 2 store
-                       └──► 3 warehouse ──┬──► 4 store
-                                          └──► 5 store
+   The network. The percentages are a result from later in this chapter: something
+   goes wrong at the end of the chain.
 
 Every stocking node (1–5) faces daily customer demand (node 3's is zero: it
 only serves other nodes) and follows a *base-stock* policy. It watches its **inventory
@@ -216,7 +220,8 @@ Binding is plain assignment to the model objects:
 The **service level** is the share of customer demand that a node could meet from
 stock. (Node 3's is 0 only because it has no customers of its own.) Nodes 1 and 2
 meet nearly everything. Nodes 4 and 5, at the end of the chain, meet less than a
-third.
+third. Both depend on one warehouse, so when it runs low they suffer together. Remember
+that for Step 5.
 
 Step 4: ask the inputs what they did
 ------------------------------------
@@ -313,6 +318,12 @@ The same pattern compares any input models: a fitted AR model
 (``inputs.generated(Autoregression(history))`` in :doc:`../guides/input_models`) against a block bootstrap, a trace
 against a resample, or a fitted distribution against the data it was fitted
 to.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   How you describe the randomness is a decision too. Measure what it does to your
+   answer.
 
 Words to remember
 -----------------

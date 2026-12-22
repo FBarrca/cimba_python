@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="344"
+     viewBox="0 0 640 344" role="img" aria-labelledby="title desc">
+<title id="title">A ship waits for the tide</title>
+<desc id="desc">The ship arrives at hour 9, when the water is too shallow. Each hour the tide signals and the ship checks the depth. It enters at the first hour that is deep enough.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Water depth (metres)</text>
+<line x1="62" y1="280" x2="542" y2="280" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="280" dy=".34em" text-anchor="end" fill="#506276" class="">10</text>
+<line x1="62" y1="214" x2="542" y2="214" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="214" dy=".34em" text-anchor="end" fill="#506276" class="">12</text>
+<line x1="62" y1="148" x2="542" y2="148" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="148" dy=".34em" text-anchor="end" fill="#506276" class="">14</text>
+<line x1="62" y1="82" x2="542" y2="82" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="82" dy=".34em" text-anchor="end" fill="#506276" class="">16</text>
+<text x="62" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<text x="142" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">4</text>
+<text x="222" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">8</text>
+<text x="302" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">12</text>
+<text x="382" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">16</text>
+<text x="462" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">20</text>
+<text x="542" y="302" dy=".34em" text-anchor="middle" fill="#506276" class="">24</text>
+<text x="302" y="328" dy=".34em" text-anchor="middle" fill="#506276" class="">Hour</text>
+<rect x="242" y="82" width="160" height="198" fill="#fbeae3"/>
+<text x="322" y="95.2" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Ship waits</text>
+<line x1="62" y1="148" x2="542" y2="148" stroke="#bd4717" stroke-width="2" stroke-dasharray="6 4"/>
+<polyline points="62.0,253.5 64.0,253.2 66.0,252.8 68.0,252.1 70.0,251.3 72.0,250.3 74.0,249.1 76.0,247.7 78.0,246.2 80.0,244.5 82.0,242.6 84.0,240.6 86.0,238.4 88.0,236.1 90.0,233.6 92.0,231.0 94.0,228.3 96.0,225.4 98.0,222.5 100.0,219.4 102.0,216.2 104.0,213.0 106.0,209.6 108.0,206.2 110.0,202.7 112.0,199.2 114.0,195.6 116.0,192.0 118.0,188.3 120.0,184.7 122.0,181.0 124.0,177.3 126.0,173.7 128.0,170.0 130.0,166.4 132.0,162.8 134.0,159.3 136.0,155.8 138.0,152.4 140.0,149.0 142.0,145.8 144.0,142.6 146.0,139.5 148.0,136.6 150.0,133.7 152.0,131.0 154.0,128.4 156.0,125.9 158.0,123.6 160.0,121.4 162.0,119.4 164.0,117.5 166.0,115.8 168.0,114.3 170.0,112.9 172.0,111.7 174.0,110.7 176.0,109.9 178.0,109.2 180.0,108.8 182.0,108.5 184.0,108.4 186.0,108.5 188.0,108.8 190.0,109.2 192.0,109.9 194.0,110.7 196.0,111.7 198.0,112.9 200.0,114.3 202.0,115.8 204.0,117.5 206.0,119.4 208.0,121.4 210.0,123.6 212.0,125.9 214.0,128.4 216.0,131.0 218.0,133.7 220.0,136.6 222.0,139.5 224.0,142.6 226.0,145.8 228.0,149.0 230.0,152.4 232.0,155.8 234.0,159.3 236.0,162.8 238.0,166.4 240.0,170.0 242.0,173.7 244.0,177.3 246.0,181.0 248.0,184.7 250.0,188.3 252.0,192.0 254.0,195.6 256.0,199.2 258.0,202.7 260.0,206.2 262.0,209.6 264.0,213.0 266.0,216.2 268.0,219.4 270.0,222.5 272.0,225.4 274.0,228.3 276.0,231.0 278.0,233.6 280.0,236.1 282.0,238.4 284.0,240.6 286.0,242.6 288.0,244.5 290.0,246.2 292.0,247.7 294.0,249.1 296.0,250.3 298.0,251.3 300.0,252.1 302.0,252.8 304.0,253.2 306.0,253.5 308.0,253.6 310.0,253.5 312.0,253.2 314.0,252.8 316.0,252.1 318.0,251.3 320.0,250.3 322.0,249.1 324.0,247.7 326.0,246.2 328.0,244.5 330.0,242.6 332.0,240.6 334.0,238.4 336.0,236.1 338.0,233.6 340.0,231.0 342.0,228.3 344.0,225.4 346.0,222.5 348.0,219.4 350.0,216.2 352.0,213.0 354.0,209.6 356.0,206.2 358.0,202.7 360.0,199.2 362.0,195.6 364.0,192.0 366.0,188.3 368.0,184.7 370.0,181.0 372.0,177.3 374.0,173.7 376.0,170.0 378.0,166.4 380.0,162.8 382.0,159.3 384.0,155.8 386.0,152.4 388.0,149.0 390.0,145.8 392.0,142.6 394.0,139.5 396.0,136.6 398.0,133.7 400.0,131.0 402.0,128.4 404.0,125.9 406.0,123.6 408.0,121.4 410.0,119.4 412.0,117.5 414.0,115.8 416.0,114.3 418.0,112.9 420.0,111.7 422.0,110.7 424.0,109.9 426.0,109.2 428.0,108.8 430.0,108.5 432.0,108.4 434.0,108.5 436.0,108.8 438.0,109.2 440.0,109.9 442.0,110.7 444.0,111.7 446.0,112.9 448.0,114.3 450.0,115.8 452.0,117.5 454.0,119.4 456.0,121.4 458.0,123.6 460.0,125.9 462.0,128.4 464.0,131.0 466.0,133.7 468.0,136.6 470.0,139.5 472.0,142.6 474.0,145.8 476.0,149.0 478.0,152.4 480.0,155.8 482.0,159.3 484.0,162.8 486.0,166.4 488.0,170.0 490.0,173.7 492.0,177.3 494.0,181.0 496.0,184.7 498.0,188.3 500.0,192.0 502.0,195.6 504.0,199.2 506.0,202.7 508.0,206.2 510.0,209.6 512.0,213.0 514.0,216.2 516.0,219.4 518.0,222.5 520.0,225.4 522.0,228.3 524.0,231.0 526.0,233.6 528.0,236.1 530.0,238.4 532.0,240.6 534.0,242.6 536.0,244.5 538.0,246.2 540.0,247.7 542.0,249.1" fill="none" stroke="#174c94" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="242" cy="173.655" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="262" cy="209.63" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="282" cy="238.41" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="302" cy="252.763" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="322" cy="249.081" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="342" cy="228.29" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="362" cy="195.614" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="382" cy="159.266" r="5.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="402" cy="128.38" r="5.5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<text x="550" y="139" dy=".34em" text-anchor="start" fill="#18283d" class="">The ship</text>
+<text x="550" y="157" dy=".34em" text-anchor="start" fill="#18283d" class="">needs 14 m</text>
+<text x="412" y="171.1" dy=".34em" text-anchor="start" fill="#18283d" class="name">Enters</text>
+</svg>

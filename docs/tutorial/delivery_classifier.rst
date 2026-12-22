@@ -77,6 +77,10 @@ delivery and the second gives the probability of a miss.
 Sample each delivery
 --------------------
 
+At every door the simulation does what a board game does: it looks up the chance and rolls the
+dice. ``draw`` is the roll, a number between 0 and 1 where every value is equally likely.
+
+
 .. literalinclude:: ../../tutorial/delivery_classifier.py
    :language: python
    :pyobject: Van
@@ -118,6 +122,21 @@ Across 10,000 routes per departure time, leaving at 15:00 gives the
 lowest mean cost. Waiting another hour saves almost one repeat trip
 per route, worth about €11, and adds about €28 in overtime. The 95%
 intervals describe the precision of the estimated mean cost per route.
+
+.. figure:: ../static/delivery_risk.svg
+   :alt: The chance that nobody is home falls from about half at 14:00 to 5% at 20:00.
+         A van leaving at 16:00 meets low risks but works past 19:00.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The line is the classifier and the dots are the past deliveries. The bars show how
+   long each route takes on average. Leaving at 15:00 avoids the worst risks and still
+   ends before overtime starts.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A risk of 30% has to go wrong 30% of the time.
 
 Words to remember
 -----------------

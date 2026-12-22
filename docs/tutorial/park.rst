@@ -148,6 +148,15 @@ goes to sleep:
    :lines: 23-54
    :dedent: 4
 
+.. figure:: ../static/patience.svg
+   :alt: A visitor sleeps in a line. A ride, an alarm to look for a shorter line and
+         an alarm to give up can each wake it.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The visitor sets both alarms and falls asleep. Only the first thing that happens
+   counts.
+
 ``me.timer_set(delay, signal)`` arranges for the process to be woken with
 ``signal`` after ``delay`` time units, unless something wakes it first.
 ``cb.suspend()`` blocks until *something* does: a timer, an interrupt or a
@@ -253,6 +262,11 @@ Nobody balks or jockeys at these patience settings, but reneging is common: 195.
 times a day, or about four times for every ten visitors. That's a hint that some ride lines move
 slowly relative to visitors' patience. Try raising ``ARRIVAL_RATE`` or
 lowering ``RENEGING_THRESHOLD`` and watch the behaviors change.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Sleep until something happens. Then ask why you woke up.
 
 Words to remember
 -----------------

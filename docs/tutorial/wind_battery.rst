@@ -115,6 +115,17 @@ MWh, and the grid can deliver at most 45. On average the wind brings 30.
 * **With theta = 0.5** it counts on 45 + 15 = 60 MWh. It is 10 short every hour, so it
   makes sure that the battery holds 50 MWh before the evening.
 
+.. figure:: ../static/battery_evening.svg
+   :alt: Four stacked bars for one evening hour. With theta 1 the plan counts on grid
+         and wind only, and is 10 MWh short on a calm evening. With theta 0.5 the plan
+         counts on less wind and has the battery ready.
+   :width: 100%
+   :figclass: forecast-plot
+
+   One evening hour that needs 70 MWh. On a calm evening the wind brings 15 instead of
+   30. The plan with theta = 1 is caught out, and the careful plan has its battery
+   ready.
+
 The forecast itself isn't wrong. We only plan more carefully than it suggests,
 because too little power costs far more than a full battery. Here is what each value
 costs:
@@ -165,6 +176,11 @@ This model avoids the problem in two ways. Every hour has a different price,
 and the objective multiplies later costs by ``0.99 ** t``. A simple check is to
 declare the variables in another order: if the results change, the problem has
 ties.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   The optimizer answers the question that you give it. So tune the question.
 
 Words to remember
 -----------------

@@ -186,7 +186,10 @@ To try another rule, we write another subclass.
 ``attached`` runs when the policy is assigned to a plant. It stores a
 reference, so the policy can read the plant's state. The fixed sequence from
 the last chapter is one such policy. Here is another, with the same two
-settings:
+settings. It asks two questions:
+
+1. Is the drink that we are making still below its target? Then carry on.
+2. If not, which drink will run out first? Make that one if it is low enough, or wait.
 
 .. literalinclude:: ../../tutorial/bottling_policies.py
    :pyobject: MostUrgent
@@ -224,6 +227,28 @@ between them comes from their decisions.
 Looking at the stock before choosing cuts the cost by **44%**, with the same
 line, the same customers and the same two settings.
 
+Where does that come from? Here are four weeks of one quarter, with the same orders and the
+same repairs under both policies:
+
+.. figure:: ../static/line_schedule.svg
+   :alt: Two charts of what the line makes over four weeks. Under the fixed sequence
+         every drink except Tonic is out of stock for days. Under the most urgent rule
+         the gaps are few and short.
+   :width: 100%
+   :figclass: forecast-plot
+
+   Blue: the line makes this drink. Orange: it is out of stock. With the fixed
+   sequence a drink was out of stock for 7.5 of the 28 days on average, and with the
+   rule for 1.8.
+
+Follow the upper chart from the end of the first week. Ginger is sold out. But on the list Tonic
+comes before Ginger, and there is still plenty of Tonic. So the line **stands still for a week**,
+next to an empty shelf, until Tonic is low enough to be made. Everyone in the plant can see that
+this is wrong. The plan can't, because it never looks.
+
+The rule isn't perfect either. Ginger still runs out in the third week. But after every run,
+the line turns to the drink that will run out first.
+
 The four ways to decide, in this plant
 --------------------------------------
 
@@ -254,6 +279,11 @@ the plant in :doc:`lookahead`.
 
 Start with the simple rule. It is easy to explain on the shop floor, and it
 sets the cost that anything more complex has to beat.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Describe the decision before you choose a method.
 
 Words to remember
 -----------------

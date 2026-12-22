@@ -71,6 +71,15 @@ remaining after shipments falls below this value. We'll try thresholds
 of 0, 40 and 60 cases. Stock can't go negative, so a threshold of 0
 keeps every delivery on its original schedule.
 
+In words, one day in the simulation goes like this:
+
+1. **Midday.** The day's orders are in. Ship what we can. What we can't ship is lost.
+2. **Is it Monday or Tuesday, and is the stock below the threshold?** Then pay €60, and
+   one pallet comes tomorrow morning instead of on Thursday.
+3. **Evening.** Pay for storing what is left.
+
+Read the code with these three steps in mind. ``ship_orders`` is the part that matters.
+
 .. literalinclude:: ../../tutorial/forecasting.py
    :start-at: import numpy
    :end-before: # Six weeks
@@ -389,6 +398,11 @@ Compare how often demand before each Thursday delivery exceeds the
 stock available and by how much. Check runs of high demand as well.
 If large forecast errors tend to occur on successive days, drawing
 the errors independently can understate the cost of waiting.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   The cost of the average month isn't the average cost.
 
 Words to remember
 -----------------

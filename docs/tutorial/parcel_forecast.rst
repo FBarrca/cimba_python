@@ -62,6 +62,14 @@ measure errors on days the model hasn't seen.
 Make the decision at noon
 -------------------------
 
+One day has four steps, and their order matters:
+
+1. At noon we count the morning's parcels.
+2. The model turns the count into a forecast for the afternoon.
+3. The supervisor decides, knowing only the forecast.
+4. The afternoon happens: the forecast plus an error that nobody could know.
+
+
 .. literalinclude:: ../../tutorial/parcel_forecast.py
    :language: python
    :pyobject: Depot
@@ -116,9 +124,24 @@ more parcels arrive than expected. At 145 it costs €31. From about **147** it 
 more than the €36 for the sorter. Of our three thresholds, 150 is the closest to
 that.
 
+.. figure:: ../static/parcel_decision.svg
+   :alt: Booking costs a flat 36 euros. The average cost of not booking rises slowly
+         from a forecast of 120 parcels and passes 36 euros at about 147. If forecasts
+         were exact it would pass 36 euros at 149.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The orange line lies above the grey one, because a forecast can be too low. That
+   gap is what the uncertainty costs.
+
 The intervals measure Monte Carlo uncertainty
 in mean daily cost for this fitted model. They don't account for having
 only 24 days of data.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A forecast is the middle of what may happen. Plan for the rest of it too.
 
 Words to remember
 -----------------

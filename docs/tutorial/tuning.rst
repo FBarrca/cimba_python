@@ -175,6 +175,11 @@ Notice that we asked this *what if* with the same plant, demand and prices that 
 to choose the policy. If every question gets its own spreadsheet, the answers differ
 because the assumptions differ. With one model, only the question changes.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Give every policy its best settings. Then let them face the same quarters.
+
 Words to remember
 -----------------
 

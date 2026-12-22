@@ -270,6 +270,12 @@ as an output, so the objective just returns it:
 agents. Six agents leave callers waiting too long; eight cost more in wages
 than they save.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Search as hard as you like, but judge the winner on trials that it has never
+   seen.
+
 Words to remember
 -----------------
 

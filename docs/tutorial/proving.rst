@@ -1,4 +1,4 @@
-24. Prove a policy and keep it working
+25. Prove a policy and keep it working
 ======================================
 
 .. admonition:: In this chapter
@@ -94,6 +94,16 @@ rule with one *other* quarter of the network, the network looks worse **one time
 three**. Demand changes more between quarters than the policy does. You would need about
 191 quarters of each to be reasonably sure.
 
+.. figure:: ../static/bottling_trial.svg
+   :alt: Two histograms of the weekly saving. In the same quarters the savings are
+         close together and mostly above zero. Between different quarters they are
+         spread from minus to plus 15,000 euros and a third are below zero.
+   :width: 100%
+   :figclass: forecast-plot
+
+   4,000 comparisons of each kind. The outer bars include everything beyond. The policy is the same in both pictures. In the
+   lower one, the difference between the quarters hides it.
+
 In the simulation we can run both policies through the same quarters, and then 8 are
 enough. In the real world that is impossible, but we can come closer:
 
@@ -169,6 +179,11 @@ Give every part an owner
 In a small company one person may do several of these jobs. What counts is that somebody
 does each of them.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A policy needs proof before it starts and an owner after that.
+
 Words to remember
 -----------------
 
@@ -205,7 +220,8 @@ Looking back
 This book started with one queue and one clerk. In this section we took a plan that looked
 good on paper and cost three times as much in the simulation. From there we framed the decision, tuned a
 rule, tested what a forecast is worth, planned ahead, trained a network and worked out how
-to prove that it helps.
+to prove that it helps. The cost of running the line fell by more than half, and most of that came
+from the first two steps (:doc:`learned_value` has the score).
 At every step the simulation answered the same question: *what would happen if
 we decided this way?*
 
@@ -221,6 +237,6 @@ Further reading
 * Adam DeJans Jr. and John Brandon Elam, `The Decision Factory papers
   <https://thedecisionfactory.com/#papers>`_: six short papers on pricing mistakes,
   judging forecasts, and proving and running a policy. The section on what it is worth
-  to find out in :doc:`recommendation` builds on paper 4, and this chapter on papers 4
+  to find out in :doc:`stress_test` builds on paper 4, and this chapter on papers 4
   to 6. Their novel with the same name
   tells the story of a team that learns to work this way.

@@ -21,7 +21,7 @@ and move on. Throughput is limited by the slowest station, the
 **bottleneck**, and finding it is the first question anyone asks. This chapter
 builds a three-station line where individual parts flow between stations,
 then uses captured data, diagrams and a crossed sweep to find the bottleneck
-and fix it.
+and fix it. That turns out to take three tries.
 
 The full script is ``tutorial/tut_5_1.py``.
 
@@ -234,6 +234,59 @@ nested loops, with the first sweep found in the model tree as the outer loop.
 need to work the order out by hand. If you want two sweeps to move
 *together* instead of crossing, create them with ``cb.sweeps`` (see
 :doc:`../concepts/experiments`).
+
+Finish the job
+--------------
+
+Parts arrive at 0.33 a minute, and the line still makes only 0.25. So we aren't done. We speed
+up station 3 as well, to a mean of 2.5 minutes, and watch the number of parts in the line:
+
+.. figure:: ../static/assembly_wip.svg
+   :alt: Parts in the line over 10,000 minutes. With no, one or two faster stations
+         the number keeps growing, to about 2,000, 1,500 and 1,000. With three faster
+         stations it stays near zero.
+   :width: 100%
+   :figclass: forecast-plot
+
+   One run of each design. Upgrading one or two stations makes the queue grow more
+   slowly. Only the third upgrade stops it.
+
+.. code-block:: python
+
+   for station in (line.station_1, line.station_2, line.station_3):
+       station.processing_time = inputs.dist.exponential(mean=2.5)
+
+Now parts leave as fast as they arrive, and the average cycle time finally means something. Try
+it with the three run lengths from before:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 33 33
+   :class: input-choices
+
+   * - Minutes simulated
+     - Average cycle time, old line
+     - All three stations faster
+   * - 5,000
+     - 1,498
+     - 48
+   * - 10,000
+     - 2,932
+     - 46
+   * - 20,000
+     - 5,836
+     - 45
+
+A part now takes about **45 minutes**, however long we simulate. Of those, only 3 × 2.5 = 7.5
+minutes are work. The rest is waiting, because each station is busy 83% of the time. You saw
+in :doc:`mm1` what that does to a queue. The formula from that chapter gives 15 minutes per
+station, and three stations make 45.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Improving anything but the bottleneck changes nothing. And when you fix it, look
+   for the next one.
 
 Words to remember
 -----------------

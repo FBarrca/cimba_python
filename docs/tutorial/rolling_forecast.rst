@@ -110,14 +110,16 @@ in the same order. ``forecaster.create_predict_X(steps=1)`` shows the
 first row. The last two historical counts are 37 and 29, so the row is
 ``[29, 37]``, most recent first.
 
-The script checks this order and records it in the source's metadata.
-It also checks for transformations that skforecast performs outside
-the estimator. For example, if the forest learned differences between
-successive counts, passing the counts directly would give the wrong
-forecast. See :doc:`../guides/custom_sources` for how to check a model.
+.. admonition:: Under the hood
+   :class: under-the-hood
 
-.. literalinclude:: ../../tutorial/rolling_forecast.py
-   :pyobject: forecast_input
+   The script checks this order and records it in the source's metadata. It also checks for
+   transformations that skforecast performs outside the estimator. For example, if the forest
+   learned differences between successive counts, passing the counts directly would give the
+   wrong forecast. See :doc:`../guides/custom_sources` for how to check a model.
+
+   .. literalinclude:: ../../tutorial/rolling_forecast.py
+      :pyobject: forecast_input
 
 Step 3. Use the forecast in the replenishment rule
 --------------------------------------------------
@@ -125,7 +127,11 @@ Step 3. Use the forecast in the replenishment rule
 The ``Warehouse`` process calls ``reorder_point(day, orders)`` after
 filling each day's orders. All the delivery events, stock accounting
 and costs stay as they were. We override just this
-method.
+method, and it does three things:
+
+1. Write down today's orders and move yesterday's one place back.
+2. Ask the forest for tomorrow's orders.
+3. On Tuesday, bring the pallet forward only if the stock is below the forecast as well.
 
 .. literalinclude:: ../../tutorial/rolling_forecast.py
    :pyobject: RollingWarehouse
@@ -207,15 +213,15 @@ Step 5. Compare costs and stockouts
 .. literalinclude:: ../../tutorial/rolling_forecast.py
    :pyobject: compare
 
-``forecast_input`` converts the forest once, before the experiment.
-Whenever the warehouse calls ``predict``, the worker evaluates the
-forest directly. Over 10,000 months the workers
-make 280,000 predictions without calling Python for any of them.
+.. admonition:: Under the hood
+   :class: under-the-hood
 
-The three model classes have different names. The explicit tag
-``"warehouse.demand"`` gives the demand input the same stream as in
-the earlier chapter. With the same experiment seed and replication numbers,
-row 0 of each result refers to the same set of months.
+   ``forecast_input`` converts the forest once, before the experiment. Over 10,000 months the
+   workers make 280,000 predictions without calling Python for any of them.
+
+   The three model classes have different names. The explicit tag ``"warehouse.demand"`` gives
+   the demand input the same random stream as in :doc:`forecasting`, so row 0 of each result
+   refers to the same months.
 
 .. literalinclude:: ../../tutorial/rolling_forecast.py
    :pyobject: main
@@ -247,6 +253,11 @@ The known-orders rule brings forward more pallets than the forecast
 rule. It still costs less because it avoids lost sales. These
 estimates apply to the sampled demand model. To assess the forest's
 forecast accuracy, check it on later orders held out of training.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   New information is only worth something if it changes what you do.
 
 Words to remember
 -----------------

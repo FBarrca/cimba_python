@@ -97,6 +97,15 @@ unusually slow trip doesn't make the next one unusually slow too.
 Step 2. Pass the departure time to the model
 --------------------------------------------
 
+The van does the same thing twice, once for each trip:
+
+1. Look at the clock. That is the departure time.
+2. Ask the model how long this trip takes when it leaves now.
+3. Add this morning's surprise for the route, and drive.
+4. Back at the depot, pay for the time, and for being late.
+
+The second time around, step 1 gives a different answer, because the first trip took time.
+
 .. literalinclude:: ../../tutorial/dispatch_forecast.py
    :pyobject: Van
 
@@ -112,16 +121,14 @@ that input.
    van = Van()
    van.duration = cb.inputs.sklearn(fitted)
 
-PyCimba gets the feature count from the fitted regression and converts
-it once. The worker checks that each ``predict`` passes three
-features. Their order matters, so in the experiment below we keep their
-names in ``metadata``. They appear in the results with the model's fingerprint.
+.. admonition:: Under the hood
+   :class: under-the-hood
 
-The worker uses float32 features, so its predictions can differ
-from ``fitted.predict`` in the sixth significant digit. Rounding can
-then change the time of the second departure and whether the van
-returns late. See :doc:`../guides/custom_sources` for how to check a
-converted model.
+   PyCimba converts the fitted model once and checks that each ``predict`` passes three
+   features. It can't check their order, so the experiment below keeps their names in
+   ``metadata``. The worker computes with float32 numbers, so a prediction can differ from
+   ``fitted.predict`` in the sixth digit. See :doc:`../guides/custom_sources` for how to check
+   a converted model.
 
 The prediction takes no simulation time. The process adds the sampled
 error, rounds to whole minutes and calls ``cb.hold``. When the process
@@ -176,6 +183,11 @@ mornings with a late return from 53.3% to 35.4%. The paired comparison
 estimates a saving of **€4.05 per morning**. The interval measures
 Monte Carlo uncertainty for this fit. More replications won't tell
 us whether the 20 example trips represent next month's traffic.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   When your choice changes what happens next, you can't draw the future in advance.
 
 Words to remember
 -----------------

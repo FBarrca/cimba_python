@@ -134,9 +134,14 @@ across days.
 Step 3. Bind the joint forecast
 -------------------------------
 
-The network has two ``Series`` inputs. Each morning the process adds
-new orders to the previous day's backlog, assigns the regular routes
-and applies the selected policy.
+The network has two ``Series`` inputs, one per depot. Every working day goes like this:
+
+1. Add the new orders to what is left from yesterday.
+2. Each depot delivers up to 100 with its regular vans.
+3. The extra van helps where the policy sends it.
+4. What is still left waits until tomorrow, and we pay for the delay.
+
+The four plans differ only in step 3.
 
 .. literalinclude:: ../../tutorial/joint_forecasting.py
    :start-at: class Base
@@ -341,6 +346,12 @@ To check the dependence assumption, compare the frequency of
 simultaneous peaks with orders held out of the fit. Check runs of
 consecutive busy days as well, since today's backlog uses part of
 tomorrow's delivery capacity.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   It matters how much things vary. It matters just as much whether they vary
+   together.
 
 Words to remember
 -----------------

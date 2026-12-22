@@ -140,3 +140,34 @@
     font-weight: 700;
     margin: 28px 0 16px;
 }
+
+/* One sentence to remember, near the end of each chapter. */
+.rst-content .admonition.idea-to-keep {
+    background: #fdf6ef;
+    border-left: 4px solid #bd4717;
+    padding: 14px 18px 4px;
+    font-size: 112%;
+}
+.rst-content .admonition.idea-to-keep .admonition-title {
+    background: none;
+    color: #a03c12;
+    font-size: 85%;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.rst-content .admonition.idea-to-keep .admonition-title:before { content: none; }
+
+/* Technical details that a first reading can skip. */
+.rst-content .admonition.under-the-hood {
+    background: #f7f8f9;
+    border-left: 4px solid #b8c2cc;
+    padding: 12px 18px 4px;
+    font-size: 92%;
+}
+.rst-content .admonition.under-the-hood .admonition-title {
+    background: none;
+    color: #52606d;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.rst-content .admonition.under-the-hood .admonition-title:before { content: none; }

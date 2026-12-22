@@ -253,6 +253,11 @@ that a promotion for Cola will also hurt Lemon, and prepare for it.
 The value of a forecast depends on the policy that uses it. If a forecast
 doesn't pay, look at the policy before you replace the model.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   One detailed plan for the average future loses to a rough look at many futures.
+
 Words to remember
 -----------------
 
@@ -301,7 +306,7 @@ out first". :doc:`learned_value` runs those simulations beforehand and lets a
 model remember the answers.
 
 The plan with a safety stock avoids most of that work. Before you settle for it,
-see how it does in the stress test in :doc:`recommendation`.
+see how it does in the test of :doc:`stress_test`.
 
 * :doc:`../concepts/compiled_code` lists what compiled methods and helpers can do.
 * :doc:`../guides/comparing` explains comparisons on the same random inputs.

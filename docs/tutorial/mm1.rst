@@ -496,6 +496,12 @@ values and reruns the affected trial.
 :doc:`inventory` builds a full study on this idea. The concepts behind it
 are in :doc:`../concepts/inputs`.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Free time is lost, but busy time leaves a queue. That is why a system with time
+   to spare still has people waiting.
+
 Words to remember
 -----------------
 

@@ -10,7 +10,7 @@ Tutorial
    cimba_concepts
    sequential_decision_analytics
 
-This is a textbook in 24 short chapters. It starts with a single queue and ends with
+This is a textbook in 25 short chapters. It starts with a single queue and ends with
 a policy that you could defend in front of your colleagues. You need some Python. You don't
 need to know simulation, statistics or optimization.
 
@@ -42,7 +42,7 @@ That takes two skills, so the book has two sections.
      - build a copy of a system, feed it with data and forecasts, and find good
        settings for it
    * - :doc:`sequential_decision_analytics`
-     - 15 to 24
+     - 15 to 25
      - find, test and defend a good way to make decisions that return again and again
 
 .. rubric:: How a chapter works
@@ -50,7 +50,9 @@ That takes two skills, so the book has two sections.
 
 Every chapter answers **one question** about one small business. The box at the top
 gives the question, what you will learn, and the chapters it builds on. At the end you
-find the words to remember, a summary and what comes next.
+find the one idea to keep, the words to remember, a summary and what comes next.
+
+Boxes called *Under the hood* have technical details. Skip them the first time.
 
 Type along if you can. Each chapter has a script in the repository's ``tutorial/``
 directory. Run them from the repository root:

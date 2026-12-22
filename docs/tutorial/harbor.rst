@@ -108,6 +108,15 @@ The ship could also check every minute whether it may enter. But that costs comp
 time and still reacts late. With a condition, it sleeps until something relevant
 changes.
 
+.. figure:: ../static/tide_and_ship.svg
+   :alt: The ship arrives at hour 9, when the water is too shallow. It checks again
+         every hour and enters at hour 17, the first time the water is deep enough.
+   :width: 100%
+   :figclass: forecast-plot
+
+   An illustration with depth only. Every hour the tide signals, and the ship asks its
+   question again. Each dot is one check.
+
 The ship's voyage starts like this:
 
 .. literalinclude:: ../../tutorial/tut_4_1.py
@@ -291,6 +300,12 @@ let you detect small effects; whether they *matter* is your call.
 ``tutorial/tut_4_2.py`` uses the same technique to compare one versus two
 large berths in a harbor that handles only large ships. With one berth, that
 harbor can't keep up at all.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Compare two designs in the same weather. Then the difference comes from the
+   design.
 
 Words to remember
 -----------------

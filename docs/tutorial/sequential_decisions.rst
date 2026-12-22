@@ -209,6 +209,11 @@ delay on Monday causes a shortage on Friday, of something else.
 So in the next chapter we move to a plant with five drinks and one bottling line. There
 we follow a plan that is perfect on paper, and watch it fail.
 
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Don't look for the best decision. Look for the best way of deciding.
+
 Words to remember
 -----------------
 

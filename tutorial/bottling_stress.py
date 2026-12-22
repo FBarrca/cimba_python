@@ -1,4 +1,4 @@
-"""Chapters 23 and 24: stress the bottling policies, then choose one and plan a trial.
+"""Chapters 23 to 25: stress the bottling policies, then choose one and plan a trial.
 
 The plant or its data change, and nobody tells the policies.
 Run with ``python -m tutorial.bottling_stress``. It takes about four minutes.
@@ -179,14 +179,19 @@ def bad_quarters(replications=10_000):
         print(f"The rule's worst quarters that are also among the worst for {name}: {shared:.0%}")
 
 
-def pilot(replications=4000):
-    """How easily would a trial show that the guarded network is cheaper than the rule?"""
+def pilot_costs(replications=4000):
+    """Weekly costs of the rule and the guarded network in the same quarters."""
     models, policies = fit(), candidates()
     costs = []
     for name in ("Rule", "Guarded"):
         plant, results = simulate(policies[name], Condition(), models, replications, seed=43)
         costs.append(results[plant].cost.values[0])
-    old, new = costs
+    return costs
+
+
+def pilot(replications=4000):
+    """How easily would a trial show that the guarded network is cheaper than the rule?"""
+    old, new = pilot_costs(replications)
     saving = old - new
     other_quarters = np.random.default_rng(0).permutation(new)
     # Quarters needed for a clear answer (5% level) in 80% of trials.
