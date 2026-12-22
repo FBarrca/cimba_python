@@ -553,7 +553,7 @@ def battery_evening():
 
 
 def frontier():
-    """The table of bad quarters in chapter 25."""
+    """The table of bad quarters in chapter 24."""
     points = [("Rule", 12546, 22839, MUTED, 12, 0), ("Safety stock", 12272, 23388, MUTED, 12, 0),
               ("Rule 9/14", 12725, 22665, BLUE, 12, 14),
               ("Network with guard", 11161, 22788, BLUE, 12, 14)]

@@ -153,8 +153,8 @@ problem:
      - Sales hide the orders that we lost. A data feed gets stuck.
      - :doc:`forecast_policy`, :doc:`stress_test`
    * - **How things work**
-     - Nobody knows yet how well a new campaign sells.
-     - :doc:`learning`
+     - Nobody knows yet how often the data feed fails.
+     - :doc:`stress_test`
    * - **Whether the model is right**
      - Changeovers take longer than we assumed.
      - :doc:`stress_test`, :doc:`proving`

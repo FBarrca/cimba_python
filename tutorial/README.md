@@ -2,7 +2,7 @@
 
 The scripts belong to the two sections of the tutorial. **Cimba concepts** teaches
 the library, and its first six chapters follow the upstream C tutorial.
-**Sequential decision analytics** (chapters 15 to 26) uses it to choose policies,
+**Sequential decision analytics** (chapters 15 to 25) uses it to choose policies,
 mostly for one bottling plant.
 
 ## Cimba concepts
@@ -72,11 +72,9 @@ mostly for one bottling plant.
 - `bottling_lookahead.py` imagines several weeks before each decision (chapter 21).
 - `bottling_value.py` trains a network on those simulations (chapter 22).
   `--scoreboard` compares every policy on the same quarters.
-- `bottling_learning.py` chooses between a familiar campaign and three new ones, and
-  learns from the orders which one works (chapter 23).
 - `bottling_stress.py` tests every policy with a changed plant and broken data
-  (chapters 24 and 25). `--bad-quarters` compares the worst 10% of quarters, and
-  `--pilot` plans a trial in the real plant (chapter 26).
+  (chapters 23 and 24). `--bad-quarters` compares the worst 10% of quarters, and
+  `--pilot` plans a trial in the real plant (chapter 25).
 
 ## Running them
 

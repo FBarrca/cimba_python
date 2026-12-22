@@ -1,4 +1,4 @@
-24. Stress-test a policy and guard it
+23. Stress-test a policy and guard it
 =====================================
 
 .. admonition:: In this chapter
@@ -12,7 +12,7 @@
    * turn an unknown risk into a question that people can answer
    * catch bad data before a policy acts on them
 
-   **Builds on** :doc:`learned_value`, for the policies of the line.
+   **Builds on** :doc:`learned_value`.
 
 We have four policies for the bottling plant. The rule is the simplest. The plan
 with a safety stock, the planner with 100 futures and the network are each
@@ -151,9 +151,29 @@ the team is right, we switch only when it pays. That is worth €535 a week on a
 as long as the policy is used. The test pays because **a bad result costs nothing more:
 we simply keep the rule**.
 
-This is the same idea as in :doc:`learning`, with one test instead of many small ones. Ask which uncertainty
+The same reasoning works for a new promotion or a new supplier. Ask which uncertainty
 could change your decision, and what it would cost to remove it. If no answer would
 change the decision, skip the test.
+
+What you try decides what you learn
+-----------------------------------
+
+There is a trap in "keep the rule". While the plant runs on the rule, we never see what the network
+would have saved. So we have no reason to change, and next year we keep the rule again. The choice
+that looks safe can stay in place forever, because nothing shows that it is the wrong one.
+
+So a decision has two results: what it earns today, and what it teaches you for next time.
+Choosing what looks best now is called *exploiting*. Trying something to learn about it is called
+*exploring*. What you believe, and how sure you are, belongs to the state just like the stock does.
+
+Three questions tell you whether a try is worth it:
+
+* **Will you decide again?** The longer you can use what you learn, the more a try may cost.
+* **Could the result change your mind?** If not, it teaches you nothing useful.
+* **Can you afford a bad result?** If not, try it small, or in the simulation first.
+
+Powell calls policies that choose their tries this way *learning policies*. We don't build one here.
+:doc:`proving` shows the simplest version: a live trial in some of the plants.
 
 Add a guard
 -----------
@@ -195,6 +215,8 @@ Words to remember
      - How often something may go wrong before a better policy stops paying.
    * - Guard
      - A simple check that catches bad input before the policy uses it.
+   * - Exploring
+     - Trying an option to learn about it, not only for what it earns today.
 
 What you learned
 ----------------
@@ -204,6 +226,7 @@ What you learned
 * If nothing breaks, your list of conditions was too kind.
 * Turn an unknown chance into a break-even point that people can judge.
 * A test is worth its price when the result could change your decision.
+* What you never try, you never learn. Count what a try teaches you, not only what it earns.
 * Guard the inputs of a learned policy, and measure what the guard costs.
 
 Where next

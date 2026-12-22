@@ -206,7 +206,7 @@ tune in the simulator, start with those settings, and use the real plant to chec
 (:doc:`proving` shows how).
 
 Sometimes the simulator can't help, because nobody has the numbers that it needs. Then you have
-to learn on the job, and choose your tries with care. That is the subject of :doc:`learning`.
+to learn on the job, and choose your tries with care. :doc:`stress_test` comes back to this.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep
