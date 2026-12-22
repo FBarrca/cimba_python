@@ -61,8 +61,8 @@ Sequential decisions
 --------------------
 
 One bottling plant runs through this part. Its line is shared by five drinks,
-so every choice affects what the plant can do next. More chapters will add
-planning ahead and learned policies.
+so every choice affects what the plant can do next. Another chapter will add
+learned policies.
 
 .. list-table::
    :header-rows: 1
@@ -88,6 +88,10 @@ planning ahead and learned policies.
      - When does a forecast help?
      - Binding a fitted model, tuning how far the policy trusts it, and finding
        what a perfect forecast would be worth.
+   * - :doc:`11 <lookahead>`
+     - Should the policy plan ahead?
+     - Simulating many possible futures inside each decision, and why one average
+       future isn't enough.
 
 More examples
 -------------
@@ -118,6 +122,7 @@ use.
    framing
    tuning
    forecast_policy
+   lookahead
    optimization
    forecasting
    joint_forecasting

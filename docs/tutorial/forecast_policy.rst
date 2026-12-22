@@ -201,7 +201,7 @@ Where next
 
 Even with perfect knowledge this policy only looks at days of cover, one drink
 at a time. It never asks what the line will be doing next week if it makes
-Cola now. A policy that plans several runs ahead could.
+Cola now. The policy in :doc:`lookahead` plans several runs ahead.
 
 * :doc:`../guides/custom_sources` shows other ways to bring in a forecast.
 * :doc:`rolling_forecast` updates a random forest from the latest orders.

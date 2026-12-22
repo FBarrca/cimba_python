@@ -81,7 +81,7 @@ jobs:
           uv run --locked --extra sklearn --with lightgbm python -m pytest -q tests/test_onnx_inputs.py \
             tests/tutorial/test_dispatch_forecast.py tests/tutorial/test_rolling_forecast.py \
             tests/tutorial/test_rush_orders.py tests/tutorial/test_sklearn_examples.py \
-            tests/tutorial/test_bottling_forecast.py
+            tests/tutorial/test_bottling_forecast.py tests/tutorial/test_bottling_lookahead.py
 
       - name: Test the minimum supported Numba release
         if: matrix.python == '3.10'

@@ -12,6 +12,7 @@ from docs.static.diagrams.make_forecast_diagrams import (
 from tutorial.bottling import (
     SCENARIOS, WINDOW, FixedSequence, Plant, bind, simulate)
 from tutorial.bottling_forecast import study
+from tutorial import bottling_lookahead as lookahead
 from tutorial.bottling_policies import MostUrgent
 
 BLUE, ORANGE = "#2a78d6", "#bd4717"
@@ -134,7 +135,42 @@ def forecast_value():
          "forecast that knows the calendar lowers it. Known demand lowers it most.", plot)
 
 
+def number_of_futures():
+    models = lookahead.fit()
+    counts = (1, 3, 10, 30, 100, 300)
+    rule = lookahead.simulate(lookahead.rule("No forecast"), models).cost.mean()[0]
+    average = lookahead.simulate(lookahead.planner(1, spread=0.0), models).cost.mean()[0]
+    costs = [lookahead.simulate(lookahead.planner(n), models).cost for n in counts]
+    mean = np.array([cost.mean()[0] for cost in costs])
+    print("rule", rule.round(), "average", average.round(), dict(zip(counts, mean.round())))
+
+    def x(n):
+        return 90 + np.log10(np.asarray(n)) * 215
+
+    def y(euros):
+        return 280 - (np.asarray(euros) - 11000) * 0.05
+
+    top = int(np.ceil(max(mean.max(), average) / 1000) * 1000)
+    plot = [label(8, 24, "Mean cost per week (euros)", style="heading")]
+    for tick in range(11000, top + 1, 1000):
+        plot.extend([line(x(1), y(tick), x(300), y(tick)),
+                     label(68, y(tick), f"{tick:,}", MUTED, "end")])
+    for n in counts:
+        plot.append(label(x(n), 305, n, MUTED, "middle"))
+    plot.append(label(x(17), 332, "Imagined futures per decision", MUTED, "middle"))
+    for value, color, text in ((rule, INK, "Tuned rule"), (average, ORANGE, "One average future")):
+        plot.extend([line(x(1), y(value), x(300), y(value), color, 2),
+                     label(x(300), y(value) - 13, text, INK, "end", "name")])
+    plot.append(curve(x(counts), y(mean), BLUE, 2.5))
+    plot.extend(dot(x(n), y(value), BLUE, 5) for n, value in zip(counts, mean))
+    plot.append(label(x(300), y(mean[4]) - 16, "Random futures", INK, "end", "name"))
+    save("bottling_futures", 350, "Weekly cost by number of imagined futures",
+         "With a few futures the planner costs more than the tuned rule. From about "
+         "thirty it costs less, and the gain levels off.", plot)
+
+
 if __name__ == "__main__":
+    number_of_futures()
     forecast_value()
     plan_and_reality()
     start_levels()
