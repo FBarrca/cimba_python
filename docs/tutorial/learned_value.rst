@@ -170,7 +170,8 @@ When not to use it
 
 * **The plant changes.** The network remembers one plant. With faster
   changeovers or a sixth drink, its answers are out of date and it won't tell
-  you. The planner only needs the new numbers.
+  you. The planner only needs the new numbers. :doc:`recommendation` measures how
+  much this matters.
 * **The state is unusual.** The network also answers for states unlike any in
   its training data, and the answer may be nonsense.
 * **People have to trust it.** "Make what runs out first" fits on a sticker. A
@@ -189,7 +190,8 @@ Where next
 ----------
 
 We now have a rule, a planner and a network, each cheaper than the one before
-and harder to explain. Which one should the plant use?
+and harder to explain. :doc:`recommendation` tests them under stress and chooses
+one.
 
 * :doc:`../concepts/predictions` covers fitted models as inputs, recording and
   replay.

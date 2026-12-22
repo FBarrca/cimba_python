@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="476"
+     viewBox="0 0 640 476" role="img" aria-labelledby="title desc">
+<title id="title">Cost of each policy against the rule under stress</title>
+<desc id="desc">Changes to the plant move the costs by a few thousand euros at most. A stuck forecast costs the planner and the network far more, unless a guard ignores it.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Change in weekly cost against the rule (euros)</text>
+<circle cx="16" cy="56" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="30" y="56" dy=".34em" text-anchor="start" fill="#18283d" class="">Planner</text>
+<circle cx="126" cy="56" r="6" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<text x="140" y="56" dy=".34em" text-anchor="start" fill="#18283d" class="">Network</text>
+<circle cx="236" cy="56" r="6" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="250" y="56" dy=".34em" text-anchor="start" fill="#18283d" class="">Network with guard</text>
+<line x1="259.4" y1="80" x2="259.4" y2="440" stroke="#18283d" stroke-width="1.5"/>
+<text x="259.4" y="458" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<line x1="333.4" y1="80" x2="333.4" y2="440" stroke="#dce3e9" stroke-width="1"/>
+<text x="333.4" y="458" dy=".34em" text-anchor="middle" fill="#506276" class="">+5,000</text>
+<line x1="407.4" y1="80" x2="407.4" y2="440" stroke="#dce3e9" stroke-width="1"/>
+<text x="407.4" y="458" dy=".34em" text-anchor="middle" fill="#506276" class="">+10,000</text>
+<line x1="481.4" y1="80" x2="481.4" y2="440" stroke="#dce3e9" stroke-width="1"/>
+<text x="481.4" y="458" dy=".34em" text-anchor="middle" fill="#506276" class="">+15,000</text>
+<line x1="555.4" y1="80" x2="555.4" y2="440" stroke="#dce3e9" stroke-width="1"/>
+<text x="555.4" y="458" dy=".34em" text-anchor="middle" fill="#506276" class="">+20,000</text>
+<text x="8" y="100" dy=".34em" text-anchor="start" fill="#18283d" class="">As expected</text>
+<circle cx="246.473" cy="93" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="239.732" cy="100" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="239.964" cy="107" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="134" dy=".34em" text-anchor="start" fill="#18283d" class="">Demand 20% higher</text>
+<circle cx="260.103" cy="127" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="256.133" cy="134" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="255.747" cy="141" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="168" dy=".34em" text-anchor="start" fill="#18283d" class="">Demand halved</text>
+<circle cx="256.433" cy="161" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="239.071" cy="168" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="241.891" cy="175" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="202" dy=".34em" text-anchor="start" fill="#18283d" class="">Cola down, Tonic up</text>
+<circle cx="239.251" cy="195" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="221.068" cy="202" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="231.007" cy="209" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="236" dy=".34em" text-anchor="start" fill="#18283d" class="">Repairs twice as long</text>
+<circle cx="248.576" cy="229" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="243.311" cy="236" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="244.092" cy="243" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="270" dy=".34em" text-anchor="start" fill="#18283d" class="">Changeovers x2</text>
+<circle cx="261.32" cy="263" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="254.581" cy="270" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="256.481" cy="277" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="304" dy=".34em" text-anchor="start" fill="#18283d" class="">Changeovers x3</text>
+<circle cx="283.473" cy="297" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="278.365" cy="304" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="275.984" cy="311" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="338" dy=".34em" text-anchor="start" fill="#18283d" class="">Calendar 2 weeks off</text>
+<circle cx="255.466" cy="331" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="250.913" cy="338" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="248.532" cy="345" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="372" dy=".34em" text-anchor="start" fill="#18283d" class="">Forecast stuck low</text>
+<circle cx="310.505" cy="365" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="431.064" cy="372" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="245.194" cy="379" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+<text x="8" y="406" dy=".34em" text-anchor="start" fill="#18283d" class="">Forecast stuck high</text>
+<circle cx="603.879" cy="399" r="4.5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="381.579" cy="406" r="4.5" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<circle cx="245.194" cy="413" r="4.5" fill="#1f9e77" stroke="white" stroke-width="1.8"/>
+</svg>

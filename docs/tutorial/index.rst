@@ -62,7 +62,7 @@ Sequential decisions
 
 One bottling plant runs through most of this part. Its line is shared by five
 drinks, so every choice affects what the plant can do next. Chapter 11 turns to
-a battery next to a wind farm. A last chapter will compare the policies under stress and make a recommendation.
+a battery next to a wind farm, and chapter 14 chooses a policy for the plant.
 
 .. list-table::
    :header-rows: 1
@@ -100,6 +100,10 @@ a battery next to a wind farm. A last chapter will compare the policies under st
      - Can a model learn the answers?
      - Training a neural network on simulated costs, collecting the states a policy
        visits, and checking an explanation before believing it.
+   * - :doc:`14 <recommendation>`
+     - Which policy should we use?
+     - Stress tests with a changed plant and broken data, a guard, and a
+       recommendation that says when to change your mind.
 
 More examples
 -------------
@@ -133,6 +137,7 @@ use.
    wind_battery
    lookahead
    learned_value
+   recommendation
    optimization
    forecasting
    joint_forecasting

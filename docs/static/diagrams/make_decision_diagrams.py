@@ -12,7 +12,8 @@ from docs.static.diagrams.make_forecast_diagrams import (
 from tutorial.bottling import (
     SCENARIOS, WINDOW, FixedSequence, Plant, bind, simulate)
 from tutorial.bottling_forecast import study
-from tutorial import bottling_lookahead as lookahead, bottling_value as value
+from tutorial import (
+    bottling_lookahead as lookahead, bottling_stress as stress, bottling_value as value)
 from tutorial.bottling_policies import MostUrgent
 
 BLUE, ORANGE = "#2a78d6", "#bd4717"
@@ -206,7 +207,41 @@ def choice_maps():
          "states. The learned policy's choices form a few connected regions.", plot)
 
 
+def stress_test():
+    models, policies = value.fit(), stress.candidates()
+    colors = {"Planner": ORANGE, "Network": BLUE, "Guarded": "#1f9e77"}
+
+    def x(euros):
+        return 215 + (np.asarray(euros) + 3000) * 0.0148
+
+    bottom = 100 + 34 * len(stress.CONDITIONS)
+    plot = [label(8, 24, "Change in weekly cost against the rule (euros)", style="heading")]
+    names = ("Planner", "Network", "Network with guard")
+    for k, (color, text) in enumerate(zip(colors.values(), names)):
+        plot.extend([dot(16 + 110 * k, 56, color, 6), label(30 + 110 * k, 56, text)])
+    for tick in range(0, 20001, 5000):
+        plot.extend([line(x(tick), 80, x(tick), bottom, INK if tick == 0 else GRID,
+                          1.5 if tick == 0 else 1),
+                     label(x(tick), bottom + 18, f"{tick:+,d}" if tick else "0",
+                           MUTED, "middle")])
+    for row, (title, condition) in enumerate(stress.CONDITIONS.items()):
+        cost = {}
+        for name, policy in policies.items():
+            plant, results = stress.simulate(policy, condition, models)
+            cost[name] = results[plant].cost.values[0]
+        y = 100 + 34 * row
+        plot.append(label(8, y, title))
+        for k, (name, color) in enumerate(colors.items()):
+            change = stress.interval(cost["Rule"], cost[name])[0]
+            plot.append(dot(x(change), y - 7 + 7 * k, color, 4.5))
+        print(title, {name: round(values.mean()) for name, values in cost.items()}, flush=True)
+    save("bottling_stress", bottom + 36, "Cost of each policy against the rule under stress",
+         "Changes to the plant move the costs by a few thousand euros at most. A stuck "
+         "forecast costs the planner and the network far more, unless a guard ignores it.", plot)
+
+
 if __name__ == "__main__":
+    stress_test()
     choice_maps()
     number_of_futures()
     forecast_value()
