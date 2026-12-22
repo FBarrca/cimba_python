@@ -1,4 +1,4 @@
-"""Chapter 14: stress the bottling policies, then choose one.
+"""Chapters 14 and 15: stress the bottling policies, then choose one and plan a trial.
 
 The plant or its data change, and nobody tells the policies.
 Run with ``python -m tutorial.bottling_stress``. It takes about four minutes.

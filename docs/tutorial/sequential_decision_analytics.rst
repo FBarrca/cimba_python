@@ -9,7 +9,8 @@ out how good it is.
 
 One bottling plant runs through most of this section. Its line is shared by five
 drinks, so every choice affects what the plant can do next. Chapter 11 turns to
-a battery next to a wind farm, and chapter 14 chooses a policy for the plant.
+a battery next to a wind farm, and chapters 14 and 15
+choose a policy for the plant and show how to prove that it works.
 
 Read the chapters in order, because each one tries to beat the policy before it.
 You should know how to build a model (:doc:`chapter 1 <mm1>`). The pages on
@@ -53,9 +54,13 @@ features that these chapters use.
      - Training a neural network on simulated costs, collecting the states a policy
        visits, and checking an explanation before believing it.
    * - :doc:`recommendation`
-     - Which policy should we use, and does it work?
-     - Stress tests, a guard, average cost against bad quarters (CVaR), a
-       recommendation, proof in the real plant, and keeping the policy healthy.
+     - Which policy should we use?
+     - Stress tests with a changed plant and broken data, a guard, average cost against
+       bad quarters (CVaR), and a recommendation that says when to change your mind.
+   * - :doc:`proving`
+     - Does it work in the real plant?
+     - Checking the simulation, backtests, planning a live trial, learning from
+       overrides, and signs that a policy is wearing out.
 
 .. rubric:: The Decision Factory papers
 
@@ -80,14 +85,14 @@ idea in a simulation:
      - Accuracy against cost: :doc:`forecast_policy`. A forecast as many possible
        futures: :doc:`lookahead`
    * - 4. `The Decision Factory <https://thedecisionfactory.com/decision-architecture/>`_
-     - Sales that hide lost orders: :doc:`forecast_policy`. What a test is worth, and
-       learning from overrides: :doc:`recommendation`
+     - Sales that hide lost orders: :doc:`forecast_policy`. What a test is worth:
+       :doc:`recommendation`. Learning from overrides: :doc:`proving`
    * - 5. `Who Does What Now <https://thedecisionfactory.com/staffing/>`_
-     - Average cost against bad quarters, and who owns each choice:
-       :doc:`recommendation`
+     - Average cost against bad quarters: :doc:`recommendation`. Who owns each choice:
+       :doc:`proving`
    * - 6. `Proving It <https://thedecisionfactory.com/proving-it/>`_
      - From backtest to live trial, and signs that a policy is wearing out:
-       :doc:`recommendation`
+       :doc:`proving`
 
 .. toctree::
    :maxdepth: 1
@@ -101,3 +106,4 @@ idea in a simulation:
    lookahead
    learned_value
    recommendation
+   proving

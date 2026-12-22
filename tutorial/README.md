@@ -60,15 +60,18 @@ mostly for one bottling plant.
   once orders, line stops and demand vary (chapter 7).
 - `bottling_policies.py` compares that plan with a rule that reacts to stock,
   tunes both and prices faster changeovers (chapters 8 and 9).
+  `--service-level` compares a service target with a price for lost sales.
 - `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
   tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
+  `--checks` tests the data and the accuracy of the forecast.
 - [Operating a battery](wind_battery.py) solves a Pyomo problem every simulated
   hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`
   (chapter 11). It uses `pycimba[highs,optimize]`.
 - `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
 - `bottling_value.py` trains a network on those simulations (chapter 13).
 - `bottling_stress.py` tests every policy with a changed plant and broken data
-  (chapter 14). `--bad-quarters` compares the worst 10% of quarters.
+  (chapter 14). `--bad-quarters` compares the worst 10% of quarters, and
+  `--pilot` plans a trial in the real plant (chapter 15).
 
 ## Running them
 
