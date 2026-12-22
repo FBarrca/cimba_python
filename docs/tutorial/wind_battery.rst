@@ -1,7 +1,7 @@
 .. _tut_15:
 
-15. Operating a battery with a CFA policy
-=========================================
+11. Use an optimizer inside a policy (CFA)
+==========================================
 
 A wind farm and a battery serve a town. In the evening the town needs more
 power than the grid can deliver, so the rest has to come from the wind or from
@@ -19,6 +19,27 @@ repository:
 .. code-block:: console
 
    $ uv run --extra highs python -m tutorial.wind_battery
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Optimization problem
+     - A description of decisions, limits and costs. A solver finds the
+       cheapest decisions within the limits.
+   * - Rolling horizon
+     - Plan the next 12 hours, carry out only the first one, then plan again
+       with new information.
+   * - Cost function approximation (CFA)
+     - A simple optimization problem with an extra number in it that makes up
+       for what the problem ignores.
+   * - Theta
+     - That number here: the share of the wind forecast that we plan with.
 
 .. contents:: In this chapter
    :local:
@@ -93,7 +114,19 @@ just cover the evening, so the plan sees no reason to pay for a full battery.
 On a calm evening the town is then short of power.
 
 ``theta`` corrects for this. The policy plans with ``theta`` times the
-forecast, so a lower value prepares for less wind:
+forecast, so a lower value prepares for less wind.
+
+The numbers show why this works. In each of the five evening hours the town needs 70
+MWh, and the grid can deliver at most 45. On average the wind brings 30.
+
+* **With theta = 1** the plan counts on 45 + 30 = 75 MWh. That is enough, so it
+  sees no need for the battery.
+* **With theta = 0.5** it counts on 45 + 15 = 60 MWh. It is 10 short every hour, so it
+  makes sure that the battery holds 50 MWh before the evening.
+
+The forecast itself isn't wrong. We only plan more carefully than it suggests,
+because too little power costs far more than a full battery. Here is what each value
+costs:
 
 .. code-block:: text
 
@@ -112,7 +145,7 @@ but it pays for storage that is rarely needed.
 Step 4: tune the policy
 -----------------------
 
-:doc:`Chapter 7 <optimization>` introduced ``cb.Optimization``. It works the
+:doc:`tuning` introduced ``cb.Optimization``. It works the
 same way here:
 
 .. literalinclude:: ../../tutorial/wind_battery.py
@@ -156,3 +189,10 @@ What you learned
 Things to try: use a different ``theta`` for near and distant hours, or make
 the battery larger. :doc:`../concepts/solvers` explains what else you can put
 in a problem.
+
+Where next
+----------
+
+:doc:`lookahead` returns to the bottling plant with the same question: how should a
+plan deal with a forecast that may be wrong? It tries a tuned margin like
+``theta``, and then many random futures.

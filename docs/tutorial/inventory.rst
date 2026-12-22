@@ -1,7 +1,7 @@
 .. _tut_6:
 
-6. A data-driven supply chain
-=============================
+6. Drive a model with real data
+===============================
 
 Every model so far invented its randomness: an exponential here, a PERT
 there. Real studies start from **data**, such as a few years of daily sales
@@ -17,6 +17,34 @@ the way.
 
 The full script is ``tutorial/multi_echelon_inventory.py``; the data is in
 ``tutorial/data/multi_echelon_inventory/``.
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Echelon
+     - A level in a supply chain, such as the distribution centre or the
+       stores.
+   * - Inventory position
+     - Stock on hand plus stock already on order. With 20 on the shelf and 50
+       on the way, it is 70.
+   * - Reorder point
+     - Order when the inventory position falls to this level.
+   * - Base stock
+     - The level that an order brings the stock back to.
+   * - Lead time
+     - The time between placing an order and receiving it.
+   * - Bootstrap
+     - Make new, realistic histories by drawing from the recorded one. A
+       **block** bootstrap draws runs of days, so a busy day is still followed
+       by the day that really came after it.
+   * - Joint
+     - Drawn together. If one store has the numbers of 3 May, so do the others.
 
 .. contents:: In this chapter
    :local:
@@ -58,6 +86,7 @@ PyCimba has a field type for each:
 .. list-table::
    :header-rows: 1
    :widths: 22 38 40
+   :class: input-choices
 
    * - Declaration
      - Read with
@@ -164,8 +193,9 @@ builds new histories from random runs of consecutive days, with an average
 run of 22 days, and uses the same runs for every member. Indexing it,
 ``joint["2"]``, gives the source for node 2.
 
-Check the demand model outside PyCimba. Use one call for all sites. Compare distribution tails
-and cross-site correlations against the historical observations.
+Before using the generated demand, check that it looks like the real thing. We do
+this outside PyCimba, with one call for all sites. Two questions matter most: are the
+busy days as busy as in the history, and do the sites still move together?
 
 .. code-block:: python
 
@@ -178,8 +208,9 @@ and cross-site correlations against the historical observations.
        print(np.corrcoef(values[:, active], rowvar=False)[-2, -1])
 
 Node 1 has a median of 35.00 in the history and 34.85 in this draw.
-The respective 95th percentiles are 148.48 and 150.48. The correlation
-between nodes 4 and 5 is close to zero in both samples. Node 3 has constant
+The respective 95th percentiles are 148.48 and 150.48. So a typical day and a very
+busy day are both about right. The correlation between nodes 4 and 5 is close to zero
+in both samples. Node 3 has constant
 zero demand, so its correlation is undefined and we exclude it here.
 Check several seeds and inspect time dependence as well. See
 :doc:`../guides/input_models`.
@@ -199,7 +230,10 @@ Binding is plain assignment to the model objects:
    Average on-hand by node: [   0.    1755.096  321.631  363.721   56.403   84.804]
    Service level by node: [1.     1.     0.9995 0.     0.3082 0.2617]
 
-(Node 3's "service level" is 0 only because it has no customers of its own.)
+The **service level** is the share of customer demand that a node could meet from
+stock. (Node 3's is 0 only because it has no customers of its own.) Nodes 1 and 2
+meet nearly everything. Nodes 4 and 5, at the end of the chain, meet less than a
+third.
 
 Step 4: ask the inputs what they did
 ------------------------------------
@@ -234,8 +268,8 @@ computes the number of buckets the window needs,
 ``ceil((warmup + duration + cooldown − origin) / step)``, and generates at
 least that many rows per replication. For sequence inputs like the lead
 time, we explicitly request 1,024 values. If a trial reads
-past the end, PyCimba **extends** the path up to ``max_length``. The row is regenerated at double the length and
-the trial rerun. Our delay sampler is *prefix-stable*: the longer row starts
+past the end, PyCimba **extends** the path up to ``max_length``. The row is
+regenerated at double the length and the trial rerun. Our delay sampler is *prefix-stable*: the longer row starts
 with exactly the same values. So an extended trial gives exactly the result
 it would have given with enough data from the start.
 ``results.meta.extensions`` counts how often this happened.
@@ -306,7 +340,8 @@ What you learned
 * The input workflow is **look → choose → check → bind → run → inspect →
   compare**.
 * Return whole rows from one function and bind named columns with
-  ``inputs.generated`` to keep sites aligned. Check marginal distributions and correlations externally.
+  ``inputs.generated`` to keep sites aligned. Check each site's distribution and the
+  correlations between sites before you use them.
 * Results carry provenance (``source``), consumption (``consumed``,
   ``extended``) and replay (``rows``) for every input.
 * Linked sweeps (``cb.sweeps``) compare input models head to head under
@@ -315,9 +350,12 @@ What you learned
 Where next
 ----------
 
-The next chapter, :doc:`optimization`, searches for better policy parameters
-and estimates the performance of the chosen settings. For other directions:
+You can now build a model and drive it with data.
+:doc:`sequential_decision_analytics` uses that to make decisions, starting with a
+plan that fails in :doc:`averages`. For other directions:
 
+* :doc:`cimba_concepts` lists more pages, on optimization, forecasts and fitted
+  models.
 * :doc:`../concepts/index` explains each idea more precisely, including edge
   cases the tutorial glossed over.
 * :doc:`../guides/index` has focused recipes for recurring jobs.

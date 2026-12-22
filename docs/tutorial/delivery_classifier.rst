@@ -1,7 +1,7 @@
 .. _tut_14:
 
-14. Classifying delivery attempts with scikit-learn
-===================================================
+Draw random outcomes from a classifier
+======================================
 
 A van makes 12 residential deliveries. More customers are home later in
 the day, but the driver earns overtime after 19:00. Each missed delivery
@@ -12,6 +12,25 @@ In :doc:`rush_orders` we used a probability to decide whether to accept
 a job. Here we'll use a probability to **sample what happens**. A driver
 who finds nobody home leaves sooner, so the outcome at one stop changes
 the arrival time at the next.
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Class probability
+     - How likely each outcome is, such as a 30% chance that nobody is home.
+   * - Sampling an outcome
+     - Drawing what happens, so that it goes wrong in about 30% of the trials.
+   * - Uniform draw
+     - A random number between 0 and 1, where every value is equally likely.
+   * - Feedback
+     - What happens at one stop changes the next one. Here a miss makes the van
+       arrive earlier.
 
 Run the example
 ---------------
@@ -73,7 +92,9 @@ the same two-element array each time.
 Suppose the probability of a miss is 0.30. A uniform draw of 0.18 gives
 a miss and the driver leaves after two minutes. A draw of 0.73 gives a
 successful delivery and the driver leaves after six minutes. If we always
-chose the more likely class, every stop with a 30% risk would succeed.
+chose the more likely class, every stop with a 30% risk would succeed. The simulated
+van would then miss far too few customers, and leaving early would look better than
+it is.
 
 For a van leaving at 15:00, the first prediction is at 15:12. The
 second is at 15:26 after a miss or 15:30 after a success. This is why
@@ -101,6 +122,9 @@ Across 10,000 routes per departure time, leaving at 15:00 gives the
 lowest mean cost. Waiting another hour saves almost one repeat trip
 per route, worth about €11, and adds about €28 in overtime. The 95%
 intervals describe the precision of the estimated mean cost per route.
+
+This is the last page on Cimba concepts. :doc:`sequential_decision_analytics` uses
+these features to choose a policy for a bottling plant.
 
 For more on the inputs a fitted model accepts and how to inspect its
 predictions, see :doc:`../concepts/predictions`.

@@ -1,4 +1,4 @@
-"""Chapter 10. Dispatch order and delivery times.
+"""Dispatch order and delivery times.
 
 Run with python -m tutorial.dispatch_forecast. A van makes two round trips.
 The departure time of the second trip depends on the duration of the first.

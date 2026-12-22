@@ -1,4 +1,4 @@
-"""Chapter 8. Inventory replenishment with demand forecasts.
+"""Inventory replenishment with demand forecasts.
 
 Run with python -m tutorial.forecasting. Compare three replenishment rules
 on the point forecast and on 100,000 sampled months of daily orders.

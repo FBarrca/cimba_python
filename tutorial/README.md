@@ -1,7 +1,11 @@
 # PyCimba Tutorials
 
-The first six chapters follow the upstream C tutorial. The remaining
-chapters cover optimization and forecasting with Python.
+The scripts belong to the two sections of the tutorial. **Cimba concepts** teaches
+the library, and its first six chapters follow the upstream C tutorial.
+**Sequential decision analytics** (chapters 7 to 14) uses it to choose policies,
+mostly for one bottling plant.
+
+## Cimba concepts
 
 - `hello.py` prints the PyCimba version and the bundled Cimba engine version.
 - `tut_1_1.py` through `tut_1_7.py` follow the M/M/1 queue tutorial from first
@@ -49,25 +53,49 @@ chapters cover optimization and forecasting with Python.
   scikit-learn regressor and samples forecast errors to compare staffing rules.
 - [Classifying delivery attempts](delivery_classifier.py) samples outcomes
   from a scikit-learn classifier to compare van departure times.
-- [Operating a battery](wind_battery.py) solves a Pyomo problem every simulated
-  hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`.
-  It uses `pycimba[highs,optimize]`.
 
-Chapters 8 to 14 use SciPy for 95% Student's t confidence
+## Sequential decision analytics
+
+- `bottling.py` tunes a production plan on averages and shows what it costs
+  once orders, line stops and demand vary (chapter 7).
+- `bottling_policies.py` compares that plan with a rule that reacts to stock,
+  tunes both and prices faster changeovers (chapters 8 and 9).
+  `--service-level` compares a service target with a price for lost sales.
+- `bottling_forecast.py` forecasts each drink with a scikit-learn regression and
+  tunes how far the policy trusts it (chapter 10). `--tune` repeats the searches.
+  `--checks` tests the data and the accuracy of the forecast.
+- [Operating a battery](wind_battery.py) solves a Pyomo problem every simulated
+  hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`
+  (chapter 11). It uses `pycimba[highs,optimize]`.
+- `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
+- `bottling_value.py` trains a network on those simulations (chapter 13).
+- `bottling_stress.py` tests every policy with a changed plant and broken data
+  (chapter 14). `--bad-quarters` compares the worst 10% of quarters, and
+  `--pilot` plans a trial in the real plant (chapter 15).
+
+## Running them
+
+The forecasting examples use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development
-environment includes both SciPy and statsmodels. Chapters 10 to 14 also use
-the `sklearn` extra for training and inference.
+environment includes both SciPy and statsmodels. Scripts run with
+`--extra sklearn` below also use that extra for training and inference.
 
 Run from the repository root, for example:
 
 ```bash
 uv run python tutorial/tut_1_7.py -n 10 -d 1000000 -w 1000 -t
 uv run python tutorial/tut_5_1.py
+uv run python -m tutorial.bottling
+uv run python -m tutorial.bottling_policies
 uv run python -m tutorial.input_scenarios
 uv run python -m tutorial.policy_comparison --intervals
 uv run python -m tutorial.policy_optimization
 uv run python -m tutorial.forecasting
 uv run python -m tutorial.joint_forecasting
+uv run --extra sklearn python -m tutorial.bottling_forecast
+uv run --extra sklearn python -m tutorial.bottling_lookahead
+uv run --extra sklearn python -m tutorial.bottling_value
+uv run --extra sklearn python -m tutorial.bottling_stress
 uv run --extra sklearn python -m tutorial.dispatch_forecast
 uv run --extra sklearn python -m tutorial.rolling_forecast
 uv run --extra sklearn python -m tutorial.rush_orders

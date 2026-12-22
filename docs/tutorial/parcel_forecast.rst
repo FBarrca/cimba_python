@@ -1,7 +1,7 @@
 .. _tut_13:
 
-13. Forecasting afternoon parcel volume with scikit-learn
-=========================================================
+Add forecast errors to a prediction
+===================================
 
 A depot can sort 140 parcels in the afternoon. At noon the supervisor
 can book an extra sorter for €36, raising capacity to 180. A contractor
@@ -11,6 +11,24 @@ Suppose the forecast is 145 parcels. If exactly 145 arrive, sending five
 to the contractor costs €20. Booking the sorter costs €36. But how often
 will more than 145 arrive? We'll use past forecast errors to compare three
 rules for booking the sorter.
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Regression
+     - A model that predicts a number, here the afternoon parcels from the
+       morning count.
+   * - Forecast error
+     - The actual number minus the forecast. We measure it on days that weren't
+       used for training.
+   * - Break-even point
+     - The forecast at which booking and not booking cost the same on average.
 
 Run the example
 ---------------
@@ -89,7 +107,17 @@ cost of handling the same day's parcels under each rule.
 Over 10,000 days the threshold of 150 has the lowest estimated mean
 cost. It sends about two parcels a day to the contractor. The threshold
 of 130 almost eliminates overflow, but we pay for an extra sorter on
-more than half the days. The intervals measure Monte Carlo uncertainty
+more than half the days.
+
+Why isn't 140 the best threshold, when that is how many parcels the depot can sort?
+The sorter costs €36, as much as nine parcels sent to the contractor. So booking pays
+only if we expect to send more than nine. We can check this with the 12 past errors.
+At a forecast of 140, not booking costs €20 on average, because in some of these cases
+more parcels arrive than expected. At 145 it costs €31. From about **147** it costs
+more than the €36 for the sorter. Of our three thresholds, 150 is the closest to
+that.
+
+The intervals measure Monte Carlo uncertainty
 in mean daily cost for this fitted model. They don't account for having
 only 24 days of data.
 

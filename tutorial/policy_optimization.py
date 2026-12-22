@@ -1,4 +1,4 @@
-"""Chapter 7: find good policy parameters and staffing levels by optimization.
+"""Find good policy parameters and staffing levels by optimization.
 
 Two inventory policies are tuned for the same store, then compared on fresh
 trials. A call centre's staffing level shows an integer decision.

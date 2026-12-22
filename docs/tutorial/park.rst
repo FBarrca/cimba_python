@@ -1,7 +1,7 @@
 .. _tut_3:
 
-3. An amusement park
-====================
+3. Model customers who queue, wait and leave
+============================================
 
 So far the "customers" in our models were anonymous: a number in a container.
 Many questions need individuals. How long did *this* visitor spend in the
@@ -18,8 +18,9 @@ we meet priority queues you can leave, process **timers**, and
 The scenario, from the C library's tutorial 3:
 
 * Visitors arrive at the park entrance and wander between **nine
-  attractions**, choosing the next one from a transition matrix and walking a
-  PERT-distributed time between them.
+  attractions**, choosing the next one from a transition matrix (the chance of going
+  from each attraction to each other one). Walking times follow a PERT
+  distribution, which you describe with a lowest, a most likely and a highest value.
 * Each attraction has one or more **priority lines**, served by batch-loading
   ride servers. A quarter of visitors hold **gold cards** and queue at a higher
   priority.
@@ -36,6 +37,31 @@ servers.
 
 .. cimba-diagram:: tutorial.tut_3_1:Park
    :direction: LR
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Static model
+     - Built before the trial and there until the end, like a ride.
+   * - Dynamic model
+     - Created during the trial and removed again, like a visitor.
+   * - Timer
+     - An alarm clock on a process. It wakes the process after a given time,
+       unless something else does first.
+   * - Suspend and resume
+     - A process goes to sleep until another process wakes it.
+   * - Balking, jockeying, reneging
+     - Not joining a line, changing to another line, and giving up while
+       waiting.
+   * - Cooldown
+     - Extra time after the measured period, so that visitors who are still
+       inside can finish.
 
 .. contents:: In this chapter
    :local:
@@ -128,8 +154,10 @@ three more calls:
 Waiting with timers
 -------------------
 
-Here is the clever part of the visitor. After joining a line, it sets two
-alarms on its own process and goes to sleep:
+Here is the clever part of the visitor. It waits for three things at once: a ride, a
+reason to change lines and the end of its patience. Whichever comes first
+decides what it does. After joining a line, it sets two alarms on its own process and
+goes to sleep:
 
 .. literalinclude:: ../../tutorial/tut_3_1.py
    :pyobject: Visitor.visit
@@ -236,8 +264,9 @@ statistics, such as a resource's utilization, stop at the end of
    n_reneges: 195.500
 
 About 476 visitors a day, each riding two or three attractions and spending
-most of their hour walking. Nobody balks or jockeys at these patience
-settings, but reneging is common. That's a hint that some ride lines move
+most of their hour walking. The last three lines count events for the whole park.
+Nobody balks or jockeys at these patience settings, but reneging is common: 195.5
+times a day, or about four times for every ten visitors. That's a hint that some ride lines move
 slowly relative to visitors' patience. Try raising ``ARRIVAL_RATE`` or
 lowering ``RENEGING_THRESHOLD`` and watch the behaviors change.
 

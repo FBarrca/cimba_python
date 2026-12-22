@@ -1,14 +1,14 @@
 .. _tut_9:
 
-9. Vehicle positioning with joint demand forecasts
-==================================================
+Keep related demands together
+=============================
 
 Two depots share a spare van. The dispatcher can send it to either
 depot each morning. To decide whether to keep the van at a central
 hub or assign it to one depot for the month, we need to estimate how
 often both depots exceed capacity on the same day.
 
-In :doc:`chapter 8 <forecasting>` a sample path contained daily orders
+In :doc:`the demand forecast example <forecasting>` a sample path contained daily orders
 for one warehouse. Here we build a **joint forecast** for both depots.
 We compare four policies on the same sample paths, then repeat the
 experiment with independent draws. This measures how the dependence
@@ -20,6 +20,26 @@ It reuses ``DemandForecast`` from :download:`tutorial/forecasting.py <../../tuto
 .. code-block:: console
 
    $ uv run python -m tutorial.joint_forecasting
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Dependence
+     - Knowing one series tells you something about the other. Here, a busy day
+       at North is often busy at South too.
+   * - Correlation
+     - A number from -1 to 1 for how much two series move together. At 0 they
+       don't follow each other, at 1 they move in step.
+   * - Joint forecast
+     - A forecast that draws all series together, so they keep moving together.
+   * - Backlog
+     - Deliveries that couldn't be made today and wait for tomorrow.
 
 .. contents:: In this chapter
    :local:
@@ -68,6 +88,9 @@ North exceeded its regular capacity on 11 of the 30 days and South
 on 8. If the two events were independent, we'd expect them to coincide
 on about three days out of 30 (30 × 11/30 × 8/30). In the data they
 coincide on **seven days**.
+
+This matters because the depots share one van. If they are busy on different days,
+it can help both. If they are busy on the same day, it can help only one.
 
 The effect on cost is easiest to see by fixing the demand at each
 depot at 115 on one day and 85 on each of the other 19 working days.
@@ -240,7 +263,7 @@ Monthly cost and service
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 Each replication gives one month's delay days, empty kilometres,
-outsourced deliveries and cost. As in :doc:`chapter 8 <forecasting>`,
+outsourced deliveries and cost. As in :doc:`the demand forecast example <forecasting>`,
 we calculate the **95% confidence interval for mean monthly cost**
 across replications. Days within a month share the same backlog
 history.
@@ -286,7 +309,7 @@ the model again.
    :pyobject: hub_premium
 
 ``cb.Samples`` wraps the new cost array. As in
-:doc:`chapter 7 <optimization>`, ``compare`` subtracts one policy's
+:doc:`the policy tuning example <optimization>`, ``compare`` subtracts one policy's
 cost from the other's in each replication. A positive difference
 means that the hub costs more than North.
 
@@ -341,7 +364,7 @@ What you learned
 Where next
 ----------
 
-In :doc:`chapter 10 <dispatch_forecast>` the first trip determines
+In :doc:`the dispatch example <dispatch_forecast>` the first trip determines
 when the second starts. We use that departure time to predict how
 long the second trip will take.
 

@@ -1,7 +1,7 @@
 .. _tut_8:
 
-8. Inventory replenishment with demand forecasts
-================================================
+Simulate with a demand forecast
+===============================
 
 A warehouse has 100 cases in stock on Monday morning. Its next
 delivery is due on Thursday. At the **point forecast** of 32 cases
@@ -37,6 +37,32 @@ The development environment includes statsmodels and SciPy.
 
    $ uv run python -m tutorial.forecasting
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Point forecast
+     - One number per day: the best single guess.
+   * - Sample path
+     - One possible future: a whole month of daily orders, drawn from the
+       forecast.
+   * - Prediction interval
+     - The range in which most future orders should fall. It describes the
+       *demand*.
+   * - Confidence interval
+     - The range in which the true average cost probably lies. It describes
+       *our estimate*, and gets narrower with more replications.
+   * - Residual
+     - A past forecast error: what really happened minus what the forecast
+       said.
+   * - Stockout
+     - Running out of stock while customers still want to buy.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -69,7 +95,7 @@ keeps every delivery on its original schedule.
   ``self.demand.now()`` at each cut-off. ``available_after=0.5``
   keeps the day's orders unavailable until then.
 * **Replenishment** uses the same fixed threshold every day. In
-  :doc:`chapter 11 <rolling_forecast>` we'll change ``reorder_point``
+  :doc:`the rolling forecast example <rolling_forecast>` we'll change ``reorder_point``
   to use an updated estimate of tomorrow's orders.
 * **Deliveries** are scheduled events. Expediting cancels the event
   for one pallet and reschedules it half a day after the cut-off.
@@ -285,6 +311,12 @@ Costs are in euros per month. **Below 40** has the lowest mean cost,
 threshold to 60 reduces stockout risk by 1.5 percentage points and
 adds about €48 to the monthly cost.
 
+Compare the first two columns. **The cost of the average month isn't the average
+cost.** At the point forecast, never expediting costs €372.80 and is the best rule.
+Over all the possible months it costs €983.96 and is the worst. The point forecast
+has no busy weeks, so it can't show what waiting may cost. :doc:`averages` shows the
+same effect in a whole plant.
+
 How many replications?
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -329,7 +361,7 @@ Paired comparisons
 ~~~~~~~~~~~~~~~~~~
 
 To estimate the saving, compare the two costs **within each month**.
-As in :doc:`chapter 7 <optimization>`, ``compare`` subtracts point 0
+As in :doc:`the policy tuning example <optimization>`, ``compare`` subtracts point 0
 from point 1 and summarises the paired differences.
 
 .. literalinclude:: ../../tutorial/forecasting.py
@@ -383,7 +415,7 @@ What you learned
 Where next
 ----------
 
-:doc:`Chapter 9 <joint_forecasting>` extends the generator to two demand
+:doc:`The shared van example <joint_forecasting>` extends the generator to two demand
 series. The depots share a vehicle, so the timing of their demand peaks
 relative to one another affects the decision.
 

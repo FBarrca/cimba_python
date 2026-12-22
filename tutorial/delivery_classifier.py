@@ -1,4 +1,4 @@
-"""Chapter 14. Classifying delivery attempts with scikit-learn.
+"""Classifying delivery attempts with scikit-learn.
 
 uv run --extra sklearn python -m tutorial.delivery_classifier
 """

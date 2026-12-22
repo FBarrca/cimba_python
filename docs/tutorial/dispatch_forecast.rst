@@ -1,13 +1,13 @@
 .. _tut_10:
 
-10. Dispatch order and delivery times
-=====================================
+Call a regression model during a simulation
+===========================================
 
 A van makes two round trips each morning. North has more stops and
 an earlier deadline. South is closer to the depot. Which trip should
 leave first?
 
-In :doc:`chapter 9 <joint_forecasting>` we could draw all the orders
+In :doc:`the shared van example <joint_forecasting>` we could draw all the orders
 before the simulation started. Here the duration of a trip depends on
 when the van leaves. We only know the second departure time once the
 van has returned from its first trip.
@@ -33,6 +33,28 @@ Install ``pycimba[sklearn]`` to train and run the predictor.
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.dispatch_forecast
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Feature
+     - A number that the model uses to make its prediction, such as the
+       departure time.
+   * - Prediction during the trial
+     - Ask the model while the simulation runs. We need this when a feature
+       isn't known beforehand.
+   * - Residual
+     - A past error of the model: the real duration minus the predicted one.
+       Adding one to a prediction makes it realistic.
+   * - Indexed input
+     - A random number that belongs to a *thing*, here a route, and not to the
+       order in which you ask for it.
 
 .. contents:: In this chapter
    :local:
@@ -79,7 +101,8 @@ With these data, leaving ten minutes later adds about three minutes to
 the predicted trip time, holding distance and the number of stops fixed.
 
 The fitted mean alone would give the same duration for every trip
-with the same inputs. To sample a duration, we'll add one of the
+with the same inputs. For North with 12 stops at 07:00, the model says 53 minutes.
+Real trips differ from the model by up to five minutes either way. To sample a duration, we'll add one of the
 **residuals** from the fit, drawn with replacement. This assumes the
 spread of the errors is much the same across trips and that an
 unusually slow trip doesn't make the next one unusually slow too.
@@ -126,7 +149,9 @@ Step 3. Compare the two orders on the same days
 Each replication is one morning. We use the same North and South
 stop counts for both dispatch orders. The error for North is always
 ``self.error[0]``, even when North is the second trip. A sequential
-draw would assign the first error to whichever route leaves first.
+draw would assign the first error to whichever route leaves first. North would then
+have bad luck in one plan and good luck in the other, and we'd partly be comparing
+luck. With an indexed input, a difficult morning at North is difficult in both plans.
 
 We can inspect the predictions for one replication with ``record=True``.
 
@@ -178,6 +203,6 @@ What you learned
 Where next
 ----------
 
-In :doc:`chapter 11 <rolling_forecast>` we train a random forest with
+In :doc:`the rolling forecast example <rolling_forecast>` we train a random forest with
 skforecast and pass its estimator to PyCimba. Each replication uses its own
 order history to forecast demand for the next day.

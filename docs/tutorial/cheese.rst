@@ -1,7 +1,7 @@
 .. _tut_2:
 
-2. Mice, rats and a cat
-=======================
+2. Share resources and interrupt processes
+==========================================
 
 Chapter 1's processes were polite: they queued up and took turns. Real systems
 are messier. Urgent jobs jump the line, machines break down in the middle of a
@@ -14,7 +14,8 @@ every mechanism in it shows up in serious models:
 * Five **mice** and two **rats** compete for a pile of 20 cheese cubes.
 * Each animal repeatedly picks a random amount and a random priority, and
   tries to grab that much cheese.
-* Mice **acquire** politely: if there isn't enough, they wait.
+* Mice **acquire** politely: if there isn't enough, they take what is free and wait
+  for the rest.
 * Rats **preempt**: they snatch cheese from lower-priority holders, who lose
   *everything* they were holding.
 * A **cat** naps, wakes at random and chases a random rodent, **interrupting**
@@ -28,6 +29,29 @@ diagram can't follow.
 
 .. cimba-diagram:: tutorial.tut_2_1:CheeseGame
    :direction: LR
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Resource
+     - A limited number of identical units, such as machines or workers.
+       Processes take units and give them back.
+   * - Priority
+     - A number that says who goes first. Higher goes first.
+   * - Preempt
+     - Take units away from a process with a lower priority.
+   * - Interrupt
+     - Wake a process early, without taking anything from it.
+   * - Signal
+     - The number a waiting call returns. It says *why* the wait ended.
+   * - Handle
+     - A way to point at another process, so you can interrupt it.
 
 .. contents:: In this chapter
    :local:
@@ -55,11 +79,13 @@ The resource verbs, all called from compiled code, are:
 .. list-table::
    :header-rows: 1
    :widths: 35 65
+   :class: input-choices
 
    * - Call
      - Meaning
    * - ``acquire(n=1)``
-     - Take ``n`` units, waiting until they are free. Returns a signal.
+     - Take ``n`` units. If there are too few, take what is free and wait for the
+       rest. Returns a signal.
    * - ``preempt(n=1)``
      - Take ``n`` units, grabbing them from lower-priority holders if
        necessary. Returns a signal.
@@ -140,6 +166,7 @@ PyCimba returns a **signal** that tells you *why* the process resumed:
 .. list-table::
    :header-rows: 1
    :widths: 15 25 60
+   :class: input-choices
 
    * - Value
      - Meaning
@@ -196,6 +223,16 @@ either ``-2`` (the generic "interrupted") or a random user code between 10 and
 100. Unlike preemption, an interrupt doesn't take resources away. The rodent
 keeps its cheese, but its wait is cut short.
 
+In a factory, both can hit the same repair job:
+
+* **Preempted:** an urgent order takes the machine. The job has lost its machine and
+  must ask for it again.
+* **Interrupted:** the supervisor calls. The job still has its machine, but must
+  decide whether to go on.
+
+That is why you should always look at the signal. After ``0`` the call finished
+normally. After anything else, something came in between.
+
 Randomness that isn't an input
 ------------------------------
 
@@ -247,8 +284,10 @@ trial, the mean cheese in use.
    cat chases: 28527.4
 
 Each row reads *grabbed, stolen, preempted, interrupted*, averaged over ten
-replications of 100,000 time units. The rats, only two of them, grab nearly as
-much as five mice and are preempted far less often. The final assertion checks
+replications of 100,000 time units. The first two count cheese cubes, the last two
+count events. The rats, only two of them, grab nearly as much as five mice and are
+preempted far less often. That is what priority does: it doesn't create more
+cheese, it decides who gets it. The final assertion checks
 that every rodent's own bookkeeping matches the resource's record of what it
 holds: ``accounting_errors`` is zero in every trial.
 

@@ -1,7 +1,7 @@
-"""Chapter 11. Updating a replenishment forecast as orders arrive.
+"""Updating a replenishment forecast as orders arrive.
 
 Fit once with skforecast, then compare three Tuesday decisions on the
-same 10,000 four-week demand paths from chapter 8.
+same 10,000 four-week demand paths as ``tutorial.forecasting``.
 
 uv run --extra sklearn python -m tutorial.rolling_forecast
 """

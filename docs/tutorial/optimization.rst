@@ -1,7 +1,7 @@
 .. _tut_7:
 
-7. Tuning a policy
-==================
+Find the best settings with cb.Optimization
+===========================================
 
 In :doc:`../guides/policies` a store compared inventory policies with
 hand-picked settings: ``MinMax`` with a minimum of 40 and a maximum of 120.
@@ -15,6 +15,29 @@ The script is ``tutorial/policy_optimization.py`` and runs in a few seconds:
 .. code-block:: console
 
    $ uv run python -m tutorial.policy_optimization
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Decision
+     - A setting that the search may change, with the values it may take.
+   * - Candidate
+     - One choice for every decision, such as a minimum of 60 and a maximum of
+       118.
+   * - Objective
+     - The number that says how good a trial was. Here it is a cost, so lower
+       is better.
+   * - Search
+     - Try many candidates, keep the good ones and combine them into new ones.
+   * - Fresh trials
+     - Simulations that the search never used. They show how good the winner
+       really is.
 
 .. contents:: In this chapter
    :local:
@@ -63,8 +86,12 @@ trade-off into one number per trial:
    :pyobject: store_cost
 
 Each unit of average stock costs 1, each weekly order costs 20, and losing
-all demand would cost 400. In a real study these weights come from your
-business.
+all demand would cost 400. For example, a year with an average stock of 50, one order
+a week and 97% of demand served costs 50 + 20 + 400 × 0.03 = 82. In a real study
+these weights come from your business.
+
+The objective decides what "best" means. If lost sales were cheaper here, the search
+would choose less stock. So agree on these weights before you look at the answer.
 
 The function receives the results of many candidates at once.
 ``outputs.mean_stock`` is shaped ``(candidates, replications)``, and the
@@ -134,8 +161,9 @@ converged. Three things happened after it stopped:
 
 Why not just report 86.69, the choice's cost among the finalists? Because
 picking the lowest of several noisy numbers favors the ones that were lucky.
-The estimate comes from trials that played no part in the choice, so it isn't
-flattered by that luck. Here it's about 1.4 higher.
+It's like praising the student who scored highest on one exam: part of it was luck,
+and the next exam will probably go a bit worse. The estimate comes from trials that
+played no part in the choice, so it isn't flattered by that luck. Here it's about 1.4 higher.
 
 To use the answer, write it back into the model:
 

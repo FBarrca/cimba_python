@@ -1,7 +1,7 @@
 .. _tut_12:
 
-12. Accepting rush jobs with a late-delivery classifier
-=======================================================
+Decide with predicted probabilities
+===================================
 
 A repair shop takes jobs for eight hours a day. A customer can pay €30
 to have a job back within three hours. If the shop misses that promise,
@@ -18,7 +18,7 @@ We can't draw those risks before the simulation starts, because the
 state of the shop only exists inside a running trial. Instead, each
 arrival asks the classifier for a prediction. We train it with
 scikit-learn, bind it with ``inputs.sklearn`` and let each simulation worker evaluate
-it, as :doc:`chapter 10 <dispatch_forecast>` did for trip durations.
+it, as :doc:`the dispatch example <dispatch_forecast>` did for trip durations.
 
 This chapter covers the full workflow:
 
@@ -34,6 +34,29 @@ It needs ``pycimba[sklearn]``.
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.rush_orders
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Classifier
+     - A model that predicts which group something belongs to. Here: late or on
+       time.
+   * - Class probability
+     - How likely the classifier thinks each group is, such as an 80% chance of
+       late.
+   * - Threshold
+     - The risk above which we say no.
+   * - Held-out data
+     - Past jobs that weren't used for training, so they show how the model
+       does on new ones.
+   * - Replay
+     - Run the same day again with the recorded predictions.
 
 .. contents:: In this chapter
    :local:
@@ -155,10 +178,13 @@ rush job.
    Risk below 0.3 minus accept all  +43.84 euros (95% CI [+40.93, +46.74])
 
 Accepting every rush job means one late job a day on average. Turning
-away the riskiest jobs earns **€43.84 more per day**. A rush job is
-worth accepting when €30 exceeds its expected €100 penalty, that is
-when its risk is below 0.3. The simulation agrees, as long as the
-classifier's probabilities are accurate. The paired difference between
+away the riskiest jobs earns **€43.84 more per day**.
+
+We can also work out the best threshold by hand. An on-time job earns €30 and a late
+one loses €70. If the risk of being late is *p*, a rush job earns
+30 × (1 − *p*) − 70 × *p* = 30 − 100 × *p* on average. That is above zero when *p* is
+below 0.3. The simulation agrees, as long as the classifier's probabilities are
+accurate: of the jobs with a risk of 0.3, about 30% should really be late. The paired difference between
 0.3 and 0.4 is +€0.25 (95% CI [−0.19, +0.68]), too small to tell apart.
 Against 0.2 it is +€2.29 (95% CI [+1.77, +2.80]).
 
