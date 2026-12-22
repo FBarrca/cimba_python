@@ -34,13 +34,19 @@ _RESULTS = {"status": member_type(SolveStatus), "objective": types.float64}
 
 
 class _ProblemView(types.Type):
-    """The problem of solver method ``label``, seen from one side of the call."""
+    """The problem of solver method ``label``, seen from one side of the call.
+
+    Numba shares one instance among types of the same name. Two classes can have
+    the same name too, for example after a notebook cell runs again, so the
+    type's name must hold everything that compiled code or an error uses.
+    """
 
     def __init__(self, kind: str, label: str, problem: SolverProblem):
         self.label = label
         self.members = {m.name: (i, m) for i, m in enumerate(problem.members)}
         self.unavailable = problem.unavailable
-        super().__init__(name=f"{kind}[{label}, {problem.members}]")
+        super().__init__(name=f"{kind}[{label}, {problem.members}, "
+                              f"{sorted(problem.unavailable.items())}]")
 
     def member(self, name: str) -> tuple[int, SolverMember]:
         if name in self.members:
@@ -57,7 +63,7 @@ class SolverFillType(_ProblemView):
 
     def __init__(self, label: str, problem: SolverProblem, offset: int):
         self.offset = offset
-        super().__init__("SolverFill", label, problem)
+        super().__init__(f"SolverFill@{offset}", label, problem)
 
     def member(self, name: str) -> tuple[int, SolverMember]:
         if name == "solve":

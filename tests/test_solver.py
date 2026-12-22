@@ -796,3 +796,27 @@ def test_describe_diagram_and_lifetime():
 def test_host_code_cannot_solve():
     with pytest.raises(RuntimeError, match="compiled model code"):
         make_small().plan()
+
+
+def test_a_class_can_be_redefined_with_other_fields():
+    """As in a notebook: the same names, but the state sits elsewhere."""
+    def define(extra):
+        class Cell(cb.Model):
+            if extra:
+                before: cb.Param[float] = 7.0
+                other: cb.Param[float] = 8.0
+            x: cb.Output[float]
+
+            @small()
+            def plan(self, m):
+                m.a = 3.0
+
+            @cb.process
+            def run(self):
+                self.x = self.plan().x
+
+        return Cell
+
+    classes = [define(False), define(True), define(False)]      # all stay alive
+    for cell in classes:
+        assert np.asarray(run(cell()).x)[0, 0] == 3.0
