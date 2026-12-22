@@ -19,7 +19,9 @@ from tutorial.bottling_forecast import DESIGNS, TrustForecast, fit, forecasting_
 N = len(DEMAND)
 SPEED = LINE_RATE / (1 + REPAIR / UPTIME)       # pallets a day, with average stops
 SIZES = (0.6, 1.0, 1.4)                         # run lengths to try, 1 is the rule's own
+OPTIONS = 1 + N * len(SIZES)                    # wait, or one of these runs
 AHEAD = 4                                       # weeks of imagined demand
+SPREAD, MEMORY = 0.35, 0.7                      # how far demand strays, and for how long
 
 
 @njit
@@ -81,22 +83,26 @@ def imagine(stock, demand, future, setup, drink, size, start, target, horizon):
     return cost
 
 
-class PlanAhead(Policy):
-    """Try every next run in the same imagined futures and pick the cheapest."""
+@njit
+def decode(option):
+    """Option 0 waits. The others are each drink with each run length."""
+    if option == 0:
+        return -1, 1.0
+    return (option - 1) // len(SIZES), SIZES[(option - 1) % len(SIZES)]
 
-    start: cb.Param[float] = 4.5            # MostUrgent's settings, from chapter 9
-    target: cb.Param[float] = 9.5
-    horizon: cb.Param[float] = 21.0         # days
-    futures: cb.Param[int] = 100
-    spread: cb.Param[float] = 0.35          # how far demand may be from the forecast
-    surprise: cb.Input[float]               # standard normal, for imagined demand only
 
-    demand: cb.Array[float] = cb.Array(list(DEMAND))
-    stock: cb.Array[float] = cb.Array(N)
-    future: cb.Array[float] = cb.Array(N * (AHEAD + 1))
-    score: cb.Array[float] = cb.Array(1 + N * len(SIZES))
+class RunPolicy(Policy):
+    """Score every next run, start the cheapest and finish it."""
+
+    target: cb.Param[float] = 9.5           # MostUrgent's setting, from chapter 9
+    caution: cb.Param[float] = 0.0          # gain needed to change drinks (chapter 12)
+    score: cb.Array[float] = cb.Array(OPTIONS)
     tanks_left: int = 0
     next_plan: float = 0.0
+
+    @cb.function
+    def score_options(self) -> None:
+        """Write the cost of each option into ``score``."""
 
     @cb.function
     def next_drink(self) -> int:
@@ -108,22 +114,46 @@ class PlanAhead(Policy):
             return -1
         self.next_plan = cb.now() + 0.25
 
-        for option in range(len(self.score)):
+        self.score_options()
+        best = 0
+        for option in range(OPTIONS):
+            if option > 0 and decode(option)[0] != plant.setup:
+                self.score[option] += self.caution
+            if self.score[option] < self.score[best]:
+                best = option
+        drink, size = decode(best)
+        if drink >= 0:
+            self.tanks_left = tanks(plant.drinks[drink].stock.level(),
+                                    plant.drinks[drink].demand, size * self.target) - 1
+        return drink
+
+
+class PlanAhead(RunPolicy):
+    """Try every next run in the same imagined futures."""
+
+    start: cb.Param[float] = 4.5            # MostUrgent's other setting
+    horizon: cb.Param[float] = 21.0         # days
+    futures: cb.Param[int] = 100
+    spread: cb.Param[float] = SPREAD
+    surprise: cb.Input[float]               # standard normal, for imagined demand only
+
+    demand: cb.Array[float] = cb.Array(list(DEMAND))
+    stock: cb.Array[float] = cb.Array(N)
+    future: cb.Array[float] = cb.Array(N * (AHEAD + 1))
+
+    @cb.function
+    def score_options(self) -> None:
+        for option in range(OPTIONS):
             self.score[option] = 0.0
         for _ in range(self.futures):
             self.draw_future()
-            for option in range(len(self.score)):
-                self.score[option] += self.cost_of(option)
-        best = 0
-        for option in range(len(self.score)):
-            if self.score[option] < self.score[best]:
-                best = option
-        if best == 0:
-            return -1
-        drink, size = (best - 1) // len(SIZES), SIZES[(best - 1) % len(SIZES)]
-        self.tanks_left = tanks(plant.drinks[drink].stock.level(), self.demand[drink],
-                                size * self.target) - 1
-        return drink
+            for option in range(OPTIONS):
+                for i in range(N):
+                    self.stock[i] = self.plant.drinks[i].stock.level()
+                drink, size = decode(option)
+                self.score[option] += imagine(
+                    self.stock, self.demand, self.future, self.plant.setup, drink, size,
+                    self.start, self.target, self.horizon) / self.futures
 
     @cb.function
     def draw_future(self) -> None:
@@ -133,21 +163,10 @@ class PlanAhead(Policy):
             for week in range(AHEAD):
                 expected = self.plant.drinks[i].outlook if week == 0 else 1.0
                 if self.spread > 0:
-                    memory = 0.7 if week > 0 else 0.0
+                    memory = MEMORY if week > 0 else 0.0
                     level = memory * level + (1 - memory**2)**0.5 * self.surprise.next()
                     expected *= np.exp(self.spread * level - self.spread**2 / 2)
                 self.future[N * week + i] = expected
-
-    @cb.function
-    def cost_of(self, option: int) -> float:
-        """Option 0 waits. The others are each drink with each run length."""
-        for i in range(N):
-            self.stock[i] = self.plant.drinks[i].stock.level()
-        drink, size = -1, 1.0
-        if option > 0:
-            drink, size = (option - 1) // len(SIZES), SIZES[(option - 1) % len(SIZES)]
-        return imagine(self.stock, self.demand, self.future, self.plant.setup, drink, size,
-                       self.start, self.target, self.horizon)
 
 
 def rule(name):
@@ -157,7 +176,7 @@ def rule(name):
     return policy
 
 
-def planner(futures=100, spread=0.35):
+def planner(futures=100, spread=SPREAD):
     policy = PlanAhead()
     policy.futures, policy.spread = futures, spread
     policy.surprise = inputs.dist.normal()
@@ -172,10 +191,10 @@ def flat_forecast():
     return models
 
 
-def simulate(policy, models, replications=500, *, workers=None):
+def simulate(policy, models, replications=500, *, seed=2024, workers=None):
     """Quarters that no policy was tuned on, the same ones for every policy."""
     plant = forecasting_plant(policy, models)
-    return cb.Experiment(plant, replications=replications, window=WINDOW, seed=2024).run(
+    return cb.Experiment(plant, replications=replications, window=WINDOW, seed=seed).run(
         workers=workers, on_failure="raise")[plant]
 
 

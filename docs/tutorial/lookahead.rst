@@ -63,7 +63,13 @@ A test now checks that case.
 Plan inside the policy
 ----------------------
 
-``PlanAhead`` is a ``Policy`` like the others, so the plant doesn't change.
+The plant doesn't change. ``RunPolicy`` is a ``Policy`` that starts the cheapest
+option and finishes that run. It leaves the costs to its subclasses.
+
+.. literalinclude:: ../../tutorial/bottling_lookahead.py
+   :pyobject: RunPolicy
+
+``PlanAhead`` fills in the costs by imagining futures.
 
 .. literalinclude:: ../../tutorial/bottling_lookahead.py
    :pyobject: PlanAhead
@@ -180,7 +186,8 @@ Where next
 
 Planning ahead has a price. The policy runs 1,600 small simulations for
 every decision, and it is harder to explain on the shop floor than "make what runs
-out first". Whether €990 a week is worth it is a decision too.
+out first". :doc:`learned_value` runs those simulations beforehand and lets a
+model remember the answers.
 
 * :doc:`../concepts/compiled_code` lists what compiled methods and helpers can do.
 * :doc:`../guides/comparing` explains comparisons on the same random inputs.

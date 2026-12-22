@@ -12,7 +12,7 @@ from docs.static.diagrams.make_forecast_diagrams import (
 from tutorial.bottling import (
     SCENARIOS, WINDOW, FixedSequence, Plant, bind, simulate)
 from tutorial.bottling_forecast import study
-from tutorial import bottling_lookahead as lookahead
+from tutorial import bottling_lookahead as lookahead, bottling_value as value
 from tutorial.bottling_policies import MostUrgent
 
 BLUE, ORANGE = "#2a78d6", "#bd4717"
@@ -169,7 +169,45 @@ def number_of_futures():
          "thirty it costs less, and the gain levels off.", plot)
 
 
+def choice_maps():
+    *_, (_, model) = value.learn()
+    days = np.arange(0.25, 14, 0.5)
+    lemon, cola = np.meshgrid(days, days, indexing="ij")
+    n = lookahead.N
+    states = np.ones((cola.size, 3 * n))
+    states[:, 0], states[:, 1], states[:, 2:n] = cola.ravel(), lemon.ravel(), 8.0
+    states[:, 2 * n:] = np.eye(n)[0]                # the line is set up for Cola
+    surprises = np.random.default_rng(3).normal(size=(200_000, lookahead.AHEAD, n))
+    maps = {"Planner, 100 futures": value.option_costs(states, surprises),
+            "Learned": model.predict(states)}
+    colors = (BLUE, ORANGE, "#1f9e77", GRID)
+    cell = 9.4
+    plot = [label(8, 24, "Next drink when the line is set up for Cola", style="heading")]
+    for k, (color, text) in enumerate(zip(colors, ("Cola", "Lemon", "Another drink", "Wait"))):
+        plot.extend([f'<rect x="{10 + 125 * k}" y="50" width="12" height="12" fill="{color}"/>',
+                     label(28 + 125 * k, 56, text)])
+    for k, (name, costs) in enumerate(maps.items()):
+        left, base = 50 + 305 * k, 375
+        plot.append(label(left, 92, name, INK, style="name"))
+        option = costs.argmin(axis=1)
+        kind = np.where(option == 0, 3, np.minimum((option - 1) // len(lookahead.SIZES), 2))
+        for row, column in np.ndindex(cola.shape):
+            plot.append(f'<rect x="{left + column * cell:.1f}" y="{base - (row + 1) * cell:.1f}" '
+                        f'width="{cell - 0.6:.1f}" height="{cell - 0.6:.1f}" '
+                        f'fill="{colors[kind[row * len(days) + column]]}"/>')
+        for tick in range(0, 15, 2):
+            plot.append(label(left + tick * 2 * cell, base + 14, tick, MUTED, "middle"))
+            plot.append(label(left - 8, base - tick * 2 * cell, tick, MUTED, "end"))
+        plot.append(label(left + 14 * cell, base + 36, "Days of Cola in stock", MUTED, "middle"))
+    plot.append(f'<text transform="translate(14 {375 - 14 * cell:.0f}) rotate(-90)" '
+                f'text-anchor="middle" fill="{MUTED}">Days of Lemon in stock</text>')
+    save("bottling_choices", 428, "Which drink each policy makes next",
+         "The planner's choices are speckled, with different drinks in almost identical "
+         "states. The learned policy's choices form a few connected regions.", plot)
+
+
 if __name__ == "__main__":
+    choice_maps()
     number_of_futures()
     forecast_value()
     plan_and_reality()

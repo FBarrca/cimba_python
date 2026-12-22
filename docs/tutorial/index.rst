@@ -61,8 +61,8 @@ Sequential decisions
 --------------------
 
 One bottling plant runs through this part. Its line is shared by five drinks,
-so every choice affects what the plant can do next. Another chapter will add
-learned policies.
+so every choice affects what the plant can do next. A last chapter will
+compare the policies under stress and make a recommendation.
 
 .. list-table::
    :header-rows: 1
@@ -92,6 +92,10 @@ learned policies.
      - Should the policy plan ahead?
      - Simulating many possible futures inside each decision, and why one average
        future isn't enough.
+   * - :doc:`12 <learned_value>`
+     - Can a model learn the answers?
+     - Training a neural network on simulated costs, collecting the states a policy
+       visits, and checking an explanation before believing it.
 
 More examples
 -------------
@@ -123,6 +127,7 @@ use.
    tuning
    forecast_policy
    lookahead
+   learned_value
    optimization
    forecasting
    joint_forecasting
