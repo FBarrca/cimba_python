@@ -29,6 +29,27 @@ includes statsmodels in the development environment.
 
    $ uv run --extra sklearn python -m tutorial.rolling_forecast
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Lag
+     - An earlier value of the same series. Lag 1 is today when you predict
+       tomorrow.
+   * - Rolling forecast
+     - A forecast that is made again every day with the newest orders.
+   * - Information available
+     - What the warehouse can really know at that moment. A policy that uses
+       more than this looks better than it can ever be.
+   * - Perfect information
+     - A test with a forecast that is always right. It shows the most that a
+       better forecast could gain.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -148,7 +169,9 @@ we'll shift it to lag 2. This gives us a sequence of one-day forecasts. Asking s
 at the start would feed its own predictions back as future lags.
 
 On Tuesday, ``stock < min(40, tomorrow)`` tests both conditions at
-once. We make a forecast every day to plot the series above. If you
+once. With 38 cases left, the old rule expedites because 38 is below 40. The new rule
+also asks whether 38 is below the forecast of 28.5. It isn't, so the stock should
+last and the warehouse waits. We make a forecast every day to plot the series above. If you
 only need the Tuesday decision, call ``predict`` on Tuesdays and keep
 shifting ``lags`` every day. That reduces the number of predictions
 from 28 to four per month.
@@ -221,6 +244,10 @@ Over 10,000 simulated months, the updated forecast saves an estimated
 If the warehouse must fill every order in at least 70% of months,
 the original rule meets that target in this experiment and the
 forecast rule falls short.
+
+The forecast rule waits more often, which saves freight. Sometimes the forecast is
+too low, and then the warehouse runs out. That is why the cost falls while the
+stockouts rise.
 
 The known-orders rule brings forward more pallets than the forecast
 rule. It still costs less because it avoids lost sales. These

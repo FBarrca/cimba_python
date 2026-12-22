@@ -19,6 +19,30 @@ in it are made up for the example. It needs the ``optimize`` extra.
 
    $ uv run python -m tutorial.bottling
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Changeover
+     - Stopping the line to clean it for another drink. It costs time and
+       money.
+   * - Days of stock
+     - How long the stock lasts at normal demand. 100 pallets of a drink that
+       sells 25 a day are four days. Also called *cover*.
+   * - Variability
+     - Things differ from day to day around their average: orders, repairs,
+       demand.
+   * - Scenario
+     - The same plant with another choice of what varies.
+   * - 95th percentile
+     - The value that 95% of the quarters stay below. It shows what a bad
+       quarter looks like.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -131,6 +155,35 @@ Mean demand, line speed and repair time are the same in all four rows. What
 changes is *when* things happen. Good and bad weeks don't cancel out: a quiet
 week leaves a few more pallets in storage at €1 a day, and a busy week loses
 sales at €120 each.
+
+A small example shows how strong this effect is. A drink sells 100 pallets a week on
+average, and we have 110. We count what is left over, stored for a week, and what is
+lost:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 22 22 22
+   :class: input-choices
+
+   * - Demand
+     - Left over
+     - Lost
+     - Cost
+   * - 100 (average week)
+     - 10
+     - 0
+     - €70
+   * - 70 (quiet week)
+     - 40
+     - 0
+     - €280
+   * - 130 (busy week)
+     - 0
+     - 20
+     - €2,400
+
+Quiet and busy weeks together still average 100 pallets. But they cost €1,340 a week
+on average, not €70. **The cost at average demand isn't the average cost.**
 
 .. figure:: ../static/bottling_stock.svg
    :alt: In the plan Lemon stock moves between about 30 and 220 pallets and

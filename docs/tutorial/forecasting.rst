@@ -37,6 +37,32 @@ The development environment includes statsmodels and SciPy.
 
    $ uv run python -m tutorial.forecasting
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Point forecast
+     - One number per day: the best single guess.
+   * - Sample path
+     - One possible future: a whole month of daily orders, drawn from the
+       forecast.
+   * - Prediction interval
+     - The range in which most future orders should fall. It describes the
+       *demand*.
+   * - Confidence interval
+     - The range in which the true average cost probably lies. It describes
+       *our estimate*, and gets narrower with more replications.
+   * - Residual
+     - A past forecast error: what really happened minus what the forecast
+       said.
+   * - Stockout
+     - Running out of stock while customers still want to buy.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -284,6 +310,12 @@ Costs are in euros per month. **Below 40** has the lowest mean cost,
 €855.66, and expedites 1.59 pallets per month on average. Raising the
 threshold to 60 reduces stockout risk by 1.5 percentage points and
 adds about €48 to the monthly cost.
+
+Compare the first two columns. **The cost of the average month isn't the average
+cost.** At the point forecast, never expediting costs €372.80 and is the best rule.
+Over all the possible months it costs €983.96 and is the worst. The point forecast
+has no busy weeks, so it can't show what waiting may cost. :doc:`averages` shows the
+same effect in a whole plant.
 
 How many replications?
 ~~~~~~~~~~~~~~~~~~~~~~

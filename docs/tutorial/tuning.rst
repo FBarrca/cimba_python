@@ -14,6 +14,27 @@ It takes about half a minute and needs the ``optimize`` extra.
 
    $ uv run python -m tutorial.bottling_policies
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Tuning
+     - Trying many settings of a policy in the simulation and keeping the best.
+   * - New quarters
+     - Simulated quarters that the search didn't use. They show how good the
+       settings really are.
+   * - Paired difference
+     - The cost of one policy minus the cost of the other in the *same*
+       quarter, averaged over all quarters.
+   * - 95% confidence interval (95% CI)
+     - The range in which the true average difference probably lies. If zero is
+       outside it, the difference is unlikely to be luck.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -68,6 +89,12 @@ saw.
 Tuning on the varying plant saves the fixed sequence about €7,300 a week.
 Reacting to stock saves another **€2,192**. ``MostUrgent`` holds 27% less
 stock and still loses fewer sales.
+
+The last line of the output is the one to look at. Some quarters are expensive for
+both policies, because demand was high. By comparing them within each quarter, we
+remove that shared bad luck. What remains is the effect of the policy. The interval
+from -2,277 to -2,107 is far from zero, so the saving is real in this model. It
+says nothing about whether the model matches your plant.
 
 .. figure:: ../static/bottling_start.svg
    :alt: The most urgent rule has its lowest cost near 4.5 days of cover. The

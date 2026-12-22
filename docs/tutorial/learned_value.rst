@@ -20,6 +20,30 @@ It runs in about three minutes and needs the ``sklearn`` and ``optimize`` extras
 
    $ uv run --extra sklearn python -m tutorial.bottling_value
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Value
+     - What a choice will cost from now on, not only today.
+   * - Value function approximation (VFA)
+     - A model that estimates the value, so you don't have to simulate it each
+       time.
+   * - Training data
+     - Examples to learn from. Here: plant states with the simulated cost of
+       each option.
+   * - Neural network
+     - A flexible model that learns the link between inputs and outputs from
+       examples.
+   * - Visited states
+     - The situations that the plant really gets into when it follows the
+       policy.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -37,6 +61,28 @@ It returns 16 numbers, one per option: how much worse is this option than the
 best one? In the terms of :doc:`framing` this is a *value function
 approximation*. We don't store a plan or a rule. We store an estimate of what
 each choice will cost later.
+
+For example, for a plant with little Lemon the answers could look like this. The
+numbers are made up:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+   :class: input-choices
+
+   * - Option
+     - Extra cost over the next 21 days
+   * - Lemon, normal run
+     - €0 (the best option)
+   * - Lemon, short run
+     - €300
+   * - Continue with Cola
+     - €1,900
+   * - Wait
+     - €2,600
+
+The policy picks the option with the lowest number. That is all it does while the
+plant runs. The hard work of looking ahead was done during training.
 
 ``option_costs`` computes the training answers with the ``imagine`` function of
 the last chapter. It needs no plant, so it can use all processor cores.
@@ -71,8 +117,9 @@ Which states should we train on? At first we don't know which ones the plant
 will visit, so we make up 8,000 random ones. Many of them are unrealistic, such
 as four drinks being empty at once.
 
-After that we can do better. We run the plant with the first network and record
-every state in which it had to choose. With ``record=True`` the results keep the
+After that we can do better. Someone who learns to drive on an empty car park still has
+to practise on the roads they will really use. So we run the plant with the first
+network and record every state in which it had to choose. With ``record=True`` the results keep the
 features of each request:
 
 .. literalinclude:: ../../tutorial/bottling_value.py

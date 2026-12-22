@@ -10,6 +10,27 @@ happens, decide again. What we look for is not one best decision but a good
 **policy**, a rule that turns what we know now into a decision. This chapter
 describes the bottling plant that way, before we try to improve it.
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Sequential decision
+     - A decision that comes back again and again, where each choice changes
+       what you can do next.
+   * - Policy
+     - A rule that turns what you know now into a decision. A plan says what to
+       do on Tuesday. A policy says how to decide on Tuesday.
+   * - State
+     - Everything you need to know now to decide and to work out what happens
+       next.
+   * - Objective
+     - The number by which you judge a policy.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -74,6 +95,55 @@ In many textbooks the transition is one equation. Here it is the whole
 simulation. That is what a simulator adds: orders keep arriving during a
 changeover, and a repair delays every drink behind it, without us having to
 write a formula for it.
+
+One decision, step by step
+--------------------------
+
+Let's follow the five parts through one choice. The line has just finished a run of
+Cola. The rule is simple: make the drink that will run out first.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 14 14 14 14 14
+   :class: input-choices
+
+   * -
+     - Cola
+     - Lemon
+     - Orange
+     - Tonic
+     - Ginger
+   * - Pallets now
+     - 345
+     - 50
+     - 90
+     - 64
+     - 15
+   * - Days of stock now
+     - 8.6
+     - **2.0**
+     - 6.0
+     - 8.0
+     - 3.0
+   * - Days of stock nine hours later
+     - 8.2
+     - 2.4
+     - 5.6
+     - 7.6
+     - 2.6
+
+1. **State.** The stock of each drink, and a line that is set up for Cola.
+2. **Decision.** Lemon has the fewest days left, so we make Lemon.
+3. **New information.** While the line is busy, orders arrive. We didn't know them when
+   we decided. In the table we assume that they are exactly average.
+4. **Transition.** Cleaning takes five hours and the first tank four. Lemon gains 20
+   pallets, and all five drinks sell for nine hours.
+5. **Objective.** The changeover costs €800. Storage and any lost sales are added.
+
+Then we decide again, from the new state. Ginger is now down to 2.6 days. The choice
+for Lemon made Ginger more urgent, and that is what makes the decisions
+*sequential*. One good choice isn't enough. We need a rule that works out well over
+many of them.
 
 A policy is a model with one function
 -------------------------------------

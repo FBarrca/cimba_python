@@ -12,6 +12,29 @@ and fix it.
 
 The full script is ``tutorial/tut_5_1.py``.
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Throughput
+     - How many parts leave the line per minute.
+   * - Bottleneck
+     - The slowest station. It sets the throughput of the whole line.
+   * - Work in progress (WIP)
+     - The parts that have arrived but not yet left.
+   * - Cycle time
+     - How long one part takes from arrival to finish, including all waiting.
+   * - Stable line
+     - Parts leave as fast as they arrive, on average. In an unstable line the
+       WIP keeps growing for as long as you run it.
+   * - Crossed sweep
+     - Try every combination of two or more settings.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -145,6 +168,29 @@ The mean processing times are 5, 7 and 4 minutes. Station 2 can finish at
 most 1/7 ≈ 0.143 parts per minute, which matches the measured throughput:
 **station 2 is the bottleneck**. Station 1 (1/5 per minute) is also slower
 than the arrivals, and station 3 is starved.
+
+Look out for one trap here. This line is **not stable**: about 3,300 parts arrive in
+10,000 minutes and only about 1,400 leave. The queue keeps growing, so the average
+cycle time depends on how long we simulate:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+   :class: input-choices
+
+   * - Minutes simulated
+     - Average cycle time
+   * - 5,000
+     - 1,498
+   * - 10,000
+     - 2,932
+   * - 20,000
+     - 5,836
+
+These are means of ten replications. Twice the time gives twice the cycle time, so
+none of these numbers describes the line. A warmup doesn't help either, because there
+is no normal level to settle at. For a line like this, report the throughput and
+fix the bottleneck. Measure waiting times once parts leave as fast as they arrive.
 
 Fixing the bottleneck with a crossed sweep
 ------------------------------------------

@@ -20,6 +20,27 @@ repository:
 
    $ uv run --extra highs python -m tutorial.wind_battery
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Optimization problem
+     - A description of decisions, limits and costs. A solver finds the
+       cheapest decisions within the limits.
+   * - Rolling horizon
+     - Plan the next 12 hours, carry out only the first one, then plan again
+       with new information.
+   * - Cost function approximation (CFA)
+     - A simple optimization problem with an extra number in it that makes up
+       for what the problem ignores.
+   * - Theta
+     - That number here: the share of the wind forecast that we plan with.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -93,7 +114,19 @@ just cover the evening, so the plan sees no reason to pay for a full battery.
 On a calm evening the town is then short of power.
 
 ``theta`` corrects for this. The policy plans with ``theta`` times the
-forecast, so a lower value prepares for less wind:
+forecast, so a lower value prepares for less wind.
+
+The numbers show why this works. In each of the five evening hours the town needs 70
+MWh, and the grid can deliver at most 45. On average the wind brings 30.
+
+* **With theta = 1** the plan counts on 45 + 30 = 75 MWh. That is enough, so it
+  sees no need for the battery.
+* **With theta = 0.5** it counts on 45 + 15 = 60 MWh. It is 10 short every hour, so it
+  makes sure that the battery holds 50 MWh before the evening.
+
+The forecast itself isn't wrong. We only plan more carefully than it suggests,
+because too little power costs far more than a full battery. Here is what each value
+costs:
 
 .. code-block:: text
 

@@ -22,6 +22,30 @@ The scenario, from the C library's tutorial 4:
 We want the time ships spend in the harbor, and how busy the tugs and berths
 are. The full script is ``tutorial/tut_4_1.py``.
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Condition
+     - A place to wait until something is true, such as "the water is deep
+       enough and a berth is free".
+   * - Predicate
+     - The yes-or-no question a waiting process asks.
+   * - Signal the condition
+     - Tell the waiting processes that something has changed, so they ask their
+       question again.
+   * - Reference
+     - A pointer from one model to another. It lets a ship look at the tide
+       without owning it.
+   * - Paired comparison
+     - Compare two designs replication by replication, with the same random
+       numbers, and average the differences.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -36,8 +60,8 @@ parts, and ships are spawned into it during the trial:
    :kind: structure
    :direction: LR
 
-Solid arrows mean *owns*; dotted arrows are references. Each part is a model class. The root owns the three parts as **children** and
-builds them in its constructor:
+Solid arrows mean *owns*; dotted arrows are references. Each part is a model class. The root owns the three
+parts as **children** and builds them in its constructor:
 
 .. literalinclude:: ../../tutorial/tut_4_1.py
    :pyobject: Harbor.__init__
@@ -95,6 +119,10 @@ That's a :class:`~cimba.Condition`. Processes wait on it with
 waiting process's **predicate**, a method marked ``@cb.predicate`` that
 returns ``True`` or ``False``, and wakes those whose predicate holds.
 
+The ship could also check every minute whether it may enter. But that costs computing
+time and still reacts late. With a condition, it sleeps until something relevant
+changes.
+
 The ship's voyage starts like this:
 
 .. literalinclude:: ../../tutorial/tut_4_1.py
@@ -104,6 +132,8 @@ The ship's voyage starts like this:
 
 The ship's predicate checks depth, wind, tugs and berths. ``wait_until`` checks
 it before blocking and again when signalled, keeping the entry rules on the ship.
+It only looks. It doesn't reserve anything, so the ship takes its berth and tugs
+right after it wakes up.
 
 .. literalinclude:: ../../tutorial/tut_4_1.py
    :pyobject: Ship.can_enter
@@ -182,6 +212,33 @@ A year of harbor operations, 20 times, in about two seconds. Large ships
 spend 17 hours in port against 11 for small ones: they unload longer, and
 their stricter depth and wind limits keep them waiting for the weather.
 
+The three ``util`` lines are the average *number* in use, not a percentage. Divide
+by the capacity to get the utilization:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 22 22 22
+   :class: input-choices
+
+   * - Facility
+     - In use
+     - Capacity
+     - Utilization
+   * - Tugs
+     - 0.88
+     - 10
+     - 9%
+   * - Small berths
+     - 3.81
+     - 6
+     - 64%
+   * - Large berths
+     - 1.83
+     - 3
+     - 61%
+
+The tugs are idle most of the time. Keep that in mind for the next section.
+
 Comparing designs fairly
 ------------------------
 
@@ -241,7 +298,8 @@ one model per variant and run each with the **same seed**:
 Same seed plus same model structure means the same random stream for every
 input. Ship *k* of replication *r* arrives at the same moment with the same
 cargo in both variants, so the comparison is **paired**. The effect of two
-extra tugs is tiny: less than a second per ship. Yet the interval excludes
+extra tugs is tiny: less than a second per ship. That fits the table above, where the
+tugs were hardly used. Adding capacity helps only where it's scarce. Yet the interval excludes
 zero, because pairing strips out almost all the noise. Common random numbers
 let you detect small effects; whether they *matter* is your call.
 

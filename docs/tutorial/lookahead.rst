@@ -23,6 +23,30 @@ It runs in about two minutes and needs the ``sklearn`` and ``optimize`` extras.
 
    $ uv run --extra sklearn python -m tutorial.bottling_lookahead
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Look-ahead
+     - Imagine what could happen after each choice, then take the choice that
+       turns out best.
+   * - Rollout
+     - A look-ahead where a simple rule makes all the later choices.
+   * - Horizon
+     - How far ahead we look. Here it is 21 days.
+   * - Average future
+     - One imagined future in which demand is exactly as expected.
+   * - Random futures
+     - Many imagined futures, each with its own demand. Together they show the
+       risk.
+   * - Safety stock
+     - Extra stock that you keep because demand may be higher than expected.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -112,6 +136,16 @@ It holds less stock and loses more sales. That is the mistake from
 :doc:`averages`, now made inside the policy. In an average future nothing goes
 wrong, so the planner sees no reason to keep extra stock.
 
+A small example shows how this happens. The numbers are made up. Lemon has four days
+of stock, and the line could switch to it now for €800 or wait.
+
+* **In the average future** Lemon lasts just long enough. Waiting costs nothing, so
+  the planner waits.
+* **In 3 of 10 random futures** Lemon sells faster and runs out, which loses 40
+  pallets, or €4,800. On average waiting costs 3 × 4,800 / 10 = €1,440. That is more
+  than €800, so the planner switches now.
+
+Both planners calculate correctly. The first one just never sees the bad futures.
 A detailed plan isn't a better plan if it leaves out the uncertainty.
 
 Add a safety margin

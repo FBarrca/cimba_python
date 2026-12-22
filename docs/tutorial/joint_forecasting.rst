@@ -21,6 +21,26 @@ It reuses ``DemandForecast`` from :download:`tutorial/forecasting.py <../../tuto
 
    $ uv run python -m tutorial.joint_forecasting
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Dependence
+     - Knowing one series tells you something about the other. Here, a busy day
+       at North is often busy at South too.
+   * - Correlation
+     - A number from -1 to 1 for how much two series move together. At 0 they
+       don't follow each other, at 1 they move in step.
+   * - Joint forecast
+     - A forecast that draws all series together, so they keep moving together.
+   * - Backlog
+     - Deliveries that couldn't be made today and wait for tomorrow.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -68,6 +88,9 @@ North exceeded its regular capacity on 11 of the 30 days and South
 on 8. If the two events were independent, we'd expect them to coincide
 on about three days out of 30 (30 × 11/30 × 8/30). In the data they
 coincide on **seven days**.
+
+This matters because the depots share one van. If they are busy on different days,
+it can help both. If they are busy on the same day, it can help only one.
 
 The effect on cost is easiest to see by fixing the demand at each
 depot at 115 on one day and 85 on each of the other 19 working days.

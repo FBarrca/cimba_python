@@ -18,6 +18,27 @@ It runs in about four minutes and needs the ``sklearn`` and ``optimize`` extras.
 
    $ uv run --extra sklearn python -m tutorial.bottling_stress
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Stress test
+     - Run the policies in conditions they weren't made for, to see what
+       breaks.
+   * - Break-even point
+     - How often something may go wrong before a better policy stops paying.
+   * - Guard
+     - A simple check that catches bad input before the policy uses it.
+   * - CVaR
+     - The average cost of the worst cases, here the worst 10% of quarters.
+   * - Fallback
+     - The simpler policy you return to when something is wrong.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -100,8 +121,10 @@ How often may it fail?
 
 The network saves €1,329 a week when all is well and costs €11,598 more than
 the rule while the forecast is stuck low. It only pays if the feed is broken
-less than 1,329 / (1,329 + 11,598), or **about 10% of the time**. For the planner
-and a forecast stuck high, the limit is under 4%.
+less than 1,329 / (1,329 + 11,598), or **about 10% of the time**. To check this, take
+100 weeks. In 90 good weeks we gain 90 × 1,329 = €119,610. In 10 bad weeks we lose
+10 × 11,598 = €115,980. The two nearly cancel out. For the planner and a forecast
+stuck high, the limit is under 4%.
 
 This is a good question to take to a meeting. Nobody knows the exact chance of a
 failure, but people can often say whether it is above or below 10%.
@@ -152,6 +175,10 @@ more than a good average helps it. A common measure for this is the
 **CVaR** (conditional value at risk). Ours is the average cost of the worst 10% of
 quarters. The 95th percentile in earlier chapters only says where the bad quarters
 begin. CVaR also says how bad they are.
+
+For example, take 20 quarters. In 18 of them the cost is at most €21,000 a week, and
+the two worst cost €22,000 and €30,000. The worst 10% are those two quarters, so the
+CVaR is their average: €26,000.
 
 .. literalinclude:: ../../tutorial/bottling_stress.py
    :pyobject: tail_costs

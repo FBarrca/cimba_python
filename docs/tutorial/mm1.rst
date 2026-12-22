@@ -26,6 +26,62 @@ where :math:`\rho` is the utilization, the arrival rate divided by the service
 rate. With arrivals at rate 0.75 and service at rate 1.0, :math:`\rho = 0.75`
 and :math:`L_q = 2.25`.
 
+Why is there a queue at all, when the server is idle a quarter of the time?
+Because arrivals bunch up. If four customers come at once, three must wait. If
+nobody comes for a while, the server can't use that time to work ahead. **Idle time
+is lost, but busy time leaves a queue.** The less spare time there is, the longer a
+queue takes to clear:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+   :class: input-choices
+
+   * - Utilization
+     - Customers waiting, on average
+   * - 50%
+     - 0.5
+   * - 75%
+     - 2.25
+   * - 90%
+     - 8.1
+   * - 95%
+     - 18.05
+
+From 90% to 95% the server works only a little more, and the queue more than doubles.
+With gaps and services that never vary, there would be no queue in any of these
+rows. If you plan with averages only, you don't see it coming.
+
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Model
+     - A description of the system: its queues, its random inputs and what
+       happens in it.
+   * - Process
+     - Something that acts over time, such as customers arriving. It waits,
+       acts and waits again.
+   * - Simulated time
+     - The clock inside the model. It jumps from one event to the next, so a
+       simulated year can take a fraction of a second.
+   * - Trial
+     - One complete run of the model, from start to end, with its own random
+       numbers.
+   * - Replication
+     - The same setup run again with other random numbers. One trial shows what
+       *could* happen. Many show what usually happens.
+   * - Design point
+     - One setup to try, such as one arrival rate. An **experiment** runs every
+       design point for a number of replications.
+   * - Utilization
+     - The share of time the server is busy.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -86,8 +142,9 @@ until the queue has a customer to hand over. While one process is suspended,
 the engine runs whichever event is next in time, maybe the other process
 waking up. When a process resumes, it continues on the very next line, with
 all its local variables intact. There is no ``yield``, no callback chain and
-no state machine. PyCimba processes are *stackful coroutines*, so a blocking call
-can happen anywhere, even deep inside a helper function.
+no state machine. PyCimba processes are *stackful coroutines*: each one keeps its
+own place in the code while it waits. So a blocking call can happen anywhere, even
+deep inside a helper function.
 
 **A hook** (lines 19–21). ``@cb.on_end`` marks a method that runs once after
 the simulation stops. Here it reads the container's time-weighted mean level
@@ -151,7 +208,9 @@ Both processes loop forever, so what stops the simulation? The
    read.
 
 ``cb.Window(warmup=100, duration=5_000)`` is the usual choice for a
-steady-state question: throw away the start-up transient, then measure.
+steady-state question, such as "how long is the queue on a normal day?". The model
+starts empty, which isn't normal. The warmup lets the queue fill up to its usual level
+before we start to measure.
 
 Some systems have a natural end instead: a day's orders, a batch of jobs. For
 those, use ``cb.Window.until_idle()`` (also the default if you pass no
@@ -221,7 +280,9 @@ Datasets and captured histories
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``mean_level()`` is a *time-weighted* statistic: it answers "on average over
-time, how long was the queue?" Sometimes you want plain samples instead, such
+time, how long was the queue?" If the queue is empty for eight minutes and holds five
+customers for two, the time-weighted mean is 5 × 2 / 10 = 1, not the 2.5 halfway
+between 0 and 5. Sometimes you want plain samples instead, such
 as one value per customer. That's what a :class:`~cimba.Dataset` is for:
 
 .. literalinclude:: ../../tutorial/tut_1_2.py
@@ -300,8 +361,9 @@ Sweeping utilization across all cores
 
 One trial answers one question once. To validate the model we want the
 average queue length at many utilizations, each with several independent
-**replications**, so we can put a confidence interval on it. That is a
-**sweep**:
+**replications**, so we can put a confidence interval on it. The interval says how
+far our average may be from the true one because we ran only a limited number of
+trials. More replications make it narrower. Trying many values is a **sweep**:
 
 .. literalinclude:: ../../tutorial/tut_1_6.py
    :pyobject: sweep_rho
@@ -311,7 +373,7 @@ average queue length at many utilizations, each with several independent
 ``Param`` field, or, as here, use it inside a source: ``axis.map(f)`` derives
 a second sweep that moves in lockstep with the first. The experiment expands
 every sweep into **design points** (39 here) and runs ``replications`` trials
-at each: 390 independent trials, spread over all CPU cores.
+at each: 390 trials, spread over all CPU cores.
 
 Results keep that shape. ``results[model].avg_queue_length.values`` is a
 ``(39, 10)`` array, one row per design point, and ``results.levels(axis)``
@@ -359,9 +421,10 @@ You can inspect the estimate and its uncertainty per point.
    :class: important
 
    By default, replication *r* uses the same seed at every design point. This
-   is called **common random numbers** (CRN). The 17th customer in
-   replication 3 arrives at the same *quantile* of the gap distribution
-   whether :math:`\rho` is 0.5 or 0.9. :meth:`cimba.Samples.compare` can use
+   is called **common random numbers** (CRN). It works like testing two cars on
+   the same road in the same weather: a difference then comes from the cars. If the
+   17th gap in replication 3 is unusually long at :math:`\rho = 0.5`, it is just as
+   unusual at 0.9. :meth:`cimba.Samples.compare` can use
    this pairing to obtain tighter intervals for the change. Pass
    ``seeding="independent"`` to ``Experiment`` if you need independent
    points instead.
@@ -404,11 +467,16 @@ class: one draws from a distribution inside the trial, one replays the
 recording, one resamples it. The three inputs are called differently but read
 identically: every process still just calls ``self.interarrival.next()``.
 
+They aren't equally random, though. The trace gives every replication the same
+arrivals, so only the service times differ. The resample builds new arrivals from
+the recorded gaps for each replication.
+
 Each source kind answers a different question:
 
 .. list-table::
    :header-rows: 1
-   :widths: 30 70
+   :widths: 38 62
+   :class: input-choices
 
    * - Source
      - Use it when…

@@ -19,6 +19,27 @@ It runs in about a minute and needs the ``sklearn`` and ``optimize`` extras.
 
    $ uv run --extra sklearn python -m tutorial.bottling_forecast
 
+.. rubric:: Key ideas
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Forecast error
+     - How far the forecast is from what really happens.
+   * - Trust
+     - How much of the forecast the policy uses. 0 ignores it, 1 believes it
+       completely.
+   * - Outlook
+     - The forecast for the next week compared with normal demand. 1.6 means
+       60% more than normal.
+   * - Perfect forecast
+     - A test with a forecast that is always right. It shows the most that any
+       forecast could be worth to this policy.
+
 .. contents:: In this chapter
    :local:
    :depth: 1
@@ -85,6 +106,27 @@ A forecast changes how many days the stock will last. We could use it for both
 questions, for one, or only partly. So the new policy has two extra settings
 between 0 and 1. With a trust of 0 it assumes mean demand, exactly as before.
 With a trust of 1 it takes the forecast at face value.
+
+For example, there are 100 pallets of Lemon, which normally sells 25 a day. The
+forecast says 60% more than normal.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 50 30
+   :class: input-choices
+
+   * - Trust
+     - Demand the policy expects
+     - Days of stock
+   * - 0
+     - 25 a day
+     - 4.0
+   * - 0.25
+     - 25 × (1 + 0.25 × 0.6) = 28.75 a day
+     - 3.5
+   * - 1
+     - 25 × 1.6 = 40 a day
+     - 2.5
 
 .. literalinclude:: ../../tutorial/bottling_forecast.py
    :pyobject: TrustForecast

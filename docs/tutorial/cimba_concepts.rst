@@ -2,7 +2,8 @@ Cimba concepts
 ==============
 
 This section teaches the library: how to build a model, give it data and run
-experiments with it. Each page introduces a few features on a small problem.
+experiments with it. Each page introduces a few features on a small problem, and
+starts with a table of key ideas in plain words.
 
 Read chapters 1 to 6 in order. After that, pick the pages you need. For a
 precise description of each feature, see :doc:`../concepts/index`.
