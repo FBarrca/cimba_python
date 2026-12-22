@@ -109,7 +109,7 @@ decision, and don't need any code. This is where you can try each idea in a simu
        futures: :doc:`lookahead`
    * - 4. `The Decision Factory <https://thedecisionfactory.com/decision-architecture/>`_
      - Sales that hide lost orders: :doc:`forecast_policy`. What a test is worth:
-       :doc:`recommendation`. Learning from overrides: :doc:`proving`
+       :doc:`stress_test`. Learning from overrides: :doc:`proving`
    * - 5. `Who Does What Now <https://thedecisionfactory.com/staffing/>`_
      - Average cost against bad quarters: :doc:`recommendation`. Who owns each choice:
        :doc:`proving`
