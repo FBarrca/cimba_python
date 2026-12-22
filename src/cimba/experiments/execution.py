@@ -62,6 +62,8 @@ class _Accounting:
         for model, counters in trials.predictions.items():
             if model is not None:
                 model.prepare(workers, sum(map(len, counters)))
+        for problem in trials.prepared.problems:
+            problem.prepare(workers)
         self.native_failed += self.run_blocks(trials.blocks[start:stop], workers=workers)
         if trials.predictions:
             requests = sum(int(a.sum()) for counters in trials.predictions.values() for a in counters)

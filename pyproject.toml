@@ -54,8 +54,10 @@ stats = ["scipy>=1.15"]
 analysis = ["scipy>=1.15", "statsmodels>=0.14"]
 # cimba.optimize / cimba.Optimization.
 optimize = ["scipy>=1.15"]
+# cimba.solvers.highs: convert a Pyomo model and solve it natively.
+highs = ["highsbox>=1.11", "pyomo>=6.8"]
 plot = ["matplotlib>=3.8"]
-all = ["pycimba[stats,analysis,optimize,plot,sklearn]"]
+all = ["pycimba[stats,analysis,optimize,highs,plot,sklearn]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"

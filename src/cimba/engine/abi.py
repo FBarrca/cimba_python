@@ -6,7 +6,7 @@ from enum import IntEnum
 
 import numpy as np
 
-ABI_VERSION = 10
+ABI_VERSION = 11
 POINTER = np.uintp
 
 INPUT_DISTRIBUTION = 1
@@ -32,6 +32,13 @@ class EstimatorKind(IntEnum):
     GRAPH = 0
     REGRESSOR = 1
     CLASSIFIER = 2
+
+
+# One cb.Solver field of one trial. The parameters follow, then the variables.
+SOLVER_STATE = np.dtype([
+    ("solver", POINTER), ("solves", np.uint64), ("objective", np.float64),
+], align=True)
+SOLVER_DIMENSIONS = 8
 
 
 class InputElement(IntEnum):

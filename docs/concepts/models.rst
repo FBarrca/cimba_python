@@ -81,6 +81,10 @@ The kinds of field
      - array
      - A fixed-length table of ``int``, ``float`` or ``bool`` per instance,
        whose length is configuration. See :ref:`array-fields`.
+   * - ``x: cb.Solver = cb.solvers.highs(problem)``
+     - solver
+     - An optimization problem the model solves during a trial. See
+       :doc:`solvers`.
    * - (no annotation)
      - host-only
      - An ordinary Python attribute, such as a display name. Compiled code

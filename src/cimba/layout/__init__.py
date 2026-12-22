@@ -9,7 +9,7 @@ from typing import Any, get_args, get_origin
 
 import numpy as np
 
-from cimba.engine.abi import INPUT_SLOT, POINTER, TRIAL_HEADER
+from cimba.engine.abi import INPUT_SLOT, POINTER, SOLVER_STATE, TRIAL_HEADER
 from cimba.modeling import (
     Condition, Container, Dataset, FractionalContainer, Model, PriorityStore, Resource, Store,
     options,
@@ -173,7 +173,7 @@ def array_dtype(element) -> np.dtype:
 
 @dataclass(frozen=True)
 class TrialImageLayout:
-    """Records of every static instance, then the elements of their arrays.
+    """Records of every static instance, then their arrays and solver states.
 
     A static array's elements live in the trial image after the records, so
     each trial gets its own copy with the block and nothing is allocated or
@@ -185,6 +185,7 @@ class TrialImageLayout:
     by_object: MappingProxyType
     size: int
     arrays: MappingProxyType   # (model, field) -> offset of the elements
+    solvers: MappingProxyType  # (model, field) -> offset of the cpy_solver_state
 
     @classmethod
     def of(cls, assembly: Assembly) -> "TrialImageLayout":
@@ -212,5 +213,13 @@ class TrialImageLayout:
                 offset += length * array_dtype(field.value_type).itemsize
         if arrays:
             offset = (offset + 7) // 8 * 8
+        solvers: dict[tuple[Any, str], int] = {}
+        for instance in assembly.instances:
+            for field in instance.schema.fields:
+                if field.kind == "solver":
+                    offset = (offset + 7) // 8 * 8
+                    solvers[(instance.model, field.name)] = offset
+                    offset += (SOLVER_STATE.itemsize +
+                               instance.values[field.name].initial.nbytes)
         return cls(assembly, tuple(placements), MappingProxyType(index), offset,
-                   MappingProxyType(arrays))
+                   MappingProxyType(arrays), MappingProxyType(solvers))

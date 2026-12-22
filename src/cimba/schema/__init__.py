@@ -16,7 +16,8 @@ from typing import Any, ForwardRef, TypeGuard, cast, get_args, get_origin, get_t
 from cimba.inputs.sources import EmptySource, Source
 from cimba.modeling import (
     Array, Condition, Container, Dataset, Decision, Entity, FractionalContainer,
-    IndexedInput, Input, Model, Output, Param, PriorityStore, Ref, Resource, Series, Store, Sweep,
+    IndexedInput, Input, Model, Output, Param, PriorityStore, Ref, Resource, Series,
+    Solver, Store, Sweep,
 )
 from cimba.modeling.declarations import declarations
 
@@ -98,6 +99,21 @@ def check_array(field: Field, value, path: str) -> None:
                 f"{path}: expected a cb.Array (cb.Array(length) or cb.Array([values]))")
         for position, element in enumerate(option.values or ()):
             scalar_value(field, element, f"{path}[{position}]")
+
+
+def check_solver(field: Field, value, path: str) -> None:
+    """A solver whose names match the class default, which model code compiles against."""
+    if not isinstance(value, Solver):
+        raise ModelDefinitionError(f"{path}: expected a solver (cb.solvers.highs(model))")
+    if value.members != field.default.members:
+        def names(solver):
+            return {m.name: m for m in solver.members}
+        expected, actual = names(field.default), names(value)
+        changed = sorted(name for name in expected.keys() | actual.keys()
+                         if expected.get(name) != actual.get(name))
+        raise ModelDefinitionError(
+            f"{path}: the solver must declare the same parameters and variables as the "
+            f"class default, with the same index dimensions; differs in {', '.join(changed)}")
 
 
 # Entities a ``cb.Ref`` field (or a ``list[cb.Ref[...]]``) can reference.
@@ -305,6 +321,13 @@ class ClassSchema:
                     kind = "series"
                 elif origin is Ref:
                     kind = "ref"
+                elif origin is Solver:
+                    kind = "solver"
+                    if not isinstance(default, Solver) or type(default) is Solver or optional:
+                        raise ModelDefinitionError(
+                            f"{model_class.__name__}.{name}: model code compiles against the "
+                            "names in the problem, so give the field a class default: "
+                            f"{name}: cb.Solver = cb.solvers.highs(model)")
                 elif origin is Array:
                     kind = "array"
                     element = args[0] if args else None
@@ -368,6 +391,13 @@ class ClassSchema:
                         ) from exc
                 fields[name] = Field(name, kind, value_type,
                                      default, step, initial_origin, optional, size, available_after)
+                if kind == "solver" and name in getattr(base, "__dict__", {}):
+                    for parent in base.__mro__[1:]:
+                        inherited = getattr(parent, name, None)
+                        if isinstance(inherited, Solver):
+                            check_solver(Field(name, kind, value_type, inherited), default,
+                                         f"{model_class.__name__}.{name}")
+                            break
                 if kind == "array" and default is not None:
                     check_array(fields[name], default, f"{model_class.__name__}.{name}")
         roles: dict[str, dict[str, Any]] = {
@@ -552,6 +582,8 @@ class Assembly:
                             "cb.Array(length) or give the field a class default")
                 elif field.kind == "array":
                     check_array(field, value, f"{label}.{field.name}")
+                elif field.kind == "solver":
+                    check_solver(field, value, f"{label}.{field.name}")
                 elif field.kind == "child" and isinstance(value, Sweep):
                     for i, option in enumerate(value.values):
                         if not isinstance(option, field.value_type):

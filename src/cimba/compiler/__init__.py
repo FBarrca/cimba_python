@@ -4,7 +4,8 @@
 from . import handles as handles
 from . import (
     draws as draws, inputs as inputs, observations as observations,
-    processes as processes, queues as queues, resources as resources, spawning as spawning,
+    processes as processes, queues as queues, resources as resources,
+    solvers as solvers, spawning as spawning,
 )
 from .classes import CompiledClass, ModelCompileError, ensure
 from .inheritance import Compilation

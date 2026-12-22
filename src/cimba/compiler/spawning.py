@@ -68,7 +68,8 @@ class SpawnTemplate(AbstractTemplate):
                             f"support these fields: {', '.join(unsupported)}. "
                             "Entities, child models and lists are static structure; "
                             "give a spawned model cb.Array fields for per-instance "
-                            "tables, and cb.Ref fields to link it to other models")
+                            "tables, and cb.Ref fields to link it to other models, "
+                            "such as the model that holds a solver")
         unknown = set(kws) - fields.keys()
         if unknown:
             raise TypeError(f"{schema.cls.__name__}: unknown spawn fields: "

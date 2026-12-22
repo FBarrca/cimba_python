@@ -98,6 +98,9 @@ cimba.Series.now(self) -> 'T'
 cimba.Signal(trials: 'tuple[tuple[tuple[np.ndarray, np.ndarray], ...], ...]') -> None
 cimba.Signal.join(chunks: "tuple['Signal', ...]") -> "'Signal'"
 cimba.Signal.trial(self, point: 'int', replication: 'int')
+cimba.SolveStatus
+cimba.Solver
+cimba.Solver.solve(self) -> 'SolveStatus'
 cimba.Store(*, capacity: 'int' = 1000000000)
 cimba.Store.get(self) -> 'T'
 cimba.Store.length(self) -> 'int'
@@ -127,6 +130,7 @@ cimba.random
 cimba.release(model: 'Model') -> 'None'
 cimba.schedule(event: 'Any', delay: 'float', priority: 'int' = 0) -> 'Scheduled'
 cimba.set_engine_log_level(flags: int) -> None
+cimba.solvers
 cimba.spawn(model_class: 'type[M]', /, **fields: 'Any') -> 'M'
 cimba.suspend() -> 'int'
 cimba.sweep(*values: 'T') -> 'Sweep[T]'

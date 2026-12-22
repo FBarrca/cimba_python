@@ -1,5 +1,26 @@
 # Unreleased
 
+**A model can now solve a Pyomo problem during a trial.** Write a linear or
+mixed-integer problem with Pyomo and give it to a `cb.Solver` field:
+
+```python
+class Factory(cb.Model):
+    plan: cb.Solver = cb.solvers.highs(problem)
+
+    @cb.process
+    def run(self):
+        self.plan.need[0] = 12.0
+        if self.plan.solve() == cb.SolveStatus.OPTIMAL:
+            made = self.plan.make[0]
+```
+
+PyCimba converts the problem once. HiGHS then solves it in native code inside
+each trial, without calling Python. Results are the same for any number of
+workers. Combined with `cb.Optimization` this covers cost function
+approximations, as in the [production planning tutorial](tutorial/production_planning.py).
+Read [Solving problems during a trial](docs/concepts/solvers.rst) for what can
+be converted. Install it with `pip install "pycimba[highs]"`.
+
 - **Lists of models can be iterated.** `for drink in self.drinks` now compiles
   in model code for every list field: `list[M]`, `list[cb.Ref[M]]` and lists
   of entity references such as `list[cb.Ref[cb.Resource]]`. `enumerate()` and

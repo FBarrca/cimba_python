@@ -15,7 +15,8 @@ from numba.core.compiler_lock import global_compiler_lock
 from numba.core.datamodel import models
 from numba.core.errors import ConstantInferenceError, NumbaTypeError
 from numba.core.imputils import (
-    RefType, iternext_impl, lower_builtin, lower_cast, lower_constant, lower_setattr,
+    RefType, iternext_impl, lower_builtin, lower_cast, lower_constant,
+    lower_getattr_generic, lower_setattr, lower_setattr_generic,
 )
 from numba.core.ir_utils import build_definitions
 from numba.core.registry import cpu_target
@@ -216,7 +217,7 @@ __all__ = [
     "ConstantInferenceError", "frontend", "numba_ir", "parameterize",
     "dynamic_address", "native_function",
     "AbstractTemplate", "AttributeTemplate", "NumbaTypeError", "RefType", "cgutils", "cpu_target",
-    "iternext_impl", "lower_setattr",
+    "iternext_impl", "lower_getattr_generic", "lower_setattr", "lower_setattr_generic",
     "global_compiler_lock",
     "infer_getattr", "infer_global", "lower_builtin", "lower_cast", "lower_constant",
     "lower_getattr", "register_model", "typeof_impl",

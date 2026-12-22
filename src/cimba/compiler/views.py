@@ -21,6 +21,7 @@ from .arrays import ArrayViewType
 from .enums import member_type
 from .handles import handle_field
 from .inputs import InputView
+from .solvers import SolverViewType
 from .numba_compat import (
     AbstractTemplate, AttributeTemplate, NumbaTypeError, RefType, cgutils, cpu_target,
     infer_getattr, infer_global, iternext_impl, lower_builtin, lower_cast, lower_getattr,
@@ -39,7 +40,7 @@ def input_type(field):
 
 
 def _register_slot_view(parent, name, offset):
-    """Arrays and inputs both hold the address of their slot in the model record."""
+    """Array, input and solver views hold the address of their slot in the model record."""
     @lower_getattr(parent, name)
     def lower(context, builder, typ, value):
         base = builder.bitcast(value, ir.IntType(8).as_pointer())
@@ -313,7 +314,7 @@ class ModelViewAttributes(AttributeTemplate):
             schema = ClassSchema.of(owner)
             field = schema.fields_by_name.get(attr)
             if ((attr in schema.slot_indices and attr not in schema.signatures_by_name) or
-                    (field is not None and field.kind in {"child", "ref", "collection", "array"})):
+                    (field is not None and field.kind in {"child", "ref", "collection", "array", "solver"})):
                 raise TypeError(f"no view registered for {owner.__name__}.{attr}")
         # ``@function`` methods: resolved here because this template runs
         # before Numba's own record-field lookup (see compiler.functions).
@@ -369,12 +370,15 @@ def register_views(schema: ClassSchema) -> None:
                                 "identical native records have incompatible enum fields")
             _view_fields[key] = entry
             continue
-        if field.kind == "array" or field.kind in INPUT_KINDS:
+        if field.kind in {"array", "solver"} or field.kind in INPUT_KINDS:
             label = f"{schema.cls.__name__}.{field.name}"
             if field.kind == "array":
                 view_type = ArrayViewType(SCALAR_TYPES[field.value_type], label)
                 message = (f"{label} is an array field: assign its elements ({field.name}[i] = value); "
                            "its length is configuration (cb.Array(n), or a spawn argument)")
+            elif field.kind == "solver":
+                view_type = SolverViewType(label, field.default)
+                message = f"{label}: assign the solver before the experiment"
             else:
                 view_type = input_type(field)
                 message = f"{label}: bind input sources before the experiment"

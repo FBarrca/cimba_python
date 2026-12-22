@@ -13,7 +13,8 @@ know the C library you will recognize the models. Chapter 7 uses simulation
 optimization to tune policy parameters. Chapters 8 and 9 use forecasts
 and Monte Carlo simulation to decide when to expedite a delivery and
 where to base a spare van. Chapters 10 to 14 make predictions with
-fitted scikit-learn models during a trial.
+fitted scikit-learn models during a trial. Chapter 15 solves an
+optimization problem during a trial.
 Every chapter has a matching script in the
 repository's ``tutorial/`` directory. The code on these pages is pulled
 straight from those scripts, so what you read is exactly what runs.
@@ -88,6 +89,10 @@ straight from those scripts, so what you read is exactly what runs.
      - Classifying delivery attempts with scikit-learn
      - Sampling a delivery outcome from a class probability and using
        the new arrival time to predict the next stop.
+   * - :doc:`15 <production_planning>`
+     - Planning production with an optimization problem
+     - Writing a problem in Pyomo, solving it every simulated morning with
+       ``cb.Solver``, and tuning the plan with ``cb.Optimization``.
 
 If you only have half an hour, read chapter 1 and then chapter 6.
 
@@ -109,3 +114,4 @@ If you only have half an hour, read chapter 1 and then chapter 6.
    rush_orders
    parcel_forecast
    delivery_classifier
+   production_planning

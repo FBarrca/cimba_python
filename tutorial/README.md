@@ -49,6 +49,9 @@ chapters cover optimization and forecasting with Python.
   scikit-learn regressor and samples forecast errors to compare staffing rules.
 - [Classifying delivery attempts](delivery_classifier.py) samples outcomes
   from a scikit-learn classifier to compare van departure times.
+- [Production planning](production_planning.py) solves a Pyomo problem every
+  simulated morning with `cb.Solver` and tunes its safety margin with
+  `cb.Optimization`. It uses `pycimba[highs,optimize]`.
 
 Chapters 8 to 14 use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development
@@ -70,4 +73,5 @@ uv run --extra sklearn python -m tutorial.rolling_forecast
 uv run --extra sklearn python -m tutorial.rush_orders
 uv run --extra sklearn python -m tutorial.parcel_forecast
 uv run --extra sklearn python -m tutorial.delivery_classifier
+uv run --extra highs python -m tutorial.production_planning
 ```

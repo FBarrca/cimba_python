@@ -87,6 +87,13 @@ py.install_sources(
     subdir: 'cimba/inputs',
 )
 
+py.install_sources(
+    'src/cimba/solvers/__init__.py',
+    'src/cimba/solvers/problem.py',
+    'src/cimba/solvers/pyomo.py',
+    subdir: 'cimba/solvers',
+)
+
 py.install_sources('src/cimba/modeling/__init__.py',
                    'src/cimba/modeling/declarations.py', subdir: 'cimba/modeling')
 py.install_sources('src/cimba/schema/__init__.py', subdir: 'cimba/schema')
@@ -107,6 +114,7 @@ py.install_sources('src/cimba/experiments/__init__.py',
                    subdir: 'cimba/experiments')
 py.install_sources('src/cimba/engine/__init__.py',
                    'src/cimba/engine/abi.py',
+                   'src/cimba/engine/highs.py',
                    'src/cimba/engine/library.py',
                    'src/cimba/engine/onnx.py',
                    'src/cimba/engine/random_symbols.py',
@@ -131,6 +139,7 @@ py.install_sources('src/cimba/compiler/__init__.py',
                    'src/cimba/compiler/processes.py',
                    'src/cimba/compiler/queues.py',
                    'src/cimba/compiler/resources.py',
+                   'src/cimba/compiler/solvers.py',
                    'src/cimba/compiler/spawning.py',
                    'src/cimba/compiler/views.py',
                    subdir: 'cimba/compiler')
@@ -165,6 +174,7 @@ cimba_native_lib = shared_library(
     'src/cimba/native/distributions.c',
     'src/cimba/native/entities.c',
     'src/cimba/native/fractional.c',
+    'src/cimba/native/highs.c',
     'src/cimba/native/inputs.c',
     'src/cimba/native/onnx.c',
     'src/cimba/native/predictions.c',

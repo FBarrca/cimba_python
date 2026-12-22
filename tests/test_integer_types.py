@@ -215,6 +215,8 @@ RECEIVERS: dict[type, dict[Any, Any]] = {
     cb.Scheduled: {views.SCHEDULED_HANDLE: None},
 }
 HOST_CLASSES = {cb.Model, cb.Decision}
+# A solver field needs optional libraries: test_solver.py checks its types.
+AUDITED_ELSEWHERE = {cb.Solver, cb.SolveStatus}
 HOST_METHODS = {"capture", "observe"}
 HOST_FUNCTIONS = {"sweep", "sweeps", "options", "decision", "process", "on_start",
                   "on_end", "predicate", "event", "function"}
@@ -362,7 +364,7 @@ def check(where, found):
 def test_every_public_type_is_audited():
     public = {value for name in cb.__all__ if inspect.isclass(value := getattr(cb, name))
               and value.__module__ == "cimba.modeling"}
-    assert public == set(RECEIVERS) | HOST_CLASSES
+    assert public == set(RECEIVERS) | HOST_CLASSES | AUDITED_ELSEWHERE
 
 
 @pytest.mark.parametrize("cls, name", METHODS,

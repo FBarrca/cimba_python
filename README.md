@@ -17,7 +17,9 @@ pip install pycimba
 ```
 
 For predictions, run `pip install "pycimba[sklearn]"`. Add `lightgbm`
-to the command if you use LightGBM.
+to the command if you use LightGBM. To [plan with Pyomo models inside a
+simulation](https://fbarrca.github.io/cimba_python/tutorial/production_planning.html),
+run `pip install "pycimba[highs]"`.
 
 ## An M/M/1 queue
 

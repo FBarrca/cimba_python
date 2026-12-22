@@ -113,6 +113,47 @@ The wrappers below give a field a role on top of that.
    released spawned model's arrays are freed: their length is ``0``. Arrays
    are not results.
 
+.. class:: Solver
+
+   A linear or mixed-integer problem solved during a trial, declared as
+   ``plan: cb.Solver = cb.solvers.highs(problem)``. The class default is
+   required because compiled code is checked against its names. An instance
+   may use another problem with the same parameter and variable names and
+   index dimensions. See :doc:`../concepts/solvers`.
+
+   *Compiled:* each ``Param`` declared with ``mutable=True`` can be read and
+   set, and each ``Var`` can be read, by name and with integer indices:
+   ``self.plan.need[p, t] = v``, ``self.plan.make[p, t]``, or
+   ``self.plan.rate`` without an index. An index outside the Pyomo index set
+   fails the trial. Variables are ``nan`` until a solve finds a solution.
+
+   .. method:: solve()
+
+      *Compiled.* Solve with the current parameters and return a
+      :class:`SolveStatus`. Takes no simulated time. A parameter that is
+      ``nan`` or infinite fails the trial.
+
+   .. attribute:: objective
+
+      *Compiled.* The objective of the last solution, or ``nan``.
+
+.. class:: SolveStatus
+
+   ``OPTIMAL``, ``FEASIBLE`` (stopped at ``node_limit`` with a solution),
+   ``INFEASIBLE``, ``UNBOUNDED`` or ``NO_SOLUTION`` (stopped at
+   ``node_limit`` without one). An ``enum.IntEnum``.
+
+.. function:: solvers.highs(model, *, mip_gap=1e-4, node_limit=None, warm_start=True)
+
+   Convert a Pyomo ``ConcreteModel`` for a :class:`Solver` field. Requires
+   ``pycimba[highs]``. The conversion is a snapshot: later changes to the
+   Pyomo model have no effect. A model that can't be solved this way raises
+   ``solvers.SolverError`` (a ``ValueError``) naming the component.
+
+   ``mip_gap`` is the relative gap at which an integer problem counts as
+   optimal. ``node_limit`` bounds the search of each solve.
+   ``warm_start=False`` solves every problem from scratch.
+
 .. class:: Input[T]
 
    A sequence or prediction input of ``float``, ``int`` or ``bool``. Bind a source

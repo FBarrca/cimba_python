@@ -8,9 +8,9 @@ from enum import Enum, IntEnum
 from itertools import count
 from math import copysign, inf, isclose, isfinite, isnan
 from numbers import Integral, Real
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from typing import (
-    Any, Generic, Literal, TypeVar, cast, get_args, get_origin,
+    TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast, get_args, get_origin,
 )
 
 from typing_extensions import TypeAliasType
@@ -199,6 +199,54 @@ class Decision:
 def decision(low, high, *, step=None, log=False) -> Decision:
     """Choose a Param's value in inclusive bounds during an Optimization."""
     return Decision(low, high, step, log)
+
+
+class SolveStatus(IntEnum):
+    """What :meth:`Solver.solve` found."""
+
+    OPTIMAL = 0      #: The best solution, within ``mip_gap`` for integer problems.
+    FEASIBLE = 1     #: Stopped at ``node_limit`` with a usable solution.
+    INFEASIBLE = 2   #: No solution satisfies every constraint.
+    UNBOUNDED = 3    #: The objective can improve forever.
+    NO_SOLUTION = 4  #: Stopped at ``node_limit`` before finding a solution.
+
+
+@dataclass(frozen=True)
+class SolverMember:
+    """A parameter or variable of a solver, as compiled code addresses it."""
+
+    name: str
+    dimensions: int
+    writable: bool
+
+
+class Solver:
+    """An optimization problem that a model solves during its trials.
+
+    Declare the field with a problem as its class default, for example
+    ``plan: cb.Solver = cb.solvers.highs(pyomo_model)``. In compiled model
+    code, set the problem's mutable parameters by name
+    (``self.plan.need[p, t] = 4.0``), call ``self.plan.solve()`` and read its
+    variables (``self.plan.make[p, t]``) and ``self.plan.objective``. Each
+    trial has its own parameters and results.
+    """
+
+    members: tuple[SolverMember, ...]
+    #: Members that compiled code cannot address, with the reason.
+    unavailable: Mapping[str, str]
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def solve(self) -> SolveStatus:
+        """Solve the problem with the parameters' current values."""
+        raise NotInCompiledCode("Solver.solve() is available in compiled model code")
+
+    if TYPE_CHECKING:
+        objective: float
+
+        def __getattr__(self, name: str) -> Any: ...
+        def __setattr__(self, name: str, value: Any) -> None: ...
 
 
 class Array(Generic[T]):
@@ -749,6 +797,11 @@ class Model(metaclass=ModelMeta):
             if not all(isinstance(option, Array) for option in options(value)):
                 raise TypeError(f"{type(self).__name__}.{name} expects a cb.Array "
                                 "(cb.Array(length) or cb.Array([values])) or a sweep of them")
+        elif origin is Solver:
+            if not isinstance(value, Solver):
+                raise TypeError(f"{type(self).__name__}.{name} expects a solver, such as "
+                                "cb.solvers.highs(model). To compare solvers, sweep the "
+                                "models that hold them")
         elif origin in (Input, Series, IndexedInput):
             if origin is Input and optional and value is None:
                 object.__setattr__(self, name, value)
