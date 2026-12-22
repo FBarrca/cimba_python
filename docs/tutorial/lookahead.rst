@@ -86,8 +86,8 @@ Three details matter:
   run. When we let the planner change its mind after every tank, it kept
   finding small imagined gains and paid €800 for each switch.
 
-``inflate``, ``safety``, ``low_stock`` and ``caution`` are switched off at first. We'll
-need them for the safety stock.
+``inflate``, ``safety``, ``low_stock`` and ``caution`` are switched off at first.
+We'll need them when we add a safety margin.
 
 ``draw_future`` starts from the forecast of :doc:`forecast_policy` for the first
 week and from mean demand after that. Then it moves demand up or down at
@@ -118,7 +118,8 @@ Add a safety margin
 -------------------
 
 We can keep the single future and make the plan more careful. This is
-the *cost function approximation* of :doc:`wind_battery`: a simple plan with a margin that we tune in the simulation.
+the *cost function approximation* of :doc:`wind_battery`: a simple plan with a
+margin that we tune in the simulation.
 
 The battery planned for less wind than the forecast. The same trick here is to
 plan for more demand. The best value we found is 15% more, and it hardly helps:
@@ -182,8 +183,7 @@ safety stock is the same every day. The imagined futures show *when* a low stock
 is dangerous, for example when two drinks will run out in the same week.
 
 The bad quarters don't improve, though. The 95th percentile stays about the
-same. If those are what worries you, score the options by something other than
-the mean cost.
+same. :doc:`recommendation` looks at why, and at what does help.
 
 How many futures?
 -----------------

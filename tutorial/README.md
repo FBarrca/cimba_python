@@ -33,7 +33,7 @@ standalone examples of optimization and forecasting.
 - `bottling_lookahead.py` imagines several weeks before each decision (chapter 12).
 - `bottling_value.py` trains a network on those simulations (chapter 13).
 - `bottling_stress.py` tests every policy with a changed plant and broken data
-  (chapter 14).
+  (chapter 14). `--bad-quarters` compares the worst 10% of quarters.
 - `policy_comparison.py` compares four inventory policies in one experiment.
   It prints per-point means and paired differences with standard errors.
   Add `--intervals` with `pycimba[stats]` for Student's t intervals.

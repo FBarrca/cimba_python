@@ -156,3 +156,10 @@ What you learned
 Things to try: use a different ``theta`` for near and distant hours, or make
 the battery larger. :doc:`../concepts/solvers` explains what else you can put
 in a problem.
+
+Where next
+----------
+
+:doc:`lookahead` returns to the bottling plant with the same question: how should a
+plan deal with a forecast that may be wrong? It tries a tuned margin like
+``theta``, and then many random futures.

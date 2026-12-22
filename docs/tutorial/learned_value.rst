@@ -189,9 +189,9 @@ What you learned
 Where next
 ----------
 
-We now have a rule, a planner and a network, each cheaper than the one before
-and harder to explain. :doc:`recommendation` tests them under stress and chooses
-one.
+We now have a rule, a plan with a safety stock, a planner and a network. Each is
+cheaper than the one before and harder to explain. :doc:`recommendation` tests
+them under stress and chooses one.
 
 * :doc:`../concepts/predictions` covers fitted models as inputs, recording and
   replay.

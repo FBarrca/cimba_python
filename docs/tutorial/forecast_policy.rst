@@ -156,7 +156,7 @@ problem.
 .. note::
 
    The script stores the settings that the searches found, so it runs quickly.
-   Add ``--tune`` to repeat the searches.
+   Add ``--tune`` to repeat the searches, which takes about five minutes.
 
 What would a perfect forecast be worth?
 ---------------------------------------
@@ -202,7 +202,11 @@ Where next
 
 Even with perfect knowledge this policy only looks at days of cover, one drink
 at a time. It never asks what the line will be doing next week if it makes
-Cola now. The policy in :doc:`lookahead` plans several runs ahead.
+Cola now. The policy in :doc:`lookahead` does: it simulates the coming weeks before
+each choice.
+
+First, :doc:`wind_battery` leaves the plant for one chapter. There an optimizer
+makes the decision, and we tune how far it trusts a forecast of the wind.
 
 * :doc:`../guides/custom_sources` shows other ways to bring in a forecast.
 * :doc:`rolling_forecast` updates a random forest from the latest orders.

@@ -39,8 +39,8 @@ Every candidate runs on the same 100 simulated quarters. No setting wins
 because it happened to get easier quarters than the others.
 
 On averages, the fixed sequence let stock fall to 2.5 days before starting a
-run. Now it starts at 9.75 days, much earlier. The extra stock protects each drink while it waits
-for its turn. ``MostUrgent`` needs only 4.5 days, because an urgent drink
+run. Now it starts at 9.75 days, much earlier. The extra stock protects each drink
+while it waits for its turn. ``MostUrgent`` needs only 4.5 days, because an urgent drink
 goes first.
 
 Compare them on new quarters
