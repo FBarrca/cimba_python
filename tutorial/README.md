@@ -76,6 +76,10 @@ mostly for one bottling plant.
   regret with paired confidence intervals. The
   [guide](../docs/guides/inventory_benchmark.rst) explains the results.
   It uses `pycimba[highs,stats]`.
+- [Stock and service](inventory_frontier.py) retunes the benchmark at five
+  lost-sale prices and measures the cost of a 98% mean fill requirement.
+  The [guide](../docs/guides/inventory_frontier.rst) shows how to read the
+  confidence intervals. Add the `plot` extra for the optional chart.
 - `bottling_value.py` trains a network on those simulations (chapter 22).
   `--scoreboard` compares every policy on the same quarters.
 - `bottling_stress.py` tests every policy with a changed plant and broken data
@@ -113,4 +117,5 @@ uv run --extra sklearn python -m tutorial.parcel_forecast
 uv run --extra sklearn python -m tutorial.delivery_classifier
 uv run --extra highs python -m tutorial.wind_battery
 uv run --extra highs python -m tutorial.inventory_benchmark
+uv run --extra highs --extra plot python -m tutorial.inventory_frontier --plot frontier.svg
 ```

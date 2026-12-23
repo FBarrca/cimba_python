@@ -23,6 +23,9 @@ Short, focused recipes. Each one assumes you know the basics from the
    * - :doc:`inventory_benchmark`
      - Compare four ordering policies on the same years and measure
        regret against the cheapest feasible orders in hindsight.
+   * - :doc:`inventory_frontier`
+     - Retune ordering policies at five lost-sale prices, plot stock
+       against fill rate and measure the cost of a service target.
    * - :doc:`diagrams`
      - Draw a model's structure and its process interactions.
    * - :doc:`captures`
@@ -45,6 +48,7 @@ Short, focused recipes. Each one assumes you know the basics from the
    policies
    optimizing
    inventory_benchmark
+   inventory_frontier
    diagrams
    captures
    debugging

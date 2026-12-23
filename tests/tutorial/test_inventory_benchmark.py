@@ -11,9 +11,10 @@ pytest.importorskip("highsbox")
 from tutorial import inventory_benchmark as inv  # noqa: E402
 
 
-def replay(policy, errors, delays):
+def replay(policy, errors, delays, price=inv.LOST):
     shop = inv.Store()
     shop.weeks = len(errors)
+    shop.price = price
     shop.policy = policy
     shop.error = cb.inputs.trace(errors)
     shop.delay = cb.inputs.trace(delays)
@@ -32,7 +33,7 @@ def test_lost_sales_and_two_orders_arriving_together():
     assert result.fill.values[0, 0] == pytest.approx(1 - 36 / 122)
 
 
-def cheapest_order(week, stock, due, buffer):
+def cheapest_order(week, stock, due, buffer, penalty):
     """Enumerate all 729 plans independently of the Pyomo formulation."""
     forecast = np.take(inv.FORECAST, range(week, week + inv.HORIZON + 1), mode="wrap")
 
@@ -43,22 +44,22 @@ def cheapest_order(week, stock, due, buffer):
             balance = available + inv.PACK * quantity - wanted
             available = max(0, balance)
             cost += (inv.ORDER * (quantity > 0) + inv.HOLD * available
-                     + inv.LOST * max(0, -balance))
+                     + penalty * max(0, -balance))
         return cost, cases[0]
 
     plans = product(range(inv.MAX_CASES + 1), repeat=inv.HORIZON)
     return min(plans, key=price)[0]
 
 
-@pytest.mark.parametrize("buffer", [0, 30])
-def test_rolling_orders_match_exhaustive_search(buffer):
+@pytest.mark.parametrize("buffer, price", [(0, 9), (30, 9), (10, 3), (30, 36)])
+def test_rolling_orders_match_exhaustive_search(buffer, price):
     # Cross a season boundary and mix one- and two-week receipts.
     delays = [0.1, 0.9] * 7
     errors = [0.0] * len(delays)
-    _, orders = replay(inv.Rolling(buffer), errors, delays)
+    _, orders = replay(inv.Rolling(buffer), errors, delays, price)
     stock, due = 60, 0
     for week, delay in enumerate(delays):
-        cases = cheapest_order(week, stock, due, buffer)
+        cases = cheapest_order(week, stock, due, buffer, price)
         assert orders[week] == cases
         stock = max(0, stock - inv.FORECAST[week % len(inv.FORECAST)]) + due
         due = 0
@@ -75,14 +76,25 @@ def test_lookahead_cannot_see_this_weeks_surprises():
     np.testing.assert_array_equal(first, second)
 
 
-def test_rollout_matches_the_store_when_it_follows_the_same_rule():
-    errors = [0.0, -0.5, 1.0, -1.0, 0.3, 0.0]
+@pytest.mark.parametrize("price", [3, 9, 36])
+def test_rollout_matches_the_store_when_it_follows_the_same_rule(price):
+    errors = [20 / 3, -0.5, 1.0, -1.0, 0.3, 0.0]
     delays = [0.1, 0.8, 0.7, 0.2, 0.1, 0.9]
-    actual, orders = replay(inv.MinMax(3.0, 4.0), errors, delays)
+    actual, orders = replay(inv.MinMax(3.0, 4.0), errors, delays, price)
     wanted = np.array([inv.demand(t, e) for t, e in enumerate(errors)])
     late = np.array(delays) < inv.LATE
-    predicted = inv.rollout(0, 60, 0, int(orders[0]), wanted, late, 3.0, 4.0)
+    predicted = inv.rollout(0, 60, 0, int(orders[0]), wanted, late, 3.0, 4.0, price)
     assert predicted == actual.cost.values[0, 0]
+
+
+@pytest.mark.parametrize("price, optimum", [(1, 24), (9, 66)])
+def test_hindsight_inherits_the_stores_price(price, optimum):
+    # Demand of 60 then 24. Lose 24 sales, or order three cases and hold six units.
+    actual, _ = replay(inv.Policy(), [5.0, 0.0], [0.9, 0.9], price)
+    assert actual.cost.values[0, 0] == 24 * price
+    bounds, regret = inv.hindsight_and_regret(actual)
+    assert bounds[0] == optimum
+    assert regret.values[0, 0] == 24 * price - optimum
 
 
 def schedule_cost(orders, wanted, late):

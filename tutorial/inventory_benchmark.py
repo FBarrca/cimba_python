@@ -28,11 +28,11 @@ def demand(week, error):
 
 
 @njit
-def advance(stock, due, cases, wanted, late):
+def advance(stock, due, cases, wanted, late, price=LOST):
     """Sell from stock, then receive shipments due at the next review."""
     left = max(0, stock - wanted)
     lost = max(0, wanted - stock)
-    cost = HOLD * left + LOST * lost + ORDER * (cases > 0)
+    cost = HOLD * left + price * lost + ORDER * (cases > 0)
     units = PACK * cases
     arriving = due + (0 if late else units)
     return left + arriving, units if late else 0, left, lost, cost
@@ -40,7 +40,7 @@ def advance(stock, due, cases, wanted, late):
 
 class Policy(cb.Model):
     @cb.function
-    def order(self, week: int, stock: int, due: int) -> int:
+    def order(self, week: int, stock: int, due: int, price: int) -> int:
         """Return this week's order in whole cases."""
         return 0
 
@@ -48,9 +48,11 @@ class Policy(cb.Model):
 class Store(cb.Model):
     policy: Policy
     weeks: cb.Param[int] = 52
+    price: cb.Param[int] = LOST       # euros per unit of unmet demand
     error: cb.Input[float] = cb.inputs.dist.normal()
     delay: cb.Input[float] = cb.inputs.dist.uniform()
     orders: cb.Dataset = cb.Dataset()
+    unit_penalty: cb.Output[int]
     cost: cb.Output[float] = 0.0
     mean_stock: cb.Output[float] = 0.0
     fill: cb.Output[float]
@@ -58,15 +60,16 @@ class Store(cb.Model):
 
     @cb.process
     def trade(self):
+        self.unit_penalty = self.price   # keep the price with the paths for hindsight
         stock, due = INITIAL_STOCK, 0
         total, missed = 0, 0
         for week in range(self.weeks):
-            cases = self.policy.order(week, stock, due)
+            cases = self.policy.order(week, stock, due, self.price)
             self.orders.record(cases)
             # Consume both inputs once per calendar week, even without an order.
             wanted = demand(week, self.error.next())
             late = self.delay.next() < LATE
-            stock, due, left, lost, cost = advance(stock, due, cases, wanted, late)
+            stock, due, left, lost, cost = advance(stock, due, cases, wanted, late, self.price)
             self.cost += cost
             self.mean_stock += left
             self.order_count += cases > 0
@@ -94,7 +97,7 @@ class MinMax(Policy):
         self.maximum = maximum
 
     @cb.function
-    def order(self, week: int, stock: int, due: int) -> int:
+    def order(self, week: int, stock: int, due: int, price: int) -> int:
         return min_max(week, stock + due, self.minimum, self.maximum)
 
 
@@ -103,6 +106,7 @@ def planning_problem():
     m = pyo.ConcreteModel()
     m.T = pyo.RangeSet(0, HORIZON - 1)
     m.need = pyo.Param(m.T, mutable=True)
+    m.price = pyo.Param(mutable=True)
     m.cases = pyo.Var(m.T, domain=pyo.NonNegativeIntegers, bounds=(0, MAX_CASES))
     m.place = pyo.Var(m.T, domain=pyo.Binary)
     m.left = pyo.Var(m.T, domain=pyo.NonNegativeReals)
@@ -115,7 +119,7 @@ def planning_problem():
     m.balance = pyo.Constraint(m.T, rule=balance)
     m.link = pyo.Constraint(m.T, rule=lambda m, t: m.cases[t] <= MAX_CASES * m.place[t])
     # All costs are whole euros. Break ties in favor of a smaller first order.
-    m.cost = pyo.Objective(expr=sum(HOLD * m.left[t] + LOST * m.lost[t] + ORDER * m.place[t]
+    m.cost = pyo.Objective(expr=sum(HOLD * m.left[t] + m.price * m.lost[t] + ORDER * m.place[t]
                                     for t in m.T) + 0.001 * m.cases[0])
     return m
 
@@ -127,7 +131,8 @@ class Rolling(Policy):
         self.buffer = buffer
 
     @cb.solvers.highs(planning_problem(), mip_gap=0.0, warm_start=False)
-    def plan(self, m, week: int, stock: int, due: int):
+    def plan(self, m, week: int, stock: int, due: int, price: int):
+        m.price = price
         # Today's demand happens before the first order can arrive.
         available = max(0, stock - FORECAST[week % len(FORECAST)]) + due
         m.need[0] = FORECAST[(week + 1) % len(FORECAST)] + self.buffer - available
@@ -135,17 +140,17 @@ class Rolling(Policy):
             m.need[t] = FORECAST[(week + t + 1) % len(FORECAST)]
 
     @cb.function
-    def order(self, week: int, stock: int, due: int) -> int:
-        return self.plan(week, stock, due).cases[0]
+    def order(self, week: int, stock: int, due: int, price: int) -> int:
+        return self.plan(week, stock, due, price).cases[0]
 
 
 @njit
-def rollout(week, stock, due, first, wanted, late, minimum, maximum):
+def rollout(week, stock, due, first, wanted, late, minimum, maximum, price=LOST):
     """Try one order and then follow min/max in this imagined future."""
     cost = 0
     for t in range(DEPTH):
         cases = first if t == 0 else min_max(week + t, stock + due, minimum, maximum)
-        stock, due, _, _, charge = advance(stock, due, cases, wanted[t], late[t])
+        stock, due, _, _, charge = advance(stock, due, cases, wanted[t], late[t], price)
         cost += charge
     return cost
 
@@ -154,7 +159,7 @@ class Lookahead(MinMax):
     futures: cb.Param[int] = 32
 
     @cb.function
-    def order(self, week: int, stock: int, due: int) -> int:
+    def order(self, week: int, stock: int, due: int, price: int) -> int:
         scores = np.zeros(MAX_CASES + 1)
         wanted = np.empty(DEPTH, dtype=np.int64)
         late = np.empty(DEPTH, dtype=np.bool_)
@@ -165,40 +170,60 @@ class Lookahead(MinMax):
                 late[t] = cb.random.bernoulli(LATE)
             for cases in range(MAX_CASES + 1):
                 scores[cases] += rollout(week, stock, due, cases, wanted, late,
-                                         self.minimum, self.maximum)
+                                         self.minimum, self.maximum, price)
         return int(np.argmin(scores))
 
 
-def compare(*policies, replications, seed, workers=None):
+def compare(*policies, replications, seed, workers=None, price=LOST):
     shop = Store()
+    shop.price = price
     shop.policy = cb.sweep(*policies)
     results = cb.Experiment(shop, replications=replications, seed=seed).run(
         workers=workers, on_failure="raise")
     return results[shop]
 
 
-def tune(replications=12, workers=None):
-    """Choose the cheapest setting in each grid on the same training years."""
+def training_grid(replications=12, workers=None, price=LOST):
+    """Run both grids on the same training years."""
     rules = [MinMax(minimum=s, maximum=s + gap)
              for s in (2.0, 2.5, 3.0) for gap in (1.0, 2.0)]
     plans = [Rolling(buffer=b) for b in range(0, 51, 10)]
-    trials = compare(*rules, *plans, replications=replications, seed=11, workers=workers)
-    costs = trials.cost.mean()
-    rule = rules[np.argmin(costs[:len(rules)])]
-    plan = plans[np.argmin(costs[len(rules):])]
-    return rule, plan
+    trials = compare(*rules, *plans, replications=replications, seed=11,
+                     workers=workers, price=price)
+    return rules, plans, trials
 
 
-def benchmark(training=12, testing=64, workers=None):
-    rule, plan = tune(training, workers)
+def winners(rules, plans, trials, target=0.0):
+    """Minimize training cost within each grid, subject to mean annual fill."""
+    costs, fills = trials.cost.mean(), trials.fill.mean()
+
+    def cheapest(grid, offset):
+        eligible = [i for i in range(len(grid)) if fills[offset + i] >= target]
+        if not eligible:
+            return None
+        return grid[min(eligible, key=lambda i: costs[offset + i])]
+
+    return cheapest(rules, 0), cheapest(plans, len(rules))
+
+
+def tune(replications=12, workers=None, price=LOST):
+    return winners(*training_grid(replications, workers, price))
+
+
+def policies(rule, plan):
     lookahead = Lookahead(minimum=rule.minimum, maximum=rule.maximum)
-    trials = compare(rule, Rolling(), plan, lookahead,
-                     replications=testing, seed=99, workers=workers)
+    return rule, Rolling(), plan, lookahead
+
+
+def benchmark(training=12, testing=64, workers=None, price=LOST):
+    rule, plan = tune(training, workers, price)
+    trials = compare(*policies(rule, plan),
+                     replications=testing, seed=99, workers=workers, price=price)
     return rule, plan, trials
 
 
 @njit
-def hindsight(wanted, late):
+def hindsight(wanted, late, price=LOST):
     """Minimum cost and weekly case counts for one known demand and delay path."""
     weeks = len(wanted)
     if len(late) != weeks:
@@ -222,7 +247,8 @@ def hindsight(wanted, late):
             for stock in range(INITIAL_STOCK + t * capacity - due + 1):
                 best = np.inf
                 for cases in range(MAX_CASES + 1):
-                    shelf, pipeline, _, _, cost = advance(stock, due, cases, wanted[t], late[t])
+                    shelf, pipeline, _, _, cost = advance(stock, due, cases, wanted[t],
+                                                          late[t], price)
                     total = cost + future[shelf, pipeline // PACK]
                     if total < best:
                         best = total
@@ -235,18 +261,21 @@ def hindsight(wanted, late):
     stock, due = INITIAL_STOCK, 0
     for t in range(weeks):
         orders[t] = choice[t, stock, due // PACK]
-        stock, due, _, _, _ = advance(stock, due, orders[t], wanted[t], late[t])
+        stock, due, _, _, _ = advance(stock, due, orders[t], wanted[t], late[t], price)
     return future[INITIAL_STOCK, 0], orders
 
 
 def hindsight_and_regret(trials):
-    """Solve each shared test year once. Columns stay paired by replication."""
+    """Solve each shared test year once at the price used in the experiment."""
+    price = int(trials.unit_penalty.values[0, 0])
+    if not np.all(trials.unit_penalty.values == price):
+        raise ValueError("use one shortage price for all policies and years")
     bounds = np.empty(trials.cost.shape[1])
     for year in range(len(bounds)):
         errors = trials.error.prefix(0, year)
         late = trials.delay.prefix(0, year) < LATE
         wanted = np.array([demand(t, error) for t, error in enumerate(errors)])
-        bounds[year], _ = hindsight(wanted, late)
+        bounds[year], _ = hindsight(wanted, late, price)
     regret = cb.Samples(trials.cost.values - bounds)
     if np.any(regret.values < 0):
         raise ValueError("policy beat hindsight, check the paths and cost accounting")

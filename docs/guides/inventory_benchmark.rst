@@ -47,6 +47,8 @@ either shipment can fill this week's lost sales.
 Every policy uses the same accounting for 52 weeks. We model a shop that
 will keep trading, so policies keep ordering through the last week.
 There is no liquidation or credit for open orders at the cutoff.
+The store passes the lost-sale price to the policy and records it for
+the hindsight calculation. The default is €9 throughout this example.
 
 .. literalinclude:: ../../tutorial/inventory_benchmark.py
    :pyobject: Store
@@ -110,10 +112,19 @@ Choose the lowest mean cost in each group. The buffer search can select
 zero, in which case the two MILPs will make identical decisions.
 
 .. literalinclude:: ../../tutorial/inventory_benchmark.py
+   :pyobject: training_grid
+
+.. literalinclude:: ../../tutorial/inventory_benchmark.py
+   :pyobject: winners
+
+.. literalinclude:: ../../tutorial/inventory_benchmark.py
    :pyobject: tune
 
 Freeze these settings and change the seed for the final experiment. Each
 column of ``trials.cost.values`` now holds the four costs for one test year.
+
+.. literalinclude:: ../../tutorial/inventory_benchmark.py
+   :pyobject: policies
 
 .. literalinclude:: ../../tutorial/inventory_benchmark.py
    :pyobject: benchmark
@@ -209,6 +220,10 @@ To try a different question, change ``ORDER`` in the script and rerun the
 example in a fresh process. Which policy benefits most when ordering is cheap?
 If you use these results to design a new policy, reserve another seed for
 its final comparison.
+
+Continue with :doc:`inventory_frontier` to see how much stock the shop
+holds when the cost of a lost sale changes, and what it pays for a
+98% service requirement.
 
 See also :doc:`policies`, :doc:`../concepts/solvers`,
 :doc:`../tutorial/lookahead` and :doc:`comparing`.
