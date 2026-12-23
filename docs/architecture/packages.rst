@@ -20,8 +20,6 @@ Public and internal
      - ``cimba`` (the facade), ``cimba.inputs``,
        ``cimba.solvers``, ``cimba.optimize``, ``cimba.random`` and
        ``cimba.diagrams``.
-   * - Deprecated
-     - ``cimba.analysis`` through 0.12.
    * - Internal
      - ``cimba.modeling``, ``cimba.schema``, ``cimba.layout``,
        ``cimba.compiler``, ``cimba.engine``, ``cimba.experiments``,
@@ -268,17 +266,7 @@ native trial pointers. ``results.samples`` reduces finite values over
 replications with NumPy. Both point estimates and paired changes use the
 same variance calculation. An interval request imports ``scipy.special``
 to invert the Student's t distribution. The optimizer uses these methods
-for batches and finalists. It has no dependency on the analysis namespace.
-
-.. _arch-pkg-analysis:
-
-``cimba.analysis`` (deprecated)
--------------------------------
-
-Through 0.12, ``summary`` and ``compare`` project the core reports onto
-the old interval fields. ``check_input`` loads its dependencies on demand.
-The entire module and the statsmodels dependency retire in 0.13.
-Applications can inspect generated data directly.
+for batches and finalists.
 
 .. _arch-pkg-random:
 
@@ -313,7 +301,7 @@ The dependency graph
 .. code-block:: text
 
    cimba (facade) ──► modeling, results, inputs, solvers, random
-                  ··► experiments, optimize, analysis         (lazy)
+                  ··► experiments, optimize                   (lazy)
 
    optimize    ──► experiments, results, schema, modeling, inputs, scipy
    experiments ──► compiler, layout, schema, inputs, modeling, results, engine
@@ -322,7 +310,6 @@ The dependency graph
    schema      ──► modeling, inputs
    inputs      ──► modeling, engine.onnx                      (field types and optional inference)
    solvers     ──► modeling, engine.abi, engine.highs         (pyomo on use)
-   analysis    ──► inputs, results, experiments.inputs
    results     ──► inputs.sources, inputs.predictions, features
    diagrams    ──► schema, modeling
    random      ──► engine
@@ -330,15 +317,13 @@ The dependency graph
 
 Rules enforced by the test suite (``tests/test_architecture.py``):
 
-* ``inputs``, ``modeling``, ``schema``, ``layout``, ``results`` and
-  ``analysis`` import no ``numba``, ``llvmlite`` or ``ctypes``. They are pure
+* ``inputs``, ``modeling``, ``schema``, ``layout`` and
+  ``results`` import no ``numba``, ``llvmlite`` or ``ctypes``. They are pure
   and fast to import and test.
 * ``compiler`` imports nothing from ``inputs``, ``experiments`` or
   ``results``, and never an ``Assembly``. Compiled code is a function of the
   class alone.
 * Only ``compiler/numba_compat.py`` imports ``numba.core``.
-* No implementation module imports the deprecated ``cimba.analysis``.
-  The facade retains access during the 0.12 transition.
 * No module name starts with an underscore.
 * Every name in the Windows export list exists in the native library.
 * ``optimize`` imports no ``numba``, ``llvmlite``, ``ctypes``,

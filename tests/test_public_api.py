@@ -6,7 +6,6 @@ For an intentional public API change, inspect the diff from
 
 from importlib.util import find_spec
 import inspect
-import warnings
 from pathlib import Path
 
 import cimba as cb
@@ -44,11 +43,8 @@ def _surface(name, obj):
 
 
 def public_api():
-    with warnings.catch_warnings():
-        warnings.filterwarnings("ignore", message="cimba.analysis is deprecated", category=DeprecationWarning)
-        analysis = cb.analysis
     for module in (cb, inputs, inputs.dist,
-                   random, diagrams, optimize, analysis):
+                   random, diagrams, optimize):
         names = getattr(module, "__all__", None)
         if names is None:
             names = [name for name, value in vars(module).items()
@@ -70,7 +66,8 @@ def test_public_api():
         assert find_spec(f"cimba.inputs.{module}") is None
     assert "onnx" not in inputs.__all__ and not hasattr(inputs, "onnx")
     assert cb.Optimization is optimize.Optimization
-    assert {"analysis", "optimize", "Optimization"} <= set(dir(cb))
+    assert {"optimize", "Optimization"} <= set(dir(cb))
+    assert "analysis" not in dir(cb) and not hasattr(cb, "analysis")
     assert issubclass(ExperimentConfigError, ValueError)
     assert issubclass(ModelDefinitionError, ValueError)
     assert issubclass(inputs.InputError, ValueError)

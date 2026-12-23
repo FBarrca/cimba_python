@@ -19,7 +19,7 @@ else is internal and may change between releases.
      - ``Experiment``, ``Window``, sweeps, ``Results``, ``Samples``,
        ``SampleSummary``, ``PairedComparison``, ``InputRecord``, ``Signal`` and errors.
    * - :doc:`analysis`
-     - ``cimba.random``, ``cimba.diagrams`` and deprecated ``cimba.analysis``.
+     - ``cimba.random`` and ``cimba.diagrams``.
    * - :doc:`optimize`
      - Decisions, study methods, differential-evolution settings, estimates
        and search reports.

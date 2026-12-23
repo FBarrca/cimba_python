@@ -1,10 +1,13 @@
 """The core install (numba + typing_extensions) works without the extras."""
 
 import ast
+from importlib import import_module
 from pathlib import Path
 import subprocess
 import sys
 import textwrap
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,7 +80,7 @@ SCRIPT = textwrap.dedent("""
     assert np.isclose(cost.std()[0], np.sqrt(.5))
     paired = cost.compare(a=0, b=1)
     assert paired.count == 2 and paired.difference == 3.
-    assert not {"cimba.analysis", "numba", "scipy", "statsmodels"} & sys.modules.keys()
+    assert not {"numba", "scipy", "statsmodels"} & sys.modules.keys()
 
     class Queue(cb.Model):
         interarrival: cb.Input[float] = inputs.dist.exponential(mean=1 / 0.75)
@@ -129,7 +132,6 @@ SCRIPT = textwrap.dedent("""
     for feature, attempt in [
         ("stats", lambda: cost.summary().confidence_interval(.95)),
         ("stats", lambda: paired.confidence_interval(.95)),
-        ("analysis", lambda: cb.analysis.check_input(inputs.trace([1., 2.]), reference=[1., 2.])),
         ("optimize", lambda: cb.Optimization),
         ("optimize", lambda: __import__("cimba.optimize")),
     ]:
@@ -155,13 +157,21 @@ def test_features_load_lazily_from_the_package():
     from cimba.optimize import Optimization
 
     assert cb.Optimization is Optimization
-    assert {"analysis", "optimize", "Optimization"} <= set(dir(cb))
+    assert {"optimize", "Optimization"} <= set(dir(cb))
+
+
+def test_removed_analysis_points_to_the_migration_guide():
+    import cimba as cb
+
+    with pytest.raises(ImportError, match="removed in 0.13.0.*MIGRATION.md"):
+        import_module("cimba.analysis")
+    with pytest.raises(AttributeError, match="removed in 0.13.0.*MIGRATION.md"):
+        cb.analysis
 
 
 def test_core_statistics_are_numpy_only_even_when_scipy_is_installed():
     code = textwrap.dedent("""
         import sys
-        import warnings
         import cimba as cb
         import numpy as np
 
@@ -169,18 +179,12 @@ def test_core_statistics_are_numpy_only_even_when_scipy_is_installed():
         costs.mean(), costs.std(), costs.quantile(.95)
         summary = costs.summary()
         comparison = costs.compare(a=0, b=1)
-        assert not {"scipy", "statsmodels", "numba", "cimba.analysis"} & sys.modules.keys()
+        assert not {"scipy", "statsmodels", "numba"} & sys.modules.keys()
         summary.confidence_interval(.95)
         comparison.confidence_interval(.95)
         assert "scipy.special" in sys.modules
         assert "statsmodels" not in sys.modules
         assert cb.Optimization is cb.optimize.Optimization
-        assert "cimba.analysis" not in sys.modules
         assert "statsmodels" not in sys.modules
-        with warnings.catch_warnings(record=True) as seen:
-            warnings.simplefilter("always", DeprecationWarning)
-            assert cb.analysis.InputCheck and cb.analysis.JointInputCheck
-            assert any("cimba.analysis" in str(w.message) and "0.13" in str(w.message)
-                       for w in seen if w.category is DeprecationWarning)
     """)
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True, timeout=120)

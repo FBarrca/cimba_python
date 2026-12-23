@@ -2,7 +2,7 @@
 project(
     'pycimba',
     'c',
-    version: '0.12.0',
+    version: '0.13.0',
     meson_version: '>=1.1.0',
     # Fast wheels by default. Use -Dbuildtype=debugoptimized for native INFO logs.
     default_options: ['buildtype=release'],

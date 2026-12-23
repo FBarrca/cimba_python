@@ -1,6 +1,23 @@
 Migration guide
 ===============
 
+Upgrading to 0.13
+-----------------
+
+**The analysis namespace is gone.** ``cimba.analysis`` and the ``analysis``
+extra were deprecated in 0.12. Importing the module now raises an
+``ImportError``. Use the replacements in :ref:`migration-statistics` and
+drop the extra from your dependencies. If you relied on it for
+statsmodels, install statsmodels directly.
+
+**Integers in compiled code are signed.** Levels, lengths, capacities and
+integer draws from ``cb.random`` were ``uint64`` and are now ``int64``. You can
+drop conversions such as ``int(self.stock.level())``. Check code that relied
+on unsigned arithmetic, or on a mix of the two becoming a float. See
+:ref:`integers in compiled code <integer-types>`.
+
+**The native ABI is 11.** Rebuild PyCimba if you install it from source.
+
 Package name in 0.12
 --------------------
 
@@ -17,11 +34,13 @@ installing PyCimba in the same environment.
 Use ``importlib.metadata.version("pycimba")`` or ``cb.__version__`` for the
 Python package version. ``cb.engine_version()`` reports the C library's version.
 
+.. _migration-statistics:
+
 Simulation statistics in 0.12
 -----------------------------
 
-The standalone ``cb.analysis`` namespace is deprecated in 0.12 and will
-be removed in 0.13. For ``cost = results[model].cost`` use the following
+The standalone ``cb.analysis`` namespace was deprecated in 0.12 and
+removed in 0.13. For ``cost = results[model].cost`` use the following
 :doc:`Samples methods <concepts/results>`.
 
 .. list-table::
@@ -47,12 +66,10 @@ The core install provides finite counts, means, sample standard deviations,
 standard errors and empirical quantiles. Wrap a derived two-dimensional
 array in ``cb.Samples``. Paired comparisons report ``b - a`` using only
 columns valid for both points. A single pair gives a difference and NaN
-uncertainty. The deprecated comparison keeps its original two-pair minimum.
+uncertainty.
 
 Install ``pycimba[stats]`` for exact Student's t intervals. ``pycimba[optimize]``
 also supplies SciPy. Optimization reports keep their existing fields.
-The deprecated ``analysis`` extra includes statsmodels for the old input
-diagnostics until both are removed in 0.13.
 
 Exporting and rerunning trials
 ------------------------------

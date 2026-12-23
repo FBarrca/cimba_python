@@ -1,3 +1,18 @@
+# Migrating from 0.12 to 0.13
+
+- **The analysis namespace is gone.** `cimba.analysis` and the `analysis`
+  extra were deprecated in 0.12. Importing the module now raises an
+  `ImportError`. Use the replacements under
+  [simulation statistics](#simulation-statistics) and drop the extra from
+  your dependencies. If you relied on it for statsmodels, install
+  statsmodels directly.
+- **Integers in compiled code are signed.** Levels, lengths, capacities and
+  integer draws from `cb.random` were `uint64` and are now `int64`. You can drop
+  conversions such as `int(self.stock.level())`. Check code that relied on
+  unsigned arithmetic, or on a mix of the two becoming a float. The
+  [release notes](RELEASE_NOTES.md) list every affected call.
+- **The native ABI is 11.** Rebuild PyCimba if you install it from source.
+
 # Migrating from 0.11 to 0.12
 
 ## Package name
@@ -17,7 +32,7 @@ For version checks, use `importlib.metadata.version("pycimba")` or
 
 ## Simulation statistics
 
-The `cb.analysis` namespace is deprecated in 0.12 and will be removed in 0.13.
+The `cb.analysis` namespace was deprecated in 0.12 and removed in 0.13.
 For `cost = results[model].cost`, use the following replacements.
 
 | 0.11 | 0.12 |
@@ -40,9 +55,7 @@ like `np.mean(cost)` keep their usual axis and missing-value behavior.
 
 Summary and comparison methods run with the core install. For exact Student's t
 intervals, install `pycimba[stats]` or use the SciPy supplied by `pycimba[optimize]`.
-SciPy loads when an interval is requested. The `analysis` extra still installs
-statsmodels for deprecated input diagnostics in 0.12. Both the
-extra and dependency leave PyCimba with those helpers in 0.13.
+SciPy loads when an interval is requested.
 
 ## Exporting and rerunning trials
 

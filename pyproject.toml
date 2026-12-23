@@ -4,7 +4,7 @@ build-backend = "mesonpy"
 
 [project]
 name = "pycimba"
-version = "0.12.0"
+version = "0.13.0"
 description = "Independent Python interface to the Cimba discrete-event simulation engine"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -50,14 +50,12 @@ sklearn = [
 ]
 # Exact Student's t confidence intervals.
 stats = ["scipy>=1.15"]
-# Deprecated input diagnostics, through 0.12.
-analysis = ["scipy>=1.15", "statsmodels>=0.14"]
 # cimba.optimize / cimba.Optimization.
 optimize = ["scipy>=1.15"]
 # cimba.solvers.highs: convert a Pyomo model and solve it natively.
 highs = ["highsbox>=1.11", "pyomo>=6.8"]
 plot = ["matplotlib>=3.8"]
-all = ["pycimba[stats,analysis,optimize,highs,plot,sklearn]"]
+all = ["pycimba[stats,optimize,highs,plot,sklearn]"]
 
 [project.urls]
 Homepage = "https://github.com/FBarrca/cimba_python"

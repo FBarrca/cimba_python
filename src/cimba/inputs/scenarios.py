@@ -12,7 +12,7 @@ from numpy.typing import ArrayLike, NDArray
 
 from cimba.modeling import IndexedInput, Input, Series
 from .sources import (
-    InputError, checked_array, trace_rng, validate_length, validate_policy, validate_tag,
+    InputError, checked_array, validate_length, validate_policy, validate_tag,
 )
 
 
@@ -141,12 +141,6 @@ class ScenarioColumns(Mapping[str, ScenarioSource]):
 
     def __len__(self) -> int:
         return len(self._members)
-
-    def _sample(self, seed: int, n: int) -> NDArray[np.float64]:
-        plan = self._scenario
-        rng = trace_rng(seed, plan.tag or "check_input")
-        length = plan.length_hint or min(n, plan.max_length or n)
-        return plan.generate([rng], length)[0].T[:n]
 
 
 @overload

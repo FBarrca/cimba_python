@@ -261,13 +261,6 @@ cimba.optimize.Optimum(values: 'MappingProxyType', estimate: 'Estimate', finalis
 cimba.optimize.Optimum.__getitem__(self, decision: 'Decision')
 cimba.optimize.Optimum.apply(self)
 cimba.optimize.Progress(generation: 'int', evaluations: 'int', best: 'Evaluation') -> None
-cimba.analysis.Comparison(a: 'int', b: 'int', n: 'int', difference: 'float', lower: 'float', upper: 'float') -> None
-cimba.analysis.InputCheck(reference_mean: 'float', generated_mean: 'float', reference_variance: 'float', generated_variance: 'float', reference_quantiles: 'tuple[float, ...]', generated_quantiles: 'tuple[float, ...]', reference_acf: 'tuple[float, ...]', generated_acf: 'tuple[float, ...]', reference_pacf: 'tuple[float, ...]', generated_pacf: 'tuple[float, ...]', ks_statistic: 'float', ks_pvalue: 'float') -> None
-cimba.analysis.JointInputCheck(keys: 'tuple', members: 'tuple[InputCheck, ...]', reference_correlation: 'np.ndarray', generated_correlation: 'np.ndarray') -> None
-cimba.analysis.Summary(n: 'np.ndarray', mean: 'np.ndarray', std: 'np.ndarray', lower: 'np.ndarray', upper: 'np.ndarray') -> None
-cimba.analysis.check_input(source: 'RowSource | TraceSource | DistributionSource | ScenarioColumns', *, reference: 'ArrayLike | Mapping', n: 'int' = 4096, seed: 'int' = 0, lags: 'int' = 10) -> 'InputCheck | JointInputCheck'
-cimba.analysis.compare(samples: 'Samples | ArrayLike', *, a: 'int', b: 'int', confidence: 'float' = 0.95) -> 'Comparison'
-cimba.analysis.summary(samples: 'Samples | ArrayLike', *, confidence: 'float' = 0.95) -> 'Summary'
 cimba.results.InputRecord(source: 'tuple[Mapping[str, Any] | None, ...]', consumed: 'np.ndarray', extended: 'np.ndarray', rows_by_trial: 'Any') -> None
 cimba.results.InputRecord.prefix(self, point: 'int', replication: 'int') -> 'np.ndarray'
 cimba.results.InputRecord.realization(self, point: 'int', replication: 'int') -> 'TraceSource'

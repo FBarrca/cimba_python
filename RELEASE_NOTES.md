@@ -1,4 +1,4 @@
-# Unreleased
+# PyCimba 0.13.0
 
 **A model can now solve a Pyomo problem during a trial.** Write a linear or
 mixed-integer problem with Pyomo and decorate the method that fills it in:
@@ -49,6 +49,15 @@ converted. Install it with `pip install "pycimba[highs]"`.
   unsigned arithmetic or on the mixed result being a float. A count above
   `2**63 - 1` now reads as `2**63 - 1`. `Container.get()` and `put()` still
   reject floats, including whole numbers.
+- **Removed: `cimba.analysis` and the `analysis` extra**, both deprecated in
+  0.12. Use `Samples.summary()` and `Samples.compare()` for statistics and
+  check generated inputs externally. See the
+  [migration guide](MIGRATION.md#simulation-statistics) for each replacement.
+- **Native ABI 11.** Rebuild source installations.
+
+The [tutorial](https://fbarrca.github.io/cimba_python/tutorial/) now reads as one
+textbook. New chapters cover sequential decisions around a bottling plant,
+planning ahead, learned values, stress tests and proving a policy.
 
 # PyCimba 0.12.0
 

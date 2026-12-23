@@ -21,10 +21,3 @@ cimba.inputs
 .. automodule:: cimba.inputs.dist
    :members:
    :no-index:
-
-cimba.analysis (deprecated in 0.12)
------------------------------------
-
-.. automodule:: cimba.analysis
-   :members:
-   :no-index:

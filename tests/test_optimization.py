@@ -11,6 +11,7 @@ import cimba as cb
 from cimba.experiments import ExperimentConfigError, TrialsFailed, trial_seed
 from cimba.optimize import DifferentialEvolution, OptimizationError
 from cimba.optimize.space import Space
+from cimba.results.intervals import paired_interval
 from cimba.schema import Assembly, ModelDefinitionError
 
 
@@ -538,3 +539,9 @@ def test_tutorial_store_host_work_is_under_quarter_of_native_time():
     best = optimization.run(optimizer=DifferentialEvolution(popsize=60, maxiter=0), validation=8)
     if (os.cpu_count() or 1) > 1:
         assert best.batches[0].busy_cpus > 1
+
+
+def test_finalist_difference_requires_two_pairs():
+    report = paired_interval(cb.Samples([[2, np.nan], [3, 5]]).compare(a=0, b=1))
+    assert report.n == 1
+    assert np.isnan([report.difference, report.lower, report.upper]).all()

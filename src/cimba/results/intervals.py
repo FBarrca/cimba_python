@@ -1,4 +1,4 @@
-"""Interval reports shared by optimization and the deprecated analysis API."""
+"""Interval reports for optimization."""
 
 from __future__ import annotations
 
@@ -35,6 +35,6 @@ def summary_interval(sample: SampleSummary, confidence: float = 0.95) -> Summary
 
 def paired_interval(pairs: PairedComparison, confidence: float = 0.95) -> Comparison:
     lower, upper = pairs.confidence_interval(confidence)
-    # The existing interval reports require at least two pairs for an estimate.
+    # Finalist reports require at least two pairs for an estimate.
     difference = pairs.difference if pairs.count >= 2 else float("nan")
     return Comparison(pairs.a, pairs.b, pairs.count, difference, lower, upper)
