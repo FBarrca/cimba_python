@@ -19,13 +19,14 @@ orders cost €1,090 extra. When we filled in missing requests, those
 orders saved an estimated €243. Both replays matched the old buyer's
 sales.
 
-Run :download:`tutorial/retail_decision.py <../../../tutorial/retail_decision.py>`
+Follow section 3 in :download:`retail.ipynb <../../../tutorial/retail.ipynb>`
+or run this chapter of :download:`retail.py <../../../tutorial/retail.py>`
 from the repository root. Because we made this shop ourselves, we can
 look up what customers asked for even when they left empty-handed.
 
 .. code-block:: console
 
-   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_decision
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail decision
 
 Open the answer key
 -------------------
@@ -34,7 +35,7 @@ First verify that we have the original synthetic ledger. Then give
 both buyers the actual requests using ``cb.inputs.trace``. This changes
 one input to the same experiment we ran in :doc:`replay`.
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: check_year
 
 .. code-block:: text
@@ -55,21 +56,21 @@ Keep the same two buyers, 30 / 60 and 50 / 100. Make 100 new three-year
 ledgers with the old buyer. For each one, fit demand again using its
 first 104 weeks. Replay its last 52 weeks three ways.
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: score_history
 
 The first estimate uses sales, the second averages over 128 possible
 reconstructions, and the last uses the hidden requests. Only the last
 one tells us what the two buyers really would have spent in that year.
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: repeat_replays
 
 Before looking at the results, choose a test. Would you count how
 often the replay picked the cheaper rule? Or would you ask how far
 off its euro estimate was? Here's what happens when we do both.
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: report_replays
 
 .. code-block:: text
@@ -109,11 +110,11 @@ year? We can order at 50 and aim for 100. Could the shop do better
 by choosing numbers between the grid points?
 
 In :doc:`../optimization` you learned to turn a parameter into a
-decision. The :download:`policy script <../../../tutorial/retail_policy.py>`
-does that for the trigger and the gap above it. Keeping the gap
+decision. Here ``optimize`` does that for the trigger and the gap
+above it. Keeping the gap
 positive ensures every proposed target exceeds the trigger.
 
-.. literalinclude:: ../../../tutorial/retail_policy.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: optimize
 
 With the supplied seeds the search picked 45 / 95. Freeze that pair
@@ -126,10 +127,10 @@ face the same requests and delays. PyCimba's ``compare`` takes row
 ``b`` minus row ``a`` within each year. Positive savings in the second
 comparison favor the optimizer.
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: paired_savings
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: compare_models
 
 First use our fitted mean. Then change just the mean to the value
@@ -173,9 +174,9 @@ same independent set of years.
 
 .. code-block:: console
 
-   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_decision --searches
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail decision --searches
 
-.. literalinclude:: ../../../tutorial/retail_decision.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: repeat_search
 
 .. code-block:: text
@@ -197,8 +198,8 @@ about 45 or 50, I'd spend the next month recording unmet requests
 and checking the €9 penalty with the buyer. That evidence could
 change the decision.
 
-**Try it.** Add ``--hindsight`` to the command. On a smaller set
-of 64 fresh years, how often does 70 / 120 actually reach 98% fill?
+**Try it.** Run the last notebook cell or add ``--hindsight`` to
+the command. On a smaller set of 64 fresh years, how often does 70 / 120 actually reach 98% fill?
 It reaches the target in 47. The script also reports regret, the gap
 to a planner who knew every future request and delivery delay.
 :doc:`../../guides/inventory_benchmark` explains the hindsight solver.

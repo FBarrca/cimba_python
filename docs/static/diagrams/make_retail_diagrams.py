@@ -5,10 +5,7 @@ import numpy as np
 import cimba as cb
 from docs.static.diagrams.make_forecast_diagrams import (
     BLUE, INK, MUTED, ORANGE, TEAL, curve, dot, label, line, save)
-from tutorial import retail_order as single, retail_replay as case
-from tutorial.retail_decision import repeat_replays
-from tutorial.retail_history import OLD, fit_mean, history
-from tutorial.retail_policy import tune
+from tutorial import retail, retail_order as single
 
 
 def cost_curve():
@@ -41,13 +38,13 @@ def cost_curve():
 
 
 def missing_sales():
-    train, test = history()
-    mean = fit_mean(train["sold"], train["stock"])
-    best, _ = tune(mean)
-    rules = [OLD, best]
-    naive = case.saving(case.replay(test, rules, cb.inputs.trace(test["sold"])))
+    train, test = retail.history()
+    mean = retail.fit_mean(train["sold"], train["stock"])
+    best, _ = retail.tune(mean)
+    rules = [retail.OLD, best]
+    naive = retail.saving(retail.replay(test, rules, cb.inputs.trace(test["sold"])))
     scenarios = [("Sales only", naive)] + [
-        (f"Mean {mu:.2f}", case.saving(run)) for mu, run in case.stress(test, rules, mean)]
+        (f"Mean {mu:.2f}", retail.saving(run)) for mu, run in retail.stress(test, rules, mean)]
 
     def x(value):
         return 380 + .19 * value
@@ -72,9 +69,9 @@ def missing_sales():
 
 
 def replay_accuracy():
-    train, _ = history()
-    proposed, _ = tune(fit_mean(train["sold"], train["stock"]))
-    sales, reconstructed, known = repeat_replays([OLD, proposed]).T
+    train, _ = retail.history()
+    proposed, _ = retail.tune(retail.fit_mean(train["sold"], train["stock"]))
+    sales, reconstructed, known = retail.repeat_replays([retail.OLD, proposed]).T
 
     def x(saving):
         return 105 + (saving + 500) * .244

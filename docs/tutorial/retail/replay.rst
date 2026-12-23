@@ -21,12 +21,13 @@ If we replay three requests, we've answered the question before
 running the experiment. Let's try that first. It will show us exactly
 where our check from :doc:`history` stops working.
 
-Run :download:`tutorial/retail_replay.py <../../../tutorial/retail_replay.py>`
+Follow section 2 in :download:`retail.ipynb <../../../tutorial/retail.ipynb>`
+or run this chapter of :download:`retail.py <../../../tutorial/retail.py>`
 from the repository root.
 
 .. code-block:: console
 
-   $ uv run --extra highs --extra stats python -m tutorial.retail_replay
+   $ uv run --extra highs --extra stats python -m tutorial.retail replay
 
 Change the buyer
 ----------------
@@ -36,7 +37,7 @@ The current buyer orders when the **inventory position** falls below
 units already due. If the position is exactly 30, the buyer waits.
 An order must be a whole number of cases of ten, up to eight cases.
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: order
 
 Each week costs €1 per leftover unit and €9 per lost unit. Placing an
@@ -47,14 +48,13 @@ delivery we might order earlier.
 Using the fitted demand from the first two years, we tried the
 current rule and 24 alternatives on 256 simulated years. The cheapest
 on that grid was **50 / 100**. Keep the two rules fixed for the test
-year. The :download:`policy script <../../../tutorial/retail_policy.py>`
-contains the grid search if you want to repeat it separately.
+year. The ``tune`` function in ``retail.py`` runs the grid search.
 
 In the shop we built last time, ``rule.cases`` read the recorded
 order. Replace ``RecordedOrders`` with this buyer. Its second parameter
 is the gap from trigger to target. For 50 / 100 the gap is 50.
 
-.. literalinclude:: ../../../tutorial/retail_policy.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: Rule
 
 Start both buyers on the same Monday
@@ -75,7 +75,7 @@ second buyer needs 85 units, so the eight-case limit binds. Both sell
 again would erase the first decision. Each shop must carry forward
 its own stock and pending shipments.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: replay
 
 The supplier takes one or two weeks. In our synthetic data ``lead``
@@ -88,7 +88,7 @@ The sweep runs both buyers on each calendar. The shop consumes one
 request count and one delay every week. Skipping an order doesn't
 shift the next delay to a different week.
 
-.. literalinclude:: ../../../tutorial/retail_policy.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: run
 
 A backtest that passes its checks and still misleads
@@ -97,14 +97,14 @@ A backtest that passes its checks and still misleads
 First make the old buyer decide for itself. Feed it past sales and
 the shipping calendar. Check every order and sale against the ledger.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: check_incumbent
 
 The checks pass. On new calendars drawn from the fitted model, the
 old buyer also ends a plausible number of weeks empty. Now run the
 two buyers with recorded sales as their requests.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: check_baseline
 
 .. code-block:: text
@@ -126,7 +126,7 @@ sold the last of three units, draw from the fitted distribution
 conditional on at least three requests. If it opened empty, draw
 from the whole distribution.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: completions
 
 ``cb.inputs.generated`` calls ``draw`` with a random stream supplied by
@@ -144,16 +144,16 @@ same year. With ``record=True`` we can recover it later.
 For each column subtract the second buyer's annual cost from the
 first buyer's. A positive number favors 50 / 100.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: saving
 
 The script tries three assumptions about missing requests. Each
 uses 512 draws. Start with the middle one, the mean from the fit.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: stress
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: compare_replays
 
 .. code-block:: text
@@ -170,10 +170,10 @@ Take the recorded demand from column zero and rerun just that year
 with weekly capture enabled. The assertion checks that both annual
 costs match the original column exactly.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: inspect_path
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: show_weekly_orders
 
 .. code-block:: text

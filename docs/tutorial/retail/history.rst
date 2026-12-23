@@ -30,12 +30,13 @@ In week 3 customers asked for **at least 16** units. In week 4 any
 number of requests would have produced zero sales. That zero tells
 us something about the delivery and nothing about demand.
 
-Run :download:`tutorial/retail_history.py <../../../tutorial/retail_history.py>`
+Follow section 1 in :download:`retail.ipynb <../../../tutorial/retail.ipynb>`
+or run this chapter of :download:`retail.py <../../../tutorial/retail.py>`
 from the repository root.
 
 .. code-block:: console
 
-   $ uv run --extra highs --extra stats python -m tutorial.retail_history
+   $ uv run --extra highs --extra stats python -m tutorial.retail history
 
 Rebuild the shelf before estimating demand
 ------------------------------------------
@@ -54,7 +55,7 @@ columns are in units.
 For now the buyer simply reads the next entry from the order book.
 Later we'll swap in a buyer that decides for itself.
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :start-at: class Buyer
    :end-before: class Shop
 
@@ -62,7 +63,7 @@ Both buyers will use this shop. Notice where ``rule.cases`` appears
 relative to ``wanted.next()`` and ``late.next()``. Could a buyer using
 that interface see the coming week's requests?
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: Shop
 
 The shared ``advance`` function sells from available stock and works
@@ -76,7 +77,7 @@ was empty, any larger request would still have left it empty.
 That makes sales sufficient to reproduce physical stock movements.
 We can't yet use the resulting lost-sale costs or fill rates.
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: replay_orders
 
 Inspect the delayed shipment
@@ -86,7 +87,7 @@ A ``cb.Dataset`` records several observations in a single run.
 ``capture()`` keeps them. For the first configuration and first trial,
 ``.trial(0, 0)[1]`` gives the recorded values in order.
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: first_deliveries
 
 .. code-block:: text
@@ -100,7 +101,7 @@ Counting it as available in week 4 would let the shop sell goods
 it hadn't received. The script checks receipts, opening stock,
 pending units and closing stock against all 156 rows.
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: history
 
 The split comes after the accounting check. The first 104 weeks
@@ -119,7 +120,7 @@ each week, we saw every request. Our estimate of the mean is four.
 What if we add a week with an empty shelf? What if the third week
 started with only six units?
 
-.. literalinclude:: ../../../tutorial/retail_history.py
+.. literalinclude:: ../../../tutorial/retail.py
    :pyobject: small_histories
 
 .. code-block:: text
@@ -144,7 +145,7 @@ We now know only that requests reached six. This is **right censoring**.
    value strictly above 15. We add log probabilities and minimize the
    negative sum. Searching on a log scale keeps the mean positive.
 
-   .. literalinclude:: ../../../tutorial/retail_history.py
+   .. literalinclude:: ../../../tutorial/retail.py
       :pyobject: fit_mean
 
 Here is the result on the shop's first two years.

@@ -20,32 +20,48 @@ The hard part is working out how many units customers wanted.
 
 .. list-table::
    :header-rows: 1
-   :widths: 58 42
+   :widths: 50 50
    :class: input-choices
 
    * - Chapter
-     - Run alongside it
+     - What you'll try
    * - :doc:`history`
-     - :download:`retail_history.py <../../../tutorial/retail_history.py>`
+     - Check deliveries and fit demand on the first 104 weeks.
    * - :doc:`replay`
-     - :download:`retail_replay.py <../../../tutorial/retail_replay.py>`
+     - Compare two buyers on the last 52 weeks.
    * - :doc:`decision`
-     - :download:`retail_decision.py <../../../tutorial/retail_decision.py>`
+     - Test your estimate on 100 more ledgers and vary the demand model.
 
-Start after :doc:`../forecast_policy` if you want to try the problem
-of missing orders, or after :doc:`../proving` for a worked backtest.
-The three scripts run independently from the repository root. Start
-with the first one and keep the last one for when you've made a prediction.
+Run the capstone
+----------------
+
+Open :download:`retail.ipynb <../../../tutorial/retail.ipynb>` for all
+three chapters. Each section uses the same shop. Run the cells in order
+and pause before section 3 to predict which buyer saved money.
+
+From the root of your PyCimba checkout, launch the copy in ``tutorial/``.
 
 .. code-block:: console
 
-   $ uv run --extra highs --extra stats python -m tutorial.retail_history
+   $ uv run --extra highs --extra optimize --extra stats --extra plot --with jupyterlab jupyter lab tutorial/retail.ipynb
 
-The :download:`ledger <../../../tutorial/data/retail.csv>` has 156 weeks.
-We'll use 104 to fit demand and choose a rule, then replay the last
-52. The scripts share the stock accounting in
-:doc:`../../guides/inventory_benchmark`. Importing that module needs
-the ``highs`` extra. The capstone uses the same ``Shop`` process throughout.
+The notebook imports :download:`retail.py <../../../tutorial/retail.py>`,
+the source for the code on these pages. Keep it alongside that module
+in the checkout so it can also use the :download:`ledger <../../../tutorial/data/retail.csv>`
+and the stock accounting from :doc:`../../guides/inventory_benchmark`.
+
+To run the same experiments in a terminal, use the command below.
+Append ``history``, ``replay`` or ``decision`` to run one chapter.
+
+.. code-block:: console
+
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail
+
+Where to start
+--------------
+
+Start after :doc:`../forecast_policy` to work on missing orders, or
+after :doc:`../proving` for a worked backtest.
 
 The problem is inspired by the Bit Bros
 `online retail case <https://bitbros.consulting/case-studies/online-retail-ordering/>`_

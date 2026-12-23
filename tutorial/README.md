@@ -12,26 +12,28 @@ a buyer who put 73 on the shelf that week? The [capstone](../docs/tutorial/retai
 uses one PyCimba shop and a [synthetic ledger](data/retail.csv) inspired by
 the [Bit Bros retail case](https://bitbros.consulting/case-studies/online-retail-ordering/).
 
-| Chapter | Script | Experiment |
-|---|---|---|
-| [1. What did customers really want?](../docs/tutorial/retail/history.rst) | [retail_history.py](retail_history.py) | Replay orders and fit demand when the shop sells out. |
-| [2. Would another buying rule have worked?](../docs/tutorial/retail/replay.rst) | [retail_replay.py](retail_replay.py) | Change the buyer and inspect one reconstructed year. |
-| [3. How much should we trust the answer?](../docs/tutorial/retail/decision.rst) | [retail_decision.py](retail_decision.py) | Check 100 new ledgers and compare rules under two demand assumptions. |
-
-Run each script from the repository root. The chapters quote the Python
-files directly. Save the last command until you've made a prediction.
+Open **[retail.ipynb](retail.ipynb)** for the whole capstone. Run the
+cells in order and make a prediction before the third section. Launch
+JupyterLab from the root of your PyCimba checkout.
 
 ```bash
-uv run --extra highs --extra stats python -m tutorial.retail_history
-uv run --extra highs --extra stats python -m tutorial.retail_replay
-uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_decision
+uv run --extra highs --extra optimize --extra stats --extra plot --with jupyterlab jupyter lab tutorial/retail.ipynb
 ```
 
-[retail_policy.py](retail_policy.py) supplies the buying rule, grid and
-optimizer. Add `--searches` to the last command to vary the search seed,
-or `--hindsight` to measure regret on 64 years using the
-[inventory benchmark](../docs/guides/inventory_benchmark.rst).
-The replay command also accepts `--reveal` to run the final chapter.
+The notebook imports [retail.py](retail.py). The three chapters quote
+the same file directly. To run everything in a terminal, use
+`uv run --extra highs --extra optimize --extra stats python -m tutorial.retail`.
+Append a chapter name to run just that section.
+
+| Chapter | Argument | Experiment |
+|---|---|---|
+| [1. What did customers really want?](../docs/tutorial/retail/history.rst) | `history` | Replay orders and fit demand when the shop sells out. |
+| [2. Would another buying rule have worked?](../docs/tutorial/retail/replay.rst) | `replay` | Change the buyer and inspect one reconstructed year. |
+| [3. How much should we trust the answer?](../docs/tutorial/retail/decision.rst) | `decision` | Check 100 new ledgers and compare rules under two demand assumptions. |
+
+On the full run or the last chapter, add `--searches` to vary the
+optimizer seed or `--hindsight` to measure regret on 64 years with
+the [inventory benchmark](../docs/guides/inventory_benchmark.rst).
 
 ## Standalone example · The newsvendor problem
 
