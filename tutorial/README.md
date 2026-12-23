@@ -39,20 +39,21 @@ mostly for one bottling plant.
 - [Vehicle positioning with joint demand forecasts](joint_forecasting.py)
   compares joint and independent demand sampling for two depots over
   10,000 months per experiment.
-- [Dispatch order and delivery times](dispatch_forecast.py) fits a
-  scikit-learn regression, binds it with `inputs.sklearn` and compares two routes
-  using the van's actual departure time for each prediction.
+- [Staffing a parcel depot](parcel_forecast.py) predicts afternoon arrivals
+  and samples forecast errors. Compare booking an extra sorter with and
+  without counting yesterday's parcels over five days.
+- [Dispatching two vans](dispatch_forecast.py) compares a fixed assignment
+  with two rules for the first van back. Each prediction uses the actual
+  departure time and each trip keeps its own error.
 - [Updating a replenishment forecast](rolling_forecast.py) trains a
   random forest with skforecast and passes `forecaster.estimator` to
   `inputs.sklearn`. Each worker forecasts tomorrow's orders
   from the two latest observations in its own trial.
-- [Accepting rush jobs](rush_orders.py) trains a scikit-learn classifier
-  pipeline on past jobs, checks its class probabilities, then compares
-  acceptance thresholds and replays a recorded day.
-- [Forecasting afternoon parcel volume](parcel_forecast.py) trains a
-  scikit-learn regressor and samples forecast errors to compare staffing rules.
-- [Classifying delivery attempts](delivery_classifier.py) samples outcomes
-  from a scikit-learn classifier to compare van departure times.
+- [Choosing a departure time](delivery_classifier.py) samples outcomes at
+  each door and compares the risk of overtime with fixed and variable drives.
+- [Accepting rush jobs](rush_orders.py) checks a classifier and compares
+  admission thresholds. Refused customers leave, changing the queue and
+  the risks for later customers.
 
 ## Sequential decision analytics
 
@@ -100,10 +101,10 @@ uv run --extra sklearn python -m tutorial.bottling_forecast
 uv run --extra sklearn python -m tutorial.bottling_lookahead
 uv run --extra sklearn python -m tutorial.bottling_value
 uv run --extra sklearn python -m tutorial.bottling_stress
+uv run --extra sklearn python -m tutorial.parcel_forecast
 uv run --extra sklearn python -m tutorial.dispatch_forecast
 uv run --extra sklearn python -m tutorial.rolling_forecast
-uv run --extra sklearn python -m tutorial.rush_orders
-uv run --extra sklearn python -m tutorial.parcel_forecast
 uv run --extra sklearn python -m tutorial.delivery_classifier
+uv run --extra sklearn python -m tutorial.rush_orders
 uv run --extra highs python -m tutorial.wind_battery
 ```

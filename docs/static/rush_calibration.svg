@@ -20,10 +20,7 @@ text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: ta
 }
 </style>
 <rect width="100%" height="100%" fill="white"/>
-<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Jobs that were really late</text>
-<rect x="200" y="50" width="90" height="300" fill="#e8f0fa"/>
-<text x="245" y="68" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Accept</text>
-<text x="326" y="68" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Refuse</text>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Late repairs when the shop takes every job</text>
 <line x1="200" y1="350" x2="500" y2="350" stroke="#dce3e9" stroke-width="1"/>
 <text x="188" y="350" dy=".34em" text-anchor="end" fill="#506276" class="">0%</text>
 <text x="200" y="372" dy=".34em" text-anchor="middle" fill="#506276" class="">0%</text>
@@ -44,7 +41,6 @@ text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: ta
 <text x="500" y="372" dy=".34em" text-anchor="middle" fill="#506276" class="">100%</text>
 <line x1="200" y1="350" x2="500" y2="50" stroke="#506276" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="386" y="194" dy=".34em" text-anchor="start" fill="#506276" class="">A perfect match</text>
-<line x1="290" y1="350" x2="290" y2="50" stroke="#174c94" stroke-width="2"/>
 <text x="350" y="398" dy=".34em" text-anchor="middle" fill="#506276" class="">Risk that the classifier predicted</text>
 <circle cx="204.36" cy="347.82" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>
 <circle cx="243.013" cy="313.312" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>

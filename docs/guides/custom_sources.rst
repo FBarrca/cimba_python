@@ -153,9 +153,9 @@ is broken. ``max_length`` limits the number of positions per column. See
 Predictions during a trial
 --------------------------
 
-The van in :doc:`../tutorial/dispatch_forecast` makes two trips. The
-second departure time depends on how long the first trip took. At each
-departure the compiled process calls
+Each van in :doc:`../tutorial/dispatch_forecast` makes two trips. The
+second departure depends on how long the first trip took. On its return
+the compiled process calls
 ``self.duration.predict(distance, stops, cb.now())``.
 
 Pass a fitted scikit-learn model
@@ -171,26 +171,26 @@ process supplies their values at each departure.
 
 .. code-block:: python
 
+   import numpy as np
    from sklearn.ensemble import RandomForestRegressor
 
    import cimba as cb
-   from tutorial.dispatch_forecast import TRIPS, Van
+   from tutorial.dispatch_forecast import Dispatch, Rule, TRIPS
 
    x, minutes = TRIPS[:, :3], TRIPS[:, 3]
    forest = RandomForestRegressor(min_samples_leaf=3, random_state=7).fit(x, minutes)
 
-   van = Van()
-   van.duration = cb.inputs.sklearn(forest)
+   dispatch = Dispatch()
+   dispatch.duration = cb.inputs.sklearn(forest)
    errors = minutes - forest.predict(x)
-   van.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), tag="trip-error")
-   van.north_first = cb.sweep(True, False)
-   study = cb.Experiment(van, replications=10_000, seed=42)
+   dispatch.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), tag="trip-error")
+   dispatch.rule = cb.sweep(Rule.FIXED, Rule.LONGEST_TRIP)
+   study = cb.Experiment(dispatch, replications=10_000, seed=42)
    result = study.run(workers=4, on_failure="raise")
-   print(result[van].cost.compare(a=0, b=1).difference)
+   print(result[dispatch].cost.compare(a=0, b=1).difference)
 
-The first prediction and sampled error determine when the van returns.
-The second prediction uses that return time. The two routes, 10,000
-replications and two trips per route give 40,000 predictions. Check
+Each van uses its return time to predict the duration of its next trip.
+Two rules, 10,000 replications and four trips give 80,000 predictions. Check
 the count with ``result.meta.predictions.requests``.
 
 .. _input-prediction-check:
@@ -205,16 +205,16 @@ feature in compiled model code or refit on features the simulation can
 supply.
 
 For a quick check, record a few trials. Give the same rows to the
-fitted estimator and compare the predictions. This checks both routes,
+fitted estimator and compare the predictions. This checks both rules,
 including the actual departure time of each second trip.
 
 .. code-block:: python
 
    import numpy as np
 
-   van.duration = cb.inputs.sklearn(forest, record=True)
-   check = cb.Experiment(van, replications=10, seed=42).run(on_failure="raise")
-   record = check[van].duration
+   dispatch.duration = cb.inputs.sklearn(forest, record=True)
+   check = cb.Experiment(dispatch, replications=10, seed=42).run(on_failure="raise")
+   record = check[dispatch].duration
    calls = [call for point in (0, 1) for r in range(10)
             for call in record.requests(point, r)]
    expected = forest.predict([call.features for call in calls])

@@ -1,6 +1,6 @@
 """Rebuild the concept figures of the tutorial.
 
-Run ``uv run python -m docs.static.diagrams.make_concept_diagrams`` from the
+Run ``uv run --extra sklearn python -m docs.static.diagrams.make_concept_diagrams`` from the
 repository root.
 """
 
@@ -311,7 +311,7 @@ def supply_network():
 
 
 def parcel_decision():
-    """The average cost of booking and of not booking, for every forecast."""
+    """The Friday decision when Thursday left no backlog."""
     _, errors = parcel_forecast.fit(parcel_forecast.HISTORY)
     forecasts = np.arange(120, 165.1, 0.5)
     actual = np.rint(forecasts[:, None] + errors)
@@ -328,7 +328,7 @@ def parcel_decision():
         return 310 - np.asarray(euros) * 2.5
 
     shown = skip <= 100
-    plot = [label(8, 24, "Average cost of the afternoon (euros)", style="heading")]
+    plot = [label(8, 24, "Friday cost with no backlog (euros)", style="heading")]
     for tick in range(0, 101, 20):
         plot += [line(x(120), y(tick), x(165), y(tick)), label(48, y(tick), tick, MUTED, "end")]
     for tick in range(120, 166, 10):
@@ -343,43 +343,38 @@ def parcel_decision():
              label(x(157), y(56) + 18, "were exact", MUTED),
              dot(x(even), y(36), INK, 6),
              label(x(even) + 12, y(36) + 22, f"Break-even: about {np.ceil(even):.0f}", INK, style="name")]
-    save("parcel_decision", 374, "When does booking the sorter pay?",
+    save("parcel_decision", 374, "When does booking the sorter pay on Friday?",
          "Booking costs 36 euros. Not booking costs little at a low forecast and more at a high "
          "one. The two are equal at a forecast of about 147 parcels.", plot)
 
 
 def delivery_risk():
-    """The chance of a missed delivery through the day, and the three routes."""
+    """How the time on the road affects the promise to the driver."""
     classifier = delivery_classifier.fit(delivery_classifier.HISTORY)
-    minutes = np.arange(0, 361, 5)
-    risk = classifier.predict_proba(minutes[:, None])[:, 1]
-
-    def x(minute):
-        return 62 + np.asarray(minute) * 1.5
+    departures = delivery_classifier.DEPARTURES
+    xs = 74 + (np.array(departures) - 60) * 17.4
 
     def y(share):
-        return 250 - np.asarray(share) * 330
+        return 330 - np.asarray(share) * 610
 
-    plot = [label(8, 24, "Chance that nobody is home", style="heading"),
-            rect(x(300), y(0.6), x(360) - x(300), y(0) - y(0.6), SOFT_ORANGE),
-            label(x(330), y(0.57), "Overtime", INK, "middle", "name")]
-    for tick in (0, 0.2, 0.4, 0.6):
-        plot += [line(x(0), y(tick), x(360), y(tick)), label(50, y(tick), f"{tick:.0%}", MUTED, "end")]
-    for hour in range(7):
-        plot.append(label(x(60 * hour), 270, f"{14 + hour}:00", MUTED, "middle"))
-    plot.append(curve(x(minutes), y(risk), BLUE))
-    for minute, tries, misses in delivery_classifier.HISTORY:
-        plot.append(dot(x(minute), y(misses / tries), INK, 5))
-    routes = delivery_classifier.simulate(classifier, replications=2000)
-    for k, departure in enumerate(delivery_classifier.DEPARTURES):
-        # Twelve stops of 12 minutes on the road, and 2 or 6 minutes at the door.
-        length = 12 * 12 + 12 * 6 - 4 * routes.missed.mean()[k]
-        row = 304 + 30 * k
-        plot += [bar(x(departure), row - 9, length * 1.5, 18, TEAL),
-                 label(x(departure) + 8, row, f"Leave at {14 + departure // 60}:00", "white")]
-    save("delivery_risk", 388, "The chance of a missed delivery and three routes",
-         "The chance falls from about half at 14:00 to 5% at 20:00. A van that leaves at 16:00 "
-         "meets more people at home, but works into overtime after 19:00.", plot)
+    plot = [label(10, 23, "Chance of overtime", style="heading"),
+            rect(74, y(0.05), 522, y(0) - y(0.05), SOFT)]
+    for tick in (0, 0.1, 0.2, 0.3, 0.4):
+        plot += [line(74, y(tick), 596, y(tick)), label(61, y(tick), f"{tick:.0%}", MUTED, "end")]
+    plot += [line(74, y(0.05), 596, y(0.05), INK, 2, "6 4"),
+             label(83, y(0.05) - 16, "5% limit", INK, style="name")]
+    for x, minute in zip(xs, departures):
+        plot.append(label(x, 356, delivery_classifier.clock(minute), MUTED, "middle"))
+    for fixed, color, name, key in [(False, ORANGE, "8 to 16 min", 26), (True, BLUE, "12 min", 59)]:
+        routes = delivery_classifier.simulate(classifier, fixed=fixed)
+        risk = (routes.overtime.values > 0).mean(axis=1)
+        plot += [line(378, key, 418, key, color, 4), label(430, key, name, color, style="name"),
+                 curve(xs, y(risk), color)]
+        plot += [dot(x, y(r), color, 6) for x, r in zip(xs, risk)]
+    plot.append(label(335, 391, "Departure time", MUTED, "middle"))
+    save("delivery_risk", 414, "Overtime risk by departure time",
+         "Variable drives put the 15:20 departure above the 5% limit. With fixed drives "
+         "it looks safe.", plot)
 
 
 def rush_calibration():
@@ -394,17 +389,13 @@ def rush_calibration():
     def y(share):
         return 350 - np.asarray(share) * 300
 
-    plot = [label(8, 24, "Jobs that were really late", style="heading"),
-            rect(x(0), y(1), x(0.3) - x(0), y(0) - y(1), SOFT),
-            label(x(0.15), y(0.94), "Accept", INK, "middle", "name"),
-            label(x(0.42), y(0.94), "Refuse", INK, "middle", "name")]
+    plot = [label(8, 24, "Late repairs when the shop takes every job", style="heading")]
     for tick in (0, 0.2, 0.4, 0.6, 0.8, 1):
         plot += [line(x(0), y(tick), x(1), y(tick)),
                  label(x(0) - 12, y(tick), f"{tick:.0%}", MUTED, "end"),
                  label(x(tick), 372, f"{tick:.0%}", MUTED, "middle")]
     plot += [line(x(0), y(0), x(1), y(1), MUTED, 1.5, "6 4"),
              label(x(0.62), y(0.52), "A perfect match", MUTED),
-             line(x(0.3), y(0), x(0.3), y(1), BLUE, 2),
              label(x(0.5), 398, "Risk that the classifier predicted", MUTED, "middle")]
     plot += [dot(x(a), y(b), ORANGE, 6) for a, b in zip(predicted, happened)]
     save("rush_calibration", 414, "Predicted risk against what happened",

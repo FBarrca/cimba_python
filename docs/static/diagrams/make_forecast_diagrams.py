@@ -351,43 +351,45 @@ def decision(joint, independent):
 
 
 def departures():
+    """The same two vans with and without a change of assignment."""
     fitted = dispatch_forecast.fit(dispatch_forecast.TRIPS)
-    days = dispatch_forecast.simulate(fitted, dispatch_forecast.TRIPS, replications=4, record=True)
+    days = dispatch_forecast.simulate(fitted, dispatch_forecast.TRIPS, replications=8, record=True)
+    rule = dispatch_forecast.Rule
 
     def clock(minutes):
         return f"{7 + minutes // 60:02d}:{minutes % 60:02d}"
 
     def x(minutes):
-        return 52 + minutes * 5.1
+        return 15 + minutes * 5.85
 
     plot = []
-    routes = {18: ("North", BLUE, 95), 8: ("South", TEAL, 105)}
-    for point, y in enumerate((79, 238)):
-        first, second = days.duration.requests(point, 3)
-        cost = days.cost[point, 3]
-        finish = round((cost - 40 * days.late[point, 3]) / 0.50)
-        start = round(second.time)
-        name, _, _ = routes[first.features[0]]
-        _, _, due = routes[second.features[0]]
-        status = "late" if finish > due else "early"
-        plot.extend([
-            label(10, y - 54, f"{name} first · €{cost:.2f}", style="heading"),
-            label(630, y - 54, f"Due {clock(due)} · {abs(finish - due)} min {status}",
-                  ORANGE if finish > due else TEAL, "end", "name"),
-        ])
-        for trip, end in [(first, start), (second, finish)]:
-            route, color, _ = routes[trip.features[0]]
-            left, right = x(trip.time), x(end)
-            plot.extend([rect(left, y - 22, right - left, 44, color),
-                         label((left + right) / 2, y, route, "white", "middle", "name")])
-        plot.extend([line(x(start), y - 22, x(start), y + 22, "white", 2),
-                     line(x(due), y - 32, x(due), y + 32, INK, 2.5)])
-        for minute in (0, start, finish):
-            plot.append(label(x(minute), y + 52, clock(minute), MUTED, "middle"))
-    plot.append(line(10, 158, 630, 158))
-    save("tut_10_dispatch", 315, "Departure and return times on the same simulated morning",
-         "With North first, the second trip departs at 07:54 and returns a minute early. "
-         "With South first it departs at 07:33 and returns two minutes late.", plot)
+    errors = days.error.prefix(0, 7)
+    a, b = days.duration.requests(0, 7)[:2]
+    vans = {round(a.values[0] + errors[0]): "A", round(b.values[0] + errors[1]): "B"}
+    for i, (point, title) in enumerate(((rule.FIXED, "Fixed"), (rule.LONGEST_TRIP, "Longest trip"))):
+        top = 23 + 157 * i
+        plot += [label(14, top, title, style="heading"),
+                 label(626, top, f"€{days.cost[point, 7]:.0f}", INK, "end", "heading")]
+        for j, trip in enumerate(days.duration.requests(point, 7)[2:]):
+            y = top + 50 + 49 * j
+            north = trip.features[0] == 18
+            route, due, error = ("North", 100, errors[2]) if north else ("South", 85, errors[3])
+            start = round(trip.time)
+            finish = start + round(trip.values[0] + error)
+            color = ORANGE if finish > due else TEAL
+            plot += [rect(x(0), y - 18, x(start) - x(0), 36, BAND),
+                     label((x(0) + x(start)) / 2, y, f"{vans[start]} · {clock(start)}",
+                           INK, "middle", "name"),
+                     rect(x(start), y - 18, x(finish) - x(start), 36, color),
+                     label((x(start) + x(finish)) / 2, y, f"{route} · {clock(finish)}",
+                           "white", "middle", "name"),
+                     line(x(due), y - 22, x(due), y + 22, INK, 3)]
+    plot += [line(14, 158, 626, 158), line(18, 322, 18, 348, INK, 3),
+             label(32, 335, "Return deadline", MUTED), rect(320, 326, 20, 18, TEAL),
+             label(350, 335, "On time", MUTED), rect(496, 326, 20, 18, ORANGE),
+             label(526, 335, "Late", MUTED)]
+    save("tut_10_dispatch", 362, "Return times of vans B and A on the same morning",
+         "B returns before A. Sending B to North avoids a late charge of 40 euros.", plot)
 
 
 def updates():

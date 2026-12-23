@@ -6,142 +6,163 @@
 .. admonition:: In this chapter
    :class: chapter-goals
 
-   **The question.** Should we book an extra sorter at noon?
+   **The question.** Should we book an extra sorter today?
 
    **You will learn to**
 
-   * ask a fitted scikit-learn model for a prediction inside a run
-   * add realistic errors to that prediction
-   * explain why the best threshold isn't the capacity
+   * ask a fitted model for a prediction at noon
+   * draw a possible afternoon from the errors the model made on other days
+   * compare two staffing rules over a working week
 
    **Builds on** :doc:`forecasting`, for the difference between a forecast and what happens.
 
-In the last two chapters we drew all demand before the run began. Here that isn't possible.
-The forecast depends on something that happens *during* the day.
+It's Friday at noon. The forecast says 149 parcels this afternoon. We usually book an
+extra sorter above 150, so we could save the €36. But five parcels are still waiting
+from Thursday. Do we count them?
 
-A depot can sort 140 parcels in the afternoon. At noon the supervisor knows how many came in
-the morning, and a regression model predicts the afternoon. The supervisor can then book an
-extra sorter for €36, raising capacity to 180. A contractor takes any remaining parcels for
-€4 each.
+A depot can sort 140 parcels each afternoon, or 180 with the extra sorter. From Monday
+to Thursday each parcel left at closing costs €2 for the night and joins tomorrow's
+work. On Friday a contractor takes everything left for €4 a parcel. Every Monday
+we start with an empty depot.
 
-Suppose the forecast is 145 parcels. If exactly 145 arrive, sending five to the contractor
-costs €20, and the sorter costs €36. So don't book? The forecast is never exactly right.
-This is the same trap as the point forecast in :doc:`forecasting`, now inside the simulation.
-The cure is the same too: we add the errors that the model made in the past.
+We'll try two rules. One looks at the forecast for new parcels. The other adds
+the **backlog**, the parcels already waiting. Both have to sort everything.
+The difference is what the supervisor looks at before booking.
 
-Run the example
----------------
-
-The complete example is in
-:download:`parcel_forecast.py <../../tutorial/parcel_forecast.py>`.
-Install ``pycimba[sklearn]`` to run the script, or run it from the
-repository root with
+The script is :download:`tutorial/parcel_forecast.py <../../tutorial/parcel_forecast.py>`.
+Run it from the repository root with
 
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.parcel_forecast
 
-Fit the forecast
-----------------
+Step 1. Predict the afternoon
+-----------------------------
 
-We have one row per day. The first column counts parcels received in
-the morning and the second counts parcels received in the afternoon.
-The figures are illustrative.
+We count the parcels that came in the morning. The morning crew has already
+sorted them, but the count tells us something about the afternoon. Each row
+of these example data gives one day's morning and afternoon counts.
 
 .. literalinclude:: ../../tutorial/parcel_forecast.py
-   :language: python
    :start-at: import numpy
-   :end-before: class Depot
+   :end-before: DAYS =
 
-We fit a linear regression on the first 12 days. For each of the next
-12 days we give the model the morning count and subtract its forecast
-from the actual afternoon count. An error of +8 means eight more parcels
-arrived than we expected. Keeping those days out of training lets us
-measure errors on days the model hasn't seen.
+We fit a linear regression on the first 12 days. For each of the next 12 days
+we subtract the prediction from the actual afternoon count. An error of +8 means
+eight more parcels came than we expected. By keeping these days out of training,
+we see how the model does on days it hasn't seen.
 
-Make the decision at noon
--------------------------
+In :doc:`forecasting` we drew a whole month before the run. Here we'll call
+the fitted model inside a process. That lets us make the decision at noon and
+see the effect of the error at closing.
 
-One day has four steps, and their order matters:
+Step 2. Live through a week
+---------------------------
 
-1. At noon we count the morning's parcels.
-2. The model turns the count into a forecast for the afternoon.
-3. The supervisor decides, knowing only the forecast.
-4. The afternoon happens: the forecast plus an error that nobody could know.
+Read one trip round the loop as one working day.
 
-
-.. literalinclude:: ../../tutorial/parcel_forecast.py
-   :language: python
-   :pyobject: Depot
-
-The clock starts at 08:00. At noon we draw the morning count, assuming
-each count from 80 to 135 is equally likely. The call
-``self.forecast.predict(self.morning.next())`` passes that count to the
-regression and returns a single prediction, just as
-``model.predict([[count]])[0]`` does in Python.
-
-The supervisor books the sorter if the prediction exceeds the threshold.
-Only after that decision do we sample an error and add it to the forecast.
-For example, with a forecast of 145 and a threshold of 150 we skip the
-booking. If the sampled error is +8, we end up paying €52 for 13 parcels.
-
-We assume the size and direction of the errors are similar on quiet and
-busy days. With more data we could check this by plotting the errors
-against morning volume.
-
-Compare booking rules
----------------------
+1. At noon, count the morning parcels and predict the afternoon volume.
+2. Decide whether to book the sorter. We know the backlog and the forecast.
+3. At 16:00, add a sampled error to the forecast to get the actual arrivals.
+4. Sort what we can. Pay for the night, or send the rest to the contractor on Friday.
 
 .. literalinclude:: ../../tutorial/parcel_forecast.py
-   :language: python
-   :start-at: THRESHOLDS
+   :start-at: DAYS =
+   :end-before: THRESHOLDS =
+
+The clock starts at 08:00 on Monday. We draw each morning count independently,
+with all counts from 80 to 135 equally likely. The call
+``self.forecast.predict(self.morning.next())`` gives the model one number and
+gets one number back, just like ``model.predict([[count]])[0]`` in Python.
+
+Look at ``workload`` and ``actual``. We may add the backlog when deciding to
+book. We always add it when counting the work to do, exactly once. And the
+supervisor has already booked or passed when ``self.error.next()`` reveals the
+afternoon's surprise.
+
+A parcel left for two nights costs €4. We can count those **parcel nights**
+with one number because every parcel costs the same to keep.
+
+Step 3. Give both rules the same parcels
+----------------------------------------
+
+.. literalinclude:: ../../tutorial/parcel_forecast.py
+   :start-at: THRESHOLDS =
    :end-before: if __name__
 
-Give the fitted estimator to ``cb.inputs.sklearn`` once when setting up the
-experiment. The simulation workers evaluate it at noon in each trial. The default method is ``predict``.
+``cb.inputs.sklearn`` takes the fitted regression once. Each worker uses it
+five times per week. The second input draws five errors with replacement.
+We assume errors on busy and quiet days look much alike, and that one day's
+error tells us nothing about the next. With more data we could check both.
 
-The two tagged inputs give each threshold the same morning count and
-the same forecast error within a replication. We can then compare the
-cost of handling the same day's parcels under each rule.
+The two sweeps give eight combinations. At each threshold the first row
+ignores the backlog and the second counts it. The tags give all eight rows the
+same morning counts and errors in each replication.
+
+One Friday
+-----------
+
+The Friday at the start comes from replication 2. On Thursday both rules
+had 145 parcels to sort, leaving five. On Friday morning 125 parcels came in.
+The regression predicts 148.6 new parcels for the afternoon.
+
+* **Forecast only.** 148.6 is below 150. We skip the booking.
+* **With backlog.** 148.6 plus five makes 153.6. We book.
+
+Friday brings 156 new parcels. With the five waiting, we have 161. The first
+rule sends 21 to the contractor for €84. The second pays €36 and clears the
+depot. Counting the backlog saves €48 this week.
+
+.. code-block:: pycon
+
+   >>> from tutorial.parcel_forecast import HISTORY, fit, simulate
+   >>> weeks = simulate(*fit(HISTORY), replications=3)
+   >>> print(weeks.cost[4:6, 2])
+   [130.  82.]
+
+Step 4. Compare 10,000 weeks
+------------------------------
+
+The first two columns of costs are euros per week. The saving is the difference
+within each week, positive when counting the backlog helps.
 
 .. code-block:: text
 
-   Threshold   Booked   Overflow   Cost/day     95% CI
-         130    51.5%       0.08      18.88   [18.53, 19.23]
-         140    33.8%       0.64      14.74   [14.38, 15.09]
-         150    15.7%       2.10      14.08   [13.62, 14.53]
+   Threshold   Forecast only   With backlog   Saving/week        95% CI
+         130           94.45          94.66         -0.20    [-0.26, -0.15]
+         140           69.85          70.49         -0.65    [-0.78, -0.51]
+         150           65.49          59.79          5.70    [5.15, 6.26]
+         160          104.61          70.61         34.00    [32.49, 35.52]
 
-Over 10,000 days the threshold of 150 has the lowest estimated mean
-cost. It sends about two parcels a day to the contractor. The threshold
-of 130 almost eliminates overflow, but we pay for an extra sorter on
-more than half the days.
+**At 150, counting the backlog saves €5.70 a week.** At 140 it costs a little
+extra. Why? A few parcels may fit into tomorrow's spare capacity. Counting them
+can push us over a low threshold and buy a €36 shift to save a few euros.
 
-Why isn't 140 the best threshold, when that is how many parcels the depot can sort?
-The sorter costs €36, as much as nine parcels sent to the contractor. So booking pays
-only if we expect to send more than nine. We can check this with the 12 past errors.
-At a forecast of 140, not booking costs €20 on average, because in some of these cases
-more parcels arrive than expected. At 145 it costs €31. From about **147** it costs
-more than the €36 for the sorter. Of our three thresholds, 150 is the closest to
-that.
+Why do we need a whole week?
+----------------------------
+
+On Friday alone, with an empty depot, we could work out the answer by hand.
+Try all 12 errors and average the contractor's bill. At a forecast of 145
+it comes to about €31. At 147 it passes the €36 for a sorter.
 
 .. figure:: ../static/parcel_decision.svg
-   :alt: Booking costs a flat 36 euros. The average cost of not booking rises slowly
-         from a forecast of 120 parcels and passes 36 euros at about 147. If forecasts
-         were exact it would pass 36 euros at 149.
+   :alt: With no backlog on Friday, the expected contractor bill passes €36
+         at a forecast of about 147 parcels.
    :width: 100%
    :figclass: forecast-plot
 
-   The orange line lies above the grey one, because a forecast can be too low. That
-   gap is what the uncertainty costs.
+   Friday with an empty depot. The orange line averages the bill over the
+   forecast errors. The grey line assumes the forecast is exact.
 
-The intervals measure Monte Carlo uncertainty
-in mean daily cost for this fitted model. They don't account for having
-only 24 days of data.
+On Thursday we would also need to know what those five parcels will cost us
+on Friday. They might even change Friday's booking. That's why we tried the
+rules over whole weeks. The confidence intervals describe the precision of
+this comparison for the fitted model. We still have only 24 days of data.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep
 
-   A forecast is the middle of what may happen. Plan for the rest of it too.
+   An error in today's forecast can change tomorrow's decision.
 
 Words to remember
 -----------------
@@ -154,30 +175,25 @@ Words to remember
    * - Term
      - In plain words
    * - Regression
-     - A model that predicts a number, here the afternoon parcels from the
-       morning count.
+     - A model that predicts a number, here the afternoon count.
    * - Forecast error
-     - The actual number minus the forecast. We measure it on days that weren't
-       used for training.
-   * - Break-even point
-     - The forecast at which booking and not booking cost the same on average.
+     - What arrived minus what we predicted.
+   * - Backlog
+     - Work left over from earlier days.
 
 What you learned
 ----------------
 
-* Bind a fitted scikit-learn model with ``cb.inputs.sklearn`` and call ``predict`` in a
-  process, when the information is there.
-* A prediction is an average. Add a past error to it to get something that could happen.
-* Measure those errors on days that the model wasn't trained on.
-* Decide first and draw the error afterwards, so that the supervisor can't see the future.
-* The best threshold follows from the costs, not from the capacity.
+* Bind a fitted model with ``cb.inputs.sklearn`` and call ``predict`` when
+  the information is there.
+* Sample errors from days kept out of training. Keep them hidden until after the decision.
+* Compare rules over the time their decisions have consequences.
 
 Where next
 ----------
 
-The morning count was still random and had nothing to do with our decisions. In
-:doc:`dispatch_forecast` our own choice changes what the model has to predict: a trip takes
-longer if the van leaves later.
+We could have drawn all five morning counts in advance. In :doc:`dispatch_forecast`
+the model needs a departure time that we only learn when a van comes back.
 
 * :doc:`../concepts/predictions` explains how predictions during a trial work.
-* The :ref:`comparison with SimPy <sklearn-simpy-benchmark>` has timings for this example.
+* The :ref:`comparison with SimPy <sklearn-simpy-benchmark>` times a single day.

@@ -20,7 +20,7 @@ def test_three_faster_stations_make_the_line_stable():
     np.testing.assert_array_equal(np.round(cycle), [48, 46, 45])
 
 
-def test_the_sorter_pays_from_147_parcels():
+def test_the_sorter_pays_from_147_parcels_on_an_empty_friday():
     pytest.importorskip("sklearn")
     from tutorial.parcel_forecast import HISTORY, fit
 

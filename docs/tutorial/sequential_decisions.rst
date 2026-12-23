@@ -72,10 +72,10 @@ truck. Sales that are lost on Wednesday don't come back.
    Every sequential decision goes round this loop. The costs add up along the way, so
    we judge the whole journey and not one step.
 
-Not every repeated decision is sequential. The depot in :doc:`parcel_forecast` decides at
-noon whether to book an extra sorter. Tomorrow it starts fresh, whatever it did today.
-You can look at each day on its own. In the warehouse you can't, because today's stock is
-tomorrow's starting point. Ask yourself: *does my choice today change what I can do
+Think back to the depot in :doc:`parcel_forecast`. If a contractor cleared the
+depot every evening, we could judge each day's booking on its own. But the
+contractor comes only on Friday. The parcels left on Thursday can change
+Friday's booking. Ask yourself, *does my choice today change what I can do
 tomorrow?* If it does, this section is for you.
 
 A plan or a policy?

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="315"
-     viewBox="0 0 640 315" role="img" aria-labelledby="title desc">
-<title id="title">Departure and return times on the same simulated morning</title>
-<desc id="desc">With North first, the second trip departs at 07:54 and returns a minute early. With South first it departs at 07:33 and returns two minutes late.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="362"
+     viewBox="0 0 640 362" role="img" aria-labelledby="title desc">
+<title id="title">Return times of vans B and A on the same morning</title>
+<desc id="desc">B returns before A. Sending B to North avoids a late charge of 40 euros.</desc>
 <style>
 text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
 .name { font-weight: 700 }
@@ -20,27 +20,35 @@ text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: ta
 }
 </style>
 <rect width="100%" height="100%" fill="white"/>
-<text x="10" y="25" dy=".34em" text-anchor="start" fill="#18283d" class="heading">North first · €52.00</text>
-<text x="630" y="25" dy=".34em" text-anchor="end" fill="#006f65" class="name">Due 08:45 · 1 min early</text>
-<rect x="52" y="57" width="275.4" height="44" fill="#174c94"/>
-<text x="189.7" y="79" dy=".34em" text-anchor="middle" fill="white" class="name">North</text>
-<rect x="327.4" y="57" width="255" height="44" fill="#006f65"/>
-<text x="454.9" y="79" dy=".34em" text-anchor="middle" fill="white" class="name">South</text>
-<line x1="327.4" y1="57" x2="327.4" y2="101" stroke="white" stroke-width="2"/>
-<line x1="587.5" y1="47" x2="587.5" y2="111" stroke="#18283d" stroke-width="2.5"/>
-<text x="52" y="131" dy=".34em" text-anchor="middle" fill="#506276" class="">07:00</text>
-<text x="327.4" y="131" dy=".34em" text-anchor="middle" fill="#506276" class="">07:54</text>
-<text x="582.4" y="131" dy=".34em" text-anchor="middle" fill="#506276" class="">08:44</text>
-<text x="10" y="184" dy=".34em" text-anchor="start" fill="#18283d" class="heading">South first · €88.50</text>
-<text x="630" y="184" dy=".34em" text-anchor="end" fill="#bd4717" class="name">Due 08:35 · 2 min late</text>
-<rect x="52" y="216" width="168.3" height="44" fill="#006f65"/>
-<text x="136.15" y="238" dy=".34em" text-anchor="middle" fill="white" class="name">South</text>
-<rect x="220.3" y="216" width="326.4" height="44" fill="#174c94"/>
-<text x="383.5" y="238" dy=".34em" text-anchor="middle" fill="white" class="name">North</text>
-<line x1="220.3" y1="216" x2="220.3" y2="260" stroke="white" stroke-width="2"/>
-<line x1="536.5" y1="206" x2="536.5" y2="270" stroke="#18283d" stroke-width="2.5"/>
-<text x="52" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">07:00</text>
-<text x="220.3" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">07:33</text>
-<text x="546.7" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">08:37</text>
-<line x1="10" y1="158" x2="630" y2="158" stroke="#dce3e9" stroke-width="1"/>
+<text x="14" y="23" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Fixed</text>
+<text x="626" y="23" dy=".34em" text-anchor="end" fill="#18283d" class="heading">€129</text>
+<rect x="15" y="55" width="198.9" height="36" fill="#ccdef6"/>
+<text x="114.45" y="73" dy=".34em" text-anchor="middle" fill="#18283d" class="name">B · 07:34</text>
+<rect x="213.9" y="55" width="245.7" height="36" fill="#006f65"/>
+<text x="336.75" y="73" dy=".34em" text-anchor="middle" fill="white" class="name">South · 08:16</text>
+<line x1="512.25" y1="51" x2="512.25" y2="95" stroke="#18283d" stroke-width="3"/>
+<rect x="15" y="104" width="239.85" height="36" fill="#ccdef6"/>
+<text x="134.925" y="122" dy=".34em" text-anchor="middle" fill="#18283d" class="name">A · 07:41</text>
+<rect x="254.85" y="104" width="356.85" height="36" fill="#bd4717"/>
+<text x="433.275" y="122" dy=".34em" text-anchor="middle" fill="white" class="name">North · 08:42</text>
+<line x1="600" y1="100" x2="600" y2="144" stroke="#18283d" stroke-width="3"/>
+<text x="14" y="180" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Longest trip</text>
+<text x="626" y="180" dy=".34em" text-anchor="end" fill="#18283d" class="heading">€89</text>
+<rect x="15" y="212" width="198.9" height="36" fill="#ccdef6"/>
+<text x="114.45" y="230" dy=".34em" text-anchor="middle" fill="#18283d" class="name">B · 07:34</text>
+<rect x="213.9" y="212" width="345.15" height="36" fill="#006f65"/>
+<text x="386.475" y="230" dy=".34em" text-anchor="middle" fill="white" class="name">North · 08:33</text>
+<line x1="600" y1="208" x2="600" y2="252" stroke="#18283d" stroke-width="3"/>
+<rect x="15" y="261" width="239.85" height="36" fill="#ccdef6"/>
+<text x="134.925" y="279" dy=".34em" text-anchor="middle" fill="#18283d" class="name">A · 07:41</text>
+<rect x="254.85" y="261" width="257.4" height="36" fill="#006f65"/>
+<text x="383.55" y="279" dy=".34em" text-anchor="middle" fill="white" class="name">South · 08:25</text>
+<line x1="512.25" y1="257" x2="512.25" y2="301" stroke="#18283d" stroke-width="3"/>
+<line x1="14" y1="158" x2="626" y2="158" stroke="#dce3e9" stroke-width="1"/>
+<line x1="18" y1="322" x2="18" y2="348" stroke="#18283d" stroke-width="3"/>
+<text x="32" y="335" dy=".34em" text-anchor="start" fill="#506276" class="">Return deadline</text>
+<rect x="320" y="326" width="20" height="18" fill="#006f65"/>
+<text x="350" y="335" dy=".34em" text-anchor="start" fill="#506276" class="">On time</text>
+<rect x="496" y="326" width="20" height="18" fill="#bd4717"/>
+<text x="526" y="335" dy=".34em" text-anchor="start" fill="#506276" class="">Late</text>
 </svg>

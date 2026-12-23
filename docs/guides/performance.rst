@@ -110,17 +110,18 @@ Scikit-learn and LightGBM in PyCimba and SimPy
 ----------------------------------------------
 
 How long does it take to simulate 30,000 routes with a prediction at
-each stop? In :doc:`../tutorial/delivery_classifier`, the van visits
-12 stops per route. With 16 workers, the full experiment
+each stop? The benchmark keeps the original fixed 12-minute drives from
+:doc:`../tutorial/delivery_classifier` and 12 stops per route.
+With 16 workers, the full experiment
 took **49.05 ms in PyCimba and 2.50 s in SimPy**. Both implementations
 produced identical missed deliveries, overtime and cost for every route.
 
 Both experiments make **360,000 predictions**, with different amounts
 of simulation work per prediction.
 
-* In :doc:`../tutorial/parcel_forecast`, the depot compares three booking
-  thresholds over 120,000 simulated days each. It makes one linear
-  regression prediction at noon each day.
+* The one-day version of :doc:`../tutorial/parcel_forecast` compares three
+  booking thresholds over 120,000 days each. It makes one linear regression
+  prediction at noon and outsources everything left at closing.
 * The van compares three departure times over 10,000 routes each.
   Each route makes 12 logistic regression predictions. Each delivery
   outcome changes the arrival time used for the next prediction.
