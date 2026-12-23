@@ -84,6 +84,10 @@ chapter tries to beat the way of deciding from the chapter before.
 Read the chapters in order. The more advanced policies only make sense once you know what
 a simple rule can do.
 
+To try the ideas from chapters 18 to 21 together, see
+:doc:`../guides/inventory_benchmark`. One store compares a tuned rule, two
+rolling plans and stochastic lookahead on the same demand and delivery delays.
+
 .. rubric:: Where the ideas come from
    :class: page-part
 

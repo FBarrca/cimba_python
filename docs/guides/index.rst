@@ -20,6 +20,9 @@ Short, focused recipes. Each one assumes you know the basics from the
    * - :doc:`optimizing`
      - Tune parameter values, size the search batches, and read the chosen
        solution's independent estimate.
+   * - :doc:`inventory_benchmark`
+     - Test min/max, two rolling integer plans and stochastic lookahead
+       on the same simulated years.
    * - :doc:`diagrams`
      - Draw a model's structure and its process interactions.
    * - :doc:`captures`
@@ -41,6 +44,7 @@ Short, focused recipes. Each one assumes you know the basics from the
    comparing
    policies
    optimizing
+   inventory_benchmark
    diagrams
    captures
    debugging

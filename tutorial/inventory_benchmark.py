@@ -1,0 +1,216 @@
+"""Compare four replenishment policies in one store.
+
+Run with uv run --extra highs python -m tutorial.inventory_benchmark.
+"""
+
+import numpy as np
+import pyomo.environ as pyo
+from numba import njit
+
+import cimba as cb
+
+
+# The calendar is public. This week's demand and delivery delay are not.
+FORECAST = np.array([24, 24, 26, 28, 30, 34, 40, 46, 40, 34, 28, 24, 22])
+PACK, MAX_CASES = 10, 8
+HOLD, LOST, ORDER = 1, 9, 60
+LATE = 0.30                  # two weeks instead of one
+HORIZON = 3                  # delivery weeks in the MILP
+DEPTH = 6                    # selling weeks in the rollout
+NAMES = ("Min/max", "Rolling MILP", "Buffered MILP", "Lookahead")
+
+
+@njit
+def demand(week, error):
+    forecast = FORECAST[week % len(FORECAST)]
+    return max(0, round(forecast * (1.0 + 0.3 * error)))
+
+
+@njit
+def advance(stock, due, cases, wanted, late):
+    """Sell from stock, then receive shipments due at the next review."""
+    left = max(0, stock - wanted)
+    lost = max(0, wanted - stock)
+    cost = HOLD * left + LOST * lost + ORDER * (cases > 0)
+    units = PACK * cases
+    arriving = due + (0 if late else units)
+    return left + arriving, units if late else 0, left, lost, cost
+
+
+class Policy(cb.Model):
+    @cb.function
+    def order(self, week: int, stock: int, due: int) -> int:
+        """Return this week's order in whole cases."""
+        return 0
+
+
+class Store(cb.Model):
+    policy: Policy
+    weeks: cb.Param[int] = 52
+    error: cb.Input[float] = cb.inputs.dist.normal()
+    delay: cb.Input[float] = cb.inputs.dist.uniform()
+    orders: cb.Dataset = cb.Dataset()
+    cost: cb.Output[float] = 0.0
+    mean_stock: cb.Output[float] = 0.0
+    fill: cb.Output[float]
+    order_count: cb.Output[int] = 0
+
+    @cb.process
+    def trade(self):
+        stock, due = 60, 0
+        total, missed = 0, 0
+        for week in range(self.weeks):
+            cases = self.policy.order(week, stock, due)
+            self.orders.record(cases)
+            # Consume both inputs once per calendar week, even without an order.
+            wanted = demand(week, self.error.next())
+            late = self.delay.next() < LATE
+            stock, due, left, lost, cost = advance(stock, due, cases, wanted, late)
+            self.cost += cost
+            self.mean_stock += left
+            self.order_count += cases > 0
+            total += wanted
+            missed += lost
+            cb.hold(1.0)
+        self.mean_stock /= self.weeks
+        self.fill = 1.0 - missed / total if total else 1.0
+
+
+@njit
+def min_max(week, position, minimum, maximum):
+    forecast = FORECAST[week % len(FORECAST)]
+    if position >= minimum * forecast:
+        return 0
+    return min(MAX_CASES, int(np.ceil((maximum * forecast - position) / PACK)))
+
+
+class MinMax(Policy):
+    minimum: cb.Param[float]
+    maximum: cb.Param[float]
+
+    def __init__(self, minimum, maximum):
+        self.minimum = minimum
+        self.maximum = maximum
+
+    @cb.function
+    def order(self, week: int, stock: int, due: int) -> int:
+        return min_max(week, stock + due, self.minimum, self.maximum)
+
+
+def planning_problem():
+    """Plan case counts assuming each new order arrives in one week."""
+    m = pyo.ConcreteModel()
+    m.T = pyo.RangeSet(0, HORIZON - 1)
+    m.need = pyo.Param(m.T, mutable=True)
+    m.cases = pyo.Var(m.T, domain=pyo.NonNegativeIntegers, bounds=(0, MAX_CASES))
+    m.place = pyo.Var(m.T, domain=pyo.Binary)
+    m.left = pyo.Var(m.T, domain=pyo.NonNegativeReals)
+    m.lost = pyo.Var(m.T, domain=pyo.NonNegativeReals)
+
+    def balance(m, t):
+        before = m.left[t - 1] if t else 0
+        return before + PACK * m.cases[t] - m.need[t] == m.left[t] - m.lost[t]
+
+    m.balance = pyo.Constraint(m.T, rule=balance)
+    m.link = pyo.Constraint(m.T, rule=lambda m, t: m.cases[t] <= MAX_CASES * m.place[t])
+    # All costs are whole euros. Break ties in favor of a smaller first order.
+    m.cost = pyo.Objective(expr=sum(HOLD * m.left[t] + LOST * m.lost[t] + ORDER * m.place[t]
+                                    for t in m.T) + 0.001 * m.cases[0])
+    return m
+
+
+class Rolling(Policy):
+    buffer: cb.Param[int]
+
+    def __init__(self, buffer=0):
+        self.buffer = buffer
+
+    @cb.solvers.highs(planning_problem(), mip_gap=0.0, warm_start=False)
+    def plan(self, m, week: int, stock: int, due: int):
+        # Today's demand happens before the first order can arrive.
+        available = max(0, stock - FORECAST[week % len(FORECAST)]) + due
+        m.need[0] = FORECAST[(week + 1) % len(FORECAST)] + self.buffer - available
+        for t in range(1, HORIZON):
+            m.need[t] = FORECAST[(week + t + 1) % len(FORECAST)]
+
+    @cb.function
+    def order(self, week: int, stock: int, due: int) -> int:
+        return self.plan(week, stock, due).cases[0]
+
+
+@njit
+def rollout(week, stock, due, first, wanted, late, minimum, maximum):
+    """Try one order and then follow min/max in this imagined future."""
+    cost = 0
+    for t in range(DEPTH):
+        cases = first if t == 0 else min_max(week + t, stock + due, minimum, maximum)
+        stock, due, _, _, charge = advance(stock, due, cases, wanted[t], late[t])
+        cost += charge
+    return cost
+
+
+class Lookahead(MinMax):
+    futures: cb.Param[int] = 32
+
+    @cb.function
+    def order(self, week: int, stock: int, due: int) -> int:
+        scores = np.zeros(MAX_CASES + 1)
+        wanted = np.empty(DEPTH, dtype=np.int64)
+        late = np.empty(DEPTH, dtype=np.bool_)
+        for _ in range(self.futures):
+            # The policy's random stream is independent of the store's inputs.
+            for t in range(DEPTH):
+                wanted[t] = demand(week + t, cb.random.normal())
+                late[t] = cb.random.bernoulli(LATE)
+            for cases in range(MAX_CASES + 1):
+                scores[cases] += rollout(week, stock, due, cases, wanted, late,
+                                         self.minimum, self.maximum)
+        return int(np.argmin(scores))
+
+
+def compare(*policies, replications, seed, workers=None):
+    shop = Store()
+    shop.policy = cb.sweep(*policies)
+    results = cb.Experiment(shop, replications=replications, seed=seed).run(
+        workers=workers, on_failure="raise")
+    return results[shop]
+
+
+def tune(replications=12, workers=None):
+    """Choose the cheapest setting in each grid on the same training years."""
+    rules = [MinMax(minimum=s, maximum=s + gap)
+             for s in (2.0, 2.5, 3.0) for gap in (1.0, 2.0)]
+    plans = [Rolling(buffer=b) for b in range(0, 51, 10)]
+    trials = compare(*rules, *plans, replications=replications, seed=11, workers=workers)
+    costs = trials.cost.mean()
+    rule = rules[np.argmin(costs[:len(rules)])]
+    plan = plans[np.argmin(costs[len(rules):])]
+    return rule, plan
+
+
+def benchmark(training=12, testing=64, workers=None):
+    rule, plan = tune(training, workers)
+    lookahead = Lookahead(minimum=rule.minimum, maximum=rule.maximum)
+    trials = compare(rule, Rolling(), plan, lookahead,
+                     replications=testing, seed=99, workers=workers)
+    return rule, plan, trials
+
+
+def main():
+    rule, plan, trials = benchmark()
+    print(f"Min/max: {rule.minimum:g}/{rule.maximum:g} weeks, buffer: {plan.buffer} units")
+    print("Policy          Cost/year   Stock   Fill   Orders   Change vs min/max (95% CI)")
+    costs, stocks = trials.cost.mean(), trials.mean_stock.mean()
+    fills, orders = trials.fill.mean(), trials.order_count.mean()
+    for i, name in enumerate(NAMES):
+        change = "      -"
+        if i:
+            paired = trials.cost.compare(a=0, b=i)
+            lower, upper = paired.confidence_interval(0.95)
+            change = f"{paired.difference:+7.1f} ({lower:+.1f} to {upper:+.1f})"
+        print(f"{name:15} {costs[i]:9.1f} {stocks[i]:7.1f}"
+              f" {fills[i]:6.1%} {orders[i]:7.1f}  {change}")
+
+
+if __name__ == "__main__":
+    main()

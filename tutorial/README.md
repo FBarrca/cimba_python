@@ -70,6 +70,10 @@ mostly for one bottling plant.
   hour with `@cb.solvers.highs` and tunes the policy with `cb.Optimization`
   (chapter 20). It uses `pycimba[highs,optimize]`.
 - `bottling_lookahead.py` imagines several weeks before each decision (chapter 21).
+- [Inventory policy benchmark](inventory_benchmark.py) compares min/max,
+  rolling and buffered MILPs, and stochastic lookahead on the same simulated
+  years. The [guide](../docs/guides/inventory_benchmark.rst) explains the
+  results. It uses `pycimba[highs,stats]`.
 - `bottling_value.py` trains a network on those simulations (chapter 22).
   `--scoreboard` compares every policy on the same quarters.
 - `bottling_stress.py` tests every policy with a changed plant and broken data
@@ -106,4 +110,5 @@ uv run --extra sklearn python -m tutorial.rush_orders
 uv run --extra sklearn python -m tutorial.parcel_forecast
 uv run --extra sklearn python -m tutorial.delivery_classifier
 uv run --extra highs python -m tutorial.wind_battery
+uv run --extra highs python -m tutorial.inventory_benchmark
 ```
