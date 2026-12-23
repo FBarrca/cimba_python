@@ -2,7 +2,6 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-import cimba as cb
 from tutorial import retail_order as single
 
 
@@ -27,11 +26,8 @@ def test_minimum_changes_the_basket_and_zero_is_always_allowed():
 
 
 def test_sweep_prices_both_sides_of_the_same_request():
-    shelf = single.Shelf()
-    shelf.stock = cb.sweep(100, 131)
-    shelf.demand = cb.inputs.trace([120.0])
-    trials = cb.Experiment(shelf, seed=21).run(on_failure="raise")[shelf]
-    np.testing.assert_array_equal(trials.cost.values[:, 0], [80, 11])
+    np.testing.assert_array_equal(single.one_day(), [80, 11])
+    np.testing.assert_array_equal(single.one_day(80.0), [20, 51])
 
 
 def test_simulated_invoice_reuses_legal_shelf_results():

@@ -1,12 +1,25 @@
 2. Audit a ledger with traces and datasets
 ==========================================
 
-.. admonition:: Your task
+.. admonition:: In this chapter
    :class: chapter-goals
 
-   Replay recorded orders with ``cb.inputs.trace``, capture each stock
-   movement and check it against the ledger. Estimate demand using
-   only the first 104 weeks. Reserve the last 52 for a policy test.
+   **The question.** Can a shop have zero sales on a busy day?
+
+   **You will learn to**
+
+   * feed past orders and deliveries into a PyCimba model
+   * check each movement against the ledger
+   * estimate weekly demand when sellouts hide requests
+
+   **Builds on** :doc:`order` and :doc:`../inventory`.
+
+The script is :download:`tutorial/retail_history.py <../../../tutorial/retail_history.py>`.
+Run it from the repository root.
+
+.. code-block:: console
+
+   $ uv run --extra highs --extra stats python -m tutorial.retail_history
 
 The weekly shop
 ---------------
@@ -43,10 +56,9 @@ known only after the decision.
 Drive a process from three recorded inputs
 ------------------------------------------
 
-The :download:`history script <../../../tutorial/retail_history.py>`
-starts with 60 units and no open orders. Here we feed the actual
-orders into the simulation. That isolates the stock accounting before
-we write a buyer that chooses its own orders.
+Start with 60 units and no open orders. Feed the orders people
+actually placed into the simulation. We can then check the accounting
+before writing a buyer that makes its own decisions.
 
 .. literalinclude:: ../../../tutorial/retail_history.py
    :pyobject: Ledger
@@ -64,25 +76,30 @@ Call ``.capture()`` on the fields you need before running. Afterward,
 ``.trial(configuration, replication)[1]`` gives their values in order.
 There is just one configuration and one observed history here.
 
-.. code-block:: python
+.. literalinclude:: ../../../tutorial/retail_history.py
+   :pyobject: first_deliveries
 
-   from tutorial.retail_history import history, replay_orders
+.. code-block:: text
 
-   train, test = history()
-   first = replay_orders(train[:5])
-   for field in (first.stock, first.due, first.received):
-       _, units = field.trial(0, 0)
-       print(units.astype(int).tolist())
+   Monday stock: [60, 49, 16, 0, 50]
+   Pending:      [0, 0, 0, 50, 0]
+   Received:     [0, 0, 0, 0, 50]
 
-**Check.** Opening stock is ``[60, 49, 16, 0, 50]``. Pending units
-are ``[0, 0, 0, 50, 0]``. Receipts are ``[0, 0, 0, 0, 50]``.
 The delivery appears in two different fields a week apart. Counting
-it in both on Monday would let the shop sell stock it hasn't received.
+it in stock when it's still due would let the shop sell goods it hasn't
+received. The ``audit`` function checks all four captured fields against
+the ledger and reports the first discrepancy.
 
-**Try it.** Copy the first five rows, change ``rows["lead"][2]`` to
-``1`` and run ``replay_orders(rows)``. Stock should arrive in week 4.
-The script's ``audit(rows)`` checks the four captured fields against
-the unmodified ledger columns and reports the first mismatch.
+.. literalinclude:: ../../../tutorial/retail_history.py
+   :pyobject: history
+
+We check all 156 weeks for accounting errors. Only the first 104
+inform the demand estimate. The last 52 form the test year.
+
+**Try it.** In ``first_deliveries``, copy the first five rows, change
+the third row's ``lead`` to 1 and pass the copy to ``replay_orders``.
+The delivery should arrive in week 4. Compare the new stock with the
+original ledger.
 
 Read a sellout as a lower bound
 -------------------------------
@@ -107,11 +124,10 @@ survival function gives the probability of a value strictly above 15.
 .. literalinclude:: ../../../tutorial/retail_history.py
    :pyobject: fit_mean
 
-.. code-block:: console
+The script uses the first two years for the fit.
 
-   $ uv run --extra highs python -m tutorial.retail_history
-   Monday stock: [60, 49, 16, 0, 50]
-   Pending:      [0, 0, 0, 50, 0]
+.. code-block:: text
+
    Checked 156 weeks, reserved 52 for replay
    Sold out in 34 of 104 training weeks
    Mean sales 16.49, fitted weekly demand 21.29
@@ -121,21 +137,54 @@ If promotions drive both stock levels and demand, include the promotion
 calendar or fit separate groups. A supplier delay and a demand spike
 could also share a cause. The independent model here would miss that.
 
-Try it
-------
+Test the fit on three short histories
+-------------------------------------
 
-Run ``uv run --extra highs python`` and compare these small histories.
+.. literalinclude:: ../../../tutorial/retail_history.py
+   :pyobject: small_histories
 
-.. code-block:: python
+.. code-block:: text
 
-   from tutorial.retail_history import fit_mean
-   print(fit_mean([2, 4, 6], [8, 8, 8]))
-   print(fit_mean([2, 4, 6, 0], [8, 8, 8, 0]))
-   print(fit_mean([2, 4, 6], [8, 8, 6]))
+   Demand estimates for three short histories
+   4.0
+   4.0
+   4.78
 
-**Check.** Both of the first two estimates are 4. The third is higher.
-The shop could have sold more than six on its last day. If every week
-sold out, the script stops because these observations alone cannot
-identify a finite mean in this model.
+Both of the first two estimates are 4. The extra week with an empty
+shelf adds no information. In the last example the shop sold all six
+units it had, so demand could have been higher. That pushes the estimate
+up to 4.78.
 
-Continue to :doc:`policy` to turn the fitted distribution into orders.
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A sellout tells you a lower bound on requests. The amount left
+   on the shelf tells you when sales are an exact observation.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Trace
+     - A fixed sequence of values consumed by a process.
+   * - Right censoring
+     - You know the count reached a limit. You cannot see how far it went beyond it.
+
+What you learned
+----------------
+
+* Replay movements with ``cb.inputs.trace`` and record stock with ``cb.Dataset``.
+* Use ``.trial()`` to find the first week the simulation and ledger disagree.
+* Fit demand on the training weeks and reserve the last year for replay.
+
+Where next
+----------
+
+In :doc:`policy` we turn the estimate into a PyCimba input and let the
+shop choose its own order every Monday.

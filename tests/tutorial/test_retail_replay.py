@@ -7,7 +7,8 @@ import cimba as cb
 pytest.importorskip("pyomo")
 pytest.importorskip("highsbox")
 
-from tutorial import retail_history as history, retail_replay as case  # noqa: E402
+from tutorial import retail_decision as decision, retail_history as history  # noqa: E402
+from tutorial import retail_policy as policy, retail_replay as case  # noqa: E402
 
 
 def test_ledger_and_delayed_delivery():
@@ -41,8 +42,8 @@ def test_protection_quantile_and_feasible_orders():
     train, _ = history.history()
     mean = history.fit_mean(train["sold"], train["stock"])
     assert mean == pytest.approx(21.29, abs=.005)
-    assert case.protection_level(train["sold"].mean()) == 59
-    level = case.protection_level(mean)
+    assert policy.protection_level(train["sold"].mean()) == 59
+    level = policy.protection_level(mean)
     p = 4 / (4 + mean)
     cdf = .7 * nbinom.cdf([level - 1, level], 8, p) + .3 * nbinom.cdf([level - 1, level], 12, p)
     assert level == 76 and cdf[0] < .9 <= cdf[1]
@@ -73,14 +74,18 @@ def test_replay_preserves_sales_on_old_rule_and_pairs_reconstructions():
 def test_one_history_two_demand_assumptions():
     train, test = history.history()
     mean = history.fit_mean(train["sold"], train["stock"])
-    best, service = case.tune(mean)
+    best, service = policy.tune(mean)
     assert (best, service) == ((50, 100), (70, 120))
     rules = [history.OLD, best]
-    _, wanted = history.synthetic()
     capped = case.replay(test, rules, cb.inputs.trace(test["sold"]))
-    revealed = case.replay(test, rules, cb.inputs.trace(wanted[104:]))
+    revealed = decision.check_year(train, test, rules)
     assert case.saving(capped)[0] == -1090
     assert case.saving(revealed)[0] == 274
+    assert [revealed.sales.trial(i, 0)[1][3] for i in (0, 1)] == [46, 36]
+    changed = test.copy()
+    changed["sold"][0] -= 1
+    with pytest.raises(ValueError, match="answer key"):
+        decision.check_year(train, changed, rules)
 
 
 def test_orders_cannot_see_demand_or_delivery_delay():
@@ -93,12 +98,17 @@ def test_orders_cannot_see_demand_or_delivery_delay():
 
 
 def test_fresh_years_share_the_same_hindsight_bound():
-    years, bounds = case.audit_years([history.OLD, (50, 100), (70, 120)])
-    assert years.cost.shape == (3, 64)
-    assert np.all(years.cost.values >= bounds)
+    years, bounds = decision.audit_years([history.OLD, (50, 100), (45, 95), (70, 120)])
+    assert years.cost.shape == (4, 64)
+    regret = decision.annual_regret(years, bounds)
+    assert np.all(regret.values >= 0)
+    np.testing.assert_array_equal(regret.values + bounds, years.cost.values)
+    with pytest.raises(ValueError, match="beat hindsight"):
+        decision.annual_regret(years, years.cost.values.max(axis=0) + 1)
     assert years.cost.compare(a=1, b=0).confidence_interval()[0] > 0
     for source in (years.wanted, years.late):
-        np.testing.assert_array_equal(source.prefix(0, 0), source.prefix(2, 0))
+        for i in range(1, 4):
+            np.testing.assert_array_equal(source.prefix(0, 0), source.prefix(i, 0))
 
 
 def test_capture_separates_on_hand_and_in_transit():
@@ -109,8 +119,8 @@ def test_capture_separates_on_hand_and_in_transit():
 
 
 def test_search_applies_an_integer_rule_and_validates_on_new_years():
-    (trigger, target), result = case.optimize(21.29, (50, 100), years=8,
-                                             evaluations=30, validation=16)
+    (trigger, target), result = policy.optimize(21.29, (50, 100), years=8,
+                                               evaluations=30, validation=16)
     assert 30 <= trigger <= 100 and 10 <= target - trigger <= 70
     assert (trigger, target) == (int(trigger), int(target))
     assert result.estimate.n == 16 and result.estimate.mean > 0

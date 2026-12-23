@@ -1,33 +1,17 @@
 Solve a retail replenishment problem with PyCimba
-===================================================
+=================================================
 
-Should you stock 100 units if you expect to sell 100? Build a PyCimba
-model, run six stock levels against the same requests, then turn the
-experiment into a buyer that makes a new decision every Monday.
+A buyer expects to sell 100 units. Would you order 100? What if
+the supplier only ships full cases? And how would you check whether
+your new rule worked if you only knew what the shop sold?
 
-Run your first experiment
--------------------------
-
-From the root of this repository, start Python with
-``uv run --extra stats --extra optimize --extra highs python``.
-Paste this block to compare two shelf quantities on 20,000 simulated days.
-
-.. code-block:: python
-
-   import cimba as cb
-   from tutorial.retail_order import Shelf
-
-   shelf = Shelf()
-   shelf.stock = cb.sweep(100, 131)
-   trials = cb.Experiment(shelf, replications=20_000, seed=21).run()[shelf]
-   print(trials.cost.mean().round(2))
-
-You should see ``[84.13 69.48]`` in euros. Change the two numbers in
-``cb.sweep`` to test another pair. In part 1 you'll see where the
-costs come from and how to measure the uncertainty in the saving.
+Start with a shelf and one day of demand. By the last chapter, your
+buyer will decide each Monday whether to order, compete against three other
+rules and measure how much it could have saved with perfect foresight.
 
 .. toctree::
    :maxdepth: 1
+   :hidden:
 
    order
    history
@@ -35,41 +19,40 @@ costs come from and how to measure the uncertainty in the saving.
    replay
    decision
 
-What you'll build
------------------
-
 .. list-table::
    :header-rows: 1
-   :widths: 50 50
+   :widths: 58 42
+   :class: input-choices
 
-   * - Experiment
-     - PyCimba tools
-   * - :doc:`Compare orders <order>` and enforce an invoice minimum
-     - ``cb.Model``, ``cb.sweep``, ``cb.Samples``
-   * - :doc:`Audit a ledger <history>` and reconcile delayed shipments
-     - ``cb.inputs.trace``, ``cb.Dataset``, ``.trial()``
-   * - :doc:`Optimize a buying rule <policy>` over 52 weekly reviews
-     - ``@cb.process``, ``cb.decision``, ``cb.Optimization``
-   * - :doc:`Replay one year <replay>` under different demand assumptions
-     - ``cb.inputs.generated``, ``.realization()``
-   * - :doc:`Measure regret <decision>` on independent years
-     - ``.prefix()``, ``.compare()``, ``.confidence_interval()``
+   * - Chapter
+     - Script
+   * - :doc:`order`
+     - :download:`retail_order.py <../../../tutorial/retail_order.py>`
+   * - :doc:`history`
+     - :download:`retail_history.py <../../../tutorial/retail_history.py>`
+   * - :doc:`policy`
+     - :download:`retail_policy.py <../../../tutorial/retail_policy.py>`
+   * - :doc:`replay`
+     - :download:`retail_replay.py <../../../tutorial/retail_replay.py>`
+   * - :doc:`decision`
+     - :download:`retail_decision.py <../../../tutorial/retail_decision.py>`
 
-Each Python exercise includes its own imports. The model definitions
-come straight from the working scripts. Run them end to end with these
-commands, saving the synthetic answer key for part 5.
+Run the first script from the repository root.
 
 .. code-block:: console
 
    $ uv run --extra stats python -m tutorial.retail_order
-   $ uv run --extra highs python -m tutorial.retail_history
-   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay
-   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay --reveal
 
-The weekly model shares the accounting code in
-:doc:`../../guides/inventory_benchmark`. Importing that module brings in
-the ``highs`` extra. SciPy supplies the demand fit and probability
-calculations. PyCimba runs the experiments and searches the policy space.
+Open :doc:`order` alongside the script. Each chapter shows the relevant
+parts of its program and the output to check. Change one input in the
+script, run it again and compare. Each program can run on its own from
+the checkout. Later programs import the models from earlier chapters.
+
+Chapters 2 to 5 use the same :download:`sales ledger <../../../tutorial/data/retail.csv>`
+and the stock accounting from :doc:`../../guides/inventory_benchmark`.
+The import of the benchmark requires the ``highs`` extra. PyCimba runs the
+experiments and searches the policy space. SciPy supplies the demand fit
+and probability calculations.
 
 Where the example comes from
 ----------------------------

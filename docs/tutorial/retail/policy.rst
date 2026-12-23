@@ -1,12 +1,25 @@
 3. Optimize a weekly ordering rule
 ==================================
 
-.. admonition:: Your task
+.. admonition:: In this chapter
    :class: chapter-goals
 
-   Sweep 25 rules in one ``cb.Experiment``. Give ``cb.Optimization``
-   two integer decisions to search between grid points. Keep the
-   last 52 weeks out of both searches.
+   **The question.** When should the buyer order, and how much?
+
+   **You will learn to**
+
+   * let a child model choose an order before the shop sees demand
+   * test 25 rules on the same simulated years
+   * search between the grid points with ``cb.Optimization``
+
+   **Builds on** :doc:`history` and :doc:`../optimization`.
+
+The script is :download:`tutorial/retail_policy.py <../../../tutorial/retail_policy.py>`.
+Run it from the repository root.
+
+.. code-block:: console
+
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_policy
 
 Write the rule
 --------------
@@ -28,18 +41,16 @@ require nine cases, so the shop can only order eight.
 Put the rule inside PyCimba
 ---------------------------
 
-Read the :download:`replay script <../../../tutorial/retail_replay.py>`
-alongside the :download:`shared store accounting <../../../tutorial/inventory_benchmark.py>`.
 The two thresholds travel together in a child model. Sweeping over
 whole rules lets us choose exactly which pairs to test. The gap is
 the target minus the trigger. Keeping it positive makes every pair
 the optimizer tries a valid rule. ``@cb.function`` makes the decision
 callable from the shop's process.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: Rule
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: Shop
 
 Read the loop in the order the shop experiences it.
@@ -58,49 +69,36 @@ four-policy benchmark.
 .. literalinclude:: ../../../tutorial/inventory_benchmark.py
    :pyobject: advance
 
-Run two rules on identical weeks
+Give the rules the same calendar
 --------------------------------
 
 Attach a negative binomial demand input and a Bernoulli delay input.
 ``cb.sweep`` varies the child rule. The shop and calendar stay the same.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: sources
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: run
 
-.. code-block:: python
+We can check the pairing directly. ``.prefix(i, 0)`` retrieves the
+values consumed by rule ``i`` in its first simulated year. We compare
+both inputs against the first buyer's inputs. The orders can differ.
 
-   import numpy as np
-   from tutorial.retail_history import OLD, history, fit_mean
-   from tutorial.retail_replay import run, sources
-
-   train, _ = history()
-   mean = fit_mean(train["sold"], train["stock"])
-   years = run([OLD, (50, 100)], *sources(mean), years=256, seed=45, capture=True)
-   for field in (years.wanted, years.late):
-       np.testing.assert_array_equal(field.prefix(0, 0), field.prefix(1, 0))
-   for i in (0, 1):
-       print(years.orders.trial(i, 0)[1][:6])
-   print(years.cost.mean().round(), years.fill.mean().round(3))
-
-``.prefix(i, 0)`` reads the input consumed by rule ``i`` in year zero.
-The two comparisons check that the rules see identical requests and delays.
-Their order histories can differ. The annual ``cost`` and ``fill``
-outputs give one value per rule and year, even when capture is off.
+.. literalinclude:: ../../../tutorial/retail_policy.py
+   :pyobject: compare_orders
 
 Choose candidates with a sweep
 -------------------------------
 
-A review takes one week and shipping takes one more week 70% of the
-time or two more weeks 30% of the time. For a starting point, take
+It's one week until the next review. Shipping then takes one more
+week 70% of the time or two more weeks 30% of the time. For a starting point, take
 the 90th percentile of this mix of two and three weeks of demand.
 The 90% comes from the same calculation as part 1, now with €9 lost
 and €1 held. Independent negative binomial counts with the same
 probability parameter add their shapes.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: protection_level
 
 Using average sales gives 59 units. The fitted demand gives 76.
@@ -109,27 +107,11 @@ gaps of 10, 30, 50 and 70. Compare the 24 pairs and the old rule.
 Keep the cheapest overall and the cheapest with mean annual fill
 of at least 98%. Fill is the fraction of requested units sold.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: new_years
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: tune
-
-.. list-table::
-   :header-rows: 1
-
-   * - Rule
-     - Mean cost, 256 training years
-     - Mean annual fill
-   * - Current 30 / 60
-     - €4,144
-     - 77.3%
-   * - Grid 50 / 100
-     - €3,475
-     - 93.6%
-   * - Service 70 / 120
-     - €3,947
-     - 98.4%
 
 Let PyCimba search between grid points
 --------------------------------------
@@ -139,20 +121,20 @@ two parameters with ``cb.decision`` objects. The objective returns
 the per-year cost samples so PyCimba can compare candidates on shared
 years. The initial candidate is the grid winner.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_policy.py
    :pyobject: optimize
 
-.. code-block:: python
+Use ``choose_rules`` to put the two searches together. The next two
+chapters call it with the same 104 training weeks.
 
-   from tutorial.retail_history import history, fit_mean
-   from tutorial.retail_replay import tune, optimize
+.. literalinclude:: ../../../tutorial/retail_policy.py
+   :pyobject: choose_rules
 
-   train, _ = history()
-   mean = fit_mean(train["sold"], train["stock"])
-   best, service = tune(mean)
-   optimized, result = optimize(mean, best)
-   print(best, service, optimized)
-   print(round(result.estimate.mean), result.estimate.n)
+.. code-block:: text
+
+   Protection levels: sales 59, corrected 76
+   Old (30, 60), grid (50, 100), 98% screen (70, 120)
+   PyCimba search (45, 95), independent fitted-model cost €3,457 over 512 years
 
 **Check.** With the supplied seeds the run finds ``(45, 95)``. Search
 has a budget of 180 evaluations among 71 × 61 possible integer pairs.
@@ -161,11 +143,65 @@ selected rule on another 512. ``best.apply()`` writes the chosen trigger
 and gap back into the child model. The resulting estimate is €3,457
 per year under the fitted model.
 
-**Try it.** Start the search with ``evaluations=60``. The default
-optimizer needs at least 30 evaluations to initialize its population
-here. Compare the returned rule and its independent cost estimate.
-The search can miss a good pair. The service screen applies only to
-the grid search.
+Read the orders as well as the costs
+------------------------------------
 
-Freeze your choices before :doc:`replay`. The next exercises use the
-reference pairs above so you can also run each page independently.
+The script puts all four rules back on the same 256 training years
+with ``compare_orders``. The results are in cases of ten units.
+
+.. code-block:: text
+
+   (30, 60): first six orders [0, 0, 4, 0, 0, 6], cost €4,144, fill 77.35%
+   (50, 100): first six orders [0, 6, 0, 0, 0, 8], cost €3,475, fill 93.57%
+   (45, 95): first six orders [0, 6, 0, 0, 0, 8], cost €3,464, fill 91.56%
+   (70, 120): first six orders [6, 0, 0, 0, 7, 0], cost €3,947, fill 98.41%
+
+In year zero the old buyer waits until the third week to order. The
+grid winner and the optimizer both order six cases in week two. They agree on the
+first six orders but differ later. On these years, changing the trigger
+and target from 50 / 100 to 45 / 95 saves €11 per year and reduces
+fill by about two percentage points.
+
+The €3,464 in this comparison and the optimizer's €3,457 estimate
+use different draws. We will compare all four rules again on fresh
+years in :doc:`decision`.
+
+**Try it.** Pass ``evaluations=60`` to ``optimize`` in ``choose_rules``.
+Compare the chosen pair and its independent estimate. Restore the
+original budget before the next chapter so the same rules are used.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   A rule can use stock and shipments already due. Draw the new
+   requests and delivery delay only after it has decided.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Inventory position
+     - Stock on the shelf plus outstanding deliveries.
+   * - Trigger and target
+     - Order below the trigger and aim for the target.
+   * - Fill
+     - The fraction of requested units the shop sold.
+
+What you learned
+----------------
+
+* Sweep entire rules so the trigger and target stay together.
+* Use ``cb.decision`` to search over integer triggers and positive gaps.
+* Check the chosen rule on years the optimizer did not use for selection.
+
+Where next
+----------
+
+In :doc:`replay` the buyers face the shop's actual test year. We know
+what sold. Can we tell which rule would have done better?

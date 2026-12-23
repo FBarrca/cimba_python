@@ -26,6 +26,14 @@ class Shelf(cb.Model):
         self.cost = max(balance, 0.0) + self.short * max(-balance, 0.0)
 
 
+def one_day(requests=120.0):
+    shelf = Shelf()
+    shelf.stock = cb.sweep(100, 131)
+    shelf.demand = cb.inputs.trace([requests])
+    trials = cb.Experiment(shelf, seed=21).run(on_failure="raise")[shelf]
+    return trials.cost.values[:, 0]
+
+
 def compare(levels, short=4.0, draws=20_000, seed=21):
     shelf = Shelf()
     shelf.stock = cb.sweep(*levels)
@@ -76,9 +84,9 @@ def purchase(minimum=300, fee=20):
                for x, y in product(MENU, repeat=2) if x + y == 0 or 2 * (x + y) >= minimum)
 
 
-def main():
+def compare_shelves(short=4.0):
     levels = [80, 100, 120, 131, 140, 160]
-    trials = compare(levels)
+    trials = compare(levels, short=short)
     print("Stock    Mean cost")
     for stock, cost in zip(levels, trials.cost.mean()):
         print(f"{stock:5}    €{cost:.2f}")
@@ -86,13 +94,24 @@ def main():
     saved = trials.cost.compare(a=levels.index(131), b=levels.index(100))
     lo, hi = saved.confidence_interval()
     print(f"100 to 131: save €{saved.difference:.2f}, 95% CI €{lo:.2f} to €{hi:.2f}")
-    print(f"Continuous check: {target(4):.2f} units, €{expected_cost(target(4), 4):.2f}")
-    for minimum in (0, 300):
+    optimum = target(short)
+    print(f"Continuous check: {optimum:.2f} units, €{expected_cost(optimum, short):.2f}")
+
+
+def compare_invoices():
+    for minimum in (0, 300, 600):
         choices, costs = baskets(minimum)
         best = costs.mean().argmin()
         x, y = choices[best]
         print(f"Minimum €{minimum}: buy {x} A and {y} B, invoice €{2*(x+y)}, "
               f"simulated cost €{costs.mean()[best]:.2f}")
+
+
+def main():
+    requests = 120.0
+    print(f"Costs for {requests:g} requests:", one_day(requests))
+    compare_shelves()
+    compare_invoices()
 
 
 if __name__ == "__main__":

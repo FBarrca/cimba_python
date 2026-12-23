@@ -1,27 +1,49 @@
 1. Compare orders with a PyCimba sweep
 ======================================
 
-.. admonition:: Your task
+.. admonition:: In this chapter
    :class: chapter-goals
 
-   Stock a shelf for one day. Charge €1 per leftover and €4 per lost
-   sale. Find a good quantity, then combine two products on one invoice.
+   **The question.** How much should we stock if a lost sale costs four times as much as a leftover?
+
+   **You will learn to**
+
+   * test a process against one known day
+   * compare six shelf quantities on the same demand draws
+   * combine the results into an order that meets a supplier minimum
+
+   **Builds on** :doc:`../mm1` and :doc:`../forecasting`.
+
+The script is :download:`tutorial/retail_order.py <../../../tutorial/retail_order.py>`.
+Run it from the repository root.
+
+.. code-block:: console
+
+   $ uv run --extra stats python -m tutorial.retail_order
+
+Each unit left at closing costs €1. Each unit a customer wanted but
+couldn't buy costs €4. The forecast is 100 units. Before trying to
+choose a quantity, check how the shop charges for a mistake.
 
 Build the smallest useful model
 -------------------------------
 
-Open :download:`retail_order.py <../../../tutorial/retail_order.py>`.
-The buyer controls ``stock``. The environment supplies ``demand``.
-The output is the cost of the mismatch. A single ``@cb.process`` draws
-one request quantity and finishes. No clock advance is needed.
+Start by describing a day's demand. The forecast gives a mean of
+100 units and a standard deviation of 45. For a lognormal input,
+PyCimba needs the mean and standard deviation of **log demand**.
+The last two lines convert those numbers.
 
 .. literalinclude:: ../../../tutorial/retail_order.py
-   :start-at: MEAN, CV
-   :end-before: def compare
+   :start-at: import numpy as np
+   :end-before: class Shelf
 
-The default input is lognormal with mean 100 and standard deviation 45.
-PyCimba takes the mean and standard deviation of **log demand**, so the
-first three lines convert the inputs.
+The buyer sets ``stock``, a ``cb.Param``. The shop draws demand from a
+``cb.Input`` and reports the cost as a ``cb.Output``. The process calls
+``.next()`` once. It can finish without advancing the clock because
+we only model one day.
+
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :pyobject: Shelf
 
 Test one day by hand
 --------------------
@@ -29,19 +51,15 @@ Test one day by hand
 Replace the distribution with a one-value trace. Both configurations
 now face exactly 120 requests.
 
-.. code-block:: python
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :pyobject: one_day
 
-   import cimba as cb
-   from tutorial.retail_order import Shelf
+.. code-block:: text
 
-   shelf = Shelf()
-   shelf.stock = cb.sweep(100, 131)
-   shelf.demand = cb.inputs.trace([120.0])
-   trials = cb.Experiment(shelf, seed=21).run(on_failure="raise")[shelf]
-   print(trials.cost.values[:, 0])
+   Costs for 120 requests: [80. 11.]
 
-**Check.** The two rows give €80 and €11. The first shelf loses 20 sales.
-The second has 11 units left. Change 120 to 80 and predict both costs
+**Check.** The first shelf loses 20 sales. The second has 11 units
+left. Change ``requests`` in ``main`` to 80.0 and predict both costs
 before rerunning. You should get €20 and €51. The better choice flips.
 
 Compare six quantities on the same days
@@ -54,22 +72,28 @@ the same demand. This makes the cost differences easier to measure.
 .. literalinclude:: ../../../tutorial/retail_order.py
    :pyobject: compare
 
-.. code-block:: python
+The helper returns one row per stock level and one column per day.
+Use the level's position in the list to select the two rows to compare.
 
-   from tutorial.retail_order import compare
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :pyobject: compare_shelves
 
-   levels = [80, 100, 120, 131, 140, 160]
-   trials = compare(levels)
-   print(trials.cost.values.shape)
-   print(trials.cost.mean().round(2))
-   saved = trials.cost.compare(a=levels.index(131), b=levels.index(100))
-   print(round(saved.difference, 2), saved.confidence_interval())
+.. code-block:: text
 
-The output has six rows and 20,000 columns. The row means are €115.36,
-€84.13, €71.00, €69.48, €70.52 and €78.24. PyCimba's ``compare`` takes
-**row b minus row a** in each column. Stocking 131 instead of 100 saves
-an estimated **€14.64** per day, with a paired 95% confidence interval
-of €13.75 to €15.54. The interval compares these two fixed quantities.
+   Stock    Mean cost
+      80    €115.36
+     100    €84.13
+     120    €71.00
+     131    €69.48
+     140    €70.52
+     160    €78.24
+   100 to 131: save €14.64, 95% CI €13.75 to €15.54
+   Continuous check: 130.89 units, €70.05
+
+PyCimba's ``compare`` takes **row b minus row a** in each of the
+20,000 columns. The result is a saving of **€14.64** per day, with
+a paired 95% confidence interval of €13.75 to €15.54. The interval
+compares these two fixed quantities.
 
 .. figure:: ../../static/retail_cost.svg
    :alt: Six simulated means follow a cost curve with its minimum near 131 units.
@@ -106,20 +130,58 @@ draws are reused across quantities. Add the two cost arrays and fee
 **column by column**. Each row of ``cb.Samples`` now represents a legal
 basket, so ``costs.mean().argmin()`` picks the cheapest on average.
 
-.. code-block:: python
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :pyobject: compare_invoices
 
-   from tutorial.retail_order import baskets
+.. code-block:: text
 
-   for minimum in (0, 300, 600):
-       choices, costs = baskets(minimum)
-       i = costs.mean().argmin()
-       x, y = choices[i]
-       print(minimum, (x, y), 2 * (x + y), round(costs.mean()[i], 2))
+   Minimum €0: buy 120 A and 0 B, invoice €240, simulated cost €124.22
+   Minimum €300: buy 132 A and 24 B, invoice €312, simulated cost €127.10
+   Minimum €600: buy 0 A and 0 B, invoice €0, simulated cost €374.25
 
-With no minimum, buy 120 A and zero B (€240 invoice, €124.22 simulated
-cost). At €300, buy 132 A and 24 B (€312 invoice, €127.10 cost).
-At €600 only skipping survives because the largest invoice is €576.
+At the €300 minimum, adding two cases of B makes the invoice large
+enough. At €600 the shop skips the purchase. Even the largest invoice
+would only reach €576.
 
-**Try it.** Run ``compare([80, 91, 100, 131], short=1.0)`` and inspect
-``.cost.mean()``. With equal penalties, the median near 91 should win.
-In :doc:`history` you'll build the input distribution from sales records.
+The last function ties the three experiments together.
+
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :pyobject: main
+
+**Try it.** Add 91 to the list of levels in ``compare_shelves`` and
+call it with ``short=1.0`` in ``main``. With equal penalties, the
+median near 91 should win. Check it against the continuous answer.
+
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Use the same customers for each stock level. The cost difference
+   then measures the effect of the buying decision on those customers.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Sweep
+     - One experiment with several settings of the same model.
+   * - Paired difference
+     - The difference between two costs on the same day.
+
+What you learned
+----------------
+
+* Use ``cb.inputs.trace`` to check the price of one known mistake.
+* Use ``cb.sweep`` and ``cb.Experiment`` to run the stock levels together.
+* Use ``cb.Samples`` to compare the legal combinations of two products.
+
+Where next
+----------
+
+In :doc:`history` the buyer has a sales ledger. We have to work out
+what customers wanted before we can simulate their requests.

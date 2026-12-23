@@ -127,15 +127,28 @@ def fit_mean(sold, stock):
     return np.exp(result.x)
 
 
-def main():
-    train, test = history()
+def first_deliveries(train):
     trace = replay_orders(train[:5])
     print("Monday stock:", trace.stock.trial(0, 0)[1].astype(int).tolist())
     print("Pending:     ", trace.due.trial(0, 0)[1].astype(int).tolist())
+    print("Received:    ", trace.received.trial(0, 0)[1].astype(int).tolist())
+
+
+def small_histories():
+    print("Demand estimates for three short histories")
+    print(round(fit_mean([2, 4, 6], [8, 8, 8]), 2))
+    print(round(fit_mean([2, 4, 6, 0], [8, 8, 8, 0]), 2))
+    print(round(fit_mean([2, 4, 6], [8, 8, 6]), 2))
+
+
+def main():
+    train, test = history()
+    first_deliveries(train)
     sold, stock = train["sold"], train["stock"]
     print(f"Checked {len(train) + len(test)} weeks, reserved {len(test)} for replay")
     print(f"Sold out in {sum(sold == stock)} of {len(train)} training weeks")
     print(f"Mean sales {sold.mean():.2f}, fitted weekly demand {fit_mean(sold, stock):.2f}")
+    small_histories()
 
 
 if __name__ == "__main__":

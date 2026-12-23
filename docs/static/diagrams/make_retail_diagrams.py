@@ -6,6 +6,8 @@ import cimba as cb
 from docs.static.diagrams.make_forecast_diagrams import (
     BLUE, INK, MUTED, ORANGE, TEAL, curve, dot, label, line, save)
 from tutorial import retail_order as single, retail_replay as case
+from tutorial.retail_history import OLD, fit_mean, history
+from tutorial.retail_policy import tune
 
 
 def cost_curve():
@@ -38,10 +40,10 @@ def cost_curve():
 
 
 def missing_sales():
-    train, test = case.history()
-    mean = case.fit_mean(train["sold"], train["stock"])
-    best, _ = case.tune(mean)
-    rules = [case.OLD, best]
+    train, test = history()
+    mean = fit_mean(train["sold"], train["stock"])
+    best, _ = tune(mean)
+    rules = [OLD, best]
     naive = case.saving(case.replay(test, rules, cb.inputs.trace(test["sold"])))
     scenarios = [("Sales only", naive)] + [
         (f"Mean {mu:.2f}", case.saving(run)) for mu, run in case.stress(test, rules, mean)]

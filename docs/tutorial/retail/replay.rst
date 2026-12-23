@@ -1,11 +1,29 @@
 4. Generate and replay missing demand
 =====================================
 
-.. admonition:: Your task
+.. admonition:: In this chapter
    :class: chapter-goals
 
-   Run three rules on one observed year. Swap a trace for a generated
-   input, then recover a single replication to explain a weekly order.
+   **The question.** Would a different rule have saved money last year?
+
+   **You will learn to**
+
+   * start every buyer at the same recorded stock position
+   * generate requests consistent with the sales ledger
+   * replay a single recorded trial to explain an order
+
+   **Builds on** :doc:`policy`.
+
+The script is :download:`tutorial/retail_replay.py <../../../tutorial/retail_replay.py>`.
+Run it from the repository root.
+
+.. code-block:: console
+
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay
+
+The program calls ``choose_rules(train)`` from :doc:`policy`. It keeps
+the current, grid and optimized rules fixed while changing what we
+assume customers wanted in the last 52 weeks.
 
 Start at the right Monday
 -------------------------
@@ -38,17 +56,17 @@ out why before attributing a discrepancy to the simulator.
 .. literalinclude:: ../../../tutorial/retail_replay.py
    :pyobject: check_incumbent
 
-.. code-block:: python
+Now check how often the old buyer ends a week empty on random
+calendars. Also try using the sales column as every buyer's demand.
 
-   import cimba as cb
-   from tutorial.retail_history import OLD, history
-   from tutorial.retail_replay import check_incumbent, replay
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: check_baseline
 
-   _, test = history()
-   check_incumbent(test)
-   rules = [OLD, (50, 100), (45, 95)]
-   capped = replay(test, rules, cb.inputs.trace(test["sold"]))
-   print(capped.cost.values[0, 0] - capped.cost.values[:, 0])
+.. code-block:: text
+
+   Old rule: 15 weeks empty, simulated 5th to 95th percentiles 13 to 23
+   Using sales as demand (50, 100): saving -€1,090
+   Using sales as demand (45, 95): saving -€1,100
 
 **Check.** The current buyer matches the ledger, yet switching rules
 appears to lose €1,090 or €1,100. The trace caps every buyer's sales
@@ -86,25 +104,34 @@ into a unit count. ``cb.inputs.generated`` calls the generator with
 PyCimba's random stream. ``record=True`` keeps the realized inputs
 for inspection. The rule only sees Monday's inventory when ordering.
 
-.. code-block:: python
+Change the demand assumption
+----------------------------
 
-   import numpy as np
-   from tutorial.retail_history import OLD, fit_mean, history
-   from tutorial.retail_replay import completions, replay, saving
+Keep orders driven by the same rules. Try a lower mean, the fitted
+mean and a higher mean for the missing requests. Each run produces 512
+possible completions of the same ledger. A positive saving means the
+challenger costs less.
 
-   train, test = history()
-   mean = fit_mean(train["sold"], train["stock"])
-   rules = [OLD, (50, 100), (45, 95)]
-   paths = replay(test, rules, completions(test, mean), draws=512)
-   for i in (1, 2):
-       saved = saving(paths, i)
-       print(rules[i], round(saved.mean()), np.quantile(saved, [.05, .95]).round())
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: stress
 
-Subtract each challenger from the current rule in the same column.
-The grid saves €243 on average and the optimizer saves €152. The
-middle 90% of estimated savings run from −€221 to €766 for the grid
-and −€257 to €667 for the optimizer. These are **512 reconstructions
-of one year**. Each reconstruction agrees with every observed sale.
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: saving
+
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: compare_replays
+
+Here are the two lines for the fitted mean.
+
+.. code-block:: text
+
+   Mean 21.29 (50, 100): saving €243, middle 90% -€221 to €766
+   Mean 21.29 (45, 95): saving €152, middle 90% -€257 to €667
+
+Both challengers save money on average. Both can also lose money.
+The ranges describe **512 reconstructions of one year**. Each
+reconstruction agrees with every observed sale. Collecting more
+draws cannot tell us which requests customers actually made.
 
 Inspect one recorded year
 -------------------------
@@ -117,34 +144,28 @@ all three original costs exactly.
 .. literalinclude:: ../../../tutorial/retail_replay.py
    :pyobject: inspect_path
 
-.. code-block:: python
-
-   from tutorial.retail_history import OLD, fit_mean, history
-   from tutorial.retail_replay import completions, replay, inspect_path
-
-   train, test = history()
-   mean = fit_mean(train["sold"], train["stock"])
-   rules = [OLD, (50, 100), (45, 95)]
-   paths = replay(test, rules, completions(test, mean), draws=512)
-   detail = inspect_path(test, rules, paths, draw=0)
-   for i, rule in enumerate(rules):
-       print(rule, paths.wanted.prefix(i, 0)[:6])
-       print("Cases", detail.orders.trial(i, 0)[1][:6].astype(int).tolist())
-
-**Check.** The first three requests are 13, 26 and 20 for all buyers.
-The fourth is at least 46. The optimized buyer orders
-``[8, 0, 0, 6, 0, 0]`` cases. Change ``draw`` to 3 and read column
-3 with ``.prefix(i, 3)``. Which requests are free to change?
-
-Stress the missing requests
----------------------------
-
 .. literalinclude:: ../../../tutorial/retail_replay.py
-   :pyobject: stress
+   :pyobject: show_weekly_orders
 
-.. code-block:: console
+.. code-block:: text
 
-   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay
+   Requests: [13, 26, 20, 53, 8, 15]
+   (30, 60): first six orders [5, 0, 4, 0, 6, 0]
+   (50, 100): first six orders [8, 0, 0, 7, 0, 0]
+   (45, 95): first six orders [8, 0, 0, 6, 0, 0]
+
+The first three requests are fixed by the ledger. In week 108 the
+old buyer sold all 46 available units. This draw gives 53 requests.
+On that Monday the grid buyer orders seven cases, while the optimized
+buyer orders six. Neither order can supply a customer that same day.
+
+**Try it.** Change the default ``draw`` in ``show_weekly_orders`` to 3
+and rerun the script. Which requests changed? Why are the first three
+unchanged? The assertion in ``inspect_path`` checks the detailed replay
+against that exact column of the larger experiment.
+
+Would the conclusion survive a different mean?
+----------------------------------------------
 
 .. figure:: ../../static/retail_replay.svg
    :alt: Reusing sales gives a loss of €1,090. Reconstructing missing requests gives
@@ -159,8 +180,36 @@ With a 20% lower assumed mean, the grid rule loses €30 and the
 optimizer loses €76 on average. A 20% higher mean gives savings of
 €505 and €370. All three comparisons use exactly the same rules.
 
-**Try it.** Replace ``completions(test, mean)`` in the first simulation
-of 512 paths with ``completions(test, 0.8 * mean)``. Compare the
-result to the chart. The sensitivity gives you a concrete reason to
-start recording unsuccessful purchase attempts when shelves are empty.
-Then open :doc:`decision`.
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Each replay must reproduce what the old shop could sell while
+   allowing another buyer to serve customers the old shop missed.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Conditional demand
+     - Requests consistent with what the old buyer had in stock and sold.
+   * - Realization
+     - The particular input values drawn in one replication.
+
+What you learned
+----------------
+
+* Use a trace for the shipping calendar and a generated input for requests.
+* Record the generated input and call ``.realization()`` to inspect one year.
+* Check how sensitive the saving is to demand on sold-out weeks.
+
+Where next
+----------
+
+In :doc:`decision` we open the synthetic answer key, check the
+reconstruction and compare costs on new years.

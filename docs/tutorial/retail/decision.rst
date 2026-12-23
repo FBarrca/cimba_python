@@ -1,31 +1,51 @@
 5. Measure savings, service and regret
 ======================================
 
-.. admonition:: Your task
+.. admonition:: In this chapter
    :class: chapter-goals
 
-   Use the synthetic answer key to check the replay. On fresh
-   PyCimba trials, compute paired cost differences and measure
-   regret against a schedule with perfect foresight.
+   **The question.** How much can the buyer save, and what service does that buy?
+
+   **You will learn to**
+
+   * check the replay against the hidden requests
+   * measure regret against the cheapest feasible schedule for each year
+   * compare policies using paired cost differences
+
+   **Builds on** :doc:`replay`.
+
+The script is :download:`tutorial/retail_decision.py <../../../tutorial/retail_decision.py>`.
+Run it from the repository root.
+
+.. code-block:: console
+
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_decision
 
 Open the answer key
 -------------------
 
-.. code-block:: console
+The synthetic shop has a mean demand of 20 units a week. Its
+generator kept a second record of all requests. We used only the
+visible history to fit demand and tune the rules. Now we can check
+a number that a real retailer seldom gets to see.
 
-   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay --reveal
+First check that the records match the synthetic example. Then
+replace the generated requests with a trace of what customers actually
+asked for. Keep the buyer, prices and shipping calendar unchanged.
 
-The ledger was generated with weekly demand averaging 20 units. Its
-generator kept a second record of all requests. The fitting and tuning
-functions only received the visible history or its fitted mean. Now we
-can check a number that a real retailer seldom gets to see.
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: check_year
 
-In this exercise the current buyer incurred €3,906 in holding, ordering
-and lost sales costs.
-The grid rule spent €3,632 with the same requests and transit times.
-It saved €274 against a replay estimate of €243. The optimized rule
-saved €174 against an estimate of €152. The grid wins this one year.
-Will the same rule win on average?
+.. code-block:: text
+
+   Week 108 requests: 53
+   (30, 60): sold 46, annual cost €3,906, saving €0
+   (50, 100): sold 36, annual cost €3,632, saving €274
+   (45, 95): sold 36, annual cost €3,732, saving €174
+
+The grid rule saved €274 against a replay estimate of €243. The
+optimized rule saved €174 against an estimate of €152. The grid wins
+this year. Will the same rule win on average?
 
 Check a run of bad luck
 -----------------------
@@ -33,21 +53,6 @@ Check a run of bad luck
 In week 108 customers actually wanted 53 units. The old rule had 46.
 The grid rule had only 36. It had ordered more in week 105 and so
 skipped week 107's order. It lost ten more sales in week 108.
-
-**Try it.** Verify that week before looking at the totals.
-
-.. code-block:: python
-
-   import cimba as cb
-   from tutorial.retail_history import OLD, TRAIN, history, synthetic
-   from tutorial.retail_replay import replay, saving
-
-   _, test = history()
-   _, wanted = synthetic()
-   orders = replay(test, [OLD, (50, 100)], cb.inputs.trace(wanted[TRAIN:]), capture=True)
-   print(wanted[TRAIN + 3])
-   print([orders.sales.trial(i, 0)[1][3] for i in (0, 1)])
-   print(orders.cost.values[:, 0], saving(orders)[0])
 
 The old and new rules lost seven and seventeen units respectively that
 week. A cheaper year can include worse weeks. Before a pilot, identify
@@ -64,7 +69,7 @@ Use ``.prefix()`` to retrieve the exact demand and delivery calendar
 consumed by the first rule in each year. Since the sweep shares inputs,
 one hindsight solve per year suffices for all four rules.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
+.. literalinclude:: ../../../tutorial/retail_decision.py
    :pyobject: audit_years
 
 The benchmark's ``hindsight`` function uses dynamic programming. It
@@ -73,26 +78,15 @@ working backward from week 52. The buyer in this calculation knows
 every future request and delay. The simulated buyers still order
 before seeing either input.
 
-.. code-block:: python
+Subtract the vector of 64 yearly minima from each row of annual
+costs. A negative result would mean that one buyer beat a planner
+who knew the future. Check the calendar and the charges if that happens.
 
-   import cimba as cb
-   import numpy as np
-   from tutorial.retail_history import OLD
-   from tutorial.retail_replay import audit_years
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: annual_regret
 
-   rules = [OLD, (50, 100), (45, 95), (70, 120)]
-   fresh, bounds = audit_years(rules)
-   regret = cb.Samples(fresh.cost.values - bounds)
-   assert np.all(regret.values >= 0)
-   print("Hindsight", round(bounds.mean()))
-   for i, rule in enumerate(rules):
-       fill = fresh.fill.values[i]
-       print(rule, round(fresh.cost.mean()[i]), f"{fill.mean():.2%}",
-             sum(fill >= .98), round(regret.mean()[i]))
-   for a, b in [(1, 0), (2, 1), (1, 3)]:
-       paired = fresh.cost.compare(a=a, b=b)
-       print(rules[b], "minus", rules[a], round(paired.difference),
-             np.round(paired.confidence_interval()))
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: report_years
 
 .. list-table::
    :header-rows: 1
@@ -127,6 +121,22 @@ before seeing either input.
 Read the paired comparisons
 ---------------------------
 
+Return to the four rows of costs. For each pair, ``compare`` takes
+row ``b`` minus row ``a`` within each year. ``reveal`` calls it for
+the three comparisons we care about.
+
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: compare_costs
+
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: reveal
+
+.. code-block:: text
+
+   Current minus grid: €449, 95% CI €346 to €552
+   Grid minus search: €77, 95% CI €20 to €134
+   Service minus grid: €671, 95% CI €602 to €741
+
 * **Current minus grid.** The grid saves €449 per year, with a paired
   95% confidence interval of €346 to €552. This measures simulation
   uncertainty about a mean under one demand model. Part 4 measured
@@ -147,19 +157,45 @@ decisions could save under the same constraints.
 Try a different service requirement
 -----------------------------------
 
-Add ``print((fresh.fill.values >= .95).mean(axis=1))`` to the example.
-It gives the fraction of years that each rule fills at least 95% of
-requests. Compare this with ``fresh.fill.mean()``. A buyer who needs
-95% fill in most years is asking a different question from a buyer who
-needs 95% on average.
+Change the default ``threshold`` in ``report_years`` from ``.98`` to
+``.95`` and run the script again. How often does the grid rule meet
+that target? It averages 95.00% fill but reaches 95% in only 35 of 64 years.
 
 The cost-only experiment favors 45 / 95 on these fresh years. A buyer
 who needs 98% mean fill would choose 70 / 120 among these four. Before
 a real pilot, check the shortage price and start logging requests the
 shop couldn't fill. Part 4 showed why both matter.
 
-Further experiments
--------------------
+.. admonition:: The idea to keep
+   :class: idea-to-keep
+
+   Regret measures the gap to a buyer who knows the future.
+   A paired comparison estimates the saving from a rule you can use.
+
+Words to remember
+-----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+   :class: input-choices
+
+   * - Term
+     - In plain words
+   * - Hindsight cost
+     - The lowest feasible cost with all requests and delivery delays known.
+   * - Regret
+     - A rule’s cost minus the hindsight cost for the same year.
+
+What you learned
+----------------
+
+* Recover the exact calendar with ``.prefix()`` and solve it once per year.
+* Subtract each year's lower bound from all four rows of costs.
+* Compare annual fill with the fraction of years that meet a service target.
+
+Where next
+----------
 
 * :doc:`../../guides/inventory_benchmark` replaces stable demand with
   seasonality and compares the rule with rolling plans and lookahead.
