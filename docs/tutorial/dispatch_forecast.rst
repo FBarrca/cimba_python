@@ -1,7 +1,7 @@
 .. _tut_10:
 
-10. Predict from what happens in the simulation
-===============================================
+10. Predict from the simulation state
+=====================================
 
 .. admonition:: In this chapter
    :class: chapter-goals
