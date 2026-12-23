@@ -1,11 +1,12 @@
-2. Find the demand hidden by stockouts
-======================================
+2. Audit a ledger with traces and datasets
+==========================================
 
 .. admonition:: Your task
    :class: chapter-goals
 
-   Reconcile three years of weekly stock movements. Use the first two
-   years to estimate how much customers ask for. Put the last year aside.
+   Replay recorded orders with ``cb.inputs.trace``, capture each stock
+   movement and check it against the ledger. Estimate demand using
+   only the first 104 weeks. Reserve the last 52 for a policy test.
 
 The weekly shop
 ---------------
@@ -39,20 +40,49 @@ calendar or model that missing information. On Monday the buyer knows
 ``stock`` and ``due``. The current row's ``lead``, ``sold`` and ``left`` become
 known only after the decision.
 
-Reconcile the movements first
------------------------------
+Drive a process from three recorded inputs
+------------------------------------------
 
 The :download:`history script <../../../tutorial/retail_history.py>`
-starts with 60 units and no open orders. Recreate each receipt from
-earlier orders. Add receipts to the previous closing stock and check
-that sales plus closing stock equal Monday's opening stock.
+starts with 60 units and no open orders. Here we feed the actual
+orders into the simulation. That isolates the stock accounting before
+we write a buyer that chooses its own orders.
 
 .. literalinclude:: ../../../tutorial/retail_history.py
-   :pyobject: audit
+   :pyobject: Ledger
 
-This check uses the orders people placed. Following a rule that happens
-to generate different orders would make it hard to tell whether a
-discrepancy came from the ledger or the buying rule.
+Each ``.next()`` consumes one entry from its trace. ``advance`` sells
+from stock, carries the delayed shipment forward and returns next
+Monday's state. Record the opening quantities *before* that call and
+leftovers *after* it. ``cb.hold(1.0)`` advances the clock by a week.
+
+.. literalinclude:: ../../../tutorial/retail_history.py
+   :pyobject: replay_orders
+
+A ``cb.Dataset`` can record many observations in one replication.
+Call ``.capture()`` on the fields you need before running. Afterward,
+``.trial(configuration, replication)[1]`` gives their values in order.
+There is just one configuration and one observed history here.
+
+.. code-block:: python
+
+   from tutorial.retail_history import history, replay_orders
+
+   train, test = history()
+   first = replay_orders(train[:5])
+   for field in (first.stock, first.due, first.received):
+       _, units = field.trial(0, 0)
+       print(units.astype(int).tolist())
+
+**Check.** Opening stock is ``[60, 49, 16, 0, 50]``. Pending units
+are ``[0, 0, 0, 50, 0]``. Receipts are ``[0, 0, 0, 0, 50]``.
+The delivery appears in two different fields a week apart. Counting
+it in both on Monday would let the shop sell stock it hasn't received.
+
+**Try it.** Copy the first five rows, change ``rows["lead"][2]`` to
+``1`` and run ``replay_orders(rows)``. Stock should arrive in week 4.
+The script's ``audit(rows)`` checks the four captured fields against
+the unmodified ledger columns and reports the first mismatch.
 
 Read a sellout as a lower bound
 -------------------------------
@@ -70,7 +100,7 @@ at four for this exercise. At a mean of 20, its variance would be
   nothing about the mean.
 
 This is **right censoring**. Add the logarithms of these probabilities
-and find the mean with the highest total. The function minimizes the
+and find the mean with the highest total. Use SciPy to minimize the
 negative of that total. In SciPy, ``sf(15)`` includes 16 because the
 survival function gives the probability of a value strictly above 15.
 
@@ -80,6 +110,8 @@ survival function gives the probability of a value strictly above 15.
 .. code-block:: console
 
    $ uv run --extra highs python -m tutorial.retail_history
+   Monday stock: [60, 49, 16, 0, 50]
+   Pending:      [0, 0, 0, 50, 0]
    Checked 156 weeks, reserved 52 for replay
    Sold out in 34 of 104 training weeks
    Mean sales 16.49, fitted weekly demand 21.29

@@ -88,10 +88,9 @@ To try the ideas from chapters 18 to 21 together, see
 :doc:`../guides/inventory_benchmark`. One store compares a tuned rule, two
 rolling plans and stochastic lookahead on the same demand and delivery delays.
 
-For a project you can work through from the original sales records to
-a pilot recommendation, start :doc:`retail/index`. You will see how the
-same buying rule can look expensive or cheap depending on what you
-assume customers wanted when the shop was empty.
+Try :doc:`retail/index` to model a weekly buyer, compare a policy
+sweep with ``cb.Optimization`` and use recorded inputs to explain
+one week's orders. The final exercise measures regret in hindsight.
 
 .. rubric:: Where the ideas come from
    :class: page-part

@@ -23,8 +23,11 @@ def cost_curve():
     chart.append(label(325, 320, "Units available to sell", INK, "middle"))
     stock = np.arange(60, 181)
     chart.append(curve(x(stock), y(single.expected_cost(stock, 4)), BLUE))
-    for q, name, color in [(100, "Forecast", ORANGE), (single.target(4), "Best", TEAL)]:
-        cost = single.expected_cost(q, 4)
+    levels = [80, 100, 120, 131, 140, 160]
+    estimated = single.compare(levels).cost.mean()
+    chart.extend(dot(x(q), y(c), BLUE, 5) for q, c in zip(levels, estimated))
+    for q, name, color in [(100, "Forecast", ORANGE), (131, "Simulated", TEAL)]:
+        cost = estimated[levels.index(q)]
         chart += [line(x(q), y(cost) - 48, x(q), y(cost), color, 1.5),
                   dot(x(q), y(cost), color, 6),
                   label(x(q), y(cost) - 84, f"{name} {q:.0f}", color, "middle", "name"),
@@ -41,7 +44,7 @@ def missing_sales():
     rules = [case.OLD, best]
     naive = case.saving(case.replay(test, rules, cb.inputs.trace(test["sold"])))
     scenarios = [("Sales only", naive)] + [
-        (f"Mean {mu:.2f}", values) for mu, values in case.stress(test, rules, mean)]
+        (f"Mean {mu:.2f}", case.saving(run)) for mu, run in case.stress(test, rules, mean)]
 
     def x(value):
         return 380 + .19 * value

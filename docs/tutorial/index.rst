@@ -46,10 +46,10 @@ That takes two skills, so the book has two sections.
      - 15 to 25
      - find, test and defend a good way to make decisions that return again and again
 
-For a hands-on project, try :doc:`retail/index`. Start with a purchase
-order, recover demand hidden by stockouts and test a new buying rule
-against a three-year sales ledger. The five exercises share one worked
-example and a synthetic answer key.
+For a hands-on project, try :doc:`retail/index`. Sweep shelf quantities,
+replay a synthetic ledger with input traces and search for a weekly
+buying rule with ``cb.Optimization``. Measure savings and regret on
+the same simulated years.
 
 .. rubric:: How a chapter works
    :class: page-part

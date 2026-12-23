@@ -1,40 +1,37 @@
-5. Decide whether to pilot the rule
-===================================
+5. Measure savings, service and regret
+======================================
 
 .. admonition:: Your task
    :class: chapter-goals
 
-   Check the replay against the hidden requests. Measure the value
-   of changing the rule and the extra cost of a service commitment.
-   Decide what you would try in a real shop.
+   Use the synthetic answer key to check the replay. On fresh
+   PyCimba trials, compute paired cost differences and measure
+   regret against a schedule with perfect foresight.
 
 Open the answer key
 -------------------
 
 .. code-block:: console
 
-   $ uv run --extra highs python -m tutorial.retail_replay --reveal
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay --reveal
 
 The ledger was generated with weekly demand averaging 20 units. Its
 generator kept a second record of all requests. The fitting and tuning
 functions only received the visible history or its fitted mean. Now we
 can check a number that a real retailer seldom gets to see.
 
-The old buyer spent €3,906 on holding, ordering and lost sales during the
-held-out year. The proposed buyer would have spent €3,632 with the same
-requests and transit times. That is a **€274 saving**. The fitted replay
-estimated €243. A difference of €31 on one year is encouraging, but a
-single successful reconstruction gives little information about other
-products.
-
-.. literalinclude:: ../../../tutorial/retail_history.py
-   :pyobject: synthetic
+In this exercise the current buyer incurred €3,906 in holding, ordering
+and lost sales costs.
+The grid rule spent €3,632 with the same requests and transit times.
+It saved €274 against a replay estimate of €243. The optimized rule
+saved €174 against an estimate of €152. The grid wins this one year.
+Will the same rule win on average?
 
 Check a run of bad luck
 -----------------------
 
 In week 108 customers actually wanted 53 units. The old rule had 46.
-The proposed rule had only 36. It had ordered more in week 105 and so
+The grid rule had only 36. It had ordered more in week 105 and so
 skipped week 107's order. It lost ten more sales in week 108.
 
 **Try it.** Verify that week before looking at the totals.
@@ -60,8 +57,42 @@ Try 64 new years
 ----------------
 
 Use a fresh seed and the synthetic generator's mean of 20. Begin each
-independent year with 60 units and no open orders. All three rules see
+independent year with 60 units and no open orders. All four rules see
 the same requests and delays within a year.
+
+Use ``.prefix()`` to retrieve the exact demand and delivery calendar
+consumed by the first rule in each year. Since the sweep shares inputs,
+one hindsight solve per year suffices for all four rules.
+
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: audit_years
+
+The benchmark's ``hindsight`` function uses dynamic programming. It
+tries each feasible case count from every stock and pending state,
+working backward from week 52. The buyer in this calculation knows
+every future request and delay. The simulated buyers still order
+before seeing either input.
+
+.. code-block:: python
+
+   import cimba as cb
+   import numpy as np
+   from tutorial.retail_history import OLD
+   from tutorial.retail_replay import audit_years
+
+   rules = [OLD, (50, 100), (45, 95), (70, 120)]
+   fresh, bounds = audit_years(rules)
+   regret = cb.Samples(fresh.cost.values - bounds)
+   assert np.all(regret.values >= 0)
+   print("Hindsight", round(bounds.mean()))
+   for i, rule in enumerate(rules):
+       fill = fresh.fill.values[i]
+       print(rule, round(fresh.cost.mean()[i]), f"{fill.mean():.2%}",
+             sum(fill >= .98), round(regret.mean()[i]))
+   for a, b in [(1, 0), (2, 1), (1, 3)]:
+       paired = fresh.cost.compare(a=a, b=b)
+       print(rules[b], "minus", rules[a], round(paired.difference),
+             np.round(paired.confidence_interval()))
 
 .. list-table::
    :header-rows: 1
@@ -77,63 +108,55 @@ the same requests and delays within a year.
      - 79.51%
      - 0 of 64
      - €1,765
-   * - Cost 50 / 100
+   * - Grid 50 / 100
      - €3,364
      - 95.00%
      - 12 of 64
      - €1,316
+   * - Search 45 / 95
+     - €3,287
+     - 93.75%
+     - 7 of 64
+     - €1,239
    * - Service 70 / 120
      - €4,035
      - 98.67%
      - 47 of 64
      - €1,987
 
-**What could we save?** Take the old cost minus the new cost in each
-year, then average the 64 differences. The estimate is €449 per year,
-with a paired 95% confidence interval of €346 to €552. This interval
-measures simulation uncertainty about a mean under one demand model.
-Part 4's range described missing requests in a particular year.
+Read the paired comparisons
+---------------------------
 
-**What would perfect information buy?** After the buyers finish, solve
-each year with all its requests and delays visible. The cheapest feasible
-schedule averages €2,048. A rule's regret is its cost less that year's
-minimum. The €1,316 gap for the cost winner includes advance knowledge
-of delays and the ability to skip orders that would arrive after the
-year ends. Budgeting that gap as a saving would be a mistake.
+* **Current minus grid.** The grid saves €449 per year, with a paired
+  95% confidence interval of €346 to €552. This measures simulation
+  uncertainty about a mean under one demand model. Part 4 measured
+  how missing requests affect a single year's result.
+* **Grid minus search.** The optimizer saves another €77 (€20 to €134)
+  on average. Mean fill drops from 95.00% to 93.75%. An objective
+  that only prices shortages at €9 accepts that trade.
+* **Service minus grid.** Requiring 98% mean fill in the grid search
+  costs €671 (€602 to €741) relative to the grid winner. The service
+  rule still misses 98% in 17 of 64 individual years.
 
-.. literalinclude:: ../../../tutorial/retail_replay.py
-   :pyobject: audit_years
+**Why is regret so much larger?** The hindsight schedule averages
+€2,048. Even the cheapest tested rule trails it by €1,239. Perfect
+foresight lets the planner anticipate slow deliveries and skip orders
+that would arrive after year end. That gap is a bound on what better
+decisions could save under the same constraints.
 
-**What if 98% is compulsory?** Choosing the service rule instead of the
-cost rule adds €671 per year, with a paired 95% interval of €602 to €741.
-The service rule averages 98.67% but falls short in 17 of 64 years.
-For an annual guarantee, agree on an acceptable risk of missing the
-threshold and test that requirement directly.
+Try a different service requirement
+-----------------------------------
 
-What would you send the buyer?
-------------------------------
+Add ``print((fresh.fill.values >= .95).mean(axis=1))`` to the example.
+It gives the fraction of years that each rule fills at least 95% of
+requests. Compare this with ``fresh.fill.mean()``. A buyer who needs
+95% fill in most years is asking a different question from a buyer who
+needs 95% on average.
 
-.. admonition:: A possible recommendation
-   :class: idea-to-keep
-
-   Pilot the 50 / 100 rule on products with similar demand and no
-   binding service commitment. The fitted replay puts the saving at
-   €243 for the past year, but a lower estimate of missing demand
-   reverses it. Record unsuccessful purchase attempts when shelves
-   are empty. Keep the existing rule on a comparison group.
-
-Before the first Monday, agree with finance on the shortage cost. Run
-the proposal alongside current orders first. Log opening stock, receipts
-due, the recommended cases, the buyer's actual cases and reasons for any
-override. For example, a buyer who knows about a promotion may have
-information absent from the model.
-
-For a live comparison, randomly assign comparable products or independent
-supplier groups to the two rules. Keep products that share an invoice
-minimum or substitute for each other together. Decide in advance when
-to stop for poor service and how to count outstanding orders at the end.
-Compare total cost, fill, weeks empty and overrides across the groups.
-Check whether customers had a way to register an unmet request.
+The cost-only experiment favors 45 / 95 on these fresh years. A buyer
+who needs 98% mean fill would choose 70 / 120 among these four. Before
+a real pilot, check the shortage price and start logging requests the
+shop couldn't fill. Part 4 showed why both matter.
 
 Further experiments
 -------------------
@@ -144,7 +167,3 @@ Further experiments
 * :doc:`../../guides/inventory_frontier` retunes at five shortage prices
   and plots stock against fill. Use it when finance disputes the €9.
 * :doc:`../proving` develops the pilot design and monitoring plan.
-
-In a real shop the hidden answer key does not exist. The most useful
-result of the project may be knowing which missing observations can
-change the buying decision.

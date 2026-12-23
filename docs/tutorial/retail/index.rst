@@ -1,14 +1,30 @@
-A retail buying project
-=======================
+Solve a retail replenishment problem with PyCimba
+===================================================
 
-A buyer reviews stock every Monday. Last year the shelf was empty at the
-end of 15 weeks. A colleague wants to order earlier. Finance wants to know
-how much that would save. The only history you have is a sales ledger.
-**How will you price the sales you never saw?**
+Should you stock 100 units if you expect to sell 100? Build a PyCimba
+model, run six stock levels against the same requests, then turn the
+experiment into a buyer that makes a new decision every Monday.
 
-In this five-part project you will make a purchase order, estimate demand,
-run two buyers through the same year and write a recommendation. Each part
-has a calculation you can check by hand and an experiment to try in Python.
+Run your first experiment
+-------------------------
+
+From the root of this repository, start Python with
+``uv run --extra stats --extra optimize --extra highs python``.
+Paste this block to compare two shelf quantities on 20,000 simulated days.
+
+.. code-block:: python
+
+   import cimba as cb
+   from tutorial.retail_order import Shelf
+
+   shelf = Shelf()
+   shelf.stock = cb.sweep(100, 131)
+   trials = cb.Experiment(shelf, replications=20_000, seed=21).run()[shelf]
+   print(trials.cost.mean().round(2))
+
+You should see ``[84.13 69.48]`` in euros. Change the two numbers in
+``cb.sweep`` to test another pair. In part 1 you'll see where the
+costs come from and how to measure the uncertainty in the saving.
 
 .. toctree::
    :maxdepth: 1
@@ -19,43 +35,49 @@ has a calculation you can check by hand and an experiment to try in Python.
    replay
    decision
 
-Start here
-----------
+What you'll build
+-----------------
 
-Use a checkout of the repository. Run these commands from its root, where
-``pyproject.toml`` lives. The first uses SciPy from the development
-environment. The weekly shop imports the inventory benchmark, so the
-remaining commands include the ``highs`` extra.
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Experiment
+     - PyCimba tools
+   * - :doc:`Compare orders <order>` and enforce an invoice minimum
+     - ``cb.Model``, ``cb.sweep``, ``cb.Samples``
+   * - :doc:`Audit a ledger <history>` and reconcile delayed shipments
+     - ``cb.inputs.trace``, ``cb.Dataset``, ``.trial()``
+   * - :doc:`Optimize a buying rule <policy>` over 52 weekly reviews
+     - ``@cb.process``, ``cb.decision``, ``cb.Optimization``
+   * - :doc:`Replay one year <replay>` under different demand assumptions
+     - ``cb.inputs.generated``, ``.realization()``
+   * - :doc:`Measure regret <decision>` on independent years
+     - ``.prefix()``, ``.compare()``, ``.confidence_interval()``
+
+Each Python exercise includes its own imports. The model definitions
+come straight from the working scripts. Run them end to end with these
+commands, saving the synthetic answer key for part 5.
 
 .. code-block:: console
 
-   $ uv run python -m tutorial.retail_order
+   $ uv run --extra stats python -m tutorial.retail_order
    $ uv run --extra highs python -m tutorial.retail_history
-   $ uv run --extra highs python -m tutorial.retail_replay
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay --reveal
 
-Save the last exercise, ``--reveal``, until you have written down your
-recommendation. No retailer account, API key or external data is needed.
-
-You can follow the argument with basic Python. If the simulation code is
-new to you, :doc:`../mm1` introduces a process and :doc:`../inventory`
-introduces recorded inputs. The project is a companion to the 25 chapters.
+The weekly model shares the accounting code in
+:doc:`../../guides/inventory_benchmark`. Importing that module brings in
+the ``highs`` extra. SciPy supplies the demand fit and probability
+calculations. PyCimba runs the experiments and searches the policy space.
 
 Where the example comes from
 ----------------------------
 
-The starting point is the Bit Bros
+Part 1 uses the one-order illustration from the Bit Bros
 `online retail case <https://bitbros.consulting/case-studies/online-retail-ordering/>`_
 and Adam DeJans Jr.'s
 `Field Note 08 <https://bitbros.consulting/field-notes/the-order-is-the-decision.pdf>`_.
-Part 1 checks the public one-order illustration. The weekly exercise uses
-the note's negative binomial example as a starting point for our own
-synthetic shop.
-
-We invented the purchase terms, calendar, ledger and buying rules. The
-financial results below belong to these exercises. The retailer's records
-and production model are private.
-
-The scripts share the order timing and accounting from
-:doc:`../../guides/inventory_benchmark`. The benchmark uses a seasonal
-forecast. Here we start with stable weekly demand so that we can see
-exactly what the sales ledger hides.
+Parts 2 through 5 build a synthetic shop around the note's negative
+binomial example. We invented the purchase terms, ledger, calendar and
+buying rules. All reported costs and savings are for these exercises.

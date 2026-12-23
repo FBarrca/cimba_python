@@ -1,40 +1,12 @@
-3. Choose a rule for Monday morning
-===================================
+3. Optimize a weekly ordering rule
+==================================
 
 .. admonition:: Your task
    :class: chapter-goals
 
-   Pick two numbers for the buyer. When should the shop order, and how
-   much stock should the order aim for? Keep weeks 105 to 156 out of
-   this choice.
-
-How long must an order protect us?
-----------------------------------
-
-Suppose you order every Monday. After today's review the next opportunity
-is one week away. A shipment placed at that next review takes one more
-week with probability 0.7 or two more weeks with probability 0.3. You need
-a starting estimate of demand across **two or three weeks**.
-
-The weekly estimate from :doc:`history` is 21.29 units. The average over
-2.3 weeks is about 49 units. How large could demand be on a busy run of
-weeks with a slow delivery?
-
-Use the ratio from :doc:`order` as a starting point. At €9 lost and €1
-held it is 9 / (9 + 1) = 0.9. For independent negative binomial counts
-with the same probability parameter, the shapes add. Two weeks have
-shape 8 and three have shape 12. Weight their probabilities by the
-chance of each lead time and find the first level that covers 90% of
-the resulting distribution.
-
-.. literalinclude:: ../../../tutorial/retail_replay.py
-   :pyobject: protection_level
-
-Using average recorded sales gives **59 units**. Using fitted demand
-gives **76 units**. Neither figure tells us how many cases to buy today.
-Some stock is already here, more may be due, orders cost money and the
-buyer may skip a week. Even a very high target cannot rescue a customer
-who leaves before the truck arrives.
+   Sweep 25 rules in one ``cb.Experiment``. Give ``cb.Optimization``
+   two integer decisions to search between grid points. Keep the
+   last 52 weeks out of both searches.
 
 Write the rule
 --------------
@@ -59,7 +31,10 @@ Put the rule inside PyCimba
 Read the :download:`replay script <../../../tutorial/retail_replay.py>`
 alongside the :download:`shared store accounting <../../../tutorial/inventory_benchmark.py>`.
 The two thresholds travel together in a child model. Sweeping over
-whole rules lets us choose exactly which pairs to test.
+whole rules lets us choose exactly which pairs to test. The gap is
+the target minus the trigger. Keeping it positive makes every pair
+the optimizer tries a valid rule. ``@cb.function`` makes the decision
+callable from the shop's process.
 
 .. literalinclude:: ../../../tutorial/retail_replay.py
    :pyobject: Rule
@@ -83,16 +58,56 @@ four-policy benchmark.
 .. literalinclude:: ../../../tutorial/inventory_benchmark.py
    :pyobject: advance
 
-Search, then stop changing the rule
------------------------------------
+Run two rules on identical weeks
+--------------------------------
 
-Round 76 to the nearest case, or 80 units. Try triggers from 50 through
-100 in steps of ten. For each, try gaps of 10, 30, 50 and 70 units from
-trigger to target. A large gap spreads the €60 fee over a larger order.
-Include the old rule so that a search can leave things alone.
+Attach a negative binomial demand input and a Bernoulli delay input.
+``cb.sweep`` varies the child rule. The shop and calendar stay the same.
+
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: sources
 
 .. literalinclude:: ../../../tutorial/retail_replay.py
    :pyobject: run
+
+.. code-block:: python
+
+   import numpy as np
+   from tutorial.retail_history import OLD, history, fit_mean
+   from tutorial.retail_replay import run, sources
+
+   train, _ = history()
+   mean = fit_mean(train["sold"], train["stock"])
+   years = run([OLD, (50, 100)], *sources(mean), years=256, seed=45, capture=True)
+   for field in (years.wanted, years.late):
+       np.testing.assert_array_equal(field.prefix(0, 0), field.prefix(1, 0))
+   for i in (0, 1):
+       print(years.orders.trial(i, 0)[1][:6])
+   print(years.cost.mean().round(), years.fill.mean().round(3))
+
+``.prefix(i, 0)`` reads the input consumed by rule ``i`` in year zero.
+The two comparisons check that the rules see identical requests and delays.
+Their order histories can differ. The annual ``cost`` and ``fill``
+outputs give one value per rule and year, even when capture is off.
+
+Choose candidates with a sweep
+-------------------------------
+
+A review takes one week and shipping takes one more week 70% of the
+time or two more weeks 30% of the time. For a starting point, take
+the 90th percentile of this mix of two and three weeks of demand.
+The 90% comes from the same calculation as part 1, now with €9 lost
+and €1 held. Independent negative binomial counts with the same
+probability parameter add their shapes.
+
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: protection_level
+
+Using average sales gives 59 units. The fitted demand gives 76.
+Round 76 to 80 and try triggers from 50 through 100 by tens, with
+gaps of 10, 30, 50 and 70. Compare the 24 pairs and the old rule.
+Keep the cheapest overall and the cheapest with mean annual fill
+of at least 98%. Fill is the fraction of requested units sold.
 
 .. literalinclude:: ../../../tutorial/retail_replay.py
    :pyobject: new_years
@@ -100,46 +115,57 @@ Include the old rule so that a search can leave things alone.
 .. literalinclude:: ../../../tutorial/retail_replay.py
    :pyobject: tune
 
-Try it
-------
-
-Start ``uv run --extra highs python`` from the repository root.
-
-.. code-block:: python
-
-   from tutorial.retail_history import OLD, history, fit_mean, order
-   from tutorial.retail_replay import new_years, protection_level, tune
-
-   train, _ = history()
-   mean = fit_mean(train["sold"], train["stock"])
-   best, service = tune(mean)
-   print(protection_level(mean), best, service)
-   years = new_years([OLD, best, service], mean, years=256, seed=45)
-   print(years.cost.mean().round(), years.fill.mean().round(3))
-   print(order(15, *OLD), order(15, *best))
-
-**Check.** The 256 training years select ``(50, 100)`` for cost and
-``(70, 120)`` when mean annual fill must also reach 98%. At 15 units,
-the old buyer orders five cases and the cost winner orders eight.
-
 .. list-table::
    :header-rows: 1
 
    * - Rule
-     - Mean training cost
+     - Mean cost, 256 training years
      - Mean annual fill
-   * - 30 / 60
+   * - Current 30 / 60
      - €4,144
      - 77.3%
-   * - 50 / 100
+   * - Grid 50 / 100
      - €3,475
      - 93.6%
-   * - 70 / 120
+   * - Service 70 / 120
      - €3,947
      - 98.4%
 
-The search allowed a rule to win on those same 256 years. A difference
-of €669 in this table is a reason to run the next experiment. It is
-too early to promise it to finance. Keep both new rules fixed from here.
+Let PyCimba search between grid points
+--------------------------------------
 
-Continue to :doc:`replay` to put the cost winner back in the old buyer's shop.
+Keep the process unchanged. Give the shop one rule and replace its
+two parameters with ``cb.decision`` objects. The objective returns
+the per-year cost samples so PyCimba can compare candidates on shared
+years. The initial candidate is the grid winner.
+
+.. literalinclude:: ../../../tutorial/retail_replay.py
+   :pyobject: optimize
+
+.. code-block:: python
+
+   from tutorial.retail_history import history, fit_mean
+   from tutorial.retail_replay import tune, optimize
+
+   train, _ = history()
+   mean = fit_mean(train["sold"], train["stock"])
+   best, service = tune(mean)
+   optimized, result = optimize(mean, best)
+   print(best, service, optimized)
+   print(round(result.estimate.mean), result.estimate.n)
+
+**Check.** With the supplied seeds the run finds ``(45, 95)``. Search
+has a budget of 180 evaluations among 71 × 61 possible integer pairs.
+PyCimba compares the finalists on 512 new years, then estimates the
+selected rule on another 512. ``best.apply()`` writes the chosen trigger
+and gap back into the child model. The resulting estimate is €3,457
+per year under the fitted model.
+
+**Try it.** Start the search with ``evaluations=60``. The default
+optimizer needs at least 30 evaluations to initialize its population
+here. Compare the returned rule and its independent cost estimate.
+The search can miss a good pair. The service screen applies only to
+the grid search.
+
+Freeze your choices before :doc:`replay`. The next exercises use the
+reference pairs above so you can also run each page independently.

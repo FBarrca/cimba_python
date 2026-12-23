@@ -7,7 +7,8 @@ from numba.extending import register_jitable
 from scipy.optimize import minimize_scalar
 from scipy.stats import nbinom
 
-from tutorial.inventory_benchmark import INITIAL_STOCK, LATE, MAX_CASES, PACK
+import cimba as cb
+from tutorial.inventory_benchmark import INITIAL_STOCK, LATE, MAX_CASES, PACK, advance
 
 
 LEDGER = Path(__file__).with_name("data") / "retail.csv"
@@ -45,19 +46,57 @@ def synthetic():
     return np.array(rows), wanted
 
 
+class Ledger(cb.Model):
+    weeks: cb.Param[int]
+    orders: cb.Input[int]
+    sales: cb.Input[int]
+    late: cb.Input[bool]
+    received: cb.Dataset = cb.Dataset()
+    stock: cb.Dataset = cb.Dataset()
+    due: cb.Dataset = cb.Dataset()
+    left: cb.Dataset = cb.Dataset()
+
+    @cb.process
+    def follow_orders(self):
+        stock, due, received = INITIAL_STOCK, 0, 0
+        for week in range(self.weeks):
+            self.received.record(received)
+            self.stock.record(stock)
+            self.due.record(due)
+            stock, due, left, _, _ = advance(stock, due, self.orders.next(),
+                                            self.sales.next(), self.late.next())
+            self.left.record(left)
+            received = stock - left
+            cb.hold(1.0)
+
+
+def replay_orders(rows):
+    ledger = Ledger()
+    ledger.weeks = len(rows)
+    ledger.orders = cb.inputs.trace(rows["cases"])
+    ledger.sales = cb.inputs.trace(rows["sold"])
+    ledger.late = cb.inputs.trace(rows["lead"] == 2)
+    for field in (ledger.received, ledger.stock, ledger.due, ledger.left):
+        field.capture()
+    study = cb.Experiment(ledger, seed=24)
+    return study.run(on_failure="raise")[ledger]
+
+
 def audit(rows):
-    """Rebuild the ledger using only receipts, sales and actual purchase orders."""
-    stock, due = INITIAL_STOCK, 0
-    receipt = 0
-    for t, row in enumerate(rows, 1):
-        week, received, available, pending, cases, lead, sold, left = row
-        if (week != t or received != receipt or available != stock or pending != due
-                or not 0 <= cases <= MAX_CASES or lead not in (1, 2)
-                or not 0 <= sold <= stock or left != stock - sold):
-            raise ValueError(f"cannot reconcile week {t}")
-        receipt = due + (PACK * cases if lead == 1 else 0)
-        due = PACK * cases if lead == 2 else 0
-        stock = left + receipt
+    """Check inputs, then reconcile every simulated Monday against the ledger."""
+    valid = ((rows["week"] == np.arange(1, len(rows) + 1))
+             & (rows["cases"] >= 0) & (rows["cases"] <= MAX_CASES)
+             & np.isin(rows["lead"], [1, 2])
+             & (rows["sold"] >= 0) & (rows["sold"] <= rows["stock"]))
+    if not valid.all():
+        raise ValueError(f"cannot reconcile week {np.flatnonzero(~valid)[0] + 1}")
+    out = replay_orders(rows)
+    for name in ("received", "stock", "due", "left"):
+        _, values = getattr(out, name).trial(0, 0)  # one sample per week
+        valid &= values == rows[name]
+    if not valid.all():
+        raise ValueError(f"cannot reconcile week {np.flatnonzero(~valid)[0] + 1}")
+    return out
 
 
 def history():
@@ -90,6 +129,9 @@ def fit_mean(sold, stock):
 
 def main():
     train, test = history()
+    trace = replay_orders(train[:5])
+    print("Monday stock:", trace.stock.trial(0, 0)[1].astype(int).tolist())
+    print("Pending:     ", trace.due.trial(0, 0)[1].astype(int).tolist())
     sold, stock = train["sold"], train["stock"]
     print(f"Checked {len(train) + len(test)} weeks, reserved {len(test)} for replay")
     print(f"Sold out in {sum(sold == stock)} of {len(train)} training weeks")

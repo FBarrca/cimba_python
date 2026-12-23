@@ -1,119 +1,125 @@
-1. Write a purchase order
-=========================
+1. Compare orders with a PyCimba sweep
+======================================
 
 .. admonition:: Your task
    :class: chapter-goals
 
-   The forecast is 100 units. Choose how many to put on the shelf for a
-   single selling period. Then make the order acceptable to a supplier.
+   Stock a shelf for one day. Charge €1 per leftover and €4 per lost
+   sale. Find a good quantity, then combine two products on one invoice.
 
-Imagine two possible days. On one, demand is 80. On the other, demand
-is 120. If you have 100 units, the first day leaves 20 unsold. The second
-turns away customers for 20 units. The forecast misses by 20 either way.
+Build the smallest useful model
+-------------------------------
 
-Charge €1 per leftover and €4 per lost sale. The first mistake costs €20.
-The second costs €80. The buyer wants to know whether one more unit is
-worth its space.
-
-The next unit
--------------
-
-Let ``q`` be the units already on the shelf. With continuous demand,
-another small increase in stock costs €1 per unit whenever demand falls
-below ``q`` and saves €4 per unit whenever demand exceeds it. The two
-effects balance when four fifths of demand outcomes are below ``q``.
-
-More generally, divide the shortage cost by the sum of shortage and
-surplus costs. This gives the **critical ratio**. Look up that percentile
-of the demand distribution. The result is a stock target. With an empty
-shelf and immediate delivery you can order exactly that amount.
-
-Use the public example's lognormal demand with mean 100 and coefficient
-of variation 0.45. Its standard deviation is 45. SciPy wants the parameters
-of the logarithm, so the script converts the two inputs first.
+Open :download:`retail_order.py <../../../tutorial/retail_order.py>`.
+The buyer controls ``stock``. The environment supplies ``demand``.
+The output is the cost of the mismatch. A single ``@cb.process`` draws
+one request quantity and finishes. No clock advance is needed.
 
 .. literalinclude:: ../../../tutorial/retail_order.py
    :start-at: MEAN, CV
-   :end-before: def expected_cost
+   :end-before: def compare
 
-Run the :download:`one-order calculation <../../../tutorial/retail_order.py>`.
+The default input is lognormal with mean 100 and standard deviation 45.
+PyCimba takes the mean and standard deviation of **log demand**, so the
+first three lines convert the inputs.
 
-.. code-block:: console
+Test one day by hand
+--------------------
 
-   $ uv run python -m tutorial.retail_order
-   Forecast 100, expected cost 85.00
-   Target 130.89, expected cost 70.05
-   Premium for ordering the forecast: 21.35%
-
-.. figure:: ../../static/retail_cost.svg
-   :alt: Expected cost falls from €85 at 100 units to about €70 at 131 units, then rises.
-   :width: 100%
-   :figclass: forecast-plot
-
-   The forecast is accurate on average. Keeping more than the average
-   demand on hand still pays because a lost sale is more expensive.
-
-**Check the denominator.** The extra €14.95 is 21.35% of the minimum
-cost. Moving from €85 to €70.05 saves about 17.6% of the original bill.
-
-.. admonition:: Under the hood
-
-   If you know expected units sold, subtract that number from 100 for
-   expected lost sales and from available stock for expected leftovers.
-   The function integrates the lognormal distribution to find expected
-   units sold. It works for a single quantity or an array of quantities.
-
-   .. literalinclude:: ../../../tutorial/retail_order.py
-      :pyobject: expected_cost
-
-Two products on one invoice
----------------------------
-
-A and B have the same demand distribution. A has 15 units on hand and
-costs €4 per lost sale. B has 80 units and costs €1 per lost sale. Both
-cost €1 per leftover. A buyer can skip either item or order two to
-twelve cases of twelve units each. A purchase costs €20 in handling.
-The vendor requires an invoice of at least €300 at €2 per unit.
-
-Use the invoice price to check eligibility. The shortage and surplus
-costs already represent the net consequences of buying too few or too
-many. Adding the invoice to that objective would change the problem.
-
-Before running the code, try placing an order for A alone. Even twelve
-cases give an invoice of only €288. What should the buyer do?
-
-.. literalinclude:: ../../../tutorial/retail_order.py
-   :pyobject: purchase
-
-There are twelve choices per item, including zero. Checking all 144
-pairs is cheap. The last two lines of the run show what the vendor
-minimum changes.
-
-.. code-block:: text
-
-   Minimum €0: buy 120 A and 0 B, invoice €240, cost €124.81
-   Minimum €300: buy 132 A and 24 B, invoice €312, cost €127.74
-
-The second basket has thirteen cases. Twelve would miss the minimum.
-The code also considers buying nothing, which avoids the fee. The vendor
-rule adds €2.93 to expected cost even though invoice spend rises by €72.
-
-Try it
-------
-
-Open Python with ``uv run python``. Predict which order survives if the
-vendor raises the minimum to €600.
+Replace the distribution with a one-value trace. Both configurations
+now face exactly 120 requests.
 
 .. code-block:: python
 
-   from tutorial.retail_order import purchase, target
-   print(purchase(minimum=600))
-   print(target(short=1))
+   import cimba as cb
+   from tutorial.retail_order import Shelf
 
-**Check.** The largest invoice is €576. The only legal choice is to
-skip both items. Equal shortage and surplus costs give a median target
-of about 91 units. This distribution has a long right tail, so its
-median lies below its mean.
+   shelf = Shelf()
+   shelf.stock = cb.sweep(100, 131)
+   shelf.demand = cb.inputs.trace([120.0])
+   trials = cb.Experiment(shelf, seed=21).run(on_failure="raise")[shelf]
+   print(trials.cost.values[:, 0])
 
-In :doc:`history`, the buyer has to estimate demand from transactions
-before choosing a target.
+**Check.** The two rows give €80 and €11. The first shelf loses 20 sales.
+The second has 11 units left. Change 120 to 80 and predict both costs
+before rerunning. You should get €20 and €51. The better choice flips.
+
+Compare six quantities on the same days
+---------------------------------------
+
+Create a fresh shelf to restore the random input. Each replication
+draws a new day's demand. Within that replication the six shelves face
+the same demand. This makes the cost differences easier to measure.
+
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :pyobject: compare
+
+.. code-block:: python
+
+   from tutorial.retail_order import compare
+
+   levels = [80, 100, 120, 131, 140, 160]
+   trials = compare(levels)
+   print(trials.cost.values.shape)
+   print(trials.cost.mean().round(2))
+   saved = trials.cost.compare(a=levels.index(131), b=levels.index(100))
+   print(round(saved.difference, 2), saved.confidence_interval())
+
+The output has six rows and 20,000 columns. The row means are €115.36,
+€84.13, €71.00, €69.48, €70.52 and €78.24. PyCimba's ``compare`` takes
+**row b minus row a** in each column. Stocking 131 instead of 100 saves
+an estimated **€14.64** per day, with a paired 95% confidence interval
+of €13.75 to €15.54. The interval compares these two fixed quantities.
+
+.. figure:: ../../static/retail_cost.svg
+   :alt: Six simulated means follow a cost curve with its minimum near 131 units.
+   :width: 100%
+   :figclass: forecast-plot
+
+   The dots come from the sweep. The curve is an independent calculation
+   available for this particular demand distribution.
+
+Why test 131? An extra unit costs €1 when left over and saves €4 when
+needed. For continuous demand these balance at the 4 / (4 + 1) = 80th
+percentile, or 130.89 units here. The exact expected costs at 100 and
+130.89 are €85.00 and €70.05. Their difference falls inside the interval.
+
+Reuse the trials on one invoice
+-------------------------------
+
+Product A starts with 15 units and costs €4 per lost sale. B starts
+with 80 and costs €1 per lost sale. Both have the same demand distribution
+and €1 surplus cost. For each, skip or order two to twelve cases of
+twelve units. A positive purchase adds a €20 fee.
+
+The supplier charges €2 per unit and requires a €300 invoice. Even
+twelve cases of A only reach €288. Use invoice value to check eligibility.
+The shortage and surplus prices already account for the consequences
+of buying too little or too much.
+
+.. literalinclude:: ../../../tutorial/retail_order.py
+   :start-at: MENU =
+   :end-before: # Independent analytic
+
+The two seeds model independent products. Within each product, the same
+draws are reused across quantities. Add the two cost arrays and fee
+**column by column**. Each row of ``cb.Samples`` now represents a legal
+basket, so ``costs.mean().argmin()`` picks the cheapest on average.
+
+.. code-block:: python
+
+   from tutorial.retail_order import baskets
+
+   for minimum in (0, 300, 600):
+       choices, costs = baskets(minimum)
+       i = costs.mean().argmin()
+       x, y = choices[i]
+       print(minimum, (x, y), 2 * (x + y), round(costs.mean()[i], 2))
+
+With no minimum, buy 120 A and zero B (€240 invoice, €124.22 simulated
+cost). At €300, buy 132 A and 24 B (€312 invoice, €127.10 cost).
+At €600 only skipping survives because the largest invoice is €576.
+
+**Try it.** Run ``compare([80, 91, 100, 131], short=1.0)`` and inspect
+``.cost.mean()``. With equal penalties, the median near 91 should win.
+In :doc:`history` you'll build the input distribution from sales records.

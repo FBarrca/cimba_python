@@ -99,3 +99,28 @@ def test_fresh_years_share_the_same_hindsight_bound():
     assert years.cost.compare(a=1, b=0).confidence_interval()[0] > 0
     for source in (years.wanted, years.late):
         np.testing.assert_array_equal(source.prefix(0, 0), source.prefix(2, 0))
+
+
+def test_capture_separates_on_hand_and_in_transit():
+    train, _ = history.history()
+    start = history.replay_orders(train[:5])
+    np.testing.assert_array_equal(start.stock.trial(0, 0)[1], [60, 49, 16, 0, 50])
+    np.testing.assert_array_equal(start.due.trial(0, 0)[1], [0, 0, 0, 50, 0])
+
+
+def test_search_applies_an_integer_rule_and_validates_on_new_years():
+    (trigger, target), result = case.optimize(21.29, (50, 100), years=8,
+                                             evaluations=30, validation=16)
+    assert 30 <= trigger <= 100 and 10 <= target - trigger <= 70
+    assert (trigger, target) == (int(trigger), int(target))
+    assert result.estimate.n == 16 and result.estimate.mean > 0
+
+
+def test_recorded_input_can_reproduce_one_year_with_captures():
+    train, test = history.history()
+    mean = history.fit_mean(train["sold"], train["stock"])
+    rules = [history.OLD, (50, 100), (45, 95)]
+    paths = case.replay(test, rules, case.completions(test, mean), draws=5)
+    detail = case.inspect_path(test, rules, paths, draw=3)
+    np.testing.assert_array_equal(detail.sales.trial(0, 0)[1], test["sold"])
+    np.testing.assert_array_equal(detail.cost.values[:, 0], paths.cost.values[:, 3])
