@@ -151,10 +151,6 @@ jobs:
             os: windows-2025
             artifact: windows-x86_64
             arch: AMD64
-          - name: macOS arm64
-            os: macos-15
-            artifact: macos-arm64
-            arch: arm64
     runs-on: ${{ matrix.os }}
     needs: validate
     env:
@@ -189,6 +185,41 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+  # Separate from the matrix so a shortage of macOS runners cannot hold back the
+  # other files. Re-run this job if it is cancelled: publish-macos then adds the wheel.
+  wheels-macos:
+    name: Build macOS arm64 wheels
+    runs-on: macos-15
+    needs: validate
+    env:
+      CIBW_ARCHS: arm64
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Build wheels
+        uses: pypa/cibuildwheel@v3.4.1
+
+      - name: Check Python 3.10 wheel tag
+        run: |
+          compgen -G "wheelhouse/*-cp310-abi3-*.whl" >/dev/null || {
+            echo "Expected a CPython 3.10 stable-ABI wheel" >&2
+            exit 1
+          }
+        shell: bash
+
+      # The name must not match the publish job's dist-* pattern.
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-wheels-arm64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
   publish:
     name: Publish to PyPI
     runs-on: ubuntu-24.04
@@ -210,6 +241,30 @@ jobs:
           merge-multiple: true
 
       - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
+
+  publish-macos:
+    name: Add macOS wheel to PyPI
+    runs-on: ubuntu-24.04
+    needs: [validate, publish, wheels-macos]
+    if: needs.validate.outputs.publish == 'true'
+    environment:
+      name: pypi
+      url: https://pypi.org/project/pycimba/
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download macOS wheel
+        uses: actions/download-artifact@v8
+        with:
+          name: macos-wheels-arm64
+          path: dist
+
+      - name: Publish macOS wheel to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
