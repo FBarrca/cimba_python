@@ -15,6 +15,8 @@
 
    **Builds on** :doc:`tuning`. A little Pyomo helps.
 
+   **Try it.** :download:`battery.ipynb <../../tutorial/battery.ipynb>` · :doc:`Setup <notebooks>`
+
 The rule for the bottling plant is one sentence long. Sometimes one sentence isn't enough,
 because many quantities have to fit together. Then an optimizer can work out the decision. We
 leave the plant for one chapter and visit a problem where that is natural.

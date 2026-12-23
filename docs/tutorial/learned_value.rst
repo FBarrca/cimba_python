@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`lookahead`.
 
+   **Try it.** :download:`lookahead.ipynb <../../tutorial/lookahead.ipynb>` · :doc:`Setup <notebooks>`
+
 The planner in :doc:`lookahead` runs 1,600 small simulations for every decision,
 then forgets them. The next time the plant is in a similar state, it starts
 from nothing.

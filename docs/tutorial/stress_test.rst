@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`learned_value`.
 
+   **Try it.** :download:`pilot.ipynb <../../tutorial/pilot.ipynb>` · :doc:`Setup <notebooks>`
+
 We have four policies for the bottling plant. The rule is the simplest. The plan
 with a safety stock, the planner with 100 futures and the network are each
 cheaper than the one before. That comparison assumed that the plant

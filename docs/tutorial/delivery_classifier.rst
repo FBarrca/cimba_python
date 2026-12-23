@@ -15,6 +15,8 @@
 
    **Builds on** :doc:`dispatch_forecast`.
 
+   **Try it.** :download:`classification.ipynb <../../tutorial/classification.ipynb>` · :doc:`Setup <notebooks>`
+
 The models so far predicted a number, and we added an error to it. That doesn't work for a
 question with a yes or a no. Nobody is 70% home. A **classifier** predicts a chance, and in
 each run of the simulation the customer is either there or not.

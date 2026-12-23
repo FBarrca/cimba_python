@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`park` and :doc:`harbor`.
 
+   **Try it.** :download:`flow.ipynb <../../tutorial/flow.ipynb>` · :doc:`Setup <notebooks>`
+
 A production line is a chain of stations. Parts arrive, wait, get processed,
 and move on. Throughput is limited by the slowest station, the
 **bottleneck**, and finding it is the first question anyone asks. This chapter

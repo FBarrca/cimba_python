@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`mm1`.
 
+   **Try it.** :download:`resources.ipynb <../../tutorial/resources.ipynb>` · :doc:`Setup <notebooks>`
+
 Chapter 1's processes were polite: they queued up and took turns. Real systems
 are messier. Urgent jobs jump the line, machines break down in the middle of a
 task, and a supervisor pulls a worker off one job to do another. This chapter

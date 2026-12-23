@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`averages`, for the bottling plant.
 
+   **Try it.** :download:`plans.ipynb <../../tutorial/plans.ipynb>` · :doc:`Setup <notebooks>`
+
 The plan in :doc:`averages` was a list of drinks and two numbers, fixed in
 advance. But nobody has to decide a whole quarter on day one. Each time a tank
 is finished, someone can look at the stock and choose again.

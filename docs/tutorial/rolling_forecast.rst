@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`forecasting`, for the warehouse, and :doc:`parcel_forecast`.
 
+   **Try it.** :download:`live_forecasts.ipynb <../../tutorial/live_forecasts.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`forecasting` the warehouse made its forecast once, for the whole month. It then brought
 a pallet forward whenever stock fell below 40 cases on Monday or Tuesday. But each evening it
 learns something new: how many cases were ordered today.

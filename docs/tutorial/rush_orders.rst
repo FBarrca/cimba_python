@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`delivery_classifier`, for class probabilities.
 
+   **Try it.** :download:`classification.ipynb <../../tutorial/classification.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`delivery_classifier` a predicted chance decided whether the customer was home. Now
 a predicted chance goes to someone who has to make a choice.
 

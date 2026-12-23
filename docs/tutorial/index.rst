@@ -7,6 +7,7 @@ Tutorial
    :maxdepth: 2
    :hidden:
 
+   notebooks
    cimba_concepts
    sequential_decision_analytics
    newsvendor
@@ -15,6 +16,10 @@ Tutorial
 This is a textbook in 25 short chapters. It starts with a single queue and ends with
 a policy that you could defend in front of your colleagues. You need some Python. You don't
 need to know simulation, statistics or optimization.
+
+**Try it in Jupyter.** :doc:`Open the notebooks <notebooks>` to change the models,
+run experiments and check your predictions. Start with a queue whose waiting
+times you can work out by hand.
 
 .. rubric:: Why simulate?
    :class: page-part
@@ -64,8 +69,11 @@ find the one idea to keep, the words to remember, a summary and what comes next.
 
 Boxes called *Under the hood* have technical details. Skip them the first time.
 
-Type along if you can. Each chapter has a script in the repository's ``tutorial/``
-directory. Run them from the repository root:
+The chapter box links to a worked notebook. Several chapters share the same
+experiment. Start at the top of the notebook so the later cells have the data
+they need.
+
+To run the chapter scripts in a terminal, start at the repository root.
 
 .. code-block:: bash
 

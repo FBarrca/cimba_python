@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`forecasting`.
 
+   **Try it.** :download:`forecasts.ipynb <../../tutorial/forecasts.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`forecasting` one warehouse had one series of demand. Now there are two depots, and
 they share a spare van. The dispatcher can send it to either depot each morning.
 

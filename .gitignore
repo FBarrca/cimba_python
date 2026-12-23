@@ -14,6 +14,7 @@ builddir/
 /subprojects/*.wraplock
 
 # Test / tooling caches
+.ipynb_checkpoints/
 .pytest_cache/
 .worktrees/
 

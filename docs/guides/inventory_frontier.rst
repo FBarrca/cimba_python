@@ -1,6 +1,10 @@
 How much stock buys 98% service?
 ================================
 
+Work through both inventory guides in
+:download:`inventory.ipynb <../../tutorial/inventory.ipynb>`
+(:doc:`setup <../tutorial/notebooks>`).
+
 The shop in :doc:`inventory_benchmark` loses €9 when it cannot supply a unit.
 The buyer wants to know what changes if a lost sale costs twice as much.
 A customer also wants the shop to fill 98% of demand from stock. How much

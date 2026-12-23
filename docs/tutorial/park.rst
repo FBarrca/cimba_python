@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`cheese`, for priorities and signals.
 
+   **Try it.** :download:`resources.ipynb <../../tutorial/resources.ipynb>` · :doc:`Setup <notebooks>`
+
 So far the "customers" in our models were anonymous: a number in a container.
 Many questions need individuals. How long did *this* visitor spend in the
 park? Did gold-card holders wait less? How many people gave up and left a

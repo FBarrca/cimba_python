@@ -14,6 +14,8 @@ The newsvendor problem in PyCimba
 
    **Builds on** :doc:`mm1`.
 
+   **Try it.** :download:`newsvendor.ipynb <../../tutorial/newsvendor.ipynb>` · :doc:`Setup <notebooks>`
+
 The script is :download:`tutorial/retail_order.py <../../tutorial/retail_order.py>`.
 Run it from the repository root.
 

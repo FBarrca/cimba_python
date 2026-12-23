@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`inventory`, for daily ``Series`` inputs.
 
+   **Try it.** :download:`forecasts.ipynb <../../tutorial/forecasts.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`inventory` we replayed and resampled the past. That works if next month looks like
 the months you recorded. Often it doesn't. Sales grow, and the decision you have to make is
 about the weeks ahead. Then you need a **forecast**.

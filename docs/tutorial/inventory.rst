@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`mm1` and :doc:`harbor`.
 
+   **Try it.** :download:`flow.ipynb <../../tutorial/flow.ipynb>` · :doc:`Setup <notebooks>`
+
 Every model so far invented its randomness: an exponential here, a PERT
 there. Real studies start from **data**, such as a few years of daily sales
 or a log of delivery delays. The hard questions are about that data. Does a

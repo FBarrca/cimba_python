@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`forecast_policy` and :doc:`wind_battery`.
 
+   **Try it.** :download:`lookahead.ipynb <../../tutorial/lookahead.ipynb>` · :doc:`Setup <notebooks>`
+
 So far the bottling line has followed a rule. It looks at the stock and makes
 the drink that will run out first. It never asks what happens to the other four
 drinks in the meantime.

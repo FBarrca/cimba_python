@@ -83,7 +83,7 @@ in native code and SimPy calls the fitted Python estimator. See the
 
 [Quickstart](https://fbarrca.github.io/cimba_python/quickstart.html) ·
 [Documentation](https://fbarrca.github.io/cimba_python/) ·
-[Examples](https://github.com/FBarrca/cimba_python/tree/master/tutorial)
+[Tutorial notebooks and scripts](tutorial/README.md)
 
 ## Project and license
 

@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`park`, for models created during a run.
 
+   **Try it.** :download:`resources.ipynb <../../tutorial/resources.ipynb>` · :doc:`Setup <notebooks>`
+
 Larger models are built from parts: the physical plant, the environment, the
 flow of work. Each part has its own fields and processes, and the parts need to
 see each other. This chapter builds a harbor from four cooperating models and

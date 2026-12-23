@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`stress_test`.
 
+   **Try it.** :download:`pilot.ipynb <../../tutorial/pilot.ipynb>` · :doc:`Setup <notebooks>`
+
 On average the network with a guard costs €1,313 a week less than the rule. It would be easy to
 stop here and put that number on a slide.
 

@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`forecasting`, for the warehouse.
 
+   **Try it.** :download:`optimization.ipynb <../../tutorial/optimization.ipynb>` · :doc:`Setup <notebooks>`
+
 The warehouse in :doc:`forecasting` brings a pallet forward when its stock falls below a
 threshold. We tried 0, 40 and 60, and 40 was the cheapest. But why those three? They were
 guesses. Maybe 30 is better, or 47.

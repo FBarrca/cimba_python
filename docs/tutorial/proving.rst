@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`recommendation`.
 
+   **Try it.** :download:`pilot.ipynb <../../tutorial/pilot.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`recommendation` we chose the network with a guard. It saves about €1,300 a week
 in the simulation. Now somebody has to believe that, and the policy has to keep working
 after the first months.

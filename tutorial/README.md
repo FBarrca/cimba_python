@@ -1,9 +1,42 @@
 # PyCimba Tutorials
 
-The scripts belong to the two sections of the tutorial. **Cimba concepts** teaches
-the library, and its first six chapters follow the upstream C tutorial.
-**Sequential decision analytics** (chapters 15 to 25) uses it to choose policies,
-mostly for one bottling plant.
+## Run the notebooks
+
+Start with [the first queue](queue.ipynb) or jump to any notebook below.
+Each one starts from a clean kernel and includes the outputs of a worked run.
+Several chapters share a notebook so you can change one assumption and follow
+its effects through the next decision.
+
+Use a [source checkout](../docs/installation.rst#from-a-source-checkout).
+The notebooks import models and read data from this repository. Launch
+JupyterLab from the repository root and keep the notebooks in `tutorial/`.
+
+```bash
+uv run --extra all --with jupyterlab jupyter lab tutorial/queue.ipynb
+```
+
+Run the cells in order. Change an input, then rerun the dependent cells.
+The first experiment compiles the model. Some notebooks use fewer trials or
+a shorter search so you can iterate quickly. The chapter scripts reproduce
+the full experiments.
+
+| Chapters | Notebook | Question |
+|---|---|---|
+| 1 | [queue.ipynb](queue.ipynb) | Why is there a queue when the clerk has time to spare? |
+| 2–4 | [resources.ipynb](resources.ipynb) | Who gets the next turn? |
+| 5–6 | [flow.ipynb](flow.ipynb) | Where does work pile up? |
+| 7–8 | [forecasts.ipynb](forecasts.ipynb) | Which features of demand change the decision? |
+| 9–11 | [live_forecasts.ipynb](live_forecasts.ipynb) | What can the model know when it predicts? |
+| 12–13 | [classification.ipynb](classification.ipynb) | When should a probability change an action? |
+| 14 | [optimization.ipynb](optimization.ipynb) | How much is a better setting worth? |
+| 15–18 | [plans.ipynb](plans.ipynb) | When should a plant abandon its fixed plan? |
+| 19 | [forecast_policy.ipynb](forecast_policy.ipynb) | How much should the plant trust its forecast? |
+| 20 | [battery.ipynb](battery.ipynb) | How much wind should we count on? |
+| 21–22 | [lookahead.ipynb](lookahead.ipynb) | Can a policy learn to look ahead? |
+| 23–25 | [pilot.ipynb](pilot.ipynb) | Would you put this policy in charge? |
+| Single order | [newsvendor.ipynb](newsvendor.ipynb) | How much should the shop buy today? |
+| Inventory guides | [inventory.ipynb](inventory.ipynb) | What price would you pay for better service? |
+| Retail capstone | [retail.ipynb](retail.ipynb) | From sales records to better orders |
 
 ## Optional capstone · From sales records to better orders
 
@@ -12,15 +45,8 @@ a buyer who put 73 on the shelf that week? The [capstone](../docs/tutorial/retai
 uses one PyCimba shop and a [synthetic ledger](data/retail.csv) inspired by
 the [Bit Bros retail case](https://bitbros.consulting/case-studies/online-retail-ordering/).
 
-Open **[retail.ipynb](retail.ipynb)** for the whole capstone. Run the
-cells in order and make a prediction before the third section. Launch
-JupyterLab from the root of your PyCimba checkout.
-
-```bash
-uv run --extra highs --extra optimize --extra stats --extra plot --with jupyterlab jupyter lab tutorial/retail.ipynb
-```
-
-The notebook imports [retail.py](retail.py). The three chapters quote
+Open [retail.ipynb](retail.ipynb) and make a prediction before the third
+section. The notebook imports [retail.py](retail.py). The three chapters quote
 the same file directly. To run everything in a terminal, use
 `uv run --extra highs --extra optimize --extra stats python -m tutorial.retail`.
 Append a chapter name to run just that section.
@@ -37,8 +63,8 @@ the [inventory benchmark](../docs/guides/inventory_benchmark.rst).
 
 ## Standalone example · The newsvendor problem
 
-[Compare orders](../docs/tutorial/newsvendor.rst) with
-[retail_order.py](retail_order.py). Sweep stock levels for one day,
+[Compare orders](../docs/tutorial/newsvendor.rst) in [newsvendor.ipynb](newsvendor.ipynb)
+or run [retail_order.py](retail_order.py). Sweep stock levels for one day,
 then combine two products on one invoice with a supplier minimum.
 
 ```bash
@@ -126,7 +152,7 @@ uv run --extra stats python -m tutorial.retail_order
   (chapters 23 and 24). `--bad-quarters` compares the worst 10% of quarters, and
   `--pilot` plans a trial in the real plant (chapter 25).
 
-## Running them
+## Run the scripts
 
 The forecasting examples use SciPy for 95% Student's t confidence
 intervals on mean costs and paired differences. The development

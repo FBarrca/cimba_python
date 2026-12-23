@@ -16,6 +16,8 @@
    **Builds on** :doc:`forecasting`, for the warehouse. You can follow the ideas without
    the code.
 
+   **Try it.** :download:`plans.ipynb <../../tutorial/plans.ipynb>` · :doc:`Setup <notebooks>`
+
 Some decisions you make once: where to build a factory, which van to buy. Most decisions at
 work aren't like that. You order stock on Monday, and again next Monday. You choose the
 next job for a machine, and an hour later you choose again.

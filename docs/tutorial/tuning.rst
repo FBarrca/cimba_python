@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`framing`.
 
+   **Try it.** :download:`plans.ipynb <../../tutorial/plans.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`framing` we compared two policies for the bottling plant, both with
 settings chosen on averages. That isn't a fair contest yet. A rule can look
 bad only because its numbers are wrong. Here we tune each policy on the

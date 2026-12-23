@@ -16,6 +16,8 @@
 
    **Builds on** a little Python. No simulation experience needed.
 
+   **Try it.** :download:`queue.ipynb <../../tutorial/queue.ipynb>` · :doc:`Setup <notebooks>`
+
 A shop has one clerk. Every minute 0.75 customers come in on average, and serving one takes a
 minute on average. So the clerk is free a quarter of the time. How many customers are waiting?
 

@@ -1,6 +1,10 @@
 Compare four inventory policies in one store
 ============================================
 
+Work through both inventory guides in
+:download:`inventory.ipynb <../../tutorial/inventory.ipynb>`
+(:doc:`setup <../tutorial/notebooks>`).
+
 A shop reviews one product every Monday. The supplier sometimes takes an
 extra week. Is a weekly optimization worth the extra work if you already
 have a good min/max rule?

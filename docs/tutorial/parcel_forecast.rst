@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`forecasting`, for the difference between a forecast and what happens.
 
+   **Try it.** :download:`live_forecasts.ipynb <../../tutorial/live_forecasts.ipynb>` · :doc:`Setup <notebooks>`
+
 In the last two chapters we drew all demand before the run began. Here that isn't possible.
 The forecast depends on something that happens *during* the day.
 

@@ -14,6 +14,8 @@
 
    **Builds on** :doc:`tuning`.
 
+   **Try it.** :download:`forecast_policy.ipynb <../../tutorial/forecast_policy.ipynb>` · :doc:`Setup <notebooks>`
+
 The bottling plant now runs promotions. In a promotion week customers want
 about twice as much of a drink, and the week after they want less. ``MostUrgent``
 from :doc:`tuning` knows nothing about this. It sees the stock fall and reacts.

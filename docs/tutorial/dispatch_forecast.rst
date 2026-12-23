@@ -16,6 +16,8 @@
 
    **Builds on** :doc:`parcel_forecast`, for models bound with ``inputs.sklearn``.
 
+   **Try it.** :download:`live_forecasts.ipynb <../../tutorial/live_forecasts.ipynb>` · :doc:`Setup <notebooks>`
+
 A van makes two round trips each morning. North has more stops and
 an earlier deadline. South is closer to the depot. Which trip should
 leave first?

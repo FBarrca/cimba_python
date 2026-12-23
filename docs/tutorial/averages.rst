@@ -13,6 +13,8 @@
 
    **Builds on** :doc:`sequential_decisions` and :doc:`optimization`.
 
+   **Try it.** :download:`plans.ipynb <../../tutorial/plans.ipynb>` · :doc:`Setup <notebooks>`
+
 In :doc:`sequential_decisions` a warehouse lost €70 a month by following a plan. That is
 annoying, but you can live with it. Now we go to a place where a plan does real damage.
 
