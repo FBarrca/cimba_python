@@ -9,6 +9,7 @@ Tutorial
 
    cimba_concepts
    sequential_decision_analytics
+   retail/index
 
 This is a textbook in 25 short chapters. It starts with a single queue and ends with
 a policy that you could defend in front of your colleagues. You need some Python. You don't
@@ -44,6 +45,11 @@ That takes two skills, so the book has two sections.
    * - :doc:`sequential_decision_analytics`
      - 15 to 25
      - find, test and defend a good way to make decisions that return again and again
+
+For a hands-on project, try :doc:`retail/index`. Start with a purchase
+order, recover demand hidden by stockouts and test a new buying rule
+against a three-year sales ledger. The five exercises share one worked
+example and a synthetic answer key.
 
 .. rubric:: How a chapter works
    :class: page-part
