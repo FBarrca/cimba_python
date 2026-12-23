@@ -255,21 +255,6 @@ def test_invalid_structural_policy_is_reported_at_the_field():
         cb.Experiment(m).run()
 
 
-def test_analysis_samples_external_panel_once_and_preserves_dependence():
-    generator = Batches()
-    panel = inputs.generated(generator, columns=("north", "south"), length=70)
-    ref = {"north": np.arange(30), "south": np.arange(30) + 100}
-    with pytest.warns(DeprecationWarning, match="0.13"):
-        report = cb.analysis.check_input(panel, reference=ref)
-    assert generator.batches == [1]
-    assert generator.lengths == [70]
-    assert report.keys == ("north", "south")
-    assert report.generated_correlation[0, 1] == pytest.approx(1.0)
-    with pytest.warns(DeprecationWarning, match="0.13"):
-        member = cb.analysis.check_input(panel["north"], reference=ref["north"])
-    assert member.generated_mean == report.members[0].generated_mean
-
-
 def test_sweep_of_recorded_external_source_with_other_sources():
     generator = VaryByLength()
     external = inputs.generated(generator, length=5, record=True)

@@ -10,7 +10,7 @@ Starting with 0.12, install ``pycimba`` and keep using ``import cimba as cb``.
 
    If you're upgrading from ``cimba``, run ``python -m pip uninstall cimba``
    before installing PyCimba. Both distributions install the same Python
-   module. See the :doc:`migration guide <migration>` for the changes in 0.12.
+   module. See the :doc:`migration guide <migration>` for the changes in each release.
 
 From PyPI
 ---------
@@ -71,9 +71,6 @@ may have its own dependencies. Optional PyCimba features come as extras.
    * - ``highs``
      - Pyomo and HiGHS
      - Solve optimization problems inside a trial with ``@cb.solvers.highs``
-   * - ``analysis`` (deprecated)
-     - SciPy, statsmodels
-     - Legacy input diagnostics through 0.12, removed in 0.13
    * - ``plot``
      - matplotlib
      - the plotting examples

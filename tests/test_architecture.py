@@ -12,7 +12,7 @@ PACKAGE = ROOT / "src" / "cimba"
 
 
 def test_package_layers_and_module_names():
-    pure = {"inputs", "modeling", "schema", "layout", "results", "analysis"}
+    pure = {"inputs", "modeling", "schema", "layout", "results"}
     forbidden_pure = {"numba", "llvmlite", "ctypes"}
     forbidden_compiler = {"cimba.inputs", "cimba.experiments",
                           "cimba.results"}
@@ -31,9 +31,6 @@ def test_package_layers_and_module_names():
                 imports.extend(f"{module}.{alias.name}" for alias in node.names)
         if package in pure:
             assert not any(name.split(".")[0] in forbidden_pure
-                           for name in imports), path
-        if path != PACKAGE / "__init__.py":
-            assert not any(name == "cimba.analysis" or name.startswith("cimba.analysis.")
                            for name in imports), path
         if package == "compiler":
             if path.name != "numba_compat.py":

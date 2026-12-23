@@ -17,11 +17,11 @@ from .modeling import (
 from .results import PairedComparison, Results, Samples, SampleSummary, Signal
 
 if TYPE_CHECKING:
-    from . import analysis as analysis, optimize as optimize
+    from . import optimize as optimize
     from .experiments import Experiment as Experiment, Window as Window
     from .optimize import Optimization as Optimization
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 __all__ = [
     "Model", "Param", "Output", "Input", "Series", "IndexedInput", "Ref", "Array",
@@ -40,11 +40,13 @@ __all__ = [
 # Using Samples alone needs no JIT. Loading the experiment runner also
 # registers the modeling language with Numba, which probes for SciPy.
 _FEATURES = {"Experiment": "experiments", "Window": "experiments",
-             "analysis": "analysis", "optimize": "optimize", "Optimization": "optimize"}
+             "optimize": "optimize", "Optimization": "optimize"}
 
 
 def __getattr__(name: str):
     feature = _FEATURES.get(name)
+    if name == "analysis":
+        raise AttributeError("cimba.analysis was removed in 0.13.0. Use Samples methods and see MIGRATION.md")
     if feature is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     import importlib
