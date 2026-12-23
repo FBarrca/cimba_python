@@ -85,6 +85,36 @@ def test_rollout_matches_the_store_when_it_follows_the_same_rule():
     assert predicted == actual.cost.values[0, 0]
 
 
+def schedule_cost(orders, wanted, late):
+    """Price a schedule independently by booking deliveries on their arrival dates."""
+    deliveries = [0] * (len(wanted) + 2)
+    stock, cost = inv.INITIAL_STOCK, 0
+    for week, cases in enumerate(orders):
+        deliveries[week + 1 + int(late[week])] += inv.PACK * cases
+        stock += deliveries[week]
+        sold = min(stock, wanted[week])
+        stock -= sold
+        cost += inv.HOLD * stock + inv.LOST * (wanted[week] - sold) + inv.ORDER * (cases > 0)
+    return cost
+
+
+@pytest.mark.parametrize("wanted, late", [
+    ([60, 80], [False, False]),                  # the first order can serve week two
+    ([60, 80], [True, False]),                   # no order can arrive in time
+    ([60, 0, 160], [True, False, False]),        # two full shipments arrive together
+    ([75, 7, 51, 23], [False, True, True, False]),
+    ([0, 0, 0, 0], [False, False, False, False]),
+])
+def test_hindsight_matches_exhaustive_search(wanted, late):
+    cost, orders = inv.hindsight(np.array(wanted), np.array(late))
+    schedules = product(range(inv.MAX_CASES + 1), repeat=len(wanted))
+    assert cost == min(schedule_cost(plan, wanted, late) for plan in schedules)
+    assert len(orders) == len(wanted)
+    assert np.all((0 <= orders) & (orders <= inv.MAX_CASES))
+    assert orders[-1] == 0
+    assert schedule_cost(orders, wanted, late) == cost
+
+
 def test_tuned_policies_share_actual_paths_and_pair_by_year():
     rule, plan, test = inv.benchmark(training=2, testing=3, workers=2)
     assert rule.minimum < rule.maximum
@@ -101,3 +131,18 @@ def test_tuned_policies_share_actual_paths_and_pair_by_year():
         assert delta.count == 3
         assert delta.difference == pytest.approx(
             (test.cost.values[policy] - test.cost.values[0]).mean())
+
+    bounds, regret = inv.hindsight_and_regret(test)
+    assert bounds.shape == (3,)
+    assert np.all(regret.values >= 0)
+    for year in range(3):
+        errors = test.error.prefix(0, year)
+        wanted = np.array([inv.demand(t, e) for t, e in enumerate(errors)])
+        late = test.delay.prefix(0, year) < inv.LATE
+        _, orders = inv.hindsight(wanted, late)
+        assert bounds[year] == schedule_cost(orders, wanted, late)
+        expected = test.cost.values[:, year] - bounds[year]
+        np.testing.assert_array_equal(regret.values[:, year], expected)
+    # Subtracting the same bound preserves every paired policy difference.
+    np.testing.assert_array_equal(np.diff(regret.values, axis=0),
+                                  np.diff(test.cost.values, axis=0))

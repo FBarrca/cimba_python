@@ -21,8 +21,8 @@ Short, focused recipes. Each one assumes you know the basics from the
      - Tune parameter values, size the search batches, and read the chosen
        solution's independent estimate.
    * - :doc:`inventory_benchmark`
-     - Test min/max, two rolling integer plans and stochastic lookahead
-       on the same simulated years.
+     - Compare four ordering policies on the same years and measure
+       regret against the cheapest feasible orders in hindsight.
    * - :doc:`diagrams`
      - Draw a model's structure and its process interactions.
    * - :doc:`captures`

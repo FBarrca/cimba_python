@@ -1,4 +1,4 @@
-"""Compare four replenishment policies in one store.
+"""Compare four replenishment policies in one store and measure regret in hindsight.
 
 Run with uv run --extra highs python -m tutorial.inventory_benchmark.
 """
@@ -13,6 +13,7 @@ import cimba as cb
 # The calendar is public. This week's demand and delivery delay are not.
 FORECAST = np.array([24, 24, 26, 28, 30, 34, 40, 46, 40, 34, 28, 24, 22])
 PACK, MAX_CASES = 10, 8
+INITIAL_STOCK = 60
 HOLD, LOST, ORDER = 1, 9, 60
 LATE = 0.30                  # two weeks instead of one
 HORIZON = 3                  # delivery weeks in the MILP
@@ -57,7 +58,7 @@ class Store(cb.Model):
 
     @cb.process
     def trade(self):
-        stock, due = 60, 0
+        stock, due = INITIAL_STOCK, 0
         total, missed = 0, 0
         for week in range(self.weeks):
             cases = self.policy.order(week, stock, due)
@@ -196,6 +197,62 @@ def benchmark(training=12, testing=64, workers=None):
     return rule, plan, trials
 
 
+@njit
+def hindsight(wanted, late):
+    """Minimum cost and weekly case counts for one known demand and delay path."""
+    weeks = len(wanted)
+    if len(late) != weeks:
+        raise ValueError("need a delay for every week of demand")
+
+    # State at review: units on hand and cases due next Monday. Even if we
+    # never sell anything, each past order can add at most MAX_CASES cases.
+    capacity = PACK * MAX_CASES
+    size = INITIAL_STOCK + weeks * capacity + 1
+    future = np.zeros((size, MAX_CASES + 1))  # no cost or credit after the last week
+    current = np.empty_like(future)
+    choice = np.empty((weeks, size, MAX_CASES + 1), dtype=np.int32)
+
+    for t in range(weeks - 1, -1, -1):
+        if wanted[t] < 0:
+            raise ValueError("demand must be nonnegative")
+        # Only a delayed order from last week can still be outstanding.
+        max_pending = MAX_CASES if t > 0 and late[t - 1] else 0
+        for pending in range(max_pending + 1):
+            due = PACK * pending
+            for stock in range(INITIAL_STOCK + t * capacity - due + 1):
+                best = np.inf
+                for cases in range(MAX_CASES + 1):
+                    shelf, pipeline, _, _, cost = advance(stock, due, cases, wanted[t], late[t])
+                    total = cost + future[shelf, pipeline // PACK]
+                    if total < best:
+                        best = total
+                        choice[t, stock, pending] = cases
+                current[stock, pending] = best
+        future, current = current, future
+
+    # Follow the optimal choices forward from the store's actual opening state.
+    orders = np.empty(weeks, dtype=np.int64)
+    stock, due = INITIAL_STOCK, 0
+    for t in range(weeks):
+        orders[t] = choice[t, stock, due // PACK]
+        stock, due, _, _, _ = advance(stock, due, orders[t], wanted[t], late[t])
+    return future[INITIAL_STOCK, 0], orders
+
+
+def hindsight_and_regret(trials):
+    """Solve each shared test year once. Columns stay paired by replication."""
+    bounds = np.empty(trials.cost.shape[1])
+    for year in range(len(bounds)):
+        errors = trials.error.prefix(0, year)
+        late = trials.delay.prefix(0, year) < LATE
+        wanted = np.array([demand(t, error) for t, error in enumerate(errors)])
+        bounds[year], _ = hindsight(wanted, late)
+    regret = cb.Samples(trials.cost.values - bounds)
+    if np.any(regret.values < 0):
+        raise ValueError("policy beat hindsight, check the paths and cost accounting")
+    return bounds, regret
+
+
 def main():
     rule, plan, trials = benchmark()
     print(f"Min/max: {rule.minimum:g}/{rule.maximum:g} weeks, buffer: {plan.buffer} units")
@@ -210,6 +267,14 @@ def main():
             change = f"{paired.difference:+7.1f} ({lower:+.1f} to {upper:+.1f})"
         print(f"{name:15} {costs[i]:9.1f} {stocks[i]:7.1f}"
               f" {fills[i]:6.1%} {orders[i]:7.1f}  {change}")
+
+    bounds, regret = hindsight_and_regret(trials)
+    summary = regret.summary()
+    lower, upper = summary.confidence_interval(0.95)
+    print(f"\nMean hindsight cost/year: {bounds.mean():.1f} euros")
+    print("Policy          Regret/year (95% CI, euros)")
+    for i, name in enumerate(NAMES):
+        print(f"{name:15} {summary.mean[i]:8.1f}    ({lower[i]:.1f} to {upper[i]:.1f})")
 
 
 if __name__ == "__main__":

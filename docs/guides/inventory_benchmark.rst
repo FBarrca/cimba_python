@@ -14,8 +14,10 @@ extras. The development environment already includes SciPy.
    $ uv run --extra highs python -m tutorial.inventory_benchmark
 
 The script tunes two policies on 12 simulated years, then compares all four
-on 64 new years. It solves 10,400 small mixed-integer linear programs
-(MILPs), so allow a few minutes on a laptop.
+on 64 new years. Finally, it finds the cheapest feasible orders for each
+test year with perfect hindsight. It solves 10,400 small mixed-integer
+linear programs (MILPs) and 64 dynamic programs, so allow a few minutes
+on a laptop.
 
 Start with the same store
 -------------------------
@@ -141,8 +143,70 @@ sales. Its interval includes both a saving and an increase in cost. This
 experiment cannot tell which is cheaper. It also says nothing about a
 store with different delay probabilities or costs.
 
-To try a different question, change ``ORDER`` in the script and rerun both
-stages in a fresh process. Which policy benefits most when ordering is cheap?
+How much better could anyone have done?
+---------------------------------------
+
+Imagine you knew every week's demand and delivery delay before the year
+started. For that particular year, what would the cheapest orders have
+cost? This **hindsight optimum** gives a lower bound on the cost of any
+policy facing the same demand, order limits, delays and charges.
+
+Even with perfect information, timing matters. Suppose the shop sells
+all 60 opening units in week one and customers want 80 more in week two.
+With a one-week lead time, ordering eight cases in week one costs €60
+and serves everyone. With a two-week lead time, nothing can reach the
+shop in time. The cheapest two-week plan costs €720 in lost sales.
+
+We solve each year by **dynamic programming**. Start at the end of the
+year with zero further cost, then work backwards one week at a time.
+For each possible shelf stock and number of cases due, try all nine
+orders. Add this week's charge to the best remaining cost at the state
+returned by ``advance``. Keep the cheapest choice. Starting with 60 units
+and no open orders, follow those choices forward to recover the schedule.
+
+.. literalinclude:: ../../tutorial/inventory_benchmark.py
+   :pyobject: hindsight
+
+The shop still pays for every order placed, every lost unit and all
+stock left after each week's sales, including the final week. There is
+no credit for shipments in transit. Hindsight can avoid orders that
+would arrive after the cutoff. The four policies keep planning for a
+continuing business, so part of the gap comes from this end effect.
+
+Measure regret on the same years
+--------------------------------
+
+**Regret** is a policy's cost minus the hindsight optimum for that same
+year. We read the inputs the store actually consumed after the test run.
+All four policies faced the same paths, so we solve each year only once.
+The optimizer never shares future information with the policies.
+
+.. literalinclude:: ../../tutorial/inventory_benchmark.py
+   :pyobject: hindsight_and_regret
+
+The script prints the mean and a 95% confidence interval for the mean
+of each policy's 64 paired differences, in euros per year.
+
+.. code-block:: text
+
+   Mean hindsight cost/year: 2539.8 euros
+   Policy          Regret/year (95% CI, euros)
+   Min/max           1551.9    (1487.0 to 1616.8)
+   Rolling MILP      2638.1    (2512.8 to 2763.4)
+   Buffered MILP     1982.2    (1924.8 to 2039.6)
+   Lookahead         1553.6    (1478.5 to 1628.7)
+
+The €1,551.9 gap for min/max is an upper bound on the average savings
+possible on these test years. A buyer making real orders cannot see next
+week's demand or know which deliveries will be late. The gap includes the
+advantage of knowing the future as well as room to improve the policy.
+
+Subtracting the same bound from every policy leaves their differences
+unchanged. To decide whether to switch policies, use the direct paired
+comparison in the first table.
+
+To try a different question, change ``ORDER`` in the script and rerun the
+example in a fresh process. Which policy benefits most when ordering is cheap?
 If you use these results to design a new policy, reserve another seed for
 its final comparison.
 

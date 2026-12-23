@@ -72,8 +72,10 @@ mostly for one bottling plant.
 - `bottling_lookahead.py` imagines several weeks before each decision (chapter 21).
 - [Inventory policy benchmark](inventory_benchmark.py) compares min/max,
   rolling and buffered MILPs, and stochastic lookahead on the same simulated
-  years. The [guide](../docs/guides/inventory_benchmark.rst) explains the
-  results. It uses `pycimba[highs,stats]`.
+  years. It solves each year in hindsight by dynamic programming and reports
+  regret with paired confidence intervals. The
+  [guide](../docs/guides/inventory_benchmark.rst) explains the results.
+  It uses `pycimba[highs,stats]`.
 - `bottling_value.py` trains a network on those simulations (chapter 22).
   `--scoreboard` compares every policy on the same quarters.
 - `bottling_stress.py` tests every policy with a changed plant and broken data
