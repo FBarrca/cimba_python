@@ -72,6 +72,7 @@ class WindBattery(cb.Model):
     # Results, per day
     cost: cb.Output[float] = 0.0
     short: cb.Output[float] = 0.0
+    reserve: cb.Dataset = cb.Dataset()              # MWh at the end of each hour
 
     @cb.solvers.highs(planning_problem())
     def policy(self, m):
@@ -98,6 +99,7 @@ class WindBattery(cb.Model):
                           + SHORTAGE * plan.short[0]) / DAYS
             self.short += plan.short[0] / DAYS
             self.stored = plan.level[0]
+            self.reserve.record(self.stored)
             self.hour += 1
             cb.hold(1.0)
 

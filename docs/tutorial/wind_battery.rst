@@ -99,6 +99,12 @@ The process reads like the table above: new information, decision, cost and
 transition. The solver never sees the future wind. It gets the wind for this
 hour and a forecast for the rest.
 
+Two weeks can have the same total shortage and different hours with an
+empty battery. The process records the charge left after each decision in
+``reserve``. Call ``system.reserve.capture()`` before the experiment to keep
+all 168 readings for each week. The notebook uses them to compare two
+plans hour by hour.
+
 Step 3: don't trust the forecast
 --------------------------------
 
