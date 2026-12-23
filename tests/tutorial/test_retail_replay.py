@@ -134,3 +134,55 @@ def test_recorded_input_can_reproduce_one_year_with_captures():
     detail = case.inspect_path(test, rules, paths, draw=3)
     np.testing.assert_array_equal(detail.sales.trial(0, 0)[1], test["sold"])
     np.testing.assert_array_equal(detail.cost.values[:, 0], paths.cost.values[:, 3])
+
+
+def test_the_same_shop_replays_orders_and_can_replace_the_buyer():
+    train, test = history.history()
+    recorded = history.replay_orders(np.concatenate([train, test]))
+    years = case.replay(test, [history.OLD, (50, 100)], cb.inputs.trace(test["sold"]),
+                        capture=True)
+    np.testing.assert_array_equal(years.stock.trial(0, 0)[1],
+                                  recorded.stock.trial(0, 0)[1][history.TRAIN:])
+    assert years.stock.trial(0, 0)[1][1] == 52
+    assert years.stock.trial(1, 0)[1][1] == 82
+
+
+def test_repeated_replays_refit_each_ledger_and_keep_the_same_rules():
+    rules = [history.OLD, (50, 100)]
+    scores = decision.repeat_replays(rules, histories=3, draws=16)
+    assert scores.shape == (3, 3)
+    for i, (capped, reconstructed, known) in enumerate(scores):
+        data, wanted = history.synthetic(seed=2027 + i)
+        rows = np.rec.fromarrays(data.T, names=history.FIELDS)
+        train, test = rows[:history.TRAIN], rows[history.TRAIN:]
+        mean = history.fit_mean(train["sold"], train["stock"])
+        inputs = case.completions(test, mean)
+        restored = case.replay(test, rules, inputs, draws=16)
+        assert reconstructed == pytest.approx(case.saving(restored).mean())
+        for requests, expected in [(test["sold"], capped), (wanted[history.TRAIN:], known)]:
+            run = case.replay(test, rules, cb.inputs.trace(requests))
+            assert case.saving(run)[0] == expected
+
+
+def test_replay_diagnostic_reports_the_minority_outcome(capsys):
+    scores = np.array([[-10, 11, 12], [-5, -4, -2], [-3, 4, -1]])
+    decision.report_replays(scores)
+    report = capsys.readouterr().out
+    assert "Proposed rule won 1/3" in report
+    assert "Reconstructed: right sign 2/3" in report
+    assert "identified 1 of 2 years" in report
+
+
+def test_paired_search_comparison_uses_fresh_years_and_the_right_sign():
+    train, _ = history.history()
+    mean = history.fit_mean(train["sold"], train["stock"])
+    rules = [history.OLD, (50, 100), (45, 95)]
+    for assumed in (mean, history.TRUE_MEAN):
+        fresh = policy.new_years(rules, assumed, 4096, seed=268)
+        delta = fresh.cost.values[1] - fresh.cost.values[2]
+        lo, hi = fresh.cost.compare(a=2, b=1).confidence_interval()
+        assert decision.paired_savings(fresh, 2, 1).startswith(case.euros(delta.mean(), 2))
+        if assumed == mean:
+            assert lo < 0 < hi
+        else:
+            assert 0 < lo < hi

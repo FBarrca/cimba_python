@@ -72,6 +72,9 @@ Three mistakes make a backtest look too good:
   season.
 
 If a backtest shows a huge saving, look for one of these first.
+The optional :doc:`retail/index` capstone works through the first
+mistake. A shop can reproduce every recorded sale and still pick
+the wrong buyer.
 
 Plan the live trial
 -------------------

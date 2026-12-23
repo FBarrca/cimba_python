@@ -5,9 +5,9 @@ A shop reviews one product every Monday. The supplier sometimes takes an
 extra week. Is a weekly optimization worth the extra work if you already
 have a good min/max rule?
 
-For a worked example using this benchmark's stock transition and
-hindsight solver, try :doc:`../tutorial/retail/index`. Use PyCimba to
-replay observed orders, optimize a rule and compare four buyers.
+The :doc:`../tutorial/retail/index` capstone uses this stock transition
+to replay a sales ledger. Its final exercise uses the hindsight solver
+below to measure regret when requests are known.
 
 Run the :download:`complete example <../../tutorial/inventory_benchmark.py>`
 from the repository root. The example uses PyCimba's ``highs`` and ``stats``

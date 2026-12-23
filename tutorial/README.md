@@ -5,33 +5,43 @@ the library, and its first six chapters follow the upstream C tutorial.
 **Sequential decision analytics** (chapters 15 to 25) uses it to choose policies,
 mostly for one bottling plant.
 
-## Solve a retail replenishment problem with PyCimba
+## Optional capstone · From sales records to better orders
 
-This [five-chapter project](../docs/tutorial/retail/index.rst) follows the
-[Bit Bros retail case](https://bitbros.consulting/case-studies/online-retail-ordering/)
-with a [synthetic ledger](data/retail.csv). Open each chapter alongside
-its script. Sphinx pulls the examples directly from the Python files.
+A shop sold three units because it had only three. How would you judge
+a buyer who put 73 on the shelf that week? The [capstone](../docs/tutorial/retail/index.rst)
+uses one PyCimba shop and a [synthetic ledger](data/retail.csv) inspired by
+the [Bit Bros retail case](https://bitbros.consulting/case-studies/online-retail-ordering/).
 
-| Chapter | Runnable script | PyCimba technique |
+| Chapter | Script | Experiment |
 |---|---|---|
-| [1. Compare orders](../docs/tutorial/retail/order.rst) | [retail_order.py](retail_order.py) | Sweep shelf quantities and combine samples into legal baskets. |
-| [2. Audit the ledger](../docs/tutorial/retail/history.rst) | [retail_history.py](retail_history.py) | Replay orders with input traces and inspect captured datasets. |
-| [3. Optimize a weekly rule](../docs/tutorial/retail/policy.rst) | [retail_policy.py](retail_policy.py) | Compare a grid with `cb.Optimization`. |
-| [4. Replay the test year](../docs/tutorial/retail/replay.rst) | [retail_replay.py](retail_replay.py) | Generate missing requests and inspect a recorded trial. |
-| [5. Measure savings and regret](../docs/tutorial/retail/decision.rst) | [retail_decision.py](retail_decision.py) | Pair costs on fresh years and compare them with hindsight. |
+| [1. What did customers really want?](../docs/tutorial/retail/history.rst) | [retail_history.py](retail_history.py) | Replay orders and fit demand when the shop sells out. |
+| [2. Would another buying rule have worked?](../docs/tutorial/retail/replay.rst) | [retail_replay.py](retail_replay.py) | Change the buyer and inspect one reconstructed year. |
+| [3. How much should we trust the answer?](../docs/tutorial/retail/decision.rst) | [retail_decision.py](retail_decision.py) | Check 100 new ledgers and compare rules under two demand assumptions. |
 
-Run any chapter from the repository root. Each script imports what it
-needs from the earlier chapters and runs its own experiment.
+Run each script from the repository root. The chapters quote the Python
+files directly. Save the last command until you've made a prediction.
 
 ```bash
-uv run --extra stats python -m tutorial.retail_order
 uv run --extra highs --extra stats python -m tutorial.retail_history
-uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_policy
-uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_replay
+uv run --extra highs --extra stats python -m tutorial.retail_replay
 uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_decision
 ```
 
-To run chapters 4 and 5 together, add `--reveal` to the replay command.
+[retail_policy.py](retail_policy.py) supplies the buying rule, grid and
+optimizer. Add `--searches` to the last command to vary the search seed,
+or `--hindsight` to measure regret on 64 years using the
+[inventory benchmark](../docs/guides/inventory_benchmark.rst).
+The replay command also accepts `--reveal` to run the final chapter.
+
+## Standalone example · The newsvendor problem
+
+[Compare orders](../docs/tutorial/newsvendor.rst) with
+[retail_order.py](retail_order.py). Sweep stock levels for one day,
+then combine two products on one invoice with a supplier minimum.
+
+```bash
+uv run --extra stats python -m tutorial.retail_order
+```
 
 ## Cimba concepts
 

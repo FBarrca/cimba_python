@@ -109,4 +109,7 @@ By then you have tried many thresholds, three or six at a time, always picked by
 That is also where this section ends and the next one begins. A search can find the best
 setting *of a rule*. But who says that it is the right rule?
 
+For a short, standalone exercise on comparing orders with a sweep,
+try :doc:`newsvendor`.
+
 For a precise description of any feature, see :doc:`../concepts/index`.

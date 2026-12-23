@@ -26,9 +26,9 @@ def order(position, trigger, target):
     return min(MAX_CASES, (target - position + PACK - 1) // PACK)
 
 
-def synthetic():
+def synthetic(seed=2026):
     """Make the teaching data. Keep requests separate from the observed columns."""
-    rng = np.random.default_rng(2026)
+    rng = np.random.default_rng(seed)
     weeks = TRAIN + 52
     wanted = rng.negative_binomial(SHAPE, SHAPE / (SHAPE + TRUE_MEAN), weeks)
     leads = 1 + (rng.random(weeks) < LATE)
@@ -46,40 +46,73 @@ def synthetic():
     return np.array(rows), wanted
 
 
-class Ledger(cb.Model):
-    weeks: cb.Param[int]
+class Buyer(cb.Model):
+    @cb.function
+    def cases(self, stock: int, due: int) -> int:
+        return 0
+
+
+class RecordedOrders(Buyer):
     orders: cb.Input[int]
-    sales: cb.Input[int]
+
+    @cb.function
+    def cases(self, stock: int, due: int) -> int:
+        return self.orders.next()
+
+
+class Shop(cb.Model):
+    rule: Buyer
+    weeks: cb.Param[int] = 52
+    opening: cb.Param[int] = INITIAL_STOCK
+    pending: cb.Param[int] = 0
+    wanted: cb.Input[int]
     late: cb.Input[bool]
     received: cb.Dataset = cb.Dataset()
     stock: cb.Dataset = cb.Dataset()
     due: cb.Dataset = cb.Dataset()
     left: cb.Dataset = cb.Dataset()
+    orders: cb.Dataset = cb.Dataset()
+    sales: cb.Dataset = cb.Dataset()
+    cost: cb.Output[float] = 0.0
+    fill: cb.Output[float]
+    empty: cb.Output[int] = 0
 
     @cb.process
-    def follow_orders(self):
-        stock, due, received = INITIAL_STOCK, 0, 0
+    def trade(self):
+        stock, due, received = self.opening, self.pending, 0
+        total, missed = 0, 0
         for week in range(self.weeks):
             self.received.record(received)
             self.stock.record(stock)
             self.due.record(due)
-            stock, due, left, _, _ = advance(stock, due, self.orders.next(),
-                                            self.sales.next(), self.late.next())
+            cases = self.rule.cases(stock, due)
+            self.orders.record(cases)
+            # Consume both inputs every week, even when the buyer orders nothing.
+            demand = self.wanted.next()
+            late = self.late.next()
+            stock, due, left, lost, charge = advance(stock, due, cases, demand, late)
+            self.sales.record(demand - lost)
             self.left.record(left)
             received = stock - left
+            self.cost += charge
+            self.empty += left == 0
+            total += demand
+            missed += lost
             cb.hold(1.0)
+        self.fill = 1 - missed / total if total else 1.0
 
 
 def replay_orders(rows):
-    ledger = Ledger()
-    ledger.weeks = len(rows)
-    ledger.orders = cb.inputs.trace(rows["cases"])
-    ledger.sales = cb.inputs.trace(rows["sold"])
-    ledger.late = cb.inputs.trace(rows["lead"] == 2)
-    for field in (ledger.received, ledger.stock, ledger.due, ledger.left):
+    shop = Shop()
+    shop.weeks = len(rows)
+    shop.rule = RecordedOrders()
+    shop.rule.orders = cb.inputs.trace(rows["cases"])
+    shop.wanted = cb.inputs.trace(rows["sold"])
+    shop.late = cb.inputs.trace(rows["lead"] == 2)
+    for field in (shop.received, shop.stock, shop.due, shop.left):
         field.capture()
-    study = cb.Experiment(ledger, seed=24)
-    return study.run(on_failure="raise")[ledger]
+    study = cb.Experiment(shop, seed=24)
+    return study.run(on_failure="raise")[shop]
 
 
 def audit(rows):
@@ -135,10 +168,9 @@ def first_deliveries(train):
 
 
 def small_histories():
-    print("Demand estimates for three short histories")
-    print(round(fit_mean([2, 4, 6], [8, 8, 8]), 2))
-    print(round(fit_mean([2, 4, 6, 0], [8, 8, 8, 0]), 2))
-    print(round(fit_mean([2, 4, 6], [8, 8, 6]), 2))
+    print("All requests observed:     ", round(fit_mean([2, 4, 6], [8, 8, 8]), 2))
+    print("Add a week with no stock:  ", round(fit_mean([2, 4, 6, 0], [8, 8, 8, 0]), 2))
+    print("Sell out in the third week:", round(fit_mean([2, 4, 6], [8, 8, 6]), 2))
 
 
 def main():

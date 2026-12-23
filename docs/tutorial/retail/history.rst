@@ -1,80 +1,90 @@
-2. Audit a ledger with traces and datasets
-==========================================
+1. What did customers really want?
+==================================
 
 .. admonition:: In this chapter
    :class: chapter-goals
 
-   **The question.** Can a shop have zero sales on a busy day?
+   **The question.** If the shop sold everything, how much could it have sold?
 
    **You will learn to**
 
-   * feed past orders and deliveries into a PyCimba model
-   * check each movement against the ledger
-   * estimate weekly demand when sellouts hide requests
+   * reproduce stock movements from three recorded inputs
+   * spot the weeks when sales give only a lower bound on requests
+   * estimate demand without discarding the busiest weeks
 
-   **Builds on** :doc:`order` and :doc:`../inventory`.
+   **Builds on** :doc:`../inventory` and :doc:`../forecast_policy`.
 
-The script is :download:`tutorial/retail_history.py <../../../tutorial/retail_history.py>`.
-Run it from the repository root.
-
-.. code-block:: console
-
-   $ uv run --extra highs --extra stats python -m tutorial.retail_history
-
-The weekly shop
----------------
-
-We now follow one product over many weeks. Switch to cases of **ten**
-units. Orders can contain zero to eight cases. A positive order costs
-€60. The buyer checks inventory every Monday, after deliveries and
-before sales. A shipment takes one or two weeks. Customers who cannot
-buy immediately leave. Every leftover unit costs €1 per week and each
-lost unit costs €9.
-
-Open the :download:`synthetic ledger <../../../tutorial/data/retail.csv>`.
-Each row has eight integer fields. Stock, receipts, pending quantities,
-sales and leftovers are in units. Only the order is in cases.
+Week 3 ends with 16 units sold. Week 4 ends with zero. Before you
+decide whether demand collapsed, read the first five rows of the
+:download:`ledger <../../../tutorial/data/retail.csv>`.
 
 .. literalinclude:: ../../../tutorial/data/retail.csv
    :language: text
    :lines: 1-6
 
-Read across week 3. The shop opens with 16 units. It orders five cases
-that will take two weeks. It sells 16 and closes empty. In week 4 those
-50 units are still due. They arrive in week 5 before the buyer acts.
+The shop opened week 3 with 16 units. The buyer ordered five cases
+of ten. The shipment took two weeks. In week 4 those 50 units were
+still due. They arrived in week 5.
 
-What did customers want in week 4? Sales were zero. There was nothing to
-sell. **Every nonnegative demand is consistent with that row.**
+In week 3 customers asked for **at least 16** units. In week 4 any
+number of requests would have produced zero sales. That zero tells
+us something about the delivery and nothing about demand.
 
-The ``lead`` column records the supplier's transit time for each order
-week, including weeks without an order. This synthetic calendar lets us
-change the order dates in a replay. In a real project, get a supplier
-calendar or model that missing information. On Monday the buyer knows
-``stock`` and ``due``. The current row's ``lead``, ``sold`` and ``left`` become
-known only after the decision.
+Run :download:`tutorial/retail_history.py <../../../tutorial/retail_history.py>`
+from the repository root.
 
-Drive a process from three recorded inputs
+.. code-block:: console
+
+   $ uv run --extra highs --extra stats python -m tutorial.retail_history
+
+Rebuild the shelf before estimating demand
 ------------------------------------------
 
-Start with 60 units and no open orders. Feed the orders people
-actually placed into the simulation. We can then check the accounting
-before writing a buyer that makes its own decisions.
+We need to know how much stock was available when customers arrived.
+A delivery booked one week early can turn a sellout into what looks
+like a quiet week. Let's see whether the orders, sales and transit
+times reproduce the stock columns.
+
+Every Monday the shop receives shipments, then the buyer decides how
+many cases to order. The buyer knows the units on hand and the units
+already due next Monday. Customers come next. Those who can't buy
+immediately leave. Only the order is in cases. All stock and sales
+columns are in units.
+
+For now the buyer simply reads the next entry from the order book.
+Later we'll swap in a buyer that decides for itself.
 
 .. literalinclude:: ../../../tutorial/retail_history.py
-   :pyobject: Ledger
+   :start-at: class Buyer
+   :end-before: class Shop
 
-Each ``.next()`` consumes one entry from its trace. ``advance`` sells
-from stock, carries the delayed shipment forward and returns next
-Monday's state. Record the opening quantities *before* that call and
-leftovers *after* it. ``cb.hold(1.0)`` advances the clock by a week.
+Both buyers will use this shop. Notice where ``rule.cases`` appears
+relative to ``wanted.next()`` and ``late.next()``. Could a buyer using
+that interface see the coming week's requests?
+
+.. literalinclude:: ../../../tutorial/retail_history.py
+   :pyobject: Shop
+
+The shared ``advance`` function sells from available stock and works
+out what will arrive by the next review. We record today's opening
+stock before that call and the units left after sales. A call to
+``cb.hold(1.0)`` takes us to the next Monday.
+
+What should we feed into ``wanted``? For this check we can use
+sales. If there was stock left, sales equal requests. If the shelf
+was empty, any larger request would still have left it empty.
+That makes sales sufficient to reproduce physical stock movements.
+We can't yet use the resulting lost-sale costs or fill rates.
 
 .. literalinclude:: ../../../tutorial/retail_history.py
    :pyobject: replay_orders
 
-A ``cb.Dataset`` can record many observations in one replication.
-Call ``.capture()`` on the fields you need before running. Afterward,
-``.trial(configuration, replication)[1]`` gives their values in order.
-There is just one configuration and one observed history here.
+Inspect the delayed shipment
+-----------------------------
+
+A ``cb.Dataset`` records several observations in a single run.
+``capture()`` keeps them. For the first configuration and first trial,
+``.trial(0, 0)[1]`` gives the recorded values in order.
 
 .. literalinclude:: ../../../tutorial/retail_history.py
    :pyobject: first_deliveries
@@ -85,46 +95,59 @@ There is just one configuration and one observed history here.
    Pending:      [0, 0, 0, 50, 0]
    Received:     [0, 0, 0, 0, 50]
 
-The delivery appears in two different fields a week apart. Counting
-it in stock when it's still due would let the shop sell goods it hasn't
-received. The ``audit`` function checks all four captured fields against
-the ledger and reports the first discrepancy.
+The fourth and fifth entries show the same shipment a week apart.
+Counting it as available in week 4 would let the shop sell goods
+it hadn't received. The script checks receipts, opening stock,
+pending units and closing stock against all 156 rows.
 
 .. literalinclude:: ../../../tutorial/retail_history.py
    :pyobject: history
 
-We check all 156 weeks for accounting errors. Only the first 104
-inform the demand estimate. The last 52 form the test year.
+The split comes after the accounting check. The first 104 weeks
+will guide our decisions. The last 52 are the year we want to explain.
 
-**Try it.** In ``first_deliveries``, copy the first five rows, change
-the third row's ``lead`` to 1 and pass the copy to ``replay_orders``.
-The delivery should arrive in week 4. Compare the new stock with the
-original ledger.
+**Try it.** In ``first_deliveries``, copy the first five rows and
+change the third row's ``lead`` to 1. Pass the copy to ``replay_orders``.
+When do the 50 units arrive now? Pass the same copy to ``audit``.
+It should report the first disagreement in week 4.
 
-Read a sellout as a lower bound
--------------------------------
+What a sellout tells us
+-----------------------
 
-Assume demand in different weeks is independent and follows the same
-negative binomial distribution. The mean is unknown. We fix its shape
-at four for this exercise. At a mean of 20, its variance would be
-20 + 20² / 4 = 120. The extra spread allows large weeks.
-
-* In week 2 the shop sold 33 and had 16 left. Score a proposed demand
-  model by the probability of **exactly 33**.
-* In week 3 the shop sold all 16. Score the probability of **at least
-  16**. Customers might have wanted exactly 16.
-* In week 4 the probability of at least zero is one. That week says
-  nothing about the mean.
-
-This is **right censoring**. Add the logarithms of these probabilities
-and find the mean with the highest total. Use SciPy to minimize the
-negative of that total. In SciPy, ``sf(15)`` includes 16 because the
-survival function gives the probability of a value strictly above 15.
+Imagine three weeks with sales of 2, 4 and 6. If we had eight units
+each week, we saw every request. Our estimate of the mean is four.
+What if we add a week with an empty shelf? What if the third week
+started with only six units?
 
 .. literalinclude:: ../../../tutorial/retail_history.py
-   :pyobject: fit_mean
+   :pyobject: small_histories
 
-The script uses the first two years for the fit.
+.. code-block:: text
+
+   All requests observed:      4.0
+   Add a week with no stock:   4.0
+   Sell out in the third week: 4.78
+
+The extra week changes nothing. Selling the last unit in the third
+week changes the estimate, even though we sold the same six units.
+We now know only that requests reached six. This is **right censoring**.
+
+.. admonition:: Under the hood
+
+   Suppose weekly requests are independent negative binomial counts.
+   We fix the shape at four, as if we knew it from similar products.
+   The mean is the number we want to fit. A proposed mean gets credit
+   for the probability of exactly 33 in week 2, at least 16 in week 3
+   and at least zero in week 4. The last probability is always one.
+
+   SciPy's ``sf(15)`` includes 16 because it gives the probability of a
+   value strictly above 15. We add log probabilities and minimize the
+   negative sum. Searching on a log scale keeps the mean positive.
+
+   .. literalinclude:: ../../../tutorial/retail_history.py
+      :pyobject: fit_mean
+
+Here is the result on the shop's first two years.
 
 .. code-block:: text
 
@@ -132,34 +155,16 @@ The script uses the first two years for the fit.
    Sold out in 34 of 104 training weeks
    Mean sales 16.49, fitted weekly demand 21.29
 
-The 4.80-unit gap is an estimate. It depends on the assumed distribution.
-If promotions drive both stock levels and demand, include the promotion
-calendar or fit separate groups. A supplier delay and a demand spike
-could also share a cause. The independent model here would miss that.
-
-Test the fit on three short histories
--------------------------------------
-
-.. literalinclude:: ../../../tutorial/retail_history.py
-   :pyobject: small_histories
-
-.. code-block:: text
-
-   Demand estimates for three short histories
-   4.0
-   4.0
-   4.78
-
-Both of the first two estimates are 4. The extra week with an empty
-shelf adds no information. In the last example the shop sold all six
-units it had, so demand could have been higher. That pushes the estimate
-up to 4.78.
+The gap of 4.80 units is an estimate. A promotion that both raises
+demand and changes the buyer's orders could make one distribution
+for all weeks misleading. In that case include the promotion calendar
+in the fit. Here the synthetic shop has no promotions.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep
 
-   A sellout tells you a lower bound on requests. The amount left
-   on the shelf tells you when sales are an exact observation.
+   An empty shelf can explain a zero in the sales column. Reconstruct
+   what the shop had available before fitting what customers wanted.
 
 Words to remember
 -----------------
@@ -174,17 +179,17 @@ Words to remember
    * - Trace
      - A fixed sequence of values consumed by a process.
    * - Right censoring
-     - You know the count reached a limit. You cannot see how far it went beyond it.
+     - You know a count reached a limit. You cannot see how far it went beyond it.
 
 What you learned
 ----------------
 
-* Replay movements with ``cb.inputs.trace`` and record stock with ``cb.Dataset``.
-* Use ``.trial()`` to find the first week the simulation and ledger disagree.
-* Fit demand on the training weeks and reserve the last year for replay.
+* Feed recorded orders, sales and delays to one PyCimba shop.
+* Check each stock movement against the ledger with a captured dataset.
+* Use the probability of reaching the stock limit when the shop sells out.
 
 Where next
 ----------
 
-In :doc:`policy` we turn the estimate into a PyCimba input and let the
-shop choose its own order every Monday.
+In :doc:`replay`, another buyer brings more stock into the shop.
+Can we still put sales into ``wanted`` if we want to judge that buyer?

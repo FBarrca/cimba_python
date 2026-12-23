@@ -66,7 +66,8 @@ little, runs out again, and records low sales again.
 
 If you only have sales data, mark the days when you were out of stock. Real demand was
 *at least* what you sold. Don't delete those days, because then the model never sees
-your busiest weeks.
+your busiest weeks. In :doc:`retail/history` you can try fitting demand
+from those lower bounds and check the result against a shop's ledger.
 
 To see what the calendar adds, we also fit a version that only sees past
 orders. Here is how far each forecast is off on orders it hasn't seen, as a

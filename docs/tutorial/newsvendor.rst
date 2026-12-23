@@ -1,7 +1,7 @@
-1. Compare orders with a PyCimba sweep
-======================================
+The newsvendor problem in PyCimba
+=================================
 
-.. admonition:: In this chapter
+.. admonition:: In this example
    :class: chapter-goals
 
    **The question.** How much should we stock if a lost sale costs four times as much as a leftover?
@@ -12,18 +12,26 @@
    * compare six shelf quantities on the same demand draws
    * combine the results into an order that meets a supplier minimum
 
-   **Builds on** :doc:`../mm1` and :doc:`../forecasting`.
+   **Builds on** :doc:`mm1`.
 
-The script is :download:`tutorial/retail_order.py <../../../tutorial/retail_order.py>`.
+The script is :download:`tutorial/retail_order.py <../../tutorial/retail_order.py>`.
 Run it from the repository root.
 
 .. code-block:: console
 
    $ uv run --extra stats python -m tutorial.retail_order
 
+You can place one order before the shop opens. Anything left at closing
+loses value, and anyone you turn away takes their business elsewhere.
+This one-period decision is known as the **newsvendor problem**.
+
 Each unit left at closing costs €1. Each unit a customer wanted but
 couldn't buy costs €4. The forecast is 100 units. Before trying to
 choose a quantity, check how the shop charges for a mistake.
+
+The one-day example follows the illustration in the
+`Bit Bros retail case <https://bitbros.consulting/case-studies/online-retail-ordering/>`_.
+The supplier terms in the two-product exercise are invented.
 
 Build the smallest useful model
 -------------------------------
@@ -33,7 +41,7 @@ Start by describing a day's demand. The forecast gives a mean of
 PyCimba needs the mean and standard deviation of **log demand**.
 The last two lines convert those numbers.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :start-at: import numpy as np
    :end-before: class Shelf
 
@@ -42,7 +50,7 @@ The buyer sets ``stock``, a ``cb.Param``. The shop draws demand from a
 ``.next()`` once. It can finish without advancing the clock because
 we only model one day.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :pyobject: Shelf
 
 Test one day by hand
@@ -51,7 +59,7 @@ Test one day by hand
 Replace the distribution with a one-value trace. Both configurations
 now face exactly 120 requests.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :pyobject: one_day
 
 .. code-block:: text
@@ -69,13 +77,13 @@ Create a fresh shelf to restore the random input. Each replication
 draws a new day's demand. Within that replication the six shelves face
 the same demand. This makes the cost differences easier to measure.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :pyobject: compare
 
 The helper returns one row per stock level and one column per day.
 Use the level's position in the list to select the two rows to compare.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :pyobject: compare_shelves
 
 .. code-block:: text
@@ -95,7 +103,7 @@ PyCimba's ``compare`` takes **row b minus row a** in each of the
 a paired 95% confidence interval of €13.75 to €15.54. The interval
 compares these two fixed quantities.
 
-.. figure:: ../../static/retail_cost.svg
+.. figure:: ../static/retail_cost.svg
    :alt: Six simulated means follow a cost curve with its minimum near 131 units.
    :width: 100%
    :figclass: forecast-plot
@@ -121,7 +129,7 @@ twelve cases of A only reach €288. Use invoice value to check eligibility.
 The shortage and surplus prices already account for the consequences
 of buying too little or too much.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :start-at: MENU =
    :end-before: # Independent analytic
 
@@ -130,7 +138,7 @@ draws are reused across quantities. Add the two cost arrays and fee
 **column by column**. Each row of ``cb.Samples`` now represents a legal
 basket, so ``costs.mean().argmin()`` picks the cheapest on average.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :pyobject: compare_invoices
 
 .. code-block:: text
@@ -145,7 +153,7 @@ would only reach €576.
 
 The last function ties the three experiments together.
 
-.. literalinclude:: ../../../tutorial/retail_order.py
+.. literalinclude:: ../../tutorial/retail_order.py
    :pyobject: main
 
 **Try it.** Add 91 to the list of levels in ``compare_shelves`` and
@@ -183,5 +191,6 @@ What you learned
 Where next
 ----------
 
-In :doc:`history` the buyer has a sales ledger. We have to work out
-what customers wanted before we can simulate their requests.
+For a shop where today's decision changes tomorrow's stock, try
+:doc:`forecasting`. The optional :doc:`retail/index` capstone asks how
+to estimate demand when the shop records only what it sold.

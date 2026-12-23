@@ -6,6 +6,7 @@ import cimba as cb
 from docs.static.diagrams.make_forecast_diagrams import (
     BLUE, INK, MUTED, ORANGE, TEAL, curve, dot, label, line, save)
 from tutorial import retail_order as single, retail_replay as case
+from tutorial.retail_decision import repeat_replays
 from tutorial.retail_history import OLD, fit_mean, history
 from tutorial.retail_policy import tune
 
@@ -70,6 +71,42 @@ def missing_sales():
          "average under the fitted demand model. Bars show the middle 90% of replays.", chart)
 
 
+def replay_accuracy():
+    train, _ = history()
+    proposed, _ = tune(fit_mean(train["sold"], train["stock"]))
+    sales, reconstructed, known = repeat_replays([OLD, proposed]).T
+
+    def x(saving):
+        return 105 + (saving + 500) * .244
+
+    def y(estimate):
+        return 100 + (1500 - estimate) * .123
+
+    chart = [label(8, 20, "Estimated annual saving (€)", style="heading"),
+             dot(25, 61, ORANGE, 6), label(41, 61, "Sales only", ORANGE),
+             dot(210, 61, TEAL, 6), label(226, 61, "Reconstructed", TEAL),
+             line(432, 61, 481, 61, MUTED, 1.8, "5 4"),
+             label(490, 61, "Exact", MUTED)]
+    for value in range(-1500, 1501, 500):
+        chart += [line(x(-500), y(value), x(1500), y(value)),
+                  label(91, y(value), f"{value:,}", MUTED, "end")]
+    for value in range(-500, 1501, 500):
+        chart += [line(x(value), y(1500), x(value), y(-1750)),
+                  label(x(value), 524, f"{value:,}", MUTED, "middle")]
+    chart += [line(x(0), y(1500), x(0), y(-1750), MUTED),
+              line(x(-500), y(0), x(1500), y(0), MUTED),
+              line(x(-500), y(-500), x(1500), y(1500), MUTED, 1.8, "5 4")]
+    for estimate, color in [(sales, ORANGE), (reconstructed, TEAL)]:
+        chart += [dot(x(actual), y(predicted), color, 4.5)
+                  for actual, predicted in zip(known, estimate)]
+    chart.append(label(342, 560, "Saving with all requests known (€)", INK, "middle"))
+    save("retail_validation", 586, "How well do two replays estimate savings?",
+         "Each of 100 synthetic test years appears twice. Sales alone always suggest "
+         "a loss. Reconstruction gets the sign right in 89 years, including four "
+         "of the thirteen years in which ordering earlier actually cost more.", chart)
+
+
 if __name__ == "__main__":
     cost_curve()
     missing_sales()
+    replay_accuracy()

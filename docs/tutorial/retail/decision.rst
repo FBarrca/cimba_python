@@ -1,21 +1,27 @@
-5. Measure savings, service and regret
-======================================
+3. How much should we trust the answer?
+========================================
 
 .. admonition:: In this chapter
    :class: chapter-goals
 
-   **The question.** How much can the buyer save, and what service does that buy?
+   **The question.** Do we know enough to change the way the shop orders?
 
    **You will learn to**
 
-   * check the replay against the hidden requests
-   * measure regret against the cheapest feasible schedule for each year
-   * compare policies using paired cost differences
+   * test a replay against requests that the sales ledger hid
+   * distinguish uncertainty about last year from uncertainty about a mean
+   * check whether a small gain from optimization survives a change in demand
 
-   **Builds on** :doc:`replay`.
+   **Builds on** :doc:`replay` and :doc:`../optimization`.
 
-The script is :download:`tutorial/retail_decision.py <../../../tutorial/retail_decision.py>`.
-Run it from the repository root.
+Two replays gave opposite advice. With sales as demand, the earlier
+orders cost €1,090 extra. When we filled in missing requests, those
+orders saved an estimated €243. Both replays matched the old buyer's
+sales.
+
+Run :download:`tutorial/retail_decision.py <../../../tutorial/retail_decision.py>`
+from the repository root. Because we made this shop ourselves, we can
+look up what customers asked for even when they left empty-handed.
 
 .. code-block:: console
 
@@ -24,182 +30,216 @@ Run it from the repository root.
 Open the answer key
 -------------------
 
-The synthetic shop has a mean demand of 20 units a week. Its
-generator kept a second record of all requests. We used only the
-visible history to fit demand and tune the rules. Now we can check
-a number that a real retailer seldom gets to see.
-
-First check that the records match the synthetic example. Then
-replace the generated requests with a trace of what customers actually
-asked for. Keep the buyer, prices and shipping calendar unchanged.
+First verify that we have the original synthetic ledger. Then give
+both buyers the actual requests using ``cb.inputs.trace``. This changes
+one input to the same experiment we ran in :doc:`replay`.
 
 .. literalinclude:: ../../../tutorial/retail_decision.py
    :pyobject: check_year
 
 .. code-block:: text
 
-   Week 108 requests: 53
-   (30, 60): sold 46, annual cost €3,906, saving €0
-   (50, 100): sold 36, annual cost €3,632, saving €274
-   (45, 95): sold 36, annual cost €3,732, saving €174
+   Week 108: wanted 53, sold [46, 36]
+   Week 113: wanted 31, sold [3, 31]
+   Revealed saving for (50, 100): €274
 
-The grid rule saved €274 against a replay estimate of €243. The
-optimized rule saved €174 against an estimate of €152. The grid wins
-this year. Will the same rule win on average?
+The old buyer lost ten **fewer** sales in week 108 and 28 **more**
+in week 113. Our first reconstruction drew 27 requests in week 113.
+There were actually 31. For the whole year our estimate missed the
+saving by €31. Did we just get lucky?
 
-Check a run of bad luck
------------------------
+Try the method on 100 more histories
+------------------------------------
 
-In week 108 customers actually wanted 53 units. The old rule had 46.
-The grid rule had only 36. It had ordered more in week 105 and so
-skipped week 107's order. It lost ten more sales in week 108.
-
-The old and new rules lost seven and seventeen units respectively that
-week. A cheaper year can include worse weeks. Before a pilot, identify
-which shortages have consequences the €9 charge fails to capture.
-
-Try 64 new years
-----------------
-
-Use a fresh seed and the synthetic generator's mean of 20. Begin each
-independent year with 60 units and no open orders. All four rules see
-the same requests and delays within a year.
-
-Use ``.prefix()`` to retrieve the exact demand and delivery calendar
-consumed by the first rule in each year. Since the sweep shares inputs,
-one hindsight solve per year suffices for all four rules.
+Keep the same two buyers, 30 / 60 and 50 / 100. Make 100 new three-year
+ledgers with the old buyer. For each one, fit demand again using its
+first 104 weeks. Replay its last 52 weeks three ways.
 
 .. literalinclude:: ../../../tutorial/retail_decision.py
-   :pyobject: audit_years
+   :pyobject: score_history
 
-The benchmark's ``hindsight`` function uses dynamic programming. It
-tries each feasible case count from every stock and pending state,
-working backward from week 52. The buyer in this calculation knows
-every future request and delay. The simulated buyers still order
-before seeing either input.
-
-Subtract the vector of 64 yearly minima from each row of annual
-costs. A negative result would mean that one buyer beat a planner
-who knew the future. Check the calendar and the charges if that happens.
+The first estimate uses sales, the second averages over 128 possible
+reconstructions, and the last uses the hidden requests. Only the last
+one tells us what the two buyers really would have spent in that year.
 
 .. literalinclude:: ../../../tutorial/retail_decision.py
-   :pyobject: annual_regret
+   :pyobject: repeat_replays
+
+Before looking at the results, choose a test. Would you count how
+often the replay picked the cheaper rule? Or would you ask how far
+off its euro estimate was? Here's what happens when we do both.
 
 .. literalinclude:: ../../../tutorial/retail_decision.py
-   :pyobject: report_years
-
-.. list-table::
-   :header-rows: 1
-   :widths: 23 17 18 21 21
-
-   * - Rule
-     - Cost/year
-     - Mean fill
-     - Years at 98%
-     - Regret/year
-   * - Old 30 / 60
-     - €3,813
-     - 79.51%
-     - 0 of 64
-     - €1,765
-   * - Grid 50 / 100
-     - €3,364
-     - 95.00%
-     - 12 of 64
-     - €1,316
-   * - Search 45 / 95
-     - €3,287
-     - 93.75%
-     - 7 of 64
-     - €1,239
-   * - Service 70 / 120
-     - €4,035
-     - 98.67%
-     - 47 of 64
-     - €1,987
-
-Read the paired comparisons
----------------------------
-
-Return to the four rows of costs. For each pair, ``compare`` takes
-row ``b`` minus row ``a`` within each year. ``reveal`` calls it for
-the three comparisons we care about.
-
-.. literalinclude:: ../../../tutorial/retail_decision.py
-   :pyobject: compare_costs
-
-.. literalinclude:: ../../../tutorial/retail_decision.py
-   :pyobject: reveal
+   :pyobject: report_replays
 
 .. code-block:: text
 
-   Current minus grid: €449, 95% CI €346 to €552
-   Grid minus search: €77, 95% CI €20 to €134
-   Service minus grid: €671, 95% CI €602 to €741
+   Proposed rule won 87/100 test years
+   Sales: right sign 13/100, mean absolute error €1,670
+   Reconstructed: right sign 89/100, mean absolute error €238
+   Reconstruction identified 4 of 13 years the current rule won
 
-* **Current minus grid.** The grid saves €449 per year, with a paired
-  95% confidence interval of €346 to €552. This measures simulation
-  uncertainty about a mean under one demand model. Part 4 measured
-  how missing requests affect a single year's result.
-* **Grid minus search.** The optimizer saves another €77 (€20 to €134)
-  on average. Mean fill drops from 95.00% to 93.75%. An objective
-  that only prices shortages at €9 accepts that trade.
-* **Service minus grid.** Requiring 98% mean fill in the grid search
-  costs €671 (€602 to €741) relative to the grid winner. The service
-  rule still misses 98% in 17 of 64 individual years.
+.. figure:: ../../static/retail_validation.svg
+   :alt: Each of 100 test years has two estimated savings. Sales alone
+         always predict a loss. Reconstruction follows the true savings
+         more closely but misses nine of the thirteen losses.
+   :width: 100%
+   :figclass: forecast-plot
 
-**Why is regret so much larger?** The hindsight schedule averages
-€2,048. Even the cheapest tested rule trails it by €1,239. Perfect
-foresight lets the planner anticipate slow deliveries and skip orders
-that would arrive after year end. That gap is a bound on what better
-decisions could save under the same constraints.
+   Each year has two dots at the same horizontal position. A dot
+   on the dashed line estimates the saving exactly. Above the line
+   the replay is too optimistic. Left of zero the old rule won.
 
-Try a different service requirement
------------------------------------
+**Would 89 out of 100 impress you?** Always backing 50 / 100 would
+have scored 87. The reconstruction was much better at estimating euros
+than the sales replay, yet it missed nine of the thirteen years in
+which the old rule won. Telling the buyer which particular years
+would go badly is still hard.
 
-Change the default ``threshold`` in ``report_years`` from ``.98`` to
-``.95`` and run the script again. How often does the grid rule meet
-that target? It averages 95.00% fill but reaches 95% in only 35 of 64 years.
+There is another reason to be cautious. The synthetic shop uses the
+same family of demand distributions we used for fitting, with the
+same shape. We gave the estimator a favorable test. Before trusting
+it in a real shop, start recording requests that couldn't be filled.
 
-The cost-only experiment favors 45 / 95 on these fresh years. A buyer
-who needs 98% mean fill would choose 70 / 120 among these four. Before
-a real pilot, check the shortage price and start logging requests the
-shop couldn't fill. Part 4 showed why both matter.
+Is a more precise order worth finding?
+---------------------------------------
+
+The buyer now asks a different question. What should we do **next**
+year? We can order at 50 and aim for 100. Could the shop do better
+by choosing numbers between the grid points?
+
+In :doc:`../optimization` you learned to turn a parameter into a
+decision. The :download:`policy script <../../../tutorial/retail_policy.py>`
+does that for the trigger and the gap above it. Keeping the gap
+positive ensures every proposed target exceeds the trigger.
+
+.. literalinclude:: ../../../tutorial/retail_policy.py
+   :pyobject: optimize
+
+With the supplied seeds the search picked 45 / 95. Freeze that pair
+and the two earlier rules. Add the cheapest grid rule that filled at
+least 98% of requests on average during selection, 70 / 120.
+
+This time draw 4,096 **new years** per demand model. Start each
+year with 60 units and no open orders. In each year the four buyers
+face the same requests and delays. PyCimba's ``compare`` takes row
+``b`` minus row ``a`` within each year. Positive savings in the second
+comparison favor the optimizer.
+
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: paired_savings
+
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: compare_models
+
+First use our fitted mean. Then change just the mean to the value
+used to generate the synthetic shop, 20. The buyers stay fixed.
+
+.. code-block:: text
+
+   Fill columns: [(30, 60), (50, 100), (45, 95), (70, 120)]
+   Weekly mean 21.29, 4,096 new years
+     Current minus grid: €663.06 (95% CI €649.68 to €676.44)
+     Grid minus search:  -€2.63 (95% CI -€10.31 to €5.04)
+     Mean fill: 77.45%  93.56%  91.45%  98.32%
+     Service minus grid: €497.10 (95% CI €487.51 to €506.70)
+   Weekly mean 20.00, 4,096 new years
+     Current minus grid: €423.07 (95% CI €410.20 to €435.94)
+     Grid minus search:  €43.65 (95% CI €36.78 to €50.53)
+     Mean fill: 79.88%  94.88%  93.04%  98.88%
+     Service minus grid: €622.80 (95% CI €614.06 to €631.55)
+
+* **Order earlier?** The grid rule saves hundreds of euros under
+  either mean. It also fills more requests than the current rule.
+* **Fine-tune the order?** At 21.29, the interval for the extra
+  saving includes zero. At 20, the search rule saves €43.65 a year
+  over the grid rule but its fill falls from 94.88% to 93.04%.
+* **Promise 98% service?** Under the synthetic shop's mean, the
+  service rule costs €622.80 more per year than the grid rule.
+  The reported fill is the average of each year's fraction sold.
+  Individual years can still fall short.
+
+The narrow intervals tell us how precisely we estimated a mean
+**given the demand model and the selected rules**. They leave out
+how wrong that model could be. The €240 change in estimated savings
+for the grid rule came from changing the mean by just 1.29 units.
+
+Would another search pick the same rule?
+-----------------------------------------
+
+Try the search again with two other seeds. Keep the demand fit and
+search budget fixed. Compare each result with the grid rule on the
+same independent set of years.
+
+.. code-block:: console
+
+   $ uv run --extra highs --extra optimize --extra stats python -m tutorial.retail_decision --searches
+
+.. literalinclude:: ../../../tutorial/retail_decision.py
+   :pyobject: repeat_search
+
+.. code-block:: text
+
+   Seed 49, (45, 95): grid minus search -€2.63 (95% CI -€10.31 to €5.04)
+   Seed 50, (48, 93): grid minus search €9.97 (95% CI €2.69 to €17.24)
+   Seed 51, (48, 96): grid minus search €9.00 (95% CI €2.13 to €15.87)
+
+The search itself can change the answer by a few euros. If we pick
+the best of these three using this table, these years have become
+selection data. We'd need fresh years to estimate that winner fairly.
+
+What would you tell the buyer?
+------------------------------
+
+I'd pilot 50 / 100 if there is no binding service contract. It
+improves cost and fill under both demand models. Before arguing
+about 45 or 50, I'd spend the next month recording unmet requests
+and checking the €9 penalty with the buyer. That evidence could
+change the decision.
+
+**Try it.** Add ``--hindsight`` to the command. On a smaller set
+of 64 fresh years, how often does 70 / 120 actually reach 98% fill?
+It reaches the target in 47. The script also reports regret, the gap
+to a planner who knew every future request and delivery delay.
+:doc:`../../guides/inventory_benchmark` explains the hindsight solver.
+That planner's advantage is an upper bound on what we could save.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep
 
-   Regret measures the gap to a buyer who knows the future.
-   A paired comparison estimates the saving from a rule you can use.
+   A precise simulation can still give a fragile recommendation.
+   Change the demand assumption and repeat the search before deciding
+   how much precision is worth paying for.
 
 Words to remember
 -----------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 26 74
+   :widths: 28 72
    :class: input-choices
 
-   * - Term
-     - In plain words
-   * - Hindsight cost
-     - The lowest feasible cost with all requests and delivery delays known.
-   * - Regret
-     - A rule’s cost minus the hindsight cost for the same year.
+   * - Source of uncertainty
+     - What we varied
+   * - Missing requests
+     - Possible completions of one observed year.
+   * - Future demand
+     - New years under each assumed mean.
+   * - Demand model
+     - The mean used to generate those years.
+   * - Search
+     - The optimizer's seed with the same fit and budget.
 
 What you learned
 ----------------
 
-* Recover the exact calendar with ``.prefix()`` and solve it once per year.
-* Subtract each year's lower bound from all four rows of costs.
-* Compare annual fill with the fraction of years that meet a service target.
+* Check a reconstruction against a simple baseline and inspect its failures.
+* Use paired differences to compare fixed buyers on the same future years.
+* Separate a change that survives both demand models from a small gain that depends on one.
 
 Where next
 ----------
 
-* :doc:`../../guides/inventory_benchmark` replaces stable demand with
-  seasonality and compares the rule with rolling plans and lookahead.
-  The guide works through the dynamic program used for hindsight.
-* :doc:`../../guides/inventory_frontier` retunes at five shortage prices
-  and plots stock against fill. Use it when finance disputes the €9.
-* :doc:`../proving` develops the pilot design and monitoring plan.
+Use :doc:`../proving` to design the pilot. If the €9 penalty is in
+doubt, :doc:`../../guides/inventory_frontier` shows how to retune
+the buyer at different prices and measure the cost of service.

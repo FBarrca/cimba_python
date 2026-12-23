@@ -88,9 +88,10 @@ To try the ideas from chapters 18 to 21 together, see
 :doc:`../guides/inventory_benchmark`. One store compares a tuned rule, two
 rolling plans and stochastic lookahead on the same demand and delivery delays.
 
-Try :doc:`retail/index` to model a weekly buyer, compare a policy
-sweep with ``cb.Optimization`` and use recorded inputs to explain
-one week's orders. The final exercise measures regret in hindsight.
+For an optional capstone, try :doc:`retail/index`. A shop wants to
+replay last year with a different buyer, but the ledger only tells
+us what the old buyer could sell. Three short chapters work through
+what we can learn from those records and how to test the answer.
 
 .. rubric:: Where the ideas come from
    :class: page-part

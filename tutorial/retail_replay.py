@@ -6,8 +6,8 @@ import numpy as np
 from scipy.stats import nbinom
 
 import cimba as cb
-from tutorial.retail_history import OLD, SHAPE, history
-from tutorial.retail_policy import choose_rules, new_years, run
+from tutorial.retail_history import OLD, SHAPE, fit_mean, history
+from tutorial.retail_policy import new_years, run, tune
 
 
 def completions(rows, mean):
@@ -44,8 +44,8 @@ def saving(trials, challenger=1):
     return trials.cost.values[0] - trials.cost.values[challenger]
 
 
-def euros(value):
-    return f"{'-' if value < 0 else ''}€{abs(value):,.0f}"
+def euros(value, decimals=0):
+    return f"{'-' if value < 0 else ''}€{abs(value):,.{decimals}f}"
 
 
 def stress(test, rules, mean, draws=512):
@@ -71,25 +71,27 @@ def check_baseline(test, rules, mean):
           f"simulated 5th to 95th percentiles {lo:g} to {hi:g}")
 
     capped = replay(test, rules, cb.inputs.trace(test["sold"]))
-    for i, rule in enumerate(rules[1:], 1):
-        print(f"Using sales as demand {rule}: saving {euros(saving(capped, i)[0])}")
+    print("Using sales as demand:", euros(saving(capped)[0]))
 
 
 def show_weekly_orders(test, rules, paths, draw=0):
     detail = inspect_path(test, rules, paths, draw)
-    print("Requests:", paths.wanted.prefix(0, draw)[:6].astype(int).tolist())
-    for i, rule in enumerate(rules):
-        orders = detail.orders.trial(i, 0)[1][:6].astype(int).tolist()
-        print(f"{rule}: first six orders {orders}")
+    demand = paths.wanted.prefix(0, draw)
+    print("Week  Wanted   Old stock/cases/sold   New stock/cases/sold")
+    for t in range(10):
+        row = f"{test['week'][t]:4}  {demand[t]:6.0f}"
+        for i in range(2):
+            for field in (detail.stock, detail.orders, detail.sales):
+                row += f"{field.trial(i, 0)[1][t]:7.0f}"
+        print(row)
 
 
 def compare_replays(test, rules, mean):
     for assumed, paths in stress(test, rules, mean):
-        for i, rule in enumerate(rules[1:], 1):
-            saved = saving(paths, i)
-            lo, hi = np.quantile(saved, [.05, .95])
-            print(f"Mean {assumed:.2f} {rule}: saving {euros(saved.mean())}, "
-                  f"middle 90% {euros(lo)} to {euros(hi)}")
+        saved = saving(paths)
+        lo, hi = np.quantile(saved, [.05, .95])
+        print(f"Mean {assumed:.2f}: saving {euros(saved.mean())}, "
+              f"middle 90% {euros(lo)} to {euros(hi)}")
         if assumed == mean:
             show_weekly_orders(test, rules, paths)
 
@@ -99,12 +101,15 @@ def main():
     parser.add_argument("--reveal", action="store_true", help="also run the final chapter")
     args = parser.parse_args()
     train, test = history()
-    mean, rules, service, _ = choose_rules(train)
+    mean = fit_mean(train["sold"], train["stock"])
+    proposed, _ = tune(mean)
+    rules = [OLD, proposed]
+    print(f"Current {OLD}, proposed {proposed}")
     check_baseline(test, rules, mean)
     compare_replays(test, rules, mean)
     if args.reveal:
-        from tutorial.retail_decision import reveal
-        reveal(train, test, rules, service)
+        from tutorial.retail_decision import evaluate
+        evaluate(train, test)
 
 
 if __name__ == "__main__":

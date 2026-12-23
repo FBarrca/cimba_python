@@ -9,6 +9,7 @@ Tutorial
 
    cimba_concepts
    sequential_decision_analytics
+   newsvendor
    retail/index
 
 This is a textbook in 25 short chapters. It starts with a single queue and ends with
@@ -46,10 +47,13 @@ That takes two skills, so the book has two sections.
      - 15 to 25
      - find, test and defend a good way to make decisions that return again and again
 
-For a hands-on project, try :doc:`retail/index`. Sweep shelf quantities,
-replay a synthetic ledger with input traces and search for a weekly
-buying rule with ``cb.Optimization``. Measure savings and regret on
-the same simulated years.
+Two optional examples sit alongside the 25 chapters.
+
+* :doc:`newsvendor` takes you from one shelf to a two-product order
+  with a supplier minimum. You can try it after :doc:`mm1`.
+* :doc:`retail/index` is a three-chapter capstone. Rebuild a shop's
+  stock from its sales ledger, test a different buyer and check
+  the answer against requests hidden by stockouts.
 
 .. rubric:: How a chapter works
    :class: page-part

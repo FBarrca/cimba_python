@@ -7,7 +7,7 @@ from scipy.stats import nbinom
 
 import cimba as cb
 from tutorial import inventory_benchmark as inv
-from tutorial.retail_history import OLD, SHAPE, fit_mean, history, order
+from tutorial.retail_history import OLD, SHAPE, Buyer, Shop, fit_mean, history, order
 
 
 def protection_level(mean):
@@ -20,7 +20,7 @@ def protection_level(mean):
     return int(np.searchsorted(cdf, ratio))
 
 
-class Rule(cb.Model):
+class Rule(Buyer):
     trigger: cb.Param[int]
     gap: cb.Param[int]
 
@@ -33,37 +33,6 @@ class Rule(cb.Model):
         return order(stock + due, self.trigger, self.trigger + self.gap)
 
 
-class Shop(cb.Model):
-    rule: Rule
-    opening: cb.Param[int] = inv.INITIAL_STOCK
-    pending: cb.Param[int] = 0
-    wanted: cb.Input[int]
-    late: cb.Input[bool]
-    orders: cb.Dataset = cb.Dataset()
-    sales: cb.Dataset = cb.Dataset()
-    cost: cb.Output[float] = 0.0
-    fill: cb.Output[float]
-    empty: cb.Output[int] = 0
-
-    @cb.process
-    def trade(self):
-        stock, due = self.opening, self.pending
-        total, missed = 0, 0
-        for week in range(52):
-            cases = self.rule.cases(stock, due)
-            self.orders.record(cases)
-            demand = self.wanted.next()
-            late = self.late.next()
-            stock, due, left, lost, charge = inv.advance(stock, due, cases, demand, late)
-            self.sales.record(demand - lost)
-            self.cost += charge
-            self.empty += left == 0
-            total += demand
-            missed += lost
-            cb.hold(1.0)
-        self.fill = 1 - missed / total if total else 1.0
-
-
 def run(rules, wanted, late, years, seed, opening=inv.INITIAL_STOCK, pending=0,
         capture=False):
     shop = Shop()
@@ -71,6 +40,7 @@ def run(rules, wanted, late, years, seed, opening=inv.INITIAL_STOCK, pending=0,
     shop.opening, shop.pending = int(opening), int(pending)
     shop.wanted, shop.late = wanted, late
     if capture:
+        shop.stock.capture()
         shop.orders.capture()
         shop.sales.capture()
     study = cb.Experiment(shop, replications=years, seed=seed)
@@ -102,7 +72,7 @@ def tune(mean, years=256):
     return rules[costs.argmin()], service
 
 
-def optimize(mean, start, years=256, evaluations=180, validation=512):
+def optimize(mean, start, years=256, evaluations=180, validation=512, seed=49):
     """Search integer trigger and gap values, starting with the grid winner."""
     shop = Shop()
     shop.wanted, shop.late = sources(mean)
@@ -112,7 +82,7 @@ def optimize(mean, start, years=256, evaluations=180, validation=512):
     shop.rule.trigger, shop.rule.gap = trigger, gap
 
     study = cb.Optimization(shop, minimize=lambda results: results[shop].cost,
-                            replications=years, seed=49)
+                            replications=years, seed=seed)
     initial = {trigger: start[0], gap: start[1] - start[0]}
     best = study.run(evaluations=evaluations, validation=validation,
                      initial=[initial], on_failure="raise")
