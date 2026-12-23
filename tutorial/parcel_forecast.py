@@ -1,4 +1,4 @@
-"""Forecasting afternoon parcel volume with scikit-learn.
+"""Chapter 9: book an extra sorter when parcels can wait overnight.
 
 uv run --extra sklearn python -m tutorial.parcel_forecast
 """
@@ -25,50 +25,70 @@ def fit(history):
     return model, errors
 
 
+DAYS = 5
+
+
 class Depot(cb.Model):
     morning: cb.Input[int] = cb.inputs.dist.dice(low=80, high=135, tag="morning")
     forecast: cb.Input[float]
     error: cb.Input[float]
-    threshold: cb.Param[int] = 140
+    threshold: cb.Param[int] = 150
+    count_backlog: cb.Param[bool] = True
 
-    booked: cb.Output[bool] = False
-    overflow: cb.Output[int] = 0
+    bookings: cb.Output[int] = 0
+    parcel_nights: cb.Output[int] = 0
+    outsourced: cb.Output[int] = 0
     cost: cb.Output[float] = 0.0
 
     @cb.process
     def sort(self):
-        cb.hold(4)  # Noon, four hours after opening
-        expected = self.forecast.predict(self.morning.next())
-        self.booked = expected > self.threshold
+        backlog = 0
+        for day in range(DAYS):
+            cb.hold(4)  # 08:00 to noon
+            forecast = self.forecast.predict(self.morning.next())
+            workload = forecast + backlog if self.count_backlog else forecast
+            book = workload > self.threshold
+            if book:
+                self.bookings += 1
 
-        cb.hold(4)  # End of the afternoon shift
-        actual = round(expected + self.error.next())
-        capacity = 180 if self.booked else 140
-        self.overflow = max(0, actual - capacity)
-        self.cost = 4.0 * self.overflow
-        if self.booked:
-            self.cost += 36.0
+            cb.hold(4)  # End of the afternoon shift
+            actual = round(forecast + self.error.next())
+            capacity = 180 if book else 140
+            backlog = max(0, backlog + actual - capacity)
+            if day == DAYS - 1:
+                self.outsourced = backlog  # The contractor clears the depot on Friday.
+            else:
+                self.parcel_nights += backlog
+                cb.hold(16)  # Until 08:00 tomorrow
+
+        self.cost = 36 * self.bookings + 2 * self.parcel_nights + 4 * self.outsourced
 
 
-THRESHOLDS = (130, 140, 150)
+THRESHOLDS = (130, 140, 150, 160)
 
 
 def simulate(model, errors, *, replications=10_000, record=False):
     depot = Depot()
     depot.forecast = cb.inputs.sklearn(model, record=record)
-    depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=1, tag="error")
-    depot.threshold = cb.sweep(*THRESHOLDS)  # pyright: ignore[reportAttributeAccessIssue]
+    depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n),
+                                      length=DAYS, tag="error")
+    depot.threshold = cb.sweep(*THRESHOLDS)
+    depot.count_backlog = cb.sweep(False, True)
     study = cb.Experiment(depot, replications=replications, seed=42)
     return study.run(on_failure="raise")[depot]
 
 
 def main():
-    days = simulate(*fit(HISTORY))
-    lower, upper = days.cost.summary().confidence_interval()
-    print("Threshold   Booked   Overflow   Cost/day     95% CI")
+    weeks = simulate(*fit(HISTORY))
+    print("Threshold   Forecast only   With backlog   Saving/week        95% CI")
     for i, threshold in enumerate(THRESHOLDS):
-        print(f"{threshold:>9} {days.booked.mean()[i]:8.1%} {days.overflow.mean()[i]:10.2f}"
-              f" {days.cost.mean()[i]:10.2f}   [{lower[i]:.2f}, {upper[i]:.2f}]")
+        # Each threshold gives two rows, first ignoring the backlog, then counting it.
+        first = 2 * i
+        saving = weeks.cost.compare(a=first + 1, b=first)
+        lo, hi = saving.confidence_interval()
+        alone, together = weeks.cost.mean()[first:first + 2]
+        print(f"{threshold:>9} {alone:15.2f} {together:14.2f} {saving.difference:13.2f}"
+              f"    [{lo:.2f}, {hi:.2f}]")
 
 
 if __name__ == "__main__":

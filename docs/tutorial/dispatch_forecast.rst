@@ -1,59 +1,54 @@
 .. _tut_10:
 
-10. Predict from what happens in the simulation
-===============================================
+10. Predict from the simulation state
+=====================================
 
 .. admonition:: In this chapter
    :class: chapter-goals
 
-   **The question.** Which trip should leave first?
+   **The question.** Which van should take the longer trip?
 
    **You will learn to**
 
-   * predict from something that only the simulation knows, such as a departure
-     time
-   * give each route its own luck, whatever the order
+   * predict from a departure time that only the simulation knows
+   * give each trip its own luck, whichever van takes it
+   * compare a fixed assignment with two rules that wait for the first van back
 
-   **Builds on** :doc:`parcel_forecast`, for models bound with ``inputs.sklearn``.
+   **Builds on** :doc:`parcel_forecast`, for regression and forecast errors.
 
    **Try it.** :download:`live_forecasts.ipynb <../../tutorial/live_forecasts.ipynb>` · :doc:`Setup <notebooks>`
 
-A van makes two round trips each morning. North has more stops and
-an earlier deadline. South is closer to the depot. Which trip should
-leave first?
+Two vans leave at 07:00. When they come back there are two more trips waiting.
+South is due first. North is more than twice as far. Which one would you give
+to the first van back?
 
-In :doc:`parcel_forecast` the model needed a count that we could have drawn beforehand. Here
-it needs the time at which the van leaves, because later trips take longer.
-We only know the second departure time once the van is back from its first trip, and that
-depends on which trip we chose to do first. No table made in advance can tell us. The
-simulation has to run to find out.
+The dispatcher expects van A back at 07:36 and van B at 07:39. She puts the
+North paperwork in van A's tray. At 07:34 van B pulls in. Should she swap the
+paperwork?
 
 .. figure:: ../static/tut_10_dispatch.svg
-   :alt: On day 3, North first finishes at 08:44, a minute before
-         South's deadline. South first finishes at 08:37, two minutes
-         after North's deadline.
+   :alt: B returns at 07:34 and A at 07:41. Giving North to B brings it back
+         at 08:33 instead of 08:42. Both vans now meet their deadlines.
    :width: 100%
    :figclass: forecast-plot
 
-   The same deliveries in a different order. The shorter working day
-   incurs a late return charge.
+   The same morning twice. Swapping the paperwork saves a €40 late charge.
 
-We fit a model of trip duration with scikit-learn and bind it as before. The
-process asks that model for a prediction each time the van leaves the depot. The departure time for the second
-trip is the return time from the first, which varies across replications.
+In :doc:`parcel_forecast` the morning count was independent of our decisions.
+Here the duration of a trip depends on when it starts. To learn when North
+starts, we have to let both vans drive and see which one gets the job.
 
 The script is :download:`tutorial/dispatch_forecast.py <../../tutorial/dispatch_forecast.py>`.
-Install ``pycimba[sklearn]`` to train and run the predictor.
 
 .. code-block:: console
 
    $ uv run --extra sklearn python -m tutorial.dispatch_forecast
 
-The two trips
--------------
+The four trips
+--------------
 
-The van leaves at 07:00. It starts the second trip as soon as it
-returns. We measure time in minutes from 07:00.
+We measure time in minutes from 07:00. The number of stops on each trip is
+drawn uniformly from its range. Each van leaves again as soon as it returns.
 
 .. list-table::
    :header-rows: 1
@@ -62,109 +57,106 @@ returns. We measure time in minutes from 07:00.
      - Round trip
      - Stops
      - Return by
+   * - Van A's first trip
+     - 8 km
+     - 8 to 12
+     - No deadline
+   * - Van B's first trip
+     - 10 km
+     - 7 to 11
+     - No deadline
    * - North
      - 18 km
      - 8 to 16
-     - 08:35 (95 minutes)
+     - 08:40 (100 minutes)
    * - South
      - 8 km
      - 6 to 12
-     - 08:45 (105 minutes)
+     - 08:25 (85 minutes)
 
-The van costs €0.50 per minute. Each late return costs a further €40.
-We draw each route's number of stops uniformly from its range.
+Each van costs €0.50 per minute until it finishes. Each late return costs
+another €40. We try three rules.
+
+* **Fixed.** At 07:00 give North to the van that we expect back first.
+  If the predictions are equal, give it to A.
+* **Earliest deadline.** Give South to the first van back.
+* **Longest trip.** Give North to the first van back.
 
 Step 1. Estimate the duration of a trip
 ---------------------------------------
 
-Each row in the example data describes a completed trip. The first
-three columns give distance, number of stops and departure time.
-The last column gives the number of minutes the trip took.
+Each row describes a completed trip. The first three columns give distance,
+number of stops and departure time. The last column gives the minutes it took.
 
 .. literalinclude:: ../../tutorial/dispatch_forecast.py
-   :start-at: import numpy
-   :end-before: class Van
+   :start-at: from enum
+   :end-before: class Rule
 
-``LinearRegression`` estimates a mean duration, with an intercept.
-With these data, leaving ten minutes later adds about three minutes to
-the predicted trip time, holding distance and the number of stops fixed.
+With these data, leaving ten minutes later adds about three minutes to the
+predicted duration, holding distance and stops fixed. So seven minutes spent
+waiting for van A can cost North more than seven minutes.
 
-The fitted mean alone would give the same duration for every trip
-with the same inputs. For North with 12 stops at 07:00, the model says 53 minutes.
-Real trips differ from the model by up to five minutes either way. To sample a duration, we'll add one of the
-**residuals** from the fit, drawn with replacement. This assumes the
-spread of the errors is much the same across trips and that an
-unusually slow trip doesn't make the next one unusually slow too.
+We add a sampled **residual** to each prediction. To keep the example small
+we use the errors on these 20 trips. For a study, set aside trips to measure
+the errors as in :doc:`parcel_forecast`. We assume a slow trip doesn't make
+another slow. If both vans meet the same traffic jam, that assumption needs
+checking.
 
-Step 2. Pass the departure time to the model
---------------------------------------------
+Step 2. Let the vans come back
+------------------------------
 
-The van does the same thing twice, once for each trip:
-
-1. Look at the clock. That is the departure time.
-2. Ask the model how long this trip takes when it leaves now.
-3. Add this morning's surprise for the route, and drive.
-4. Back at the depot, pay for the time, and for being late.
-
-The second time around, step 1 gives a different answer, because the first trip took time.
+The two processes share one flag, ``returned``. The first one back finds it
+false and sets it to true before leaving again. The other van takes the
+remaining trip. If they return together, both trips leave at the same time
+and it doesn't matter which van takes which.
 
 .. literalinclude:: ../../tutorial/dispatch_forecast.py
-   :pyobject: Van
+   :start-at: class Rule
+   :end-before: def simulate
 
-``duration`` is an ordinary ``cb.Input[float]``. The arguments to
-``predict`` are the model's features, in the order we fitted them. For the
-North trip the process passes 18, the day's number of stops at North,
-and the current simulation time. Here's how we bind the fitted model to
-that input.
+``plan`` makes the two predictions at 07:00. Only these estimates go into
+the fixed assignment. The processes add the errors when they drive.
 
-.. code-block:: python
+Look at the call for North. ``predict(18, self.north.next(), cb.now())``
+passes the three **features** in training order. The clock gives the third
+one. The prediction itself takes no simulation time. The call to ``cb.hold``
+advances the van by the predicted minutes plus its error, rounded to the
+nearest minute.
 
-   fitted = fit(TRIPS)
-   van = Van()
-   van.duration = cb.inputs.sklearn(fitted)
-
-.. admonition:: Under the hood
-   :class: under-the-hood
-
-   PyCimba converts the fitted model once and checks that each ``predict`` passes three
-   features. It can't check their order, so the experiment below keeps their names in
-   ``metadata``. The worker computes with float32 numbers, so a prediction can differ from
-   ``fitted.predict`` in the sixth digit. See :doc:`../guides/custom_sources` for how to check
-   a converted model.
-
-The prediction takes no simulation time. The process adds the sampled
-error, rounds to whole minutes and calls ``cb.hold``. When the process
-resumes, ``cb.now()`` gives the departure time for the next trip.
-
-Step 3. Compare the two orders on the same days
------------------------------------------------
+Step 3. Give each trip its own error
+-------------------------------------
 
 .. literalinclude:: ../../tutorial/dispatch_forecast.py
    :pyobject: simulate
 
-Each replication is one morning. We use the same North and South
-stop counts for both dispatch orders. The error for North is always
-``self.error[0]``, even when North is the second trip. A sequential
-draw would assign the first error to whichever route leaves first. North would then
-have bad luck in one plan and good luck in the other, and we'd partly be comparing
-luck. With an indexed input, a difficult morning at North is difficult in both plans.
+If North has a difficult morning, it should have a difficult morning under
+all three rules. That's what ``IndexedInput`` buys us. North gets
+``self.error[2]`` even if it leaves last. A call to ``next()`` would give
+the third error to whichever trip leaves third.
 
-We can inspect the predictions for one replication with ``record=True``.
+.. admonition:: Under the hood
+   :class: under-the-hood
+
+   PyCimba checks the number of features in each request. Keeping their names
+   in ``metadata`` helps us check the order. The worker uses float32 numbers,
+   so a prediction can differ slightly from the fitted model's. See
+   :ref:`the conversion check <input-prediction-check>`.
+
+Here's the morning in the picture. Turn on recording and read the last
+two requests of replication 7.
 
 .. code-block:: pycon
 
-   >>> fitted = fit(TRIPS)
-   >>> days = simulate(fitted, TRIPS, record=True, replications=4)
-   >>> for point in (0, 1):
-   ...     calls = days.duration.requests(point, 3)
-   ...     print([call.features for call in calls])
-   [(18, 13, 0.0), (8, 7, 54.0)]
-   [(8, 7, 0.0), (18, 13, 33.0)]
+   >>> from tutorial.dispatch_forecast import Rule, TRIPS, fit, simulate
+   >>> days = simulate(fit(TRIPS), TRIPS, record=True, replications=8)
+   >>> for rule in (Rule.FIXED, Rule.LONGEST_TRIP):
+   ...     calls = days.duration.requests(rule, 7)
+   ...     print([call.features for call in calls[2:]], days.cost[rule, 7])
+   [(8, 6, 34.0), (18, 10, 41.0)] 129.0
+   [(18, 10, 34.0), (8, 6, 41.0)] 89.0
 
-On this morning the van leaves for South at 07:54 if it serves North
-first. The two trips take 104 minutes in total, costing €52. Going
-to South first saves seven minutes but puts North two minutes past
-its deadline. The cost rises to €88.50.
+The ten stops at North stay the same. Leaving at 07:34 instead of 07:41
+brings North back at 08:33 instead of 08:42. South still makes it by 08:25.
 
 Step 4. Run 10,000 mornings
 ---------------------------
@@ -174,22 +166,25 @@ Step 4. Run 10,000 mornings
 
 .. code-block:: text
 
-   First trip     Late      Cost          95% CI
-   North         35.4%     65.34    [64.90, 65.78]
-   South         53.3%     69.38    [68.93, 69.84]
-   South first minus North first  +4.05 euros (95% CI [+3.73, +4.36])
+   Rule                North late   South late   Cost/day
+   Fixed                    31.2%        23.7%     111.05
+   Earliest deadline        58.2%         5.8%     114.68
+   Longest trip             26.2%        27.1%     110.38
+   Saving over fixed  0.67 euros (95% CI [0.48, 0.87])
 
-Only the second trip can be late in this example. Over 10,000
-simulated mornings, sending North first reduces the percentage of
-mornings with a late return from 53.3% to 35.4%. The paired comparison
-estimates a saving of **€4.05 per morning**. The interval measures
-Monte Carlo uncertainty for this fit. More replications won't tell
-us whether the 20 example trips represent next month's traffic.
+**Giving North the first van back costs least on average.** The saving over
+the fixed plan is only €0.67 a morning. On many mornings the expected van
+comes back first anyway.
+
+Look at South before recommending the change. The earliest deadline rule
+cuts South's late returns to 5.8%, but leaves North late more than half
+the time. If the two customers pay different penalties, try those prices
+before you choose.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep
 
-   When your choice changes what happens next, you can't draw the future in advance.
+   The time a van comes back becomes an input to its next prediction.
 
 Words to remember
 -----------------
@@ -202,31 +197,22 @@ Words to remember
    * - Term
      - In plain words
    * - Feature
-     - A number that the model uses to make its prediction, such as the
-       departure time.
-   * - Prediction during the trial
-     - Ask the model while the simulation runs. We need this when a feature
-       isn't known beforehand.
+     - A number the model uses to predict, such as a departure time.
    * - Residual
-     - A past error of the model: the real duration minus the predicted one.
-       Adding one to a prediction makes it realistic.
+     - The duration we observed minus the duration the model predicted.
    * - Indexed input
-     - A random number that belongs to a *thing*, here a route, and not to the
-       order in which you ask for it.
+     - A draw that belongs to a particular thing, here a trip, whichever
+       order we ask for it in.
 
 What you learned
 ----------------
 
-* Pass the quantities the forecast needs to ``Input.predict``, in the
-  order the model was fitted.
-* Bind a fitted scikit-learn model with ``cb.inputs.sklearn`` and keep
-  the feature names in ``metadata``.
-* Use ``IndexedInput`` for a random effect that belongs to a route
-  whichever trip goes first.
+* Use ``cb.now()`` when the time of an event is one of the model's features.
+* Use an indexed input to compare different assignments on the same trips.
+* Check which customer bears the cost of a saving.
 
 Where next
 ----------
 
-The van's model looked at the clock. The next one looks back. In :doc:`rolling_forecast` we
-return to the warehouse, and every evening the newest orders go into the forecast for
-tomorrow.
+The vans looked at the clock. In :doc:`rolling_forecast` we look back at the
+latest orders in the warehouse and use them to predict tomorrow's demand.

@@ -189,7 +189,9 @@ OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 \
 ```
 
 [The benchmark](sklearn_tutorials.py) makes **360,000 predictions per
-experiment** with either scikit-learn or LightGBM.
+experiment** with either scikit-learn or LightGBM. For reproducible
+timings it keeps the original single-day depot and fixed 12-minute drives.
+It shares the training data and fitted models with the tutorials.
 
 - **Parcel forecast.** The depot compares three booking thresholds over
   120,000 simulated days each, calling `predict` once per day.

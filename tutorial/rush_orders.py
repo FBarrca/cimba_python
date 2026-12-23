@@ -1,9 +1,4 @@
-"""Accepting rush jobs with a late-delivery classifier.
-
-A repair shop can promise a job back within three hours for a fee. A
-scikit-learn classifier trained on past jobs estimates the risk
-of missing that promise from the state of the shop
-when the customer arrives. Which risk should the shop accept?
+"""Chapter 13: customers who need a repair in three hours go elsewhere if refused.
 
 uv run --extra sklearn python -m tutorial.rush_orders
 """
@@ -92,7 +87,7 @@ def calibration(classifier, days=5000):
 class RepairShop(cb.Model):
     gap: cb.Input[float] = inputs.dist.exponential(mean=GAP_MEAN, tag="gap")
     quote: cb.Input[float] = inputs.dist.gamma(shape=QUOTE_SHAPE, scale=QUOTE_SCALE, tag="quote")
-    slip: cb.Input[float] = inputs.dist.lognormal(mean=SLIP_MEAN, sigma=SLIP_SIGMA, tag="slip")
+    slip: cb.IndexedInput[float] = cb.IndexedInput(size=MAX_JOBS)
     risk: cb.Input[float]
     threshold: cb.Param[float] = 0.3
 
@@ -100,10 +95,10 @@ class RepairShop(cb.Model):
     probabilities: cb.Array[float] = cb.Array(2)
     arrived: cb.Array[float] = cb.Array(MAX_JOBS)
     quoted: cb.Array[float] = cb.Array(MAX_JOBS)
-    rush: cb.Array[bool] = cb.Array(MAX_JOBS)
     jobs: cb.Output[int] = 0          # In the shop, including the one in repair
     backlog: cb.Output[float] = 0.0   # Quoted minutes of those jobs
     accepted: cb.Output[int] = 0
+    predicted_late: cb.Output[float] = 0.0
     late: cb.Output[int] = 0
     profit: cb.Output[float] = 0.0
 
@@ -116,10 +111,13 @@ class RepairShop(cb.Model):
             quote = self.quote.next()
             # Columns 0 and 1 hold the probabilities of on time and late.
             self.risk.predict_proba(self.probabilities, self.jobs, self.backlog, quote)
-            if self.probabilities[1] < self.threshold:
-                self.rush[job] = True
-                self.accepted += 1
-                self.profit += FEE
+            risk = self.probabilities[1]
+            if self.threshold < 1.0 and risk >= self.threshold:
+                continue  # This customer goes elsewhere.
+
+            self.accepted += 1
+            self.predicted_late += risk
+            self.profit += FEE
             self.arrived[job] = cb.now()
             self.quoted[job] = quote
             self.jobs += 1
@@ -130,11 +128,11 @@ class RepairShop(cb.Model):
     def repair(self):
         while True:
             job = self.queue.get()
-            cb.hold(self.quoted[job] * self.slip.next())
+            cb.hold(self.quoted[job] * self.slip[job])
             self.jobs -= 1
             # Reset when the shop empties so rounding errors don't accumulate.
             self.backlog = self.backlog - self.quoted[job] if self.jobs else 0.0
-            if self.rush[job] and cb.now() - self.arrived[job] > PROMISE:
+            if cb.now() - self.arrived[job] > PROMISE:
                 self.late += 1
                 self.profit -= PENALTY
 
@@ -144,6 +142,7 @@ THRESHOLDS = (0.1, 0.2, 0.3, 0.4, 0.5, 1.0)
 
 def simulate(risk, *, thresholds=THRESHOLDS, replications=10_000):
     shop = RepairShop()
+    shop.slip = inputs.dist.lognormal(mean=SLIP_MEAN, sigma=SLIP_SIGMA, tag="slip")
     shop.risk = risk
     shop.threshold = cb.sweep(*thresholds)  # pyright: ignore[reportAttributeAccessIssue]
     study = cb.Experiment(shop, replications=replications, seed=12)
@@ -158,13 +157,15 @@ def main():
           f"Largest probability difference on held-out jobs: {check(risk, classifier, x[1000:]):.1e}")
     days = simulate(risk)
     lower, upper = days.profit.summary().confidence_interval()
-    print("Accept if risk <   Rush/day   Late/day   Profit/day      95% CI")
+    print("Accept if risk <   Jobs/day   Predicted late   Late/day   Profit/day      95% CI")
     for i, threshold in enumerate(THRESHOLDS):
-        print(f"{threshold:>16.1f} {days.accepted.mean()[i]:10.2f} {days.late.mean()[i]:10.2f}"
+        label = "Accept all" if threshold == 1.0 else f"{threshold:.1f}"
+        print(f"{label:>16} {days.accepted.mean()[i]:10.2f}"
+              f" {days.predicted_late.mean()[i]:16.2f} {days.late.mean()[i]:10.2f}"
               f" {days.profit.mean()[i]:12.2f}    [{lower[i]:.2f}, {upper[i]:.2f}]")
-    change = days.profit.compare(a=len(THRESHOLDS) - 1, b=2)
+    change = days.profit.compare(a=THRESHOLDS.index(0.3), b=THRESHOLDS.index(0.2))
     lo, hi = change.confidence_interval()
-    print(f"Risk below 0.3 minus accept all  {change.difference:+.2f} euros "
+    print(f"Risk below 0.2 minus below 0.3  {change.difference:+.2f} euros "
           f"(95% CI [{lo:+.2f}, {hi:+.2f}])")
 
 

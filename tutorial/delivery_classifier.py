@@ -1,4 +1,4 @@
-"""Classifying delivery attempts with scikit-learn.
+"""Chapter 12: choose a departure time that keeps overtime rare.
 
 uv run --extra sklearn python -m tutorial.delivery_classifier
 """
@@ -30,6 +30,7 @@ def fit(history):
 class Van(cb.Model):
     departure: cb.Param[int] = 0
     risk: cb.Input[float]
+    travel: cb.Input[float] = cb.inputs.dist.uniform(low=8.0, high=16.0, tag="travel")
     draw: cb.Input[float] = cb.inputs.dist.uniform(tag="door")
     probabilities: cb.Array[float] = cb.Array(2)
 
@@ -41,7 +42,7 @@ class Van(cb.Model):
     def deliver(self):
         cb.hold(self.departure)
         for stop in range(12):
-            cb.hold(12)
+            cb.hold(self.travel.next())
             self.risk.predict_proba(self.probabilities, cb.now())
             if self.draw.next() < self.probabilities[1]:
                 self.missed += 1
@@ -52,25 +53,41 @@ class Van(cb.Model):
         self.cost = 12.0 * self.missed + self.overtime
 
 
-DEPARTURES = (0, 60, 120)
+DEPARTURES = (60, 70, 75, 80, 85, 90)  # Minutes after 14:00
 
 
-def simulate(classifier, *, replications=10_000, record=False):
+def simulate(classifier, *, fixed=False, replications=10_000, record=False):
     van = Van()
     van.risk = cb.inputs.sklearn(classifier, record=record)
-    van.departure = cb.sweep(*DEPARTURES)  # pyright: ignore[reportAttributeAccessIssue]
+    van.departure = cb.sweep(*DEPARTURES)
+    if fixed:
+        van.travel = cb.inputs.trace([12.0] * 12)
     study = cb.Experiment(van, replications=replications, seed=42)
     return study.run(on_failure="raise")[van]
 
 
+def clock(minutes):
+    return f"{14 + minutes // 60:02d}:{minutes % 60:02d}"
+
+
 def main():
-    routes = simulate(fit(HISTORY))
-    lower, upper = routes.cost.summary().confidence_interval()
-    print("Leave   Missed   Overtime   Cost/route     95% CI")
+    classifier = fit(HISTORY)
+    fixed = simulate(classifier, fixed=True)
+    routes = simulate(classifier)
+    fixed_risk = (fixed.overtime.values > 0).mean(axis=1)
+    risk = (routes.overtime.values > 0).mean(axis=1)
+    cost = routes.cost.mean()
+    print("Leave   Missed   Cost/route   Overtime risk   If always 12 min")
     for i, departure in enumerate(DEPARTURES):
-        print(f"{14 + departure // 60}:00 {routes.missed.mean()[i]:8.2f}"
-              f" {routes.overtime.mean()[i]:10.2f} {routes.cost.mean()[i]:12.2f}"
-              f"   [{lower[i]:.2f}, {upper[i]:.2f}]")
+        print(f"{clock(departure)} {routes.missed.mean()[i]:8.2f} {cost[i]:12.2f}"
+              f" {risk[i]:15.2%} {fixed_risk[i]:18.2%}")
+
+    allowed = np.flatnonzero(risk <= 0.05)
+    if len(allowed):
+        best = allowed[cost[allowed].argmin()]
+        print(f"Cheapest departure meeting the target: {clock(DEPARTURES[best])}")
+    else:
+        print("No departure meets the target.")
 
 
 if __name__ == "__main__":

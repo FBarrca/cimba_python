@@ -4,40 +4,45 @@ import pytest
 pytest.importorskip("onnxruntime")
 pytest.importorskip("skl2onnx")
 
-from tutorial.dispatch_forecast import TRIPS, fit, simulate  # noqa: E402
+from tutorial.dispatch_forecast import TRIPS, Rule, fit, simulate  # noqa: E402
 
 
-def test_second_departure_depends_on_the_first_trip():
+def test_two_vans_leave_again_as_they_return():
     fitted = fit(TRIPS)
     days = simulate(fitted, TRIPS, record=True, replications=32)
-    for r in range(32):
-        for point, distances in enumerate(((18, 8), (8, 18))):
-            first, second = days.duration.requests(point, r)
-            assert (first.features[0], second.features[0]) == distances
-            assert first.time == first.features[2] == 0
-            assert second.time == second.features[2]
-            # Errors belong to routes even when we change their order.
-            sampled = days.error.prefix(point, r)
-            np.testing.assert_array_equal(sampled, days.error.prefix(0, r))
-            stop = round(first.values[0] + sampled[point])
-            finish = stop + round(second.values[0] + sampled[1 - point])
-            assert second.time == stop
-            assert days.cost[point, r] == 0.50 * finish + 40 * days.late[point, r]
-            for request in (first, second):
-                # The exported graph computes in float32.
-                np.testing.assert_allclose(request.values[0],
-                                           fitted.predict([request.features])[0], rtol=1e-5)
-        a, b = [days.duration.requests(p, r) for p in (0, 1)]
-        assert a[0].features[1] == b[1].features[1]
-        assert a[1].features[1] == b[0].features[1]
-    assert days.cost[:, 3].tolist() == [52.0, 88.5]
     assert days.duration.source[0]["metadata"]["features"] == ("km", "stops", "departure")
+    for r in range(32):
+        errors = days.error.prefix(0, r)
+        a, b = days.duration.requests(0, r)[:2]
+        assert a.time == b.time == a.features[2] == b.features[2] == 0
+        assert (a.features[0], b.features[0]) == (8, 10)
+        time_a = round(a.values[0] + errors[0])
+        time_b = round(b.values[0] + errors[1])
+        early, late = sorted((time_a, time_b))
+        planned = (time_a, time_b) if a.values[0] <= b.values[0] else (time_b, time_a)
+        for rule, starts in zip(Rule, (planned, (late, early), (early, late))):
+            calls = days.duration.requests(rule, r)
+            assert len(calls) == 4 and calls[:2] == (a, b)
+            np.testing.assert_array_equal(days.error.prefix(rule, r), errors)
+            np.testing.assert_allclose([c.values[0] for c in calls],
+                                       fitted.predict([c.features for c in calls]), rtol=1e-5)
+            north, south = sorted(calls[2:], key=lambda c: -c.features[0])
+            assert (north.features[0], south.features[0]) == (18, 8)
+            assert (north.time, south.time) == (north.features[2], south.features[2]) == starts
+            assert north.features[1] == days.north.prefix(0, r)[0]
+            assert south.features[1] == days.south.prefix(0, r)[0]
+            finish_n = north.time + round(north.values[0] + errors[2])
+            finish_s = south.time + round(south.values[0] + errors[3])
+            assert days.north_late[rule, r] == (finish_n > 100)
+            assert days.south_late[rule, r] == (finish_s > 85)
+            assert days.cost[rule, r] == (0.50 * (finish_n + finish_s)
+                                         + 40 * (finish_n > 100) + 40 * (finish_s > 85))
+    assert days.cost[:, 7].tolist() == [129, 129, 89]
 
 
-def test_north_first_reduces_late_returns_and_expected_cost():
-    fitted = fit(TRIPS)
-    days = simulate(fitted, TRIPS)
-    assert days.late.mean()[0] < days.late.mean()[1]
-    change = days.cost.compare(a=0, b=1)
-    assert change.count == 10_000
-    assert change.confidence_interval()[0] > 0
+def test_longest_trip_saves_money_at_the_expense_of_south():
+    days = simulate(fit(TRIPS), TRIPS)
+    assert days.cost.mean().argmin() == Rule.LONGEST_TRIP
+    assert days.south_late.mean().argmin() == Rule.EARLIEST_DEADLINE
+    saving = days.cost.compare(a=Rule.LONGEST_TRIP, b=Rule.FIXED)
+    assert saving.confidence_interval()[0] > 0

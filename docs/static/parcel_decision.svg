@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="374"
      viewBox="0 0 640 374" role="img" aria-labelledby="title desc">
-<title id="title">When does booking the sorter pay?</title>
+<title id="title">When does booking the sorter pay on Friday?</title>
 <desc id="desc">Booking costs 36 euros. Not booking costs little at a low forecast and more at a high one. The two are equal at a forecast of about 147 parcels.</desc>
 <style>
 text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
@@ -20,7 +20,7 @@ text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: ta
 }
 </style>
 <rect width="100%" height="100%" fill="white"/>
-<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Average cost of the afternoon (euros)</text>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Friday cost with no backlog (euros)</text>
 <line x1="60" y1="310" x2="618" y2="310" stroke="#dce3e9" stroke-width="1"/>
 <text x="48" y="310" dy=".34em" text-anchor="end" fill="#506276" class="">0</text>
 <line x1="60" y1="260" x2="618" y2="260" stroke="#dce3e9" stroke-width="1"/>

@@ -140,7 +140,7 @@ fit the regressor on the morning and afternoon counts for the training days.
    import numpy as np
    import cimba as cb
    from lightgbm import LGBMRegressor
-   from tutorial.parcel_forecast import Depot, HISTORY
+   from tutorial.parcel_forecast import DAYS, Depot, HISTORY
 
    train, validation = np.split(HISTORY, 2)
    model = LGBMRegressor(n_estimators=50, num_leaves=7, min_child_samples=2,
@@ -150,12 +150,12 @@ fit the regressor on the morning and afternoon counts for the training days.
 
    depot = Depot()
    depot.forecast = cb.inputs.sklearn(model)
-   depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=1)
-   days = cb.Experiment(depot, replications=32, seed=42).run()[depot]
-   print(days.cost.mean())
+   depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=DAYS)
+   weeks = cb.Experiment(depot, replications=32, seed=42).run()[depot]
+   print(weeks.cost.mean())
 
 The model predicts from that day's morning count. A separate generated
-input supplies one error sampled from the validation days. Recompute the
+input supplies one error per afternoon sampled from the validation days. Recompute the
 errors after refitting the model.
 
 For a classifier, pass the whole fitted pipeline, including any preprocessing.
@@ -301,9 +301,9 @@ fails even when both arrays have the same length.
 Asking for more requests than were recorded, or fewer, also fails it.
 
 Use replay to check changes that should leave the requests unchanged.
-In :doc:`../tutorial/rush_orders` the acceptance threshold doesn't
-change the queue, so a recorded day replays under any threshold. To compare
-policies that change the features, keep the estimator bound and reuse the seeds.
+In :doc:`../tutorial/rush_orders` a refused customer leaves the shop. Changing
+the threshold can change the queue and make the next request differ. To
+compare those policies, keep the estimator bound and reuse the seeds.
 
 Recording keeps every request in memory until the results are released.
 Leave it off for large studies and turn it on for the replications you want

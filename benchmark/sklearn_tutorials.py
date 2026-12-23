@@ -1,4 +1,4 @@
-"""Compare the two sklearn tutorials with equivalent SimPy processes."""
+"""Compare the original one-day depot and fixed-drive van with SimPy."""
 
 import argparse
 from functools import partial
@@ -11,6 +11,57 @@ import simpy
 
 import cimba as cb
 from tutorial import delivery_classifier as delivery, parcel_forecast as parcel
+
+
+# Keep the workloads used for the published timings as the tutorials evolve.
+class Depot(cb.Model):
+    morning: cb.Input[int] = cb.inputs.dist.dice(low=80, high=135, tag="morning")
+    forecast: cb.Input[float]
+    error: cb.Input[float]
+    threshold: cb.Param[int] = 140
+
+    booked: cb.Output[bool] = False
+    overflow: cb.Output[int] = 0
+    cost: cb.Output[float] = 0.0
+
+    @cb.process
+    def sort(self):
+        cb.hold(4)  # Noon, four hours after opening
+        expected = self.forecast.predict(self.morning.next())
+        self.booked = expected > self.threshold
+
+        cb.hold(4)  # End of the afternoon shift
+        actual = round(expected + self.error.next())
+        capacity = 180 if self.booked else 140
+        self.overflow = max(0, actual - capacity)
+        self.cost = 4.0 * self.overflow
+        if self.booked:
+            self.cost += 36.0
+
+
+class Van(cb.Model):
+    departure: cb.Param[int] = 0
+    risk: cb.Input[float]
+    draw: cb.Input[float] = cb.inputs.dist.uniform(tag="door")
+    probabilities: cb.Array[float] = cb.Array(2)
+
+    missed: cb.Output[int] = 0
+    overtime: cb.Output[float] = 0.0
+    cost: cb.Output[float] = 0.0
+
+    @cb.process
+    def deliver(self):
+        cb.hold(self.departure)
+        for stop in range(12):
+            cb.hold(12)
+            self.risk.predict_proba(self.probabilities, cb.now())
+            if self.draw.next() < self.probabilities[1]:
+                self.missed += 1
+                cb.hold(2)
+            else:
+                cb.hold(6)
+        self.overtime = max(0.0, cb.now() - 300)
+        self.cost = 12.0 * self.missed + self.overtime
 
 
 def fit_lightgbm(classification):
@@ -107,16 +158,16 @@ def compare(process, args):
         source = cb.inputs.sklearn(model)
 
     if process is sort:
-        system = parcel.Depot()
+        system = Depot()
         system.forecast = source
         system.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=1, tag="error")
-        decisions = parcel.THRESHOLDS
+        decisions = (130, 140, 150)
         system.threshold = cb.sweep(*decisions)
         outputs = ("booked", "overflow", "cost")
     else:
-        system = delivery.Van()
+        system = Van()
         system.risk = source
-        decisions = delivery.DEPARTURES
+        decisions = (0, 60, 120)
         system.departure = cb.sweep(*decisions)
         outputs = ("missed", "overtime", "cost")
 

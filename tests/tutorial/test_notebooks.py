@@ -22,13 +22,17 @@ def test_notebook_indexes_and_chapter_downloads():
 
     for page in CHAPTERS.glob("*.rst"):
         chapter = page.read_text(encoding="utf-8")
-        if not re.search(r"^\d+\. .+\n=+$", chapter, re.MULTILINE):
+        heading = re.search(r"^(\d+\. .+)\n=+$", chapter, re.MULTILINE)
+        if not heading:
             continue
         links = re.findall(r"<\.\./\.\./tutorial/([^/>]+\.ipynb)>", chapter)
         assert len(links) == 1, page.name
         book = TUTORIAL / links[0]
         assert book in BOOKS
-        assert f"../docs/tutorial/{page.name}" in book.read_text(encoding="utf-8")
+        link = f"[{heading[1]}](../docs/tutorial/{page.name})"
+        cells = json.loads(book.read_text(encoding="utf-8"))["cells"]
+        markdown = ("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
+        assert any(link in text for text in markdown), page.name
 
 
 @pytest.mark.parametrize("book", BOOKS, ids=lambda path: path.stem)
