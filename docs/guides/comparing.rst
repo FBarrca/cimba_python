@@ -1,8 +1,10 @@
 Compare scenarios fairly
 ========================
 
-**Goal:** decide whether design A beats design B, with a confidence interval
-on the difference.
+Would raising the distribution centre's stock target from 2,500 to 3,500
+improve service enough to justify the extra inventory? Suppose the buyer
+requires a gain of at least **one percentage point** in mean service at the
+centre. Agree on that threshold before running the experiment.
 
 The recipe
 ----------
@@ -12,11 +14,23 @@ The recipe
 3. Use :meth:`cimba.Samples.compare` for a paired comparison. Install
    ``pycimba[stats]`` for the optional confidence interval.
 
+Run this from the repository root with the :doc:`inventory example
+<../tutorial/inventory>` and its bundled data. All three designs start with
+the same physical inventory. Only the replenishment target changes.
+
 .. code-block:: python
 
+   import cimba as cb
+   from tutorial.multi_echelon_inventory import (
+       MultiEchelonInventory, bind_history, load_data,
+   )
+
+   network = MultiEchelonInventory()
+   bind_history(network, *load_data())
+   dc = network.facilities[1]
    dc.base_stock = cb.sweep(2500.0, 3000.0, 3500.0)
    results = cb.Experiment(network, replications=50,
-                           window=cb.Window(duration=360.0), seed=1).run()
+                           window=cb.Window(duration=360.0), seed=1).run(on_failure="raise")
 
    service = results[dc].service_level
    print(results.levels(dc.base_stock))
@@ -27,17 +41,51 @@ The recipe
 
 ``difference`` is the average of point 2 minus point 0 over ``count``
 replications with two finite observations. ``standard_error`` measures
-the uncertainty of that average. If the Student's t interval excludes
-zero, consider whether the estimated change is large enough to matter.
+the uncertainty of that average. If fewer than 50 pairs remain, investigate
+the missing observations before using the result.
+
+Would you change the target?
+----------------------------
+
+Service is a fraction, so one percentage point is 0.01. Compare the whole
+95% interval with the buyer's threshold.
+
+.. code-block:: python
+
+   lower, upper = change.confidence_interval(.95)
+   if change.count != 50:
+       raise ValueError("Check missing pairs before deciding")
+   if lower >= 0.01:
+       print("The gain clears the buyer's threshold. Check storage capacity.")
+   elif upper < 0.01:
+       print("The gain falls short. Keep the current target.")
+   else:
+       print("The evidence is inconclusive. Keep the current target for now.")
+
+Here the current target already fills about 99.95% of demand. Even
+perfect service would add only about 0.05 percentage points at that
+baseline. The paired interval for the gain runs from about −0.017 to
++0.033 percentage points. Keep the current target and ask the buyer
+whether the real problem is service at a particular store.
+
+For **cost**,
+the sign reverses. To justify a saving of at least €500 per year, the upper
+bound on candidate minus current annual cost must be at most −€500.
+
+If you used these runs to pick a target, freeze that choice. Compare it
+with the current target on a fresh set of paired replications using a new
+seed and a sample size chosen in advance. A new seed tests the choice
+under the same demand model. To check that model against later demand,
+reserve a period of observations before fitting it.
 
 Why pairing works
 -----------------
 
-Under common random numbers, replication *r* sees the same arrivals, the
-same demand and the same failures at every design point, because each input
-has its own stream keyed by its place in the model. Most of the run-to-run
-noise is shared, so it cancels in the difference. Comparing two independent
-summaries would carry all of that noise.
+In replication *r*, the three targets face the same daily demand path.
+A busy year can lower service for both designs. Subtracting within that
+year removes some of the shared variation when the outcomes are positively
+correlated. The shipment delays use the same stream too, but the fifth
+shipment can leave on different days under different policies.
 
 Comparing things you can't sweep
 --------------------------------
@@ -68,7 +116,7 @@ using the generator in :doc:`input_models`.
 
 .. code-block:: python
 
-   from tutorial.input_scenarios import Autoregression
+   from tutorial.input_models import Autoregression
    from tutorial.multi_echelon_inventory import stationary
 
    forecast = inputs.generated(Autoregression(history), length=28, tag="demand")

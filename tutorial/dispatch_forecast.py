@@ -1,4 +1,4 @@
-"""Chapter 10: which van should take the longer trip?
+"""Chapter 8: which van should take the longer trip?
 
 uv run --extra sklearn python -m tutorial.dispatch_forecast
 """

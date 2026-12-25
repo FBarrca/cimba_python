@@ -68,6 +68,9 @@ Where to start
 
    * - :doc:`quickstart`
      - Install, run your first model, and read its results in five minutes.
+   * - :doc:`tutorial/sequential_decision_analytics`
+     - Decide which drink to bottle next, test the policy under pressure
+       and plan a pilot on the production line.
    * - :doc:`concepts/inputs`
      - Choose a distribution, a fixed trace, a generated path or a live
        prediction. Compare sources and replay a trial.
@@ -75,7 +78,7 @@ Where to start
      - Use a fitted scikit-learn pipeline or LightGBM model to predict
        travel times, forecast orders or estimate the chance of a late delivery.
    * - :doc:`tutorial/index`
-     - A textbook in 25 short chapters. First you learn to build and run models, then
+     - A textbook in 22 short chapters. First you learn to build and run models, then
        to use them to make better decisions.
    * - :doc:`concepts/index`
      - The mental model: models, processes, entities, inputs, experiments,

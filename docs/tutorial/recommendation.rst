@@ -1,4 +1,4 @@
-24. Weigh the risks and choose a policy
+21. Weigh the risks and choose a policy
 =======================================
 
 .. admonition:: In this chapter
@@ -10,7 +10,7 @@
 
    * find out who pays for a saving
    * measure how bad the bad quarters are
-   * write a recommendation that says when to change your mind
+   * turn a recommendation into a fallback the shift lead can use
 
    **Builds on** :doc:`stress_test`.
 
@@ -193,7 +193,8 @@ The recommendation
      - Run the plant with the rule. Let the network make its choices next to it for
        a few weeks. :doc:`proving` shows the steps.
    * - When do we go back to the rule?
-     - When changeovers take more than twice as long as planned.
+     - When the average changeover takes more than ten hours. Agree on the
+       measurement window before the pilot.
    * - What do we watch?
      - Changeover times, and how often the guard steps in. If it rejects the same
        forecast day after day, repair the data feed. The guarded network can keep
@@ -215,6 +216,41 @@ that follows demand might fix some of that. We haven't tested them.
 
 The simulation doesn't make that choice for you. It tells
 you what each choice costs.
+
+Rehearse the handoff
+--------------------
+
+A changeover was supposed to take five hours. Yesterday one took thirteen.
+Should the shift lead switch back to the rule?
+
+The stress test changed the **mean** duration. At ten hours the interval for
+the cost difference included zero. At fifteen the guarded network cost about
+€1,121 more per week than the rule. We didn't test every point in between.
+Ten hours is a cautious trigger for this pilot, not a proven break-even point.
+
+Here is one way to put that choice into practice. For the exercise, review
+the last eight completed changeovers at each shift handoff. Try this on
+historical logs before adopting it. A short window can trigger false alarms.
+
+.. code-block:: python
+
+   hours = [6, 8, 7, 9, 10, 7, 8, 13]
+   mean_hours = sum(hours) / len(hours)
+   print(mean_hours, "use rule" if mean_hours > 10 else "keep guarded network")
+
+The mean is 8.5 hours. Keep the network. Now replace the first two readings
+with 15 and 16. The mean rises to 10.625 hours. What happens next?
+
+#. **At handoff**, the shift lead switches to the tuned rule for the next
+   decision. Log the eight durations, the policy version, the recommendation
+   and the action taken. Keep the rule in place pending review.
+#. **After the shift**, maintenance checks the cause of the delay. The analyst
+   adds the actual changeover times and lost orders by drink to the record.
+   Only the action taken has an observed outcome.
+#. **Before restarting**, the analyst reruns both policies on the same demand
+   scenarios with the revised changeover times. Sales checks the Cola losses
+   and the plant manager decides whether to resume the network. Record that
+   decision and its evidence alongside the original alert.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep

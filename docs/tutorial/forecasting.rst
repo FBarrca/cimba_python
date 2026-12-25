@@ -446,9 +446,8 @@ What you learned
 Where next
 ----------
 
-This warehouse had one series of demand. Many businesses have several, and they get busy on
-the same days. :doc:`joint_forecasting` shows what goes wrong when you forecast them one by
-one.
+In :doc:`dispatch_forecast` the departure time of the next trip depends on
+which van returns first. The model has to make its prediction during the run.
 
 We tried three thresholds by hand. We'll come back to this warehouse twice: in
 :doc:`rolling_forecast`, to look at the newest orders before we pay, and in

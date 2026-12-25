@@ -10,10 +10,9 @@ Tutorial
    notebooks
    cimba_concepts
    sequential_decision_analytics
-   newsvendor
    retail/index
 
-This is a textbook in 25 short chapters. It starts with a single queue and ends with
+This is a textbook in 22 short chapters. It starts with a single queue and ends with
 a policy that you could defend in front of your colleagues. You need some Python. You don't
 need to know simulation, statistics or optimization.
 
@@ -45,20 +44,16 @@ That takes two skills, so the book has two sections.
      - Chapters
      - After it you can
    * - :doc:`cimba_concepts`
-     - 1 to 14
+     - 1 to 11
      - build a copy of a system, feed it with data and forecasts, and find good
        settings for it
    * - :doc:`sequential_decision_analytics`
-     - 15 to 25
+     - 12 to 22
      - find, test and defend a good way to make decisions that return again and again
 
-Two optional examples sit alongside the 25 chapters.
-
-* :doc:`newsvendor` takes you from one shelf to a two-product order
-  with a supplier minimum. You can try it after :doc:`mm1`.
-* :doc:`retail/index` is a three-chapter capstone. Rebuild a shop's
-  stock from its sales ledger, test a different buyer and check
-  the answer against requests hidden by stockouts.
+For an optional three-chapter capstone, try :doc:`retail/index`.
+Rebuild a shop's stock from its sales ledger, test a different buyer and check
+the answer against requests hidden by stockouts.
 
 .. rubric:: How a chapter works
    :class: page-part

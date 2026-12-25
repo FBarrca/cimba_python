@@ -1,4 +1,4 @@
-"""Chapter 13: customers who need a repair in three hours go elsewhere if refused.
+"""Chapter 10: customers who need a repair in three hours go elsewhere if refused.
 
 uv run --extra sklearn python -m tutorial.rush_orders
 """

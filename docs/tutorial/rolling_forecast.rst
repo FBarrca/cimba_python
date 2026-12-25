@@ -1,6 +1,6 @@
 .. _tut_11:
 
-11. Update a forecast as new data arrive
+9. Update a forecast as new data arrive
 ========================================
 
 .. admonition:: In this chapter
@@ -14,7 +14,7 @@
    * keep a policy from seeing the future
    * measure what perfect knowledge would be worth
 
-   **Builds on** :doc:`forecasting`, for the warehouse, and :doc:`parcel_forecast`.
+   **Builds on** :doc:`forecasting`, for the warehouse, and :doc:`dispatch_forecast`.
 
    **Try it.** :download:`live_forecasts.ipynb <../../tutorial/live_forecasts.ipynb>` · :doc:`Setup <notebooks>`
 
@@ -296,9 +296,8 @@ What you learned
 Where next
 ----------
 
-So far every model predicted a *number*: orders, parcels, minutes. Some questions have
-another kind of answer. Is the customer home? Will the job be late? In
-:doc:`delivery_classifier` the model predicts how *likely* something is.
+In :doc:`rush_orders` a repair shop estimates how likely a job is to
+finish late. Accepting it changes the queue for the next customer.
 
 * :doc:`../guides/custom_sources` shows how to request a whole forecast
   in one call, record the inputs and replay a decision.

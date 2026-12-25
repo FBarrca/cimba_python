@@ -43,7 +43,7 @@ For `cost = results[model].cost`, use the following replacements.
 | `s.lower, s.upper` from `analysis.summary(cost, confidence=.95)` | `cost.summary().confidence_interval(.95)` |
 | `cb.analysis.compare(cost, a=0, b=1)` | `change = cost.compare(a=0, b=1)` |
 | `change.n` and `change.lower, change.upper` | `change.count` and `change.confidence_interval(.95)` |
-| `check_input`, `InputCheck` and `JointInputCheck` | Analyze recorded inputs externally, as in [job_correlation](tutorial/input_scenarios.py) |
+| `check_input`, `InputCheck` and `JointInputCheck` | Analyze recorded inputs externally, as in [the input guide](docs/guides/input_models.rst) |
 
 `cost.summary()` returns `count`, `mean`, `std` and `standard_error` per point.
 `cost.quantile(.95)` gives each point's empirical 95th percentile.
@@ -147,7 +147,7 @@ lack the probability flag and output element type that replay now checks.
 fit models in application code. Existing fitted estimators can still be
 bound with `inputs.sklearn` for predictions during a trial.
 
-| Old API | Replacement in [the runnable examples](tutorial/input_scenarios.py) |
+| Old API | Replacement in [the sampling recipes](tutorial/input_models.py) |
 | --- | --- |
 | `inputs.bootstrap.iid(history)` | `inputs.generated(lambda rng, n: rng.choice(history, size=n))` |
 | `inputs.bootstrap.stationary`, `stationary_indices` | Draw circular blocks in [stationary](tutorial/multi_echelon_inventory.py) |

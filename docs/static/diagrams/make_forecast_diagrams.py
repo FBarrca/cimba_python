@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from cimba import Samples, inputs
-from tutorial import dispatch_forecast, forecasting, joint_forecasting, rolling_forecast
+from tutorial import dispatch_forecast, forecasting, rolling_forecast
 
 
 OUT = Path(__file__).resolve().parents[1]
@@ -233,123 +233,6 @@ def inventory(orders):
          "sales unless a 30-case pallet arrives on Wednesday morning.", plot)
 
 
-def depot_forecast(orders):
-    days = orders.shape[-1]
-    xs = np.linspace(80, 614, days)
-    together = (orders[:, 0] > 100).all(axis=0)
-    plot = [
-        label(8, 24, "Daily orders", style="heading"),
-        rect(224, 15, 26, 18, BAND),
-        label(262, 24, "90% interval", MUTED),
-        dot(457, 24, ORANGE, 7),
-        label(474, 24, "Both > 100", MUTED),
-    ]
-    for top, name, values in zip((98, 318), ("North", "South"), orders):
-        def y(count):
-            return top + (150 - count) * 1.70
-
-        lower, upper = np.quantile(values, [0.05, 0.95], axis=0)
-        sample = values[0]
-        plot.extend([label(8, top - 25, name, style="name"),
-                     ribbon(xs, y(upper), y(lower))])
-        for tick in (60, 100, 140):
-            plot.append(label(57, y(tick), tick, MUTED, "end"))
-            if tick == 100:
-                plot.append(line(70, y(tick), 624, y(tick), MUTED, 1.6, "6 4"))
-            else:
-                plot.append(line(70, y(tick), 624, y(tick)))
-        for i in range(5, days, 5):
-            x = (xs[i - 1] + xs[i]) / 2
-            plot.append(line(x, y(150), x, y(55), "#a7b5c5", 1, "3 4"))
-        plot.append(curve(xs, y(sample), BLUE, 2.8))
-        plot.extend(dot(x, y(count), ORANGE, 5.7) for x, count in zip(xs[together], sample[together]))
-    for week, dates in enumerate(xs.reshape(-1, 5), 1):
-        plot.append(label(dates.mean(), 510, f"Week {week}", MUTED, "middle"))
-    save("tut_9_forecast", 538, "One joint draw for the two depots",
-         "Daily orders at North and South in replication 0. Both depots receive more "
-         "than 100 orders on nine of the twenty working days.", plot)
-
-
-def coincidence(joint, independent):
-    # Centre bins on integer counts, with a boundary between 100 and 101.
-    edges = np.arange(40, 161, 4) + 0.5
-    split = np.searchsorted(edges, 100)
-    counts = [np.histogram2d(*orders.reshape(2, -1), bins=edges)[0]
-              for orders in (joint, independent)]
-    most = np.max(counts)
-    plot = [
-        label(8, 24, "Daily orders", style="heading"),
-        rect(307, 15, 23, 18, ORANGE),
-        label(344, 24, "Both over capacity", MUTED),
-        '<g transform="translate(20 279) rotate(-90)">'
-        + label(0, 0, "South", anchor="middle") + '</g>',
-        label(358, 469, "North", anchor="middle"),
-    ]
-    for left, title, histogram in zip((96, 380), ("Joint", "Independent"), counts):
-        mid = left + 120
-        share = histogram[split:, split:].sum() / histogram.sum()
-        plot.extend([
-            label(mid, 78, title, INK, "middle", "name"),
-            label(mid, 117, f"{share:.1%} of days", ORANGE, "middle", "heading"),
-            rect(left, 159, 240, 240, "#f5f8fc"),
-            rect(mid, 159, 120, 120, "#fdf1e8"),
-            line(mid, 159, mid, 399, "#9aaabb"),
-            line(left, 279, left + 240, 279, "#9aaabb"),
-        ])
-        for tick in (60, 100, 140):
-            if title == "Joint":
-                plot.append(label(left - 9, 479 - 2 * tick, tick, MUTED, "end"))
-            plot.append(label(left + 2 * (tick - 40), 425, tick, MUTED, "middle"))
-        # Circle area is proportional to the number of days in the bin.
-        for i, j in zip(*np.nonzero(histogram)):
-            color = ORANGE if i >= split and j >= split else BLUE
-            size = 4 * np.sqrt(histogram[i, j] / most)
-            plot.append(f'<circle cx="{left + 4 + 8*i}" cy="{395 - 8*j}" '
-                        f'r="{size:.2f}" fill="{color}"/>')
-    save("tut_9_joint", 498, "Daily orders at North and South",
-         "North orders run left to right and South orders bottom to top. The upper "
-         "right contains 27.7% of days under joint sampling and 10.7% under independent sampling.", plot)
-
-
-def decision(joint, independent):
-    rates = np.linspace(0.5, 1.75, 51)
-
-    def x(rate):
-        return 90 + (rate - 0.5) * 408
-
-    def y(euros):
-        return 225 - euros * 0.33
-
-    plot = interval_key("Hub − North (€)", "95% confidence interval")
-    plot.append(line(270, 24, 300, 24, MUTED, 2.2))
-    for tick in (-400, -200, 0, 200, 400):
-        plot.extend([line(x(rates[0]), y(tick), x(rates[-1]), y(tick), MUTED if tick == 0 else GRID),
-                     label(81, y(tick), f"{tick:,}".replace("-", "−"), MUTED, "end")])
-    for tick in (0.50, 0.75, 1, 1.25, 1.50, 1.75):
-        plot.append(label(x(tick), 431, f"{tick:.2f}", MUTED, "middle"))
-    plot.append(label(345, 474, "Price per empty kilometre (€)", INK, "middle"))
-    for months, name, color in [(joint, "Joint", TEAL), (independent, "Independent", BLUE)]:
-        changes = [joint_forecasting.hub_premium(months, rate) for rate in rates]
-        difference = np.array([c.difference for c in changes])
-        low, high = np.array([c.confidence_interval() for c in changes]).T
-        switch = np.interp(0, difference, rates)
-        plot.extend([
-            ribbon(x(rates), y(high), y(low), color, 0.22),
-            curve(x(rates), y(difference), color, 2.5),
-            dot(x(switch), y(0), color, 6),
-            label(x(switch), y(0) - 30, f"€{switch:.2f}", color, "end", "name"),
-        ])
-        if months is joint:
-            plot.append(label(x(1.35), y(np.interp(1.35, rates, difference)) - 30,
-                              name, color, "end", "name"))
-        else:
-            plot.append(label(x(1.05), y(np.interp(1.05, rates, difference)) + 35,
-                              name, color, "start", "name"))
-    save("tut_9_costs", 502, "Mean monthly cost at the hub minus the cost at North",
-         "The hub becomes more expensive than North at €0.76 per empty kilometre "
-         "with joint sampling and €1.47 with independent sampling.", plot)
-
-
 def departures():
     """The same two vans with and without a change of assignment."""
     fitted = dispatch_forecast.fit(dispatch_forecast.TRIPS)
@@ -444,16 +327,6 @@ def main():
     inventory(orders)
     convergence(months.cost)
 
-    forecast = joint_forecasting.JointForecast(joint_forecasting.HISTORY)
-    sources = inputs.generated(forecast, columns=("north", "south"), record=True)
-    joint = joint_forecasting.simulate(sources["north"], sources["south"])
-    independent = joint_forecasting.simulate(inputs.generated(forecast.north, record=True),
-                                              inputs.generated(forecast.south, record=True))
-    paired_orders = np.stack([paths(joint.north), paths(joint.south)])
-    separate_orders = np.stack([paths(independent.north), paths(independent.south)])
-    depot_forecast(paired_orders)
-    coincidence(paired_orders, separate_orders)
-    decision(joint, independent)
     departures()
     updates()
 

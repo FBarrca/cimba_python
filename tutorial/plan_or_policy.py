@@ -1,4 +1,4 @@
-"""Chapter 15: the best fixed plan against a rule that looks at the stock.
+"""Chapter 12: the best fixed plan against a rule that looks at the stock.
 
 The warehouse of ``tutorial.forecasting`` can bring one pallet forward each week.
 A plan decides all four weeks on day one. A policy decides on the day.

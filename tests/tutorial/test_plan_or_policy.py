@@ -1,4 +1,4 @@
-"""The best fixed plan must lose to the rule by the amounts in chapter 15."""
+"""The best fixed plan must lose to the rule by the amounts in chapter 12."""
 
 import numpy as np
 import pytest

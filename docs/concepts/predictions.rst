@@ -132,60 +132,30 @@ LightGBM models and pipelines
 
 Install ``lightgbm`` alongside ``pycimba[sklearn]``. Use the same
 ``cb.inputs.sklearn`` call for a fitted LightGBM model.
-For example, to replace the linear forecast in :doc:`../tutorial/parcel_forecast`,
-fit the regressor on the morning and afternoon counts for the training days.
+To compare classifiers in :doc:`../tutorial/rush_orders`, keep the job log
+and admission thresholds fixed. Fit the model on the first 1,000 jobs
+and check the converted probabilities on held-out jobs before running it.
 
 .. code-block:: python
 
-   import numpy as np
-   import cimba as cb
-   from lightgbm import LGBMRegressor
-   from tutorial.parcel_forecast import DAYS, Depot, HISTORY
-
-   train, validation = np.split(HISTORY, 2)
-   model = LGBMRegressor(n_estimators=50, num_leaves=7, min_child_samples=2,
-                         n_jobs=1, verbosity=-1)
-   model.fit(train[:, :1], train[:, 1])
-   errors = validation[:, 1] - model.predict(validation[:, :1])
-
-   depot = Depot()
-   depot.forecast = cb.inputs.sklearn(model)
-   depot.error = cb.inputs.generated(lambda rng, n: rng.choice(errors, size=n), length=DAYS)
-   weeks = cb.Experiment(depot, replications=32, seed=42).run()[depot]
-   print(weeks.cost.mean())
-
-The model predicts from that day's morning count. A separate generated
-input supplies one error per afternoon sampled from the validation days. Recompute the
-errors after refitting the model.
-
-For a classifier, pass the whole fitted pipeline, including any preprocessing.
-For example, this pipeline handles missing arrival times in the training
-log with a median imputer.
-
-.. code-block:: python
-
-   import cimba as cb
    from lightgbm import LGBMClassifier
    from sklearn.pipeline import make_pipeline
    from sklearn.impute import SimpleImputer
-   from tutorial.delivery_classifier import HISTORY, Van as DeliveryVan, training_rows
+   from tutorial.rush_orders import job_log, risk_input, check, simulate
 
-   arrivals, failed = training_rows(HISTORY)
+   x, late = job_log()
    pipeline = make_pipeline(
        SimpleImputer(strategy="median"),
        LGBMClassifier(n_estimators=50, num_leaves=7, n_jobs=1, verbosity=-1),
    )
-   pipeline.fit(arrivals, failed)
-   route = DeliveryVan()
-   route.risk = cb.inputs.sklearn(pipeline)
-   routes = cb.Experiment(route, replications=32, seed=42).run()[route]
-   print(routes.missed.mean())
+   pipeline.fit(x[:1000], late[:1000])
+   risk = risk_input(pipeline)
+   print("Maximum probability error", check(risk, pipeline, x[1000:]))
+   days = simulate(risk, replications=32)
+   print(days.profit.mean())
 
-Pass the original arrival minute to
-``self.risk.predict_proba(self.probabilities, cb.now())``. The worker runs the
-preprocessing and the trees together. As in :doc:`../tutorial/delivery_classifier`,
-the second probability is the chance of a miss for labels ``False`` and
-``True``.
+The worker runs the imputer and trees together. Preserve the feature
+order from the training log when calling ``predict_proba``.
 
 You can also pass a ``lightgbm.Booster`` returned by ``lightgbm.train``.
 Use ``predict`` for regression and ``predict_proba`` for classification.

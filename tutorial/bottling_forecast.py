@@ -1,4 +1,4 @@
-"""Chapter 19: when does a demand forecast help the bottling plant?
+"""Chapter 16: when does a demand forecast help the bottling plant?
 
 The plant now runs promotions. A regression forecasts each drink's demand for
 the next week, and the policy decides how far to trust it.

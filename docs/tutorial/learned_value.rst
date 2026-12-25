@@ -1,4 +1,4 @@
-22. Train a neural network to decide
+19. Train a neural network to decide
 ====================================
 
 .. admonition:: In this chapter
@@ -228,8 +228,8 @@ quarters. The plan costs more here than it did there, because the plant now runs
    :width: 100%
    :figclass: forecast-plot
 
-   Every way to run the line, on the 500 quarters with promotions that chapters 21 and
-   22 use.
+   Every way to run the line, on the 500 quarters with promotions that chapters 18 and
+   19 use.
 
 From top to bottom the cost falls by €12,060 a week, more than half. But look at *where* it falls:
 

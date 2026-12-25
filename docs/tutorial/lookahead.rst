@@ -1,4 +1,4 @@
-21. Plan ahead with simulated futures
+18. Plan ahead with simulated futures
 =====================================
 
 .. admonition:: In this chapter

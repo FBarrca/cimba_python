@@ -5,8 +5,11 @@ You build models with familiar Python tools and run them as native code,
 avoiding interpreter overhead at each event. After compilation, PyCimba
 can run simulations more than an order of magnitude faster than SimPy.
 
-Designed for practical decision intelligence, PyCimba combines Monte Carlo
-simulation and simulation optimization with predictions and forecasts for practical Sequential Decision Analytics.
+**Which drink should a bottling line make next?** Follow the
+[sequential decision analytics tutorials](docs/tutorial/sequential_decision_analytics.rst)
+to compare a production plan with policies that react to orders and breakdowns.
+Define what a planner knows at each decision, tune a policy, test it under
+stress and design a live pilot.
 
 ## Installation
 

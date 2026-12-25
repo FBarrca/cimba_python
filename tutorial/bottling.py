@@ -1,4 +1,4 @@
-"""Chapter 16: one bottling line, five drinks, and a plan built on averages.
+"""Chapter 13: one bottling line, five drinks, and a plan built on averages.
 
 The same plant runs on averages, then with one kind of variability added at a
 time. The data are illustrative. Run with ``python -m tutorial.bottling``.
@@ -32,7 +32,7 @@ class Drink(cb.Model):
     size: cb.Input[float]                   # pallets in an order
     trend: cb.Series[float] = cb.Series(step=7.0)   # this week's demand, 1 is the mean
     ordered: float = 0.0                    # pallets ordered so far, shipped or not
-    outlook: float = 1.0                    # expected demand, 1 is the mean (chapter 19)
+    outlook: float = 1.0                    # expected demand, 1 is the mean (chapter 16)
     lost: cb.Dataset
     lost_share: cb.Output[float]            # lost pallets over mean demand
 

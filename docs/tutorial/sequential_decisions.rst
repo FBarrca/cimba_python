@@ -1,4 +1,4 @@
-15. Think in sequential decisions
+12. Think in sequential decisions
 =================================
 
 .. admonition:: In this chapter
@@ -74,11 +74,9 @@ truck. Sales that are lost on Wednesday don't come back.
    Every sequential decision goes round this loop. The costs add up along the way, so
    we judge the whole journey and not one step.
 
-Think back to the depot in :doc:`parcel_forecast`. If a contractor cleared the
-depot every evening, we could judge each day's booking on its own. But the
-contractor comes only on Friday. The parcels left on Thursday can change
-Friday's booking. Ask yourself, *does my choice today change what I can do
-tomorrow?* If it does, this section is for you.
+Think back to :doc:`rush_orders`. Accepting a repair ties up the technician
+and changes the risk for the next customer. Ask yourself, *does my choice
+today change what I can do tomorrow?*
 
 A plan or a policy?
 -------------------

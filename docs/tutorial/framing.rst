@@ -1,4 +1,4 @@
-17. Turn a problem into a policy
+14. Turn a problem into a policy
 ================================
 
 .. admonition:: In this chapter
@@ -39,7 +39,8 @@ starts at the other end, with four questions for the people who run the plant.
    * - Question
      - Answer for the plant
    * - What do we decide, and how often?
-     - Which drink to make next, after every tank.
+     - Which drink to make next, at startup, after each tank and every
+       hour while idle.
    * - What are we trying to achieve?
      - A low weekly cost of storage, lost sales and changeovers.
    * - What can go differently than expected?
@@ -250,6 +251,28 @@ the one that will run out first.
    also contains ``trend``, the true demand level this week. A real planner
    never sees it, so a policy that reads it would look better in the
    simulation than it could ever be in the plant.
+
+Exercise: could you replay the decision?
+----------------------------------------
+
+Suppose your shift log records the stock of all five drinks and the current
+setup. Is that enough to reproduce every choice made by ``MostUrgent``?
+
+Use the table above, but change Cola to 320 pallets. The line is set up for
+Cola. Use the defaults of 2.5 days to start a run and 8.5 days to end it.
+What does ``next_drink()`` return just after a Cola tank finishes? What if
+the same figures come from an hourly check while the line is idle?
+
+**Check your answer.** Cola has 320 / 40 = 8 days of cover. After a tank,
+``running`` is true, so the line continues with Cola (index 0) to reach
+its target. While idle, it skips that test. Lemon has the least cover at
+2 days, below the start threshold, so the line switches to Lemon (index 1).
+
+Add ``running`` to the log. Record it **before** the call, since
+``Plant.bottle`` sets it to true for either choice. A log taken just
+after the line starts would lose the distinction. Try this test on your
+own policy: if two identical records call for different actions, what
+did the operator know that the log left out?
 
 Compare the two on the same quarters
 ------------------------------------

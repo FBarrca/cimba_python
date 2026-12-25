@@ -12,7 +12,7 @@ import cimba as cb
 from docs.static.diagrams.make_forecast_diagrams import (
     BLUE, GRID, INK, MUTED, ORANGE, TEAL, curve, dot, label, line, rect, save)
 from tutorial.forecasting import HISTORY, WEEKS, DemandForecast, Warehouse
-from tutorial import delivery_classifier, parcel_forecast, rush_orders
+from tutorial import rush_orders
 from tutorial.bottling import (
     DRINKS, LINE_VARIED, ORDERS_VARIED, SHIFTING, WINDOW, FixedSequence, Plant, Policy, bind, simulate)
 from tutorial.bottling_policies import MostUrgent
@@ -310,73 +310,6 @@ def supply_network():
          "of their demand.", plot)
 
 
-def parcel_decision():
-    """The Friday decision when Thursday left no backlog."""
-    _, errors = parcel_forecast.fit(parcel_forecast.HISTORY)
-    forecasts = np.arange(120, 165.1, 0.5)
-    actual = np.rint(forecasts[:, None] + errors)
-    skip = 4 * np.maximum(0, actual - 140).mean(axis=1)
-    book = 36 + 4 * np.maximum(0, actual - 180).mean(axis=1)
-    naive = 4 * np.maximum(0, forecasts - 140)
-    even = forecasts[np.argmax(skip > book)]
-    print("parcel break-even", even, "forecast 140 and 145", skip[[40, 50]])
-
-    def x(parcels):
-        return 60 + (np.asarray(parcels) - 120) * 12.4
-
-    def y(euros):
-        return 310 - np.asarray(euros) * 2.5
-
-    shown = skip <= 100
-    plot = [label(8, 24, "Friday cost with no backlog (euros)", style="heading")]
-    for tick in range(0, 101, 20):
-        plot += [line(x(120), y(tick), x(165), y(tick)), label(48, y(tick), tick, MUTED, "end")]
-    for tick in range(120, 166, 10):
-        plot.append(label(x(tick), 332, tick, MUTED, "middle"))
-    seen = naive <= 100
-    plot += [label(x(142), 358, "Forecast at noon (parcels)", MUTED, "middle"),
-             curve(x(forecasts[seen]), y(naive[seen]), MUTED, 1.5),
-             curve(x(forecasts), y(book), BLUE), curve(x(forecasts[shown]), y(skip[shown]), ORANGE),
-             label(x(121), y(book[0]) - 15, "Book the sorter", INK, style="name"),
-             label(x(150), y(80), "Don't book", INK, "end", "name"),
-             label(x(157), y(56), "If the forecast", MUTED),
-             label(x(157), y(56) + 18, "were exact", MUTED),
-             dot(x(even), y(36), INK, 6),
-             label(x(even) + 12, y(36) + 22, f"Break-even: about {np.ceil(even):.0f}", INK, style="name")]
-    save("parcel_decision", 374, "When does booking the sorter pay on Friday?",
-         "Booking costs 36 euros. Not booking costs little at a low forecast and more at a high "
-         "one. The two are equal at a forecast of about 147 parcels.", plot)
-
-
-def delivery_risk():
-    """How the time on the road affects the promise to the driver."""
-    classifier = delivery_classifier.fit(delivery_classifier.HISTORY)
-    departures = delivery_classifier.DEPARTURES
-    xs = 74 + (np.array(departures) - 60) * 17.4
-
-    def y(share):
-        return 330 - np.asarray(share) * 610
-
-    plot = [label(10, 23, "Chance of overtime", style="heading"),
-            rect(74, y(0.05), 522, y(0) - y(0.05), SOFT)]
-    for tick in (0, 0.1, 0.2, 0.3, 0.4):
-        plot += [line(74, y(tick), 596, y(tick)), label(61, y(tick), f"{tick:.0%}", MUTED, "end")]
-    plot += [line(74, y(0.05), 596, y(0.05), INK, 2, "6 4"),
-             label(83, y(0.05) - 16, "5% limit", INK, style="name")]
-    for x, minute in zip(xs, departures):
-        plot.append(label(x, 356, delivery_classifier.clock(minute), MUTED, "middle"))
-    for fixed, color, name, key in [(False, ORANGE, "8 to 16 min", 26), (True, BLUE, "12 min", 59)]:
-        routes = delivery_classifier.simulate(classifier, fixed=fixed)
-        risk = (routes.overtime.values > 0).mean(axis=1)
-        plot += [line(378, key, 418, key, color, 4), label(430, key, name, color, style="name"),
-                 curve(xs, y(risk), color)]
-        plot += [dot(x, y(r), color, 6) for x, r in zip(xs, risk)]
-    plot.append(label(335, 391, "Departure time", MUTED, "middle"))
-    save("delivery_risk", 414, "Overtime risk by departure time",
-         "Variable drives put the 15:20 departure above the 5% limit. With fixed drives "
-         "it looks safe.", plot)
-
-
 def rush_calibration():
     """Does a risk of 30% go wrong in 30% of the jobs?"""
     rows, late = rush_orders.job_log()
@@ -404,7 +337,7 @@ def rush_calibration():
 
 
 def cost_ladder():
-    """The table of chapter 16 as bars."""
+    """The table of chapter 13 as bars."""
     rows = [("Everything average", 6179), ("+ line stops vary", 6791),
             ("+ orders vary", 11721), ("+ demand shifts", 19188)]
     plot = [label(8, 24, "Cost per week of the same plan (euros)", style="heading")]
@@ -544,7 +477,7 @@ def battery_evening():
 
 
 def frontier():
-    """The table of bad quarters in chapter 24."""
+    """The table of bad quarters in chapter 21."""
     points = [("Rule", 12546, 22839, MUTED, 12, 0), ("Safety stock", 12272, 23388, MUTED, 12, 0),
               ("Rule 9/14", 12725, 22665, BLUE, 12, 14),
               ("Network with guard", 11161, 22788, BLUE, 12, 14)]
@@ -574,7 +507,7 @@ def frontier():
 
 if __name__ == "__main__":
     for draw in (preempt_or_interrupt, patience, tide_and_ship, assembly_wip, supply_network,
-                 parcel_decision, delivery_risk, rush_calibration, tuning_threshold,
+                 rush_calibration, tuning_threshold,
                  decision_loop, plan_or_policy, cost_ladder, line_schedule, battery_evening,
                  rollout, frontier):
         draw()

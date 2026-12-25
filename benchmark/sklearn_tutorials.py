@@ -10,7 +10,41 @@ import numpy as np
 import simpy
 
 import cimba as cb
-from tutorial import delivery_classifier as delivery, parcel_forecast as parcel
+from sklearn.linear_model import LinearRegression, LogisticRegression
+
+
+# One row per day, in date order. Columns are morning and afternoon counts.
+PARCEL_HISTORY = np.array([
+    [110, 142], [82, 103], [125, 146], [97, 129], [118, 135], [90, 110],
+    [135, 162], [100, 119], [80, 107], [115, 145], [130, 149], [95, 116],
+    [102, 117], [87, 124], [116, 140], [121, 164], [96, 109], [112, 134],
+    [130, 168], [93, 113], [105, 121], [120, 151], [88, 98], [108, 139],
+])
+
+
+def fit_parcel(history):
+    train, validation = np.split(history, 2)
+    model = LinearRegression().fit(train[:, :1], train[:, 1])
+    errors = validation[:, 1] - model.predict(validation[:, :1])
+    return model, errors
+
+
+# Minutes after 14:00, delivery attempts, unsuccessful attempts
+DELIVERY_HISTORY = np.array([
+    [0, 100, 52], [60, 110, 49], [120, 105, 30], [180, 95, 22],
+    [240, 120, 14], [300, 100, 9], [360, 90, 5],
+])
+
+
+def training_rows(history):
+    minutes, attempts, misses = history.T
+    arrivals = np.repeat(minutes, attempts)
+    failed = np.concatenate([np.arange(n) < m for n, m in zip(attempts, misses)])
+    return arrivals[:, None], failed
+
+
+def fit_delivery(history):
+    return LogisticRegression().fit(*training_rows(history))
 
 
 # Keep the workloads used for the published timings as the tutorials evolve.
@@ -69,10 +103,10 @@ def fit_lightgbm(classification):
     import onnxruntime as ort
 
     if classification:
-        x, y = delivery.training_rows(delivery.HISTORY)
+        x, y = training_rows(DELIVERY_HISTORY)
         domain = range(361)  # Arrival times in minutes after 14:00
     else:
-        train, validation = np.split(parcel.HISTORY, 2)
+        train, validation = np.split(PARCEL_HISTORY, 2)
         x, y = train[:, :1], train[:, 1]
         domain = range(80, 136)  # Possible morning volumes
 
@@ -150,10 +184,10 @@ def compare(process, args):
     if args.lightgbm:
         predict, source, errors = fit_lightgbm(process is deliver)
     elif process is sort:
-        model, errors = parcel.fit(parcel.HISTORY)
+        model, errors = fit_parcel(PARCEL_HISTORY)
         predict, source = model.predict, cb.inputs.sklearn(model)
     else:
-        model = delivery.fit(delivery.HISTORY)
+        model = fit_delivery(DELIVERY_HISTORY)
         predict = partial(positive_probability, model)
         source = cb.inputs.sklearn(model)
 

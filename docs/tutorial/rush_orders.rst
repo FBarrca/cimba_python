@@ -1,6 +1,6 @@
 .. _tut_12:
 
-13. Decide with predicted probabilities
+10. Decide with predicted probabilities
 =======================================
 
 .. admonition:: In this chapter
@@ -14,7 +14,7 @@
    * see what accepting one job costs the customers who come later
    * check a classifier and replay a decision
 
-   **Builds on** :doc:`delivery_classifier`, for class probabilities.
+   **Builds on** :doc:`dispatch_forecast`, for predictions during a trial.
 
    **Try it.** :download:`classification.ipynb <../../tutorial/classification.ipynb>` · :doc:`Setup <notebooks>`
 
@@ -125,8 +125,7 @@ again on the jobs each rule accepts.
 Step 3. Let customers walk away
 --------------------------------
 
-In :doc:`delivery_classifier` we drew a number to decide whether someone
-was home. Here we use the probability to **make a decision**. The clock
+The shop uses the probability to **make a decision**. The clock
 and the technician will tell us whether the repair was late.
 
 .. literalinclude:: ../../tutorial/rush_orders.py

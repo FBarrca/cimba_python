@@ -1,38 +1,28 @@
-"""Runnable migration and forecast examples."""
+"""Input generator and migration recipes."""
 
 import numpy as np
 import pytest
 
 from cimba import inputs
-from tutorial import input_scenarios as examples
+from tutorial import input_models as examples
 
 
-def test_case_order_changes_outcomes_and_keeps_each_job_paired():
-    out = examples.compare_orders()
-    assert examples.job_correlation(out) > .99
-    assert out.late.compare(a=0, b=1).count == 32
-    assert np.any(out.late[0] != out.late[1])
-    for rep in range(32):
-        for record in (out.work, out.due):
-            np.testing.assert_array_equal(record.prefix(0, rep), record.prefix(1, rep))
-        work, due = out.work.prefix(0, rep), out.due.prefix(0, rep)
-        for policy, step in enumerate((1, -1)):
-            assert out.late[policy, rep] == (np.cumsum(work[::step]) > due[::step]).sum()
+def test_batch_preserves_paired_observations():
+    jobs = np.array([[1, 4], [3, 10], [4, 12], [8, 24], [5, 14]])
+    sampler = examples.JobSampler(jobs)
+    batch = sampler.generate_batch([np.random.default_rng(s) for s in (1, 2)], 12)
+    assert batch.shape == (2, 12, 2)
+    assert all(list(row) in jobs.tolist() for row in batch.reshape(-1, 2))
+    np.testing.assert_array_equal(batch[:1], sampler.generate_batch([np.random.default_rng(1)], 12))
 
 
-def test_source_and_fitted_examples():
-    out = examples.compare_sources()
-    np.testing.assert_array_equal(out.total[0], 98)
-    assert np.unique(out.total[1]).size > 1
-    for rep in range(32):
-        np.testing.assert_array_equal(out.demand.prefix(0, rep), [14, 11, 12, 9, 15, 20, 17])
-    assert out.total.shape == (4, 32)
-    fitted = examples.fitted_examples()
-    assert fitted.total.shape == (3, 32)
-    for i in range(3):
-        prefix = fitted.demand.prefix(i, 2)
-        assert np.isfinite(prefix).all()
-        assert sum(prefix) == fitted.total[i, 2]
+def test_fitted_paths():
+    t = np.arange(70)
+    history = 15 + np.sin(2 * np.pi * t / 7) + np.random.default_rng(42).normal(size=len(t))
+    for model in (examples.seasonal(history, 7, 7), examples.Autoregression(history)):
+        path = model.generate(np.random.default_rng(1), 7)
+        assert path.shape == (7,)
+        assert np.isfinite(path).all()
 
 
 HISTORY = np.array([0, 0, 1, 0, 5, 2, 0, 9.0])

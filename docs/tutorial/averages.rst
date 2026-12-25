@@ -1,4 +1,4 @@
-16. See why plans based on averages fail
+13. See why plans based on averages fail
 ========================================
 
 .. admonition:: In this chapter

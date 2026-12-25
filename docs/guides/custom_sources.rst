@@ -19,8 +19,8 @@ For a small formula you can also bind coefficients as parameters or an
 array and implement the calculation in a ``@cb.function``.
 
 In :doc:`../tutorial/forecasting`, a statsmodels forecast supplies 28 days
-of warehouse orders. In :doc:`../tutorial/joint_forecasting` we draw 20
-working days of orders for two depots and give each depot its own column.
+of warehouse orders. In :doc:`../tutorial/inventory` we draw demand for
+several facilities together and give each facility its own column.
 In :doc:`../tutorial/dispatch_forecast` each prediction uses the trip's
 departure time. In :doc:`../tutorial/rolling_forecast` we train with
 skforecast and pass the last two observations to the fitted estimator.
@@ -39,22 +39,20 @@ Use block sampling or another error model when their order matters.
    import cimba as cb
    from cimba import inputs
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
+.. literalinclude:: ../../tutorial/input_models.py
    :language: python
-   :start-after: # queried before the experiment.
-   :end-before: def compare_sources
+   :pyobject: Forecast
 
 .. code-block:: python
 
    baseline = np.array([12, 12, 12, 10, 15, 18, 19])
    forecast = Forecast(baseline, np.array([-2, -1, 0, 1, 2]))
-   shop = Week()
-   shop.demand = inputs.generated(
+   source = inputs.generated(
        forecast, tag="demand", metadata={"model_version": "week-8"}
    )
-   study = cb.Experiment(shop, window=cb.Window(duration=7), replications=32)
-   results = study.run()
+   print(source.generate([inputs.trace_rng(8, "demand")], 7))
 
+Bind this source to a demand field with ``shop.demand = source``.
 For a daily ``Series`` this requests seven values. ``IndexedInput(size=7)``
 also requests seven. Pass ``length=`` for a sequential ``Input`` or a series
 without a finite window, even if another field in the same group has a known
@@ -75,10 +73,14 @@ A job's work and due time often move together. Draw both from one historical
 row. Using one generator also keeps these two values paired when different
 policies process jobs in different orders.
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
+.. literalinclude:: ../../tutorial/input_models.py
    :language: python
-   :start-after: # service time and deadline
-   :end-before: # A forecast provider
+   :pyobject: JobSampler
+
+.. code-block:: python
+
+   jobs = np.array([[1, 4], [3, 10], [4, 12], [8, 24], [5, 14]], dtype=float)
+   panel = inputs.generated(JobSampler(jobs), columns=("work", "due"), tag="jobs")
 
 PyCimba calls ``generate_batch(rngs, length)`` when present, including on a
 batch of one. Next it tries the object's ``generate(rng, length)`` method.
@@ -354,6 +356,5 @@ also binds directly. Its ``generate`` method accepts a **sequence** of RNGs.
 The simpler ``inputs.generated`` adapter handles the provenance and the
 single-versus-batch distinction for external generators.
 
-The complete examples live in
-`tutorial/input_scenarios.py <https://github.com/FBarrca/cimba_python/blob/master/tutorial/input_scenarios.py>`_.
-Run them from the repository root with ``python -m tutorial.input_scenarios``.
+The sampling recipes live in
+`tutorial/input_models.py <https://github.com/FBarrca/cimba_python/blob/master/tutorial/input_models.py>`_.

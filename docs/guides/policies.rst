@@ -111,21 +111,75 @@ point. Ordering every day keeps the fill rate at 98.3%, but it costs seven
 orders a week. The two reorder-point policies order less than once a week at
 about the same stock, but lose 7–9 points of fill rate. The weekly review
 orders exactly once a week and sits in between, at the price of more stock.
-Because all four design points see the **same demand and lead times**
-(common random numbers, with one stream per input), ``compare`` gives tight,
-paired intervals.
+Within a replication the policies share a daily demand stream and a
+separate lead-time stream. The first order under each policy gets the
+first lead-time draw, even if the orders fall on different days. Pair
+results by replication when you compare policies.
+
+Which policy would you take to a pilot?
+---------------------------------------
+
+Suppose the store wants the lowest mean stock that fills at least 92% of
+demand and averages at most 1.1 orders per week. Use the reported means
+for a first screen. From the repository root, run this in Python:
+
+.. code-block:: python
+
+   from tutorial.policy_comparison import compare_policies
+
+   store, results = compare_policies()
+   outcome = results[store]
+   fill = outcome.fill_rate.mean()
+   orders = outcome.orders_per_week.mean()
+   stock = outcome.mean_stock.mean()
+   candidates = [
+       (stock[i], type(policy).__name__)
+       for i, policy in enumerate(results.levels(store.policy))
+       if fill[i] >= 0.92 and orders[i] <= 1.1
+   ]
+   print(min(candidates) if candidates else "No feasible policy")
+
+Only **PeriodicReview** passes. Daily replenishment fills the most demand
+but exceeds the ordering budget. Now lower the target to 91%.
+**FixedQuantity** qualifies and saves about 11.5 units of mean stock
+(52.4 minus 40.9). Its estimated fill rate clears the new target by just
+0.3 percentage points. Before a pilot, freeze the settings and use fresh
+replications to check the uncertainty in each limit. The paired intervals
+above measure differences from daily ordering. They cannot establish that
+a policy clears an absolute service target.
+
+When to change the decision method
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+All four Python classes here belong to one of
+:doc:`Powell's four policy classes <../tutorial/sequential_decisions>`.
+Each maps current information directly to an order. Even after tuning
+the thresholds, the result is a **policy function approximation** (PFA).
+Choose the next experiment based on where the rule struggles:
+
+* **Several actions must fit together.** Try a **cost function
+  approximation** (CFA). The :doc:`battery operator <../tutorial/wind_battery>`
+  solves for purchases, charging and discharging together, tuning a margin
+  to protect against uncertain wind.
+* **One action ties up capacity for days.** Try **direct lookahead** (DLA).
+  The :doc:`bottling planner <../tutorial/lookahead>` simulates each possible
+  run to see which other drinks would run out.
+* **The planner misses the decision deadline.** Try a **value function
+  approximation** (VFA). The :doc:`learned policy <../tutorial/learned_value>`
+  estimates the relative cost of each run from examples computed offline.
 
 Reading results per policy
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Results for the store cover every design point. Results for a policy object
 cover only the design points where it was selected. Elsewhere its outputs
-are ``nan``, because it wasn't there:
+are ``nan``, because it wasn't there. Here all outputs belong to the
+store, so read the weekly policy's fill rate from its row:
 
 .. code-block:: python
 
    weekly = results.levels(store.policy)[3]
-   results[weekly].some_output          # values in row 3, nan in rows 0-2
+   print(type(weekly).__name__, results[store].fill_rate.mean()[3])
 
 Tuning within a policy
 ----------------------

@@ -12,11 +12,8 @@ Cimba concepts
    assembly
    inventory
    forecasting
-   joint_forecasting
-   parcel_forecast
    dispatch_forecast
    rolling_forecast
-   delivery_classifier
    rush_orders
    optimization
 
@@ -78,27 +75,18 @@ them one at a time, from the simplest to the one that needs the most care:
    * - :doc:`forecasting`
      - A warehouse
      - Before the run: draw many possible months
-   * - :doc:`joint_forecasting`
-     - Two depots, one van
-     - Before the run: draw two series that belong together
-   * - :doc:`parcel_forecast`
-     - A parcel depot
-     - Predict new parcels at noon and see what carries over to tomorrow
    * - :doc:`dispatch_forecast`
      - Two vans, four trips
      - Use the time a van returns to predict its next trip
    * - :doc:`rolling_forecast`
      - The warehouse again
      - Predict again every day, with the newest orders
-   * - :doc:`delivery_classifier`
-     - A delivery van
-     - Draw a miss at each door and measure the risk of overtime
    * - :doc:`rush_orders`
      - A repair shop
      - Decide whether to accept a repair and see who gets served next
 
-Look at the last two rows. In one, a prediction describes the world. In the other it guides
-a choice. Keep that difference in mind, because the second section is built on it.
+In the van model the prediction describes the world. In the repair shop
+it guides a choice. The second section explores that distinction.
 
 .. rubric:: Part 3: What is the best setting?
    :class: page-part
@@ -108,8 +96,5 @@ By then you have tried many thresholds, a few at a time, always picked by hand.
 
 That is also where this section ends and the next one begins. A search can find the best
 setting *of a rule*. But who says that it is the right rule?
-
-For a short, standalone exercise on comparing orders with a sweep,
-try :doc:`newsvendor`.
 
 For a precise description of any feature, see :doc:`../concepts/index`.

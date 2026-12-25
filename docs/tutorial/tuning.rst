@@ -1,4 +1,4 @@
-18. Tune and compare policies
+15. Tune and compare policies
 =============================
 
 .. admonition:: In this chapter

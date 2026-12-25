@@ -1,4 +1,4 @@
-19. Decide how far to trust a forecast
+16. Decide how far to trust a forecast
 ======================================
 
 .. admonition:: In this chapter
@@ -10,7 +10,7 @@
 
    * put a forecast into a rule, and tune how far the rule trusts it
    * see why the most accurate forecast isn't always the best one
-   * find out what a perfect forecast would be worth
+   * price a forecast and compare it with knowing the demand trend
 
    **Builds on** :doc:`tuning`.
 
@@ -24,8 +24,7 @@ A forecast sounds like the obvious improvement. We'll train one, check that it
 is accurate, and put it in the rule. The plant then costs **€514 a week more**.
 
 In this chapter we find out why, fix the policy so the forecast pays, and
-work out what a perfect forecast would be worth. That last number tells you
-how much effort forecasting deserves.
+ask how much more we might save if we knew next week's demand trend.
 
 The script is :download:`tutorial/bottling_forecast.py <../../tutorial/bottling_forecast.py>`.
 It runs in about a minute and needs the ``sklearn`` and ``optimize`` extras.
@@ -286,12 +285,32 @@ problem.
    The script stores the settings that the searches found, so it runs quickly.
    Add ``--tune`` to repeat the searches, which takes about five minutes.
 
-What would a perfect forecast be worth?
----------------------------------------
+Would you pay for the calendar?
+-------------------------------
 
-Before we spend months on a better model, we can simulate one that is never
-wrong. ``KnownDemand`` reads the true demand level for the next seven days.
-No planner could do this, but it shows the most this policy could gain.
+Suppose a supplier charges **€100 a week** for the calendar feed. The fee
+is fixed and the plant can keep its old rule for free. Before you sign,
+use the last row above to calculate the change in total weekly cost.
+
+.. code-block:: python
+
+   fee = 100
+   change, lower, upper = -112, -142, -82  # tuned calendar minus no forecast
+   print(change + fee, (lower + fee, upper + fee))  # -12 (-42, 18)
+
+The estimated saving is €12 a week. The 95% interval for the mean change
+runs from saving €42 to **spending €18 more**. If the buyer requires the
+whole interval to show savings, ask for a fee below about €82 or hold off.
+That price uses the rounded results for these fixed policies. It leaves
+no allowance for integration costs or a change in customer behaviour.
+
+What if we knew the demand trend?
+---------------------------------
+
+``KnownDemand`` reads the true demand level for the next seven days and
+averages it. Even with this advantage the plant still faces random order
+times and sizes. The planner could never read tomorrow's ``trend`` in
+production. We use it here to see what the rule can do with better information.
 
 .. literalinclude:: ../../tutorial/bottling_forecast.py
    :pyobject: KnownDemand
@@ -306,13 +325,13 @@ No planner could do this, but it shows the most this policy could gain.
    Change in weekly cost against the rule without a forecast. Bars are 95%
    confidence intervals.
 
-Knowing next week's demand would save about **€694 a week**, or 6% of the
-cost. The regression captures €112 of it. So at most about €580 a week is left
-for a better forecast in this policy.
+With the true trend, the tuned rule saves **€694 a week** against the
+rule without a forecast. The calendar regression saves €112 against the
+same baseline. The gap is **€582 a week** before fees. It compares two
+tuned rules. Another policy might use the same information differently.
 
-In :doc:`tuning`, choosing the drinks by urgency saved €2,192 a week. The
-plant gained more from a better decision rule than it could gain from a
-perfect forecast.
+In :doc:`tuning`, choosing the drinks by urgency saved €2,192 a week.
+That larger gain came from changing the rule itself.
 
 .. admonition:: The idea to keep
    :class: idea-to-keep
@@ -340,9 +359,9 @@ Words to remember
    * - Lost demand
      - Orders you couldn't fill. Sales data don't show them, so sales are lower than
        demand.
-   * - Perfect forecast
-     - A test with a forecast that is always right. It shows the most that any
-       forecast could be worth to this policy.
+   * - Known demand trend
+     - A simulation benchmark that reveals the next week's demand level
+       while individual orders remain uncertain.
 
 What you learned
 ----------------
@@ -356,12 +375,12 @@ What you learned
   a planned promotion.
 * Tune how far the policy trusts a forecast, separately for each question it
   answers.
-* Simulate a perfect forecast first. It limits what a better model can be worth.
+* Include the cost of the data feed when deciding whether to buy it.
 
 Where next
 ----------
 
-Even with perfect knowledge this policy only looks at days of cover, one drink
+Even with the true trend this policy only looks at days of cover, one drink
 at a time. It never asks what the line will be doing next week if it makes
 Cola now. The policy in :doc:`lookahead` does: it simulates the coming weeks before
 each choice.

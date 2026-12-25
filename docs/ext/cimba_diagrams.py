@@ -1,4 +1,4 @@
-"""Sphinx directive that draws a model with ``cimba.diagrams`` at build time.
+r"""Sphinx directive that draws a model with ``cimba.diagrams`` at build time.
 
 Usage::
 

@@ -110,8 +110,7 @@ Scikit-learn and LightGBM in PyCimba and SimPy
 ----------------------------------------------
 
 How long does it take to simulate 30,000 routes with a prediction at
-each stop? The benchmark keeps the original fixed 12-minute drives from
-:doc:`../tutorial/delivery_classifier` and 12 stops per route.
+each stop? The benchmark uses fixed 12-minute drives and 12 stops per route.
 With 16 workers, the full experiment
 took **49.05 ms in PyCimba and 2.50 s in SimPy**. Both implementations
 produced identical missed deliveries, overtime and cost for every route.
@@ -119,7 +118,7 @@ produced identical missed deliveries, overtime and cost for every route.
 Both experiments make **360,000 predictions**, with different amounts
 of simulation work per prediction.
 
-* The one-day version of :doc:`../tutorial/parcel_forecast` compares three
+* The one-day parcel benchmark compares three
   booking thresholds over 120,000 days each. It makes one linear regression
   prediction at noon and outsources everything left at closing.
 * The van compares three departure times over 10,000 routes each.
@@ -223,7 +222,7 @@ and select ``--lightgbm``.
 When a lookup table can replace repeated predictions
 ----------------------------------------------------
 
-In :doc:`../tutorial/delivery_classifier` every arrival is an integer
+In the van benchmark every arrival is an integer
 number of minutes after 14:00. Even with the latest departure and the
 longest possible service at every stop, the route ends before 20:00.
 The classifier uses just that minute, so we can evaluate the entire

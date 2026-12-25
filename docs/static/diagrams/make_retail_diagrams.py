@@ -4,37 +4,8 @@ import numpy as np
 
 import cimba as cb
 from docs.static.diagrams.make_forecast_diagrams import (
-    BLUE, INK, MUTED, ORANGE, TEAL, curve, dot, label, line, save)
-from tutorial import retail, retail_order as single
-
-
-def cost_curve():
-    def x(stock):
-        return 58 + 4.5 * (stock - 60)
-
-    def y(cost):
-        return 264 - 1.8 * (cost - 60)
-
-    chart = [label(8, 20, "Expected cost of one order (€)", style="heading")]
-    for cost in range(60, 181, 30):
-        chart += [label(46, y(cost), cost, MUTED, "end"), line(58, y(cost), 600, y(cost))]
-    for q in range(60, 181, 20):
-        chart.append(label(x(q), 286, q, MUTED, "middle"))
-    chart.append(label(325, 320, "Units available to sell", INK, "middle"))
-    stock = np.arange(60, 181)
-    chart.append(curve(x(stock), y(single.expected_cost(stock, 4)), BLUE))
-    levels = [80, 100, 120, 131, 140, 160]
-    estimated = single.compare(levels).cost.mean()
-    chart.extend(dot(x(q), y(c), BLUE, 5) for q, c in zip(levels, estimated))
-    for q, name, color in [(100, "Forecast", ORANGE), (131, "Simulated", TEAL)]:
-        cost = estimated[levels.index(q)]
-        chart += [line(x(q), y(cost) - 48, x(q), y(cost), color, 1.5),
-                  dot(x(q), y(cost), color, 6),
-                  label(x(q), y(cost) - 84, f"{name} {q:.0f}", color, "middle", "name"),
-                  label(x(q), y(cost) - 61, f"€{cost:.2f}", color, "middle")]
-    save("retail_cost", 343, "One order under unequal costs",
-         "A shortage costs four times as much as a leftover. Cost falls beyond 100 units "
-         "and reaches its minimum near 131 units.", chart)
+    BLUE, INK, MUTED, ORANGE, TEAL, dot, label, line, save)
+from tutorial import retail
 
 
 def missing_sales():
@@ -104,6 +75,5 @@ def replay_accuracy():
 
 
 if __name__ == "__main__":
-    cost_curve()
     missing_sales()
     replay_accuracy()

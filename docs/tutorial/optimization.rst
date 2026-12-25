@@ -1,6 +1,6 @@
 .. _tut_7:
 
-14. Find the best settings with cb.Optimization
+11. Find the best settings with cb.Optimization
 ===============================================
 
 .. admonition:: In this chapter

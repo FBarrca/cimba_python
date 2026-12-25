@@ -1,6 +1,6 @@
 .. _tut_10:
 
-10. Predict from the simulation state
+8. Predict from the simulation state
 =====================================
 
 .. admonition:: In this chapter
@@ -14,7 +14,7 @@
    * give each trip its own luck, whichever van takes it
    * compare a fixed assignment with two rules that wait for the first van back
 
-   **Builds on** :doc:`parcel_forecast`, for regression and forecast errors.
+   **Builds on** :doc:`forecasting`, for sampling forecast errors.
 
    **Try it.** :download:`live_forecasts.ipynb <../../tutorial/live_forecasts.ipynb>` · :doc:`Setup <notebooks>`
 
@@ -34,7 +34,6 @@ paperwork?
 
    The same morning twice. Swapping the paperwork saves a €40 late charge.
 
-In :doc:`parcel_forecast` the morning count was independent of our decisions.
 Here the duration of a trip depends on when it starts. To learn when North
 starts, we have to let both vans drive and see which one gets the job.
 
@@ -98,7 +97,7 @@ waiting for van A can cost North more than seven minutes.
 
 We add a sampled **residual** to each prediction. To keep the example small
 we use the errors on these 20 trips. For a study, set aside trips to measure
-the errors as in :doc:`parcel_forecast`. We assume a slow trip doesn't make
+the errors on trips the model has never seen. We assume a slow trip doesn't make
 another slow. If both vans meet the same traffic jam, that assumption needs
 checking.
 

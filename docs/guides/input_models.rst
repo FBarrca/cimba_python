@@ -40,7 +40,7 @@ draws service times on the input's own stream.
 
    from cimba import inputs
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
+.. literalinclude:: ../../tutorial/input_models.py
    :language: python
    :pyobject: gamma_service
 
@@ -71,15 +71,10 @@ while the study runs.
    from dataclasses import dataclass
 
    import numpy as np
-   import cimba as cb
    from cimba import inputs
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
-   :pyobject: Week
-
 **Independent draws** reproduce empirical frequencies in expectation
-and discard time order. Compare them with the original week. The daily
-series and the seven-day window supply the path length.
+and discard time order. Inspect one resampled week before binding the source.
 
 .. code-block:: python
 
@@ -88,12 +83,9 @@ series and the seven-day window supply the path length.
    def demand(rng, n):
        return rng.choice(history, size=n)
 
-   shop = Week()
-   shop.demand = cb.sweep(inputs.trace(history), inputs.generated(demand))
-   week = cb.Window(duration=7)
-   results = cb.Experiment(shop, window=week, replications=32, seed=8).run()
-   assert np.all(results[shop].total[0] == history.sum())
-   print(results[shop].total[1])
+   source = inputs.generated(demand, tag="demand")
+   observed = source.generate([inputs.trace_rng(8, "demand")], 7)[0]
+   print(history, observed)
 
 **Stationary bootstrap** keeps stretches of consecutive days. Draw a
 random starting day and a geometric block length, wrapping at the end of
@@ -104,7 +96,7 @@ the history. Check the choice of mean block length on held-out data.
 
 .. code-block:: python
 
-   shop.demand = inputs.generated(stationary(history, mean_block=3))
+   blocks = inputs.generated(stationary(history, mean_block=3))
 
 **Joint bootstrap** keeps observations from the same day together.
 Align dates before building the matrix. Use the same sampler on whole
@@ -116,9 +108,7 @@ rows, then bind the columns from one call.
    panel = np.column_stack((history, south_history))
    paths = inputs.generated(stationary(panel, mean_block=3),
                             columns=("north", "south"), tag="regions")
-   north, south = Week(), Week()
-   north.demand = paths["north"]
-   south.demand = paths["south"]
+   north, south = paths["north"], paths["south"]
 
 The :doc:`inventory tutorial <../tutorial/inventory>` runs a network
 with several sites. To make sites independent, use separate generators
@@ -151,22 +141,21 @@ Forecast new paths
 ------------------
 
 In :doc:`../tutorial/forecasting` we test three replenishment rules
-against the same sampled orders. In :doc:`../tutorial/joint_forecasting`
-we draw pairs of forecast errors to preserve the link between two depots.
+against the same sampled orders. The :doc:`inventory network <../tutorial/inventory>`
+keeps demand at different sites together by sampling entire rows.
 
 The examples below use statsmodels. The first repeats the last seasonal
 cycle, holds the trend level fixed, and resamples centered residuals. The
 second conditions an AR(1) forecast on the last observation and resamples
 innovations one step at a time. Both fit once before the simulation.
-Continue with the imports and ``Week`` model above.
+Continue with the imports above.
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
+.. literalinclude:: ../../tutorial/input_models.py
    :pyobject: Forecast
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
+.. literalinclude:: ../../tutorial/input_models.py
    :language: python
    :start-at: def seasonal(
-   :end-before: def fitted_examples(
 
 .. code-block:: python
 
@@ -175,13 +164,11 @@ Continue with the imports and ``Week`` model above.
    training = 15 + np.sin(2 * np.pi * days / 7) + noise
    seasonal_source = inputs.generated(seasonal(training, period=7, horizon=7))
    ar_source = inputs.generated(Autoregression(training))
-   shop.demand = cb.sweep(seasonal_source, ar_source)
-   forecasts = cb.Experiment(shop, window=week, replications=32, seed=8).run()
-   print(forecasts[shop].total.mean())
+   for model in (seasonal_source, ar_source):
+       paths = model.generate([inputs.trace_rng(i, "demand") for i in range(32)], 7)
+       print(paths.sum(axis=1).mean())
 
-Run ``python -m tutorial.input_scenarios --fitting`` from a checkout with
-SciPy and statsmodels installed to compare these generators. Choose the
-forecast origin, trend, season and any constraints on the output for
+Choose the forecast origin, trend, season and any constraints on the output for
 your data. Evaluate on held-out observations at the relevant horizon.
 
 Custom resampling
@@ -191,7 +178,7 @@ The same tutorial includes application-level replacements for the removed
 fixed-block, circular, wild and intermittent helpers. Each object implements
 ``generate(rng, length)``.
 
-.. literalinclude:: ../../tutorial/input_scenarios.py
+.. literalinclude:: ../../tutorial/input_models.py
    :language: python
    :start-after: # code. These small examples
    :end-before: def gamma_service(
@@ -221,8 +208,6 @@ the last position used by that trial.
 
    import numpy as np
 
-   record = results[shop].demand
-   observed = record.prefix(1, 0)  # First resampled week
    for path in (history, observed):
        print(np.mean(path), np.quantile(path, [.5, .95, .99]))
 
@@ -246,19 +231,8 @@ or overlapping observations can invalidate the usual independent-sample
 p-value. Evaluate forecasts against data held out at the correct horizon.
 
 For related series, keep the same replication and case IDs when examining
-co-movement. This example computes correlation on the jobs used by two
-policies. It counts the shared inputs only once.
-
-.. literalinclude:: ../../tutorial/input_scenarios.py
-   :pyobject: job_correlation
-
-.. code-block:: python
-
-   from tutorial.input_scenarios import compare_orders, job_correlation
-
-   out = compare_orders()
-   print(job_correlation(out))
-   print(out.late.compare(a=0, b=1).difference)
+co-movement. Count shared inputs once. For the two series above, compare
+``np.corrcoef(panel.T)[0, 1]`` with the correlation after resampling rows.
 
 Check predictions from ``sklearn``
 ----------------------------------

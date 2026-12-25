@@ -38,13 +38,13 @@ Cimba concepts
      - :download:`Who gets the next turn? <../../tutorial/resources.ipynb>`
    * - 5–6
      - :download:`Where does work pile up? <../../tutorial/flow.ipynb>`
-   * - 7–8
+   * - 7
      - :download:`Which features of demand change the decision? <../../tutorial/forecasts.ipynb>`
-   * - 9–11
+   * - 8–9
      - :download:`What can the model know when it predicts? <../../tutorial/live_forecasts.ipynb>`
-   * - 12–13
+   * - 10
      - :download:`When should a probability change an action? <../../tutorial/classification.ipynb>`
-   * - 14
+   * - 11
      - :download:`How much is a better setting worth? <../../tutorial/optimization.ipynb>`
 
 Sequential decision analytics
@@ -57,15 +57,15 @@ Sequential decision analytics
 
    * - Chapters
      - Notebook
-   * - 15–18
+   * - 12–15
      - :download:`When should a plant abandon its fixed plan? <../../tutorial/plans.ipynb>`
-   * - 19
+   * - 16
      - :download:`How much should the plant trust its forecast? <../../tutorial/forecast_policy.ipynb>`
-   * - 20
+   * - 17
      - :download:`How much wind should we count on? <../../tutorial/battery.ipynb>`
-   * - 21–22
+   * - 18–19
      - :download:`Can a policy learn to look ahead? <../../tutorial/lookahead.ipynb>`
-   * - 23–25
+   * - 20–22
      - :download:`Would you put this policy in charge? <../../tutorial/pilot.ipynb>`
 
 More inventory decisions
@@ -78,8 +78,6 @@ More inventory decisions
 
    * - Chapters
      - Notebook
-   * - Single order
-     - :download:`How much should the shop buy today? <../../tutorial/newsvendor.ipynb>`
    * - Inventory guides
      - :download:`What price would you pay for better service? <../../tutorial/inventory.ipynb>`
    * - Retail capstone

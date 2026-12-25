@@ -1,4 +1,4 @@
-23. Stress-test a policy and guard it
+20. Stress-test a policy and guard it
 =====================================
 
 .. admonition:: In this chapter

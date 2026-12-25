@@ -1,6 +1,6 @@
 .. _tut_15:
 
-20. Use an optimizer inside a policy (CFA)
+17. Use an optimizer inside a policy (CFA)
 ==========================================
 
 .. admonition:: In this chapter
