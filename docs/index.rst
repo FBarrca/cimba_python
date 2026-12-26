@@ -122,6 +122,12 @@ same objects you configured: ``results[shop].mean_line``.
 
 .. toctree::
    :hidden:
+   :caption: Case studies
+
+   case_studies/renault/index
+
+.. toctree::
+   :hidden:
    :caption: Use
 
    guides/index

@@ -82,3 +82,5 @@ More inventory decisions
      - :download:`What price would you pay for better service? <../../tutorial/inventory.ipynb>`
    * - Retail capstone
      - :download:`From sales records to better orders <../../tutorial/retail.ipynb>`
+   * - Case studies
+     - :download:`Returning reusable packaging to 35 suppliers <../../tutorial/renault.ipynb>`
