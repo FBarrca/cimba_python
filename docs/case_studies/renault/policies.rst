@@ -128,9 +128,9 @@ route builds. Each morning they perform the following search.
    than the last morning. Select the least expensive candidate, keeping
    the first on ties. Commit only today's manifest.
 
-The rollout calls the simulator's own transition, ``transition.step``,
-with rounded forecasts in place of requests, so the plan is scored with the
-same physics as the outcome. It starts from tonight's position with nothing
+The rollout calls ``transition.step``, the simulation's rules aggregated to
+one day, with rounded forecasts in place of requests, so the plan is scored
+with the same rules as the outcome. It starts from tonight's position with nothing
 else in transit, which is exact because the builder only creates
 same-evening drops. It omits costs after its last projected morning,
 including final-night storage when it reaches the boundary. The **outer

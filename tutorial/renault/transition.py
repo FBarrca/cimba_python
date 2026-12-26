@@ -1,4 +1,11 @@
-"""The transition function of the regional return network: the only physics.
+"""The rules of the regional return network, as plain functions.
+
+The discrete-event simulation in model.py is the reference model: each
+actor is a process and each change happens at its own time. These functions
+are its rules, each written once. The DES processes call ``serve``,
+``freight``, ``schedule``, ``arrival_day`` and ``storage``. The lookahead policy cannot run the DES
+inside a decision, so it uses ``step``: the same rules aggregated to one
+day, which a test shows reproduces the DES exactly.
 
 State on day t, all integer units:
 
@@ -6,9 +13,7 @@ State on day t, all integer units:
 * ``pipeline[d * N + i]`` units in transit that supplier i receives on the
   evening of day d.
 
-One day applies four phases in a fixed order, and both the simulator
-(model.py, at its event times) and the lookahead rollout (policy.py, on a
-private copy with forecast requests) call these same functions:
+Aggregated to one day, the phases run in this order:
 
 1. ``morning``: post the depot release, then serve requests from supplier
    stock held since last night. Missing units are substituted, never
@@ -31,12 +36,11 @@ S_MAX = 3  # stops per truck, as InventoryRoutingLNS.jl sets S_max
 
 
 @njit
-def morning(stock, released, requests):
-    """Post ``released`` depot units, then use only yesterday's supplier stock.
+def serve(stock, requests):
+    """Use only the stock each supplier held since last night. Never backorder.
 
     Return requested units, substituted units and the substitution charge.
     """
-    stock[N] += released
     requested = missing = 0
     penalty = 0.0
     for i in range(N):
@@ -50,18 +54,34 @@ def morning(stock, released, requests):
 
 
 @njit
-def book(day, stock, pipeline, routes):
-    """Validate the entire manifest before moving stock. Return freight and stops.
+def morning(stock, released, requests):
+    """Post ``released`` depot units, then ``serve`` today's requests."""
+    stock[N] += released
+    return serve(stock, requests)
+
+
+@njit
+def arrival_day(day, hours):
+    """A drop reached after ``hours`` of cumulative driving lands on this day.
+
+    Trucks drive at most DAILY_HOURS a day, the rule of the reference code.
+    """
+    return day + hours // DAILY_HOURS
+
+
+@njit
+def freight(day, depot, routes):
+    """Check a whole manifest against the depot stock. Change nothing.
 
     Each integer row is (first supplier, units, second supplier, units, third
     supplier, units), with (-1, 0) for an unused stop: at most S_MAX = 3 stops,
-    as in the reference implementation. A rejected manifest costs infinity and
-    leaves both ledgers unchanged.
+    as in the reference implementation. Return freight, stops and units sent,
+    or infinite freight for an invalid manifest.
     """
     sent = stops = 0
     cost = 0.0
     if routes.shape[1] != 2 * S_MAX:
-        return np.inf, 0
+        return np.inf, 0, 0
     for row in routes:
         load = 0
         hours = 0
@@ -73,23 +93,27 @@ def book(day, stock, pipeline, routes):
                 ended = True
                 continue
             if ended or not (0 <= site < N and units > 0):
-                return np.inf, 0
+                return np.inf, 0, 0
             for t in range(s):
                 if row[2 * t] == site:
-                    return np.inf, 0
+                    return np.inf, 0, 0
             load += units
             hours += HOURS[here, site]
             cost += STOP + PER_KM * KM[here, site]
             stops += 1
             here = site
-        if load > CAP or day + hours // DAILY_HOURS >= T:
-            return np.inf, 0
+        if load > CAP or arrival_day(day, hours) >= T:
+            return np.inf, 0, 0
         cost += TRUCK
         sent += load
-        if sent > stock[N]:
-            return np.inf, 0
+        if sent > depot:
+            return np.inf, 0, 0
+    return cost, stops, sent
 
-    stock[N] -= sent
+
+@njit
+def schedule(day, pipeline, routes):
+    """Enter every drop of a valid manifest under its arrival day and supplier."""
     for row in routes:
         hours = 0
         here = N
@@ -98,8 +122,22 @@ def book(day, stock, pipeline, routes):
             if site < 0:
                 break
             hours += HOURS[here, site]
-            pipeline[(day + hours // DAILY_HOURS) * N + site] += units
+            pipeline[arrival_day(day, hours) * N + site] += units
             here = site
+
+
+@njit
+def book(day, stock, pipeline, routes):
+    """Validate the entire manifest, then debit the depot and ``schedule`` each drop.
+
+    A rejected manifest costs infinity and leaves both ledgers unchanged.
+    Return freight and stops.
+    """
+    cost, stops, sent = freight(day, stock[N], routes)
+    if not np.isfinite(cost):
+        return np.inf, 0
+    stock[N] -= sent
+    schedule(day, pipeline, routes)
     return cost, stops
 
 
