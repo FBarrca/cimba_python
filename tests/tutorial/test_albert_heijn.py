@@ -5,10 +5,13 @@ from itertools import combinations
 import numpy as np
 import pytest
 
+import cimba as cb
+
 from tutorial.albert_heijn import (
-    BUFFERS, CAPACITY, GAP, PERIODS, cycle, distance, forecasts, partitions, plan,
-    replay, volumes, weeks,
+    BUFFERS, CAPACITY, GAP, PERIODS, TEST, VALIDATION, Policy, continuation, cycle, distance,
+    evaluate, forecasts, orders, partitions, plan, replay, volumes, weeks,
 )
+from tutorial.albert_heijn_data import slots, week
 
 
 def test_paper_figure_three():
@@ -59,19 +62,46 @@ def test_partition_and_weekly_coverage():
 
 def test_validation_and_paired_test_results():
     stats = forecasts(weeks(10, 52))
-    validation, test = weeks(11, 100), weeks(12, 500)
     routes = [plan(stats, z) for z in BUFFERS]
-    scores = [replay(r, validation)[1].mean() for r in routes]
-    assert BUFFERS[np.argmin(scores)] == 0.5
+    cost, _, _ = evaluate([Policy(r) for r in routes], orders(), VALIDATION, 11)
+    assert BUFFERS[np.argmin(cost.mean(axis=1))] == 0.5
     fixed = plan(stats, 0, fixed=True)
     assert all(t % 2 == 0 and d == 2 for t, d, _ in fixed)
-    observed = [replay(r, test)[1].mean() for r in (fixed, routes[0], routes[1])]
-    np.testing.assert_allclose(observed, [12410.5, 9854.0, 9655.8], atol=0.05)
+    cost, _, _ = evaluate([Policy(r) for r in (fixed, routes[0], routes[1])], orders(), TEST, 12)
+    np.testing.assert_allclose(cost.mean(axis=1), [12369.1, 9776.3, 9607.0], atol=0.05)
+
+
+def test_every_policy_sees_the_same_weeks():
+    stats = forecasts(weeks(10, 52))
+    a, b = plan(stats, 0.5), plan(stats, 0, fixed=True)
+    together, _, _ = evaluate([Policy(a), Policy(b)], orders(), 200, 5)
+    alone_a, _, _ = evaluate([Policy(a)], orders(), 200, 5)
+    alone_b, _, _ = evaluate([Policy(b)], orders(), 200, 5)
+    np.testing.assert_array_equal(together, np.vstack((alone_a, alone_b)))
+    # A different seed gives different weeks.
+    assert not np.array_equal(evaluate([Policy(a)], orders(), 200, 6)[0], alone_a)
+
+
+def test_generated_weeks_follow_the_recorded_order_model():
+    rng = np.random.default_rng(0)
+    generated = np.array([week(rng) for _ in range(4000)])
+    recorded = slots(weeks(1, 4000))
+    assert generated.shape == recorded.shape
+    np.testing.assert_allclose(generated.mean(axis=0), recorded.mean(axis=0), rtol=0.05, atol=0.3)
+
+
+def test_one_generated_week_replays_exactly():
+    stats = forecasts(weeks(10, 52))
+    routes = plan(stats, 0.5)
+    observed = week(np.random.default_rng(3))
+    hourly = np.zeros((1, 72, 5), dtype=int)
+    hourly[0, ::6] = observed  # place each slot's total in its first hour
+    cost, _, _ = evaluate([Policy(routes)], cb.inputs.trace(observed.ravel()), 3, 9)
+    assert np.all(cost == cost[0, 0])
+    assert replay(routes, hourly)[1][0] == pytest.approx(cost[0, 0])
 
 
 def test_standby_is_consumed_once_and_resets_each_week():
-    from tutorial.albert_heijn import continuation
-
     history = np.zeros((2, 72, 5), dtype=int)
     history[:, 0, 2] = 27
     history[:, 6, 1] = 27
@@ -90,17 +120,17 @@ def test_standby_is_consumed_once_and_resets_each_week():
 
 
 def test_dispatch_policies_on_held_out_weeks():
-    from tutorial.albert_heijn import continuation
-
     training = weeks(10, 52)
     routes = plan(forecasts(training), 0.5)
     hurdle = np.full(PERIODS, 200.0)
     hurdle[-1] = 0
-    policies = [np.zeros(PERIODS), hurdle, continuation(routes, training)]
-    for history, expected in [(weeks(12, 500), [9453.34, 9416.89, 9420.12]),
-                              (weeks(13, 500, 0.35), [9909.72, 9862.04, 9865.94])]:
-        actual = [replay(routes, history, h)[1].mean() for h in policies]
-        np.testing.assert_allclose(actual, expected, atol=0.005)
+    rules = [np.zeros(PERIODS), hurdle, continuation(routes, training)]
+    policies = [Policy(routes, h[:, None]) for h in rules]
+    for source, seed, expected in [(orders(), 12, [9412.51, 9377.56, 9379.04]),
+                                   (orders(0.35), 13, [9862.88, 9813.85, 9816.09])]:
+        cost, _, used = evaluate(policies, source, TEST, seed)
+        np.testing.assert_allclose(cost.mean(axis=1), expected, atol=0.005)
+        assert used.max() <= 1
 
 
 def test_published_comparisons_and_rounding_bound():
@@ -137,10 +167,9 @@ def test_scenario_cost_matches_independent_dispatch_accounting():
 def test_frozen_policy_transfer(problem):
     training = weeks(10, 52)
     stats = forecasts(training)
-    history = weeks(100 + problem, 3000, problem=problem)
-    baseline = replay(plan(stats, 0.5), history)[1]
-    candidate = replay(plan(stats, 0, scenarios=training), history)[1]
-    delta = candidate - baseline
+    frozen = [Policy(plan(stats, 0.5)), Policy(plan(stats, 0, scenarios=training))]
+    cost, _, _ = evaluate(frozen, orders(problem=problem), TEST, 100 + problem)
+    delta = cost[1] - cost[0]
     assert delta.mean() + 1.96 * delta.std(ddof=1) / np.sqrt(len(delta)) < 0
 
 
