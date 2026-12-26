@@ -2,8 +2,8 @@
 <title>Planned transport cost relative to E</title>
 <rect width="820" height="415" fill="white"/>
 <text x="20" y="31" font-size="21" font-weight="bold">Planned transport cost relative to E</text>
-<circle cx="27" cy="58" r="6" fill="#007668"/><text x="42" y="63">Joint plan within 0.1% transport budget</text>
-<rect x="352" y="52" width="12" height="12" fill="#a84314"/><text x="373" y="63">Best validation risk score without a budget</text>
+<circle cx="27" cy="58" r="6" fill="#007668"/><text x="42" y="63">Joint plan, 0.1% transport budget</text>
+<rect x="352" y="52" width="12" height="12" fill="#a84314"/><text x="373" y="63">Best plan without a transport budget</text>
 <path d="M211 85V375" stroke="#d2dee6"/><text x="211" y="399" text-anchor="middle">-3%</text>
 <path d="M289 85V375" stroke="#d2dee6"/><text x="289" y="399" text-anchor="middle">-2%</text>
 <path d="M367 85V375" stroke="#d2dee6"/><text x="367" y="399" text-anchor="middle">-1%</text>

@@ -1,109 +1,79 @@
-Find the decisions before choosing a model
-============================================
+Find the decisions
+==================
 
-Suppose a dispatcher says, “We keep hiring extra trucks on Friday.”
-Before fitting a forecast, ask four questions. What can we change?
-When must we commit? What do we know then? What consequence matters?
+Before forecasting anything, ask what we can change, when we must
+commit, what we know at that moment and which consequence matters. This
+is the first step in
+`Warren Powell's sequential decision analytics <https://bookstore.emerald.com/sequential-decision-analytics-and-modeling-hb.html>`_
+and the :doc:`framing tutorial <../../tutorial/framing>`.
 
-This is the starting point of
-`Warren Powell's Sequential Decision Analytics and Modeling <https://bookstore.emerald.com/sequential-decision-analytics-and-modeling-hb.html>`_
-and the :doc:`PyCimba framing tutorial <../../tutorial/framing>`.
-The same physical event can lead to several different decision problems.
-
-Work backwards from Friday
---------------------------
-
-The orders are 18 and 12 containers. One vehicle holds 26.
-The missing four places are a consequence of earlier decisions.
-Use the following map to match each decision to its information.
-Section numbers refer to the
+Work backwards from Friday's extra truck. Section numbers refer to the
 `paper <https://pubsonline.informs.org/doi/epdf/10.1287/opre.1040.0150>`_.
 
 .. list-table::
    :header-rows: 1
-   :widths: 23 37 40
+   :widths: 22 40 38
 
    * - Decision maker
-     - Decision and timing
-     - Information then available
-   * - Network planner (section 3)
-     - When revising the week, which stores form a permanent group?
-     - Store locations, restrictions and travel costs.
-   * - Replenishment planner (section 3)
-     - At what times should the group receive deliveries? How long may it wait?
-     - Hourly demand forecasts, receiving windows and maximum delivery gap.
-   * - Load planner (section 3)
-     - For each interval, how many trucks go direct or shared? How much goes on each?
-     - Volume by store until the following visit and vehicle capacities.
-   * - Planner managing uncertainty (section 5)
-     - How much space should remain free in planned trucks?
-     - Forecast errors and the cost of handling overflow.
-   * - Fleet scheduler (section 5)
-     - Which truck type and vehicle should cover each route today?
-     - Route durations, leased fleet, driver limits and feasible start times.
-   * - Depot supervisor (section 5)
-     - Which departures can move by 15 minutes to smooth loading?
-     - Loading profile, travel delays and remaining appointment slack.
-   * - Dispatcher (sections 1 and 5)
-     - When orders arrive, what additional trips must leave?
-     - Actual order quantities and available vehicles.
+     - Decision and when
+     - Information available then
+   * - Network planner (§3)
+     - Every few months: which stores share a truck?
+     - Locations, travel costs, store restrictions.
+   * - Replenishment planner (§3)
+     - Same review: when does each group receive deliveries?
+     - Hourly demand forecasts and the maximum gap between visits.
+   * - Load planner (§5)
+     - Same review: how much space to leave free on each truck?
+     - Forecast errors and the cost of an extra trip.
+   * - Dispatcher (§1, §5)
+     - At each departure: hire a truck or use a reserved standby trip?
+     - Today's actual orders and the standby trips still available.
 
-The teaching model adds one contract decision. Before a week begins,
-how many discounted extra trips should we reserve? This creates a
-scarce resource whose use today changes tomorrow's choices. The paper
-models fleet assignment in greater detail and does not specify this
-contract.
+The first three commit to a **repeating weekly timetable**. The
+dispatcher works inside it, one departure at a time. The standby trip is
+our teaching addition. It creates a scarce resource, so using it now
+changes later choices. The paper describes extra shipments but no
+standby contract.
 
-Frame the linked decisions
---------------------------
+The five SDA elements
+---------------------
 
-At the planning review, the state contains the network, operating
-constraints and a history of store orders. An action fixes the groups
-and timetable. A separate purchasing decision fixes the number of
-reserved trips. These commitments become part of the dispatcher's
-state. Forecasting produces information for those decisions. A forecast
-does not assign a truck.
+**State.** The committed timetable, the current departure slot, the
+orders on routes leaving now and whether the standby trip remains.
 
-At a departure, let :math:`r` be the remaining reservation count and
-:math:`m` the number of overflow trips. Choose :math:`u` reservations
-to spend, with :math:`0 \le u \le \min(r,m)`. Hire the other
-:math:`m-u` trips. The next state has :math:`r-u` reservations, the
-same timetable and newly revealed orders. Unused reservations expire
-at the end of the week.
+**Decision.** At the planning review, choose groups, visit times and
+spare capacity. At each departure, use standby on one overflow or hire
+every extra truck. Every order ships.
 
-The objective is to minimize expected weekly cost of planned trips,
-reservation fees and extra trips while shipping every order. A shorter
-route may increase total cost if it leaves too little room for a busy
-day. A cheap standby contract may be wasted if the schedule already
-has ample space.
+**Exogenous information.** Store orders, revealed only when their route
+departs. A policy never sees later orders in the same week.
 
-Which policy belongs where?
-----------------------------
+**Transition.** Consume standby if used, advance six trading hours and
+reveal the next orders. The standby allowance resets at the end of the
+week.
+
+**Objective.** Minimize expected weekly cost. Regular trips cost their
+tour length. Extra trips cost 1.5 times as much, an assumed premium.
+
+Which policy class fits where?
+------------------------------
 
 .. list-table::
    :header-rows: 1
+   :widths: 30 70
 
-   * - Powell policy class
-     - Decision in this series
+   * - Powell class
+     - Policy in this case
    * - Policy function approximation (PFA)
-     - Use a reserved trip at the first opportunity. This simple rule
-       maps the current state directly to an action.
+     - Deliver every morning (fixed times). Use standby on the first overflow.
    * - Cost function approximation (CFA)
-     - Change the truck capacity available to the planning optimizer
-       with a tunable buffer, or penalize spending a reservation.
+     - Plan with a capacity buffer of z standard deviations. Use standby
+       only when it saves more than a tuned threshold.
    * - Direct lookahead (DLA)
-     - Compare using standby now with rolling out later departures on
-       historical weeks.
-   * - Value function approximation (VFA)
-     - Estimate what one additional reservation will be worth after
-       this departure, given how many remain.
+     - Price extra trips on training scenarios inside the weekly route
+       optimization. Compare using standby now with rolling out the rest of
+       the week.
 
-The shipment and fleet labs isolate decisions from the paper. They
-hold other choices fixed to expose the trade-offs. The final experiment
-combines weekly planning, reservation quantity and dispatch. Its cost
-excludes the separate fleet lab's lease and workload scores.
-
-**Before continuing**, write down the earliest decision you would
-change to prevent the Friday overflow. Which decisions are still
-available after the two stores have placed their orders? Follow the
-clock in :doc:`simulation`.
+A forecast informs these policies, but makes no decisions itself.
+:doc:`simulation` turns the five elements into code.
