@@ -118,6 +118,7 @@ same objects you configured: ``results[shop].mean_line``.
    :caption: Learn
 
    tutorial/index
+   case_studies/index
    concepts/index
 
 .. toctree::
