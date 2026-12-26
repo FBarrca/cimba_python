@@ -1,26 +1,37 @@
-Look ahead with a buffer
-========================
+Should we send the truck before the store calls?
+================================================
 
-.. admonition:: In this chapter
+In this case study, a retailer runs ten trucks across fifty stores. Stores call for a delivery
+when they have three cases left. A truck brings ten cases. If the shelf
+empties first, customers leave and the retailer loses the sale.
+
+The dispatcher waits for calls before sending a truck. In our simulation,
+stores wait **38 minutes** on average and customers leave without **5% of
+the cases** they wanted. Each lost case costs €12. Could we get closer to
+the stores that will need us next, without spending the savings on driving?
+
+We'll keep the fleet and ordering rule fixed at first. Every five minutes,
+we'll let idle trucks move one block toward a likely call. We'll work out
+one move by hand, then test the rule across the whole city. The city,
+demand and prices are fictional.
+
+.. admonition:: Run the case
    :class: chapter-goals
 
-   **The question.** An idle truck could leave before a store calls. How sure should you be before
-   you send it?
+   Open :download:`deliveries.ipynb <../../tutorial/deliveries.ipynb>`
+   (:doc:`setup <notebooks>`) or download the
+   :download:`simulation and experiments <../../tutorial/deliveries.py>`.
 
-   **You will learn to**
+   This case applies the approach in Bit Bros'
+   `The Sequential Decision Toolbelt
+   <https://bitbros.consulting/insights/sequential-decision-toolbelt/>`_.
+   Start with the decision, design a policy and test what happens when
+   people use it repeatedly.
 
-   * score an early trip in euros
-   * see what a lookahead misses when it trusts the average day
-   * add a buffer to the forecast, and find the size that pays
-   * compare a buffer with odds, and with slack in other places
+One truck, two stores
+---------------------
 
-   **Builds on** :doc:`framing`, :doc:`wind_battery` and :doc:`lookahead`.
-
-   **Try it.** :download:`deliveries.ipynb <../../tutorial/deliveries.ipynb>` · :doc:`Setup <notebooks>`
-
-Ten trucks restock fifty stores in a city of 10 by 10 blocks, each a kilometer long. A store calls
-when it is down to three cases, and a truck brings it ten. Customers who find an empty shelf leave.
-
+The city is a ten-by-ten grid. Each block is one kilometer long.
 At 16:00 one truck stands idle in block 66. Nobody has called. Two stores might call soon:
 
 .. list-table::
@@ -80,9 +91,14 @@ the distance actually driven and counts lost sales too.
    :pyobject: Deliveries.worth
    :dedent: 4
 
-HiGHS then assigns the idle trucks to stores so that the total is as high as possible. Real calls get 100
-extra points, so they always go first. A truck that heads for an expected call drives one block and
-then decides again.
+For one idle truck, take the highest positive score. With ten trucks, two
+drivers might pick the same store. We use HiGHS to choose the assignments
+together. Each idle truck gets at most one store and each store gets at most
+one truck. Open calls get 100 extra points so they take priority.
+
+Once assigned to an open call, the driver completes the delivery. For a
+predicted call, the driver moves just one block. Five minutes later the
+dispatcher checks the shelves again and can change the destination.
 
 Which kind of policy is this?
 -----------------------------
@@ -119,25 +135,29 @@ The store in block 67 sells 2.8 cases in the next half hour. That is just short 
 that looks 30 minutes ahead gives it no value at all. Yet it would have called on 31 of the 60 past
 days.
 
-This is the weak spot. In the `Sequential Decision Toolbelt
-<https://bitbros.consulting/insights/sequential-decision-toolbelt/>`_ Adam DeJans Jr. says it plainly: a
-deterministic lookahead "treats forecasts as certain and does not hedge".
+The problem is the cutoff. The dispatcher treats 2.8 expected sales just
+like zero. If another truck is already covering 74, our truck stays in 66
+even though 67 needed it on roughly half the days.
 
 Add a buffer
 ------------
 
-His first repair is to keep the simple model and tune a buffer. We add some cases to the forecast
-once to cumulative demand. For each step up to horizon **H**, ask whether
+Try a margin of half a case. At block 67 the forecast stays at 2.8 cases,
+but the dispatcher now compares 2.8 + 0.5 = 3.3 with the three cases needed
+to trigger a call. That puts 67 on the list.
+
+To predict *when* the call will come, check each five-minute step up to
+the **horizon** *H*. Add the **buffer** *b* once to the cumulative sales
+forecast at each check.
 
 .. math::
 
    \text{forecast sales by that step} + b \;\ge\;
    \text{stock now} - \text{reorder point}.
 
-The first crossing gives the predicted call time. The **buffer** *b* changes when
-the dispatcher acts. The store still calls at three cases, and the simulator
-still draws the same demand. Half a case is a decision threshold. Nobody ships
-half a case.
+The first step that satisfies the inequality gives the predicted call time.
+The store still calls at three cases. Changing *b* affects where the driver
+goes while waiting for that call. It leaves actual stock and demand alone.
 
 .. literalinclude:: ../../tutorial/deliveries.py
    :pyobject: Deliveries.steps_to_call
@@ -199,10 +219,10 @@ Here **odds** is the code's label for an empirical probability. For block 67 the
 31/60. The mean path predicts no call despite those 31 days.
 Testing each day first keeps them in the score.
 
-That is the case for `probabilistic forecasts
-<https://www.lokad.com/probabilistic-forecasting-definition/>`_ that Lokad makes. Costs pile up in the
-unusual cases, and an average hides them. In code the difference is small. The average day is one more row in the
-table of past days, and the lookahead reads either that row or all the others:
+We can test both rules with the same code. The last row of the demand
+table holds the average day. For the buffered rule, read that row and add
+the margin. For the probability rule, read the 60 individual days with
+zero margin and count how often each store calls within the horizon.
 
 .. literalinclude:: ../../tutorial/deliveries.py
    :pyobject: Deliveries.look_ahead
@@ -216,15 +236,17 @@ moves with the highest total score for fixed *H* and *b*. **Outside** the policy
 choose *H* and *b* with the lowest average simulated bill. A bigger buffer can
 raise both trip scores and still send the truck the wrong way.
 
-This separation is central to Powell and Ghadimi's
-`parametric cost function approximation <https://arxiv.org/abs/2201.00258>`_.
-How large should the buffer be? DeJans' advice is to `let a simulator decide
-<https://bitbros.consulting/insights/cost-functions-are-policy-knobs/>`_. We simulate five trading days with sales,
-traffic, reloading and two loading bays. The bill adds up €0.85 per kilometer, €0.50 for every five minutes that
-a call stays open, €12 per lost case, €0.12 a day per case on the shelf and €315 a day per
-truck with its driver. The city and its prices are made up.
+We follow the tuning method in Bit Bros'
+`Cost Functions Are Policy Knobs
+<https://bitbros.consulting/insights/cost-functions-are-policy-knobs/>`_.
+Run each candidate through the same 60 simulated weeks. Each week includes
+five trading days of demand, traffic and deliveries. After six deliveries
+a truck returns to the depot and may have to wait for one of two loading bays.
 
-``tune`` tries every buffer with every horizon on the same 60 weeks:
+The weekly bill includes €0.85 per kilometer, €0.50 per five minutes of
+waiting per open call, €12 per lost case, €0.12 per case on the shelf per
+day and €315 per truck and driver per day. Divide by five to compare daily
+costs. Keep the waiting policy as the baseline throughout the experiment.
 
 .. code-block:: console
 
@@ -258,8 +280,18 @@ truck with its driver. The city and its prices are made up.
 Test it on new weeks
 --------------------
 
-We picked 45 minutes and half a case because they did best in those 60 weeks, so they were partly lucky.
-``compare`` tests them on 200 new ones. "Bad weeks" is the mean cost of the most expensive tenth.
+The largest estimated saving was €414 per day. Fix the horizon at 45 minutes
+and the buffer at half a case **before** drawing 200 fresh weeks. This
+protects the comparison from picking a setting that happened to suit the
+tuning weeks. Use 45 minutes for the probability rule too.
+
+.. code-block:: console
+
+   $ uv run --extra highs python -m tutorial.deliveries compare
+
+Fill measures the share of requested cases sold. Early kilometers count
+travel before a call and are included in total kilometers. The last column
+averages daily cost over each policy's 20 most expensive weeks.
 
 .. code-block:: text
 
@@ -293,13 +325,20 @@ choosing that number, but still needs a horizon and a scoring rule. Both use the
 same 60 historical days. Even the probability rule estimates calls store by store.
 It never simulates two stores competing for the same truck at 16:05.
 
-Is this the best place for slack?
----------------------------------
+Should stores order earlier or should we add a truck?
+-----------------------------------------------------
 
-Joannes Vermorel of Lokad has a sharper question for anyone who adds a buffer. What else could you do
-with the same resources? He asks `"What is the rate of return?"
-<https://www.lokad.com/tv/2025/11/6/safety-stocks-arent-safe/>`_ ``slack`` compares each option
-with the plain forecast, on 100 new weeks.
+The operations manager can also change when stores call or hire another
+driver and truck. Earlier orders give drivers more time before shelves
+empty. Another truck lets them handle more calls at once.
+
+Run each change separately against the plain 45-minute forecast on the
+same 100 new weeks. Use the first row of this table as the baseline because
+these weeks have different demand from the previous experiment.
+
+.. code-block:: console
+
+   $ uv run --extra highs python -m tutorial.deliveries slack
 
 .. code-block:: text
 
@@ -327,9 +366,19 @@ with the plain forecast, on 100 new weeks.
 These are separate changes to the same baseline. To find the return on earlier
 orders **after** adding a forecast buffer, run those two policies head to head.
 
-If you chose by waiting time alone, you would buy the truck. That is why Vermorel calls a service level `a
-proxy <https://www.lokad.com/tv/2026/2/19/the-hidden-cost-of-service-levels/>`_: it can point the right
-way, but it doesn't know what things cost.
+What should the dispatcher do?
+------------------------------
+
+**With the current fleet and ordering rule**, use the 45-minute forecast
+with half a case of buffer. In the 200-week test, that cut average waiting
+from 38.4 to 27.3 minutes and saved €411 per day against waiting for calls.
+The probability rule is a reasonable alternative at a similar cost.
+
+**If stores can change when they order**, test the five-case trigger next.
+It saved €143 per day against the plain forecast even though the average
+wait increased. Stores had more stock left while they waited, so fewer
+customers left empty-handed. The extra truck delivered the shortest waits
+but raised daily cost by about €72.
 
 Before you believe it
 ---------------------
