@@ -1,0 +1,214 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renault logistics | Returning empty containers &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="1. Reconstruct the dispatch decision" href="network.html" />
+    <link rel="prev" title="Case studies" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Case studies</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Renault logistics | Returning empty containers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="network.html">1. Reconstruct the dispatch decision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation.html">2. Separate planned cover from a buffer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast.html">3. Does a better forecast improve dispatch?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver.html">4. Can the same deliveries use cheaper routes?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">5. Which deliveries can wait?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="search.html">6. How many days should a shipment cover?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress.html">7. What would justify a field trial?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Case studies</a></li>
+      <li class="breadcrumb-item active">Renault logistics | Returning empty containers</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/renault/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="renault-logistics-returning-empty-containers">
+<h1>Renault logistics | Returning empty containers<a class="headerlink" href="#renault-logistics-returning-empty-containers" title="Link to this heading"></a></h1>
+<p>A parts supplier ships components to an assembly plant in reusable containers.
+After the parts are unloaded, the empties have to get back to suppliers in time
+for the next shipment. A supplier that runs out can use substitute packaging.
+A supplier that receives too many empties needs space to store them.</p>
+<p>On <strong>Thursday, July 15, 2021</strong>, a depot near Le Havre has 90 empty
+containers available in the revised plan. The previous schedule calls
+for 83 at 26 suppliers on Friday morning. The dispatcher expects another
+158 containers on Friday. The revision moves the next release to Monday.</p>
+<p><strong>Should the depot send the remaining seven containers today?</strong> The
+truck routes already reach most of the region. Loading a few more units
+could save a Sunday departure. But stock sent to one supplier cannot
+cover an unexpected shortage at another, and space at the receiving
+sites changes from day to day.</p>
+<figure class="align-default" id="id1">
+<img alt="The depot near Le Havre and 35 supplier sites across northwestern France." src="../../_images/region.png" />
+<figcaption>
+<p><span class="caption-text">The 35 sites lie 8 to 196 road kilometres from depot 90017100.
+Nearby markers overlap. Site coordinates come from the published
+instances. Coastline from <a class="reference external" href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a>.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>This case uses three published planning records from the
+<a class="reference external" href="https://arxiv.org/abs/2209.00412">Renault inventory routing study</a>.
+We vary the information given to the dispatcher and replay the resulting
+decisions in PyCimba. The records describe plans. All dispatches, shortages
+and costs below are simulation results.</p>
+<div class="toctree-wrapper compound">
+</div>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Investigation</p></th>
+<th class="head"><p>Work in PyCimba</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="network.html"><span class="doc">1. Reconstruct the dispatch decision</span></a></p></td>
+<td><p>Reconstruct the routes and identify what the dispatcher knows.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="simulation.html"><span class="doc">2. Separate planned cover from a buffer</span></a></p></td>
+<td><p>Build the daily process and audit the stock balance. Vary days of cover and reserve independently.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="forecast.html"><span class="doc">3. Does a better forecast improve dispatch?</span></a></p></td>
+<td><p>Fit a model to a plan revision and measure its effect on dispatch cost.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solver.html"><span class="doc">4. Can the same deliveries use cheaper routes?</span></a></p></td>
+<td><p>Use HiGHS to consolidate a fixed manifest into daily routes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lookahead.html"><span class="doc">5. Which deliveries can wait?</span></a></p></td>
+<td><p>Simulate the consequences of candidate loads before committing to one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="search.html"><span class="doc">6. How many days should a shipment cover?</span></a></p></td>
+<td><p>Tune a rule on two plans and test its sensitivity to the third.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="stress.html"><span class="doc">7. What would justify a field trial?</span></a></p></td>
+<td><p>Pair random delays across policies, quantify uncertainty and design a field test.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Work through the <a class="reference download internal" download="" href="../../_downloads/13d3226b10dc29e827c83bd8caa6f049/renault.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">notebook</span></code></a>
+in a <a class="reference internal" href="../../installation.html"><span class="doc">source checkout</span></a>. The reduced data are included.
+From the repository root, run</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>all<span class="w"> </span>--with<span class="w"> </span>jupyterlab<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>tutorial/renault.ipynb
+</pre></div>
+</div>
+<p>Start with <a class="reference internal" href="network.html"><span class="doc">1. Reconstruct the dispatch decision</span></a>. Before running the model, decide whether you
+would send the last seven containers. Write down what you would need to know
+to change your answer.</p>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../index.html" class="btn btn-neutral float-left" title="Case studies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="network.html" class="btn btn-neutral float-right" title="1. Reconstruct the dispatch decision" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

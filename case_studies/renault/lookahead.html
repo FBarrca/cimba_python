@@ -1,0 +1,418 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Which deliveries can wait? &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="6. How many days should a shipment cover?" href="search.html" />
+    <link rel="prev" title="4. Can the same deliveries use cheaper routes?" href="solver.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Case studies</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Renault logistics | Returning empty containers</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="network.html">1. Reconstruct the dispatch decision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="simulation.html">2. Separate planned cover from a buffer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast.html">3. Does a better forecast improve dispatch?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solver.html">4. Can the same deliveries use cheaper routes?</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5. Which deliveries can wait?</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#construct-the-alternatives">Construct the alternatives</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#price-a-dispatch">Price a dispatch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#reconsider-the-decision-tomorrow">Reconsider the decision tomorrow</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#use-the-fitted-forecast-inside-the-rollout">Use the fitted forecast inside the rollout</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="search.html">6. How many days should a shipment cover?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress.html">7. What would justify a field trial?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Case studies</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Renault logistics | Returning empty containers</a></li>
+      <li class="breadcrumb-item active">5. Which deliveries can wait?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/renault/lookahead.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="which-deliveries-can-wait">
+<h1>5. Which deliveries can wait?<a class="headerlink" href="#which-deliveries-can-wait" title="Link to this heading"></a></h1>
+<p>The dispatcher can consolidate shipments by sending several days of
+requirements at once. That saves money only if later routes actually
+disappear or become cheaper. Loading extra containers can also leave a
+supplier above a storage limit next week.</p>
+<p>A <strong>rollout</strong> estimates both effects. Compare alternative dispatches from
+the same morning stock. For each alternative, simulate what happens
+afterwards under one common <strong>continuation policy</strong>. Here that policy
+delivers tomorrow’s requirements each evening, with no reserve. Comparing
+the resulting costs isolates the effect of today’s decision.</p>
+<section id="construct-the-alternatives">
+<h2>Construct the alternatives<a class="headerlink" href="#construct-the-alternatives" title="Link to this heading"></a></h2>
+<p>Choosing zero through five days of cover independently at 35 suppliers
+would give <span class="math notranslate nohighlight">\(6^{35}\)</span> combinations before checking feasibility. Restrict
+the choice to six network decisions. Either wait or apply a common cover
+target of one to five days. The allocation rule from <a class="reference internal" href="simulation.html"><span class="doc">2. Separate planned cover from a buffer</span></a>
+converts each target into quantities. Distinct targets can yield the same
+manifest when supply runs out or the extra days have zero demand.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@register_jitable</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">choose</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">forecast</span><span class="p">,</span> <span class="n">cover</span><span class="p">,</span> <span class="n">load</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compare waiting with one network-wide manifest for each cover horizon.&quot;&quot;&quot;</span>
+    <span class="n">trial</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+    <span class="k">for</span> <span class="n">days</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">cover</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">DAYS</span> <span class="o">-</span> <span class="n">day</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">days</span><span class="p">:</span>
+            <span class="n">manifest</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">forecast</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">trial</span><span class="p">)</span>
+        <span class="n">cost</span> <span class="o">=</span> <span class="n">score</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">trial</span><span class="p">,</span> <span class="n">forecast</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cost</span> <span class="o">&lt;</span> <span class="n">best</span><span class="p">:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="n">cost</span>
+            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+                <span class="n">load</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+</pre></div>
+</div>
+<p><strong>Cover</strong> controls which quantities the dispatcher considers today.
+The <strong>evaluation horizon</strong> controls how long to follow their consequences.
+For every candidate, project inventories and routes through August 2.
+Charge today’s freight and overnight excess plus all future freight,
+substitutes and excess. Exclude shortages incurred this morning because
+the dispatcher can no longer prevent them.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@register_jitable</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">forecast</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Project today&#39;s load followed by tomorrow-only dispatch to the end of the plan.&quot;&quot;&quot;</span>
+    <span class="n">have</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">send</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+        <span class="n">have</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">stock</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">send</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">load</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">DAYS</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="n">day</span><span class="p">:</span>
+            <span class="n">have</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">FLOWS</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">t</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+                <span class="n">need</span> <span class="o">=</span> <span class="n">forecast</span><span class="p">[</span><span class="n">s</span> <span class="o">*</span> <span class="n">DAYS</span> <span class="o">+</span> <span class="n">t</span><span class="p">]</span>
+                <span class="n">cost</span> <span class="o">+=</span> <span class="n">SHORT</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">need</span> <span class="o">-</span> <span class="n">have</span><span class="p">[</span><span class="n">s</span><span class="p">])</span>
+                <span class="n">have</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">have</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">-</span> <span class="n">need</span><span class="p">)</span>
+
+            <span class="n">manifest</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">have</span><span class="p">,</span> <span class="n">forecast</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">send</span><span class="p">)</span>
+
+        <span class="n">_</span><span class="p">,</span> <span class="n">freight</span> <span class="o">=</span> <span class="n">routes</span><span class="p">(</span><span class="n">send</span><span class="p">)</span>
+        <span class="n">cost</span> <span class="o">+=</span> <span class="n">freight</span>
+        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+            <span class="n">have</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">send</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+            <span class="n">have</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">+=</span> <span class="n">send</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+            <span class="n">cost</span> <span class="o">+=</span> <span class="n">EXCESS</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">have</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">-</span> <span class="n">LIMIT</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">])</span>
+        <span class="n">have</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">have</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">LIMIT</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">t</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">cost</span>
+</pre></div>
+</div>
+<p>The arrays <code class="docutils literal notranslate"><span class="pre">have</span></code> and <code class="docutils literal notranslate"><span class="pre">send</span></code> keep simulated decisions separate from live
+stock. The calculation uses July 12 projections for future releases.
+Supplier requirements come from the forecast passed to <code class="docutils literal notranslate"><span class="pre">score</span></code>.
+The helpers use Numba’s <code class="docutils literal notranslate"><span class="pre">register_jitable</span></code> so the same functions work
+in Python for inspection and inside a compiled PyCimba model.</p>
+</section>
+<section id="price-a-dispatch">
+<h2>Price a dispatch<a class="headerlink" href="#price-a-dispatch" title="Link to this heading"></a></h2>
+<p>Take July 15 under the original plan. All 35 suppliers started empty,
+so the 38 substitutes already used cost 38 × 201 = 7,638 under every
+action. The depot has just released 150 containers. The following code
+shows how much leaves today, how many routes it takes and the total cost
+from now through August 2 under each option.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault</span><span class="w"> </span><span class="kn">import</span> <span class="n">FLOWS</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">routes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault_lookahead</span><span class="w"> </span><span class="kn">import</span> <span class="n">score</span>
+
+<span class="n">stock</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">stock</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">FLOWS</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">forecast</span> <span class="o">=</span> <span class="n">FLOWS</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="n">load</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">days</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">days</span><span class="p">:</span>
+        <span class="n">manifest</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">forecast</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">load</span><span class="p">)</span>
+    <span class="n">trips</span><span class="p">,</span> <span class="n">freight</span> <span class="o">=</span> <span class="n">routes</span><span class="p">(</span><span class="n">load</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">load</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">trips</span><span class="p">,</span> <span class="n">freight</span><span class="p">,</span> <span class="n">score</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">forecast</span><span class="p">))</span>
+</pre></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Projected cost from dispatch on July 15 through August 2</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Cover</p></th>
+<th class="head"><p>Units sent</p></th>
+<th class="head"><p>Trips today</p></th>
+<th class="head"><p>Freight today</p></th>
+<th class="head"><p>Remaining cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Wait</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>50063</p></td>
+</tr>
+<tr class="row-odd"><td><p>1 to 3 days</p></td>
+<td><p>83</p></td>
+<td><p>9</p></td>
+<td><p>4308</p></td>
+<td><p>37688</p></td>
+</tr>
+<tr class="row-even"><td><p>4 days</p></td>
+<td><p>147</p></td>
+<td><p>9</p></td>
+<td><p>4308</p></td>
+<td><p>34432</p></td>
+</tr>
+<tr class="row-odd"><td><p>5 days</p></td>
+<td><p>150</p></td>
+<td><p>9</p></td>
+<td><p>4308</p></td>
+<td><p>34243</p></td>
+</tr>
+</tbody>
+</table>
+<p>The one-day and five-day manifests serve the same 26 suppliers today.
+The difference appears on <strong>Sunday, July 18</strong>. With the larger opening
+delivery, only 15 containers still need to go out on Sunday, down from 79.
+Nine routes become two and freight falls from 4,099 to 843. On Monday,
+eight routes still run but they cost 189 less. Together these changes
+explain the projected saving of 3,445.</p>
+<p>Return to the opening question with <strong>90 containers available</strong>. Set
+<code class="docutils literal notranslate"><span class="pre">stock[0]</span> <span class="pre">=</span> <span class="pre">90</span></code>, clear the load and repeat the comparison above. The
+rollout sends all 90. Bringing seven units forward costs no extra freight
+today and reduces projected cost from 37,688 to 37,575. The margin is
+only 113, less than the cost of one substitute. That small advantage
+depends on how well the July 12 schedule anticipates the next releases.</p>
+</section>
+<section id="reconsider-the-decision-tomorrow">
+<h2>Reconsider the decision tomorrow<a class="headerlink" href="#reconsider-the-decision-tomorrow" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Rollout</span><span class="p">(</span><span class="n">Packaging</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Score alternative loads on copies of today&#39;s observed inventory.&quot;&quot;&quot;</span>
+
+    <span class="n">horizon</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">5</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">day</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">DAYS</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">outlook</span><span class="p">[</span><span class="n">s</span> <span class="o">*</span> <span class="n">DAYS</span> <span class="o">+</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">forecast_need</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">choose</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">outlook</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">horizon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">load</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ship</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The subclass replaces the dispatch decision. It inherits the morning
+consumption, route pricing and overnight accounting from <code class="docutils literal notranslate"><span class="pre">Packaging</span></code>.
+Only today’s winning quantities leave the depot. Tomorrow the dispatcher
+observes fresh stock and ranks the alternatives again.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.renault_lookahead
+</pre></div>
+</div>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Full replay costs, including the opening shortages</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Scenario</p></th>
+<th class="head"><p>One day</p></th>
+<th class="head"><p>Three days</p></th>
+<th class="head"><p>Rollout</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>July 12</p></td>
+<td><p>45326</p></td>
+<td><p>32611</p></td>
+<td><p>26798</p></td>
+</tr>
+<tr class="row-odd"><td><p>July 13</p></td>
+<td><p>93611</p></td>
+<td><p>79172</p></td>
+<td><p>95134</p></td>
+</tr>
+<tr class="row-even"><td><p>July 14</p></td>
+<td><p>78006</p></td>
+<td><p>75076</p></td>
+<td><p>112759</p></td>
+</tr>
+</tbody>
+</table>
+<p>Why does the first row differ from the projection? With five days of cover
+today followed by one-day dispatch forever, the cost would be
+34,243 + 7,638 = 41,881. Replanning every day reduces it to 26,798.
+Whenever the original plan holds, the dispatcher can always choose the
+one-day continuation again, so each new comparison can only maintain
+or reduce the projected cost.</p>
+<p>That argument depends on the forecast. In the July 14 replay, rollout saves
+five trips and 12 substitutes relative to three-day cover. Freight falls by
+1,135 and shortages by 2,412. But 19 additional container-nights above the
+allowance cost 41,230. The result is a <strong>37,683 increase</strong> in total cost.</p>
+</section>
+<section id="use-the-fitted-forecast-inside-the-rollout">
+<h2>Use the fitted forecast inside the rollout<a class="headerlink" href="#use-the-fitted-forecast-inside-the-rollout" title="Link to this heading"></a></h2>
+<p>Feed the forecasts from <a class="reference internal" href="forecast.html"><span class="doc">3. Does a better forecast improve dispatch?</span></a> to both the candidate loads and
+the continuation rule. Keep future releases at their July 12 projections
+so that only supplier requirements change.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault_forecast</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit</span><span class="p">,</span> <span class="n">simulate</span>
+
+<span class="n">replay</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">fit</span><span class="p">(),</span> <span class="n">rollout</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">replay</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+</pre></div>
+</div>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">July 14 replay with two dispatch policies</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Requirement forecast</p></th>
+<th class="head"><p>Three-day cover</p></th>
+<th class="head"><p>Rollout</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>July 12</p></td>
+<td><p>75076</p></td>
+<td><p>112759</p></td>
+</tr>
+<tr class="row-odd"><td><p>July 13</p></td>
+<td><p>51600</p></td>
+<td><p>47550</p></td>
+</tr>
+<tr class="row-even"><td><p>Regression</p></td>
+<td><p>51600</p></td>
+<td><p>47550</p></td>
+</tr>
+</tbody>
+</table>
+<p>Trace the change to supplier <strong>28610400</strong>. On July 22 the rollout using
+the older plan sends nine containers and closes with nine. With the revised
+plan it sends six and closes with seven. The supplier uses five on July 23.
+When its allowance falls to two on July 24, the two policies hold four and
+two respectively. The older forecast leaves this supplier over the limit
+for 19 container-nights across the replay. That one site accounts for
+41,230 of the 65,100 excess charge.</p>
+<p>To reproduce that inventory check, use the per-supplier observations
+captured during each trial. The observations exclude the depot, which
+explains the one-row offset in the limits.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault</span><span class="w"> </span><span class="kn">import</span> <span class="n">DATA</span><span class="p">,</span> <span class="n">DAYS</span><span class="p">,</span> <span class="n">LIMIT</span>
+
+<span class="n">site</span> <span class="o">=</span> <span class="n">DATA</span><span class="p">[</span><span class="s2">&quot;suppliers&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;28610400&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">observations</span> <span class="o">=</span> <span class="n">replay</span><span class="o">.</span><span class="n">closing</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">stock</span> <span class="o">=</span> <span class="n">observations</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">DAYS</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)[:,</span> <span class="n">site</span><span class="p">]</span>
+    <span class="n">excess</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">stock</span> <span class="o">-</span> <span class="n">LIMIT</span><span class="p">[</span><span class="n">site</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">stock</span><span class="p">[</span><span class="mi">7</span><span class="p">:</span><span class="mi">10</span><span class="p">],</span> <span class="n">excess</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># July 22–24 and full-period excess</span>
+</pre></div>
+</div>
+<p>The ranking reverses when the forecast changes. With July 13 requirements,
+rollout costs 4,050 less than three-day cover. The fitted forecast produces
+the same dispatch cost here. Evaluate the forecast and dispatch rule
+together before choosing either.</p>
+<p>Next, <a class="reference internal" href="search.html"><span class="doc">6. How many days should a shipment cover?</span></a> tests whether choosing a fixed rule across two
+revisions protects against a third.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="solver.html" class="btn btn-neutral float-left" title="4. Can the same deliveries use cheaper routes?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="search.html" class="btn btn-neutral float-right" title="6. How many days should a shipment cover?" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

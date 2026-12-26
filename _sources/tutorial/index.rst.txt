@@ -59,6 +59,9 @@ the answer against requests hidden by stockouts.
 The logistics capstone, :doc:`deliveries`, tests two ways to flag shortages
 in retail records. A separate simulation values earlier orders and extra capacity.
 
+In :doc:`/case_studies/renault/index`, use published automotive packaging plans to forecast
+supplier requirements, choose routes and test daily loading policies.
+
 .. rubric:: How a chapter works
    :class: page-part
 
@@ -78,8 +81,9 @@ To run the chapter scripts in a terminal, start at the repository root.
 
    uv run python tutorial/tut_1_1.py
 
-The results on the pages come from these scripts. The businesses are made up, but the
-effects are real ones that you will meet in your own work.
+The results on the pages come from these scripts. The numbered chapters use
+fictional businesses. The capstones describe their data sources and assumptions
+separately.
 
 .. rubric:: Where to start
    :class: page-part
