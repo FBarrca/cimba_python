@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Model the transition with discrete events &mdash; PyCimba 0.13.0 documentation</title>
+  <title>Write the transition as a PyCimba model &mdash; PyCimba 0.13.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
@@ -21,8 +21,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Separate the weekly plan from daily dispatch" href="evidence.html" />
-    <link rel="prev" title="Find the decisions before choosing a model" href="decisions.html" /> 
+    <link rel="next" title="Design and compare policies" href="policies.html" />
+    <link rel="prev" title="Find the decisions" href="decisions.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -57,31 +57,16 @@
 <p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Model the transition with discrete events</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#state-action-and-information">State, action and information</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-transition-function-is-a-discrete-event-simulation">The transition function is a discrete-event simulation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | Plan the week, dispatch the day</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Write the transition as a PyCimba model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-network">The network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-model">The model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#bind-inputs-not-code">Bind inputs, not code</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
-<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
-<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
-<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
-<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
-<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
-<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
-<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Design and compare policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Scale up to 207 stores</a></li>
 </ul>
 </li>
 </ul>
@@ -113,8 +98,8 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
-      <li class="breadcrumb-item active">Model the transition with discrete events</li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | Plan the week, dispatch the day</a></li>
+      <li class="breadcrumb-item active">Write the transition as a PyCimba model</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/case_studies/albert_heijn/simulation.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -124,69 +109,26 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="model-the-transition-with-discrete-events">
-<h1>Model the transition with discrete events<a class="headerlink" href="#model-the-transition-with-discrete-events" title="Link to this heading"></a></h1>
-<p>The objective is to minimize <strong>expected weekly transport cost</strong> while
-serving every order and meeting the maximum gap between deliveries.
-Start with two decision times. Later we vary the reservation quantity.</p>
-<p>At a planning review, choose the store groups and their recurring
-delivery slots using only historical demand and network data. The
-group’s next visit determines how much the current visit must cover.
-Commit to the resulting timetable for the evaluation period.</p>
-<p>At dispatch, observe the orders for the routes leaving now. If a truck
-overflows, hire extra capacity. For a second experiment, suppose the
-depot also has <strong>one standby trip per week</strong> at the regular rate.
-Should the dispatcher use it now or save it for a longer trip?</p>
-<p>The standby allowance is an extension for teaching sequential decisions.
-The paper describes additional shipments, fleet assignment and workload
-balancing. It does not specify this allowance or the rates below.</p>
-<section id="state-action-and-information">
-<h2>State, action and information<a class="headerlink" href="#state-action-and-information" title="Link to this heading"></a></h2>
-<table class="docutils align-default">
-<colgroup>
-<col style="width: 26.0%" />
-<col style="width: 74.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>SDA element</p></th>
-<th class="head"><p>At departure slot t</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>State</p></td>
-<td><p>The committed timetable, slot, observed orders on departing
-routes and whether the standby trip remains available.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Action</p></td>
-<td><p>Hire all extra trips or assign the standby trip to one overflow.
-All planned trucks leave. All orders ship.</p></td>
-</tr>
-<tr class="row-even"><td><p>New information</p></td>
-<td><p>The next slot’s store orders become known at its dispatch event.
-The policy never inspects later orders in the evaluation week.</p></td>
-</tr>
-<tr class="row-odd"><td><p>Transition</p></td>
-<td><p>Consume the standby allowance if used, advance six trading hours,
-reveal the next orders and reset the allowance at the weekly boundary.</p></td>
-</tr>
-<tr class="row-even"><td><p>Contribution</p></td>
-<td><p>Each regular or standby trip costs its tour length. Each hired
-extra trip costs 1.5 times that length. The multiplier is assumed.</p></td>
-</tr>
-</tbody>
-</table>
-<p>An overflow of 27 units on a 26-unit truck needs one extra trip.
-An order of 53 needs two. When several routes overflow together, use
-standby on the longest eligible tour if using it at all. That maximizes
-the immediate saving and leaves the same state for the next slot.</p>
+  <section id="write-the-transition-as-a-pycimba-model">
+<h1>Write the transition as a PyCimba model<a class="headerlink" href="#write-the-transition-as-a-pycimba-model" title="Link to this heading"></a></h1>
+<p>The SDA transition <span class="math notranslate nohighlight">\(S_{t+1} = S^M(S_t, x_t, W_{t+1})\)</span> describes
+how the state moves forward. In PyCimba it is a process that reads like
+the dispatcher’s week. Observe the orders leaving now, apply the policy,
+record the cost and wait six hours for the next departure.</p>
+<section id="the-network">
+<h2>The network<a class="headerlink" href="#the-network" title="Link to this heading"></a></h2>
+<p>Five stores and a depot come from the <code class="docutils literal notranslate"><span class="pre">abs1n5</span></code> inventory routing
+benchmark of Archetti et al., hosted by
+<a class="reference external" href="https://www.leandro-coelho.com/instances/inventory-routing/">Leandro Coelho</a>.
+The coordinates set the geometry and relative store sizes. The daily
+demand means come from Table 1 of the paper. Monday to Saturday splits
+into twelve six-hour slots. Stores travel alone or in pairs, and a
+delivery covers demand until the next visit, which must come within
+three slots. The <a class="reference download internal" download="" href="../../_downloads/5b614c8d9972107414d44538fbe3bedd/albert_heijn_data.py"><code class="xref download docutils literal notranslate"><span class="pre">order</span> <span class="pre">generator</span></code></a>
+draws hourly orders with a shared daily shock.</p>
 </section>
-<section id="the-transition-function-is-a-discrete-event-simulation">
-<h2>The transition function is a discrete-event simulation<a class="headerlink" href="#the-transition-function-is-a-discrete-event-simulation" title="Link to this heading"></a></h2>
-<p>In the notation of <a class="reference internal" href="../../tutorial/framing.html"><span class="doc">the SDA framework</span></a>,
-the transition <span class="math notranslate nohighlight">\(S_{t+1}=S^M(S_t,x_t,W_{t+1})\)</span> is implemented by
-the PyCimba process below. A policy supplies a minimum tour length for
-using standby. The process observes the current orders, applies that
-rule, records the cost and yields the clock to the next dispatch.</p>
+<section id="the-model">
+<h2>The model<a class="headerlink" href="#the-model" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Distribution</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
     <span class="n">count</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
     <span class="n">reserve</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
@@ -238,27 +180,64 @@ rule, records the cost and yields the clock to the next dispatch.</p>
             <span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">cost</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The simulation samples complete order scenarios before execution.
-<code class="docutils literal notranslate"><span class="pre">replay</span></code> aggregates the store-hour volumes covered by each delivery
-and binds the resulting order totals to <code class="docutils literal notranslate"><span class="pre">cb.inputs.trace</span></code>. A total
-represents an order already submitted by the store. The underlying
-hourly counts are a way to generate consistent orders across schedules,
-not point-of-sale data available in advance. No store inventory is
-carried between visits because each order covers its entire interval
-and overflow is always delivered.</p>
-<p>Each replication is one independent cyclic week. A Saturday order
-covering Monday uses the Monday hours of that same scenario. This
-convention preserves every store-hour exactly once, including at the
-boundary. It does not model a chronological sequence of weeks with
-trends. The policy cannot consult the scenario to infer a later order.</p>
-<p><strong>Follow one transition.</strong> A short route of length 34 overflows now.
-A longer route of length 698 might overflow later. Using standby now
-saves 17 and leaves no allowance. Waiting saves 349 if the longer
-route spills and zero otherwise. With only these two opportunities,
-waiting is attractive above a probability of 17/349, about 4.9%.</p>
-<p>Start with the allowance disabled to isolate the timetable decision.
-Then hold the chosen timetable fixed and vary the dispatch policy.
-Check the available data in <a class="reference internal" href="evidence.html"><span class="doc">Separate the weekly plan from daily dispatch</span></a> before fitting a forecast.</p>
+<p>Each SDA element has a clear place in the model.</p>
+<ul class="simple">
+<li><p><strong>State</strong> is the local data: <code class="docutils literal notranslate"><span class="pre">remaining</span></code> standby trips, the current
+period and the longest overflows seen at this departure.</p></li>
+<li><p><strong>Exogenous information</strong> arrives through <code class="docutils literal notranslate"><span class="pre">cb.Input</span></code> fields. The
+model calls <code class="docutils literal notranslate"><span class="pre">orders.next()</span></code> only when a route departs, so it cannot
+look ahead.</p></li>
+<li><p><strong>The policy is data.</strong> The <code class="docutils literal notranslate"><span class="pre">threshold</span></code> input supplies the minimum
+tour length for spending standby. A greedy rule, a tuned CFA and a
+lookahead differ only in the values bound to it.</p></li>
+<li><p><strong>The transition</strong> is the loop body, ending in <code class="docutils literal notranslate"><span class="pre">cb.hold</span></code> to advance
+the clock.</p></li>
+<li><p><strong>The objective</strong> is recorded per week in <code class="docutils literal notranslate"><span class="pre">cb.Dataset</span></code> fields, ready
+for paired comparisons.</p></li>
+</ul>
+</section>
+<section id="bind-inputs-not-code">
+<h2>Bind inputs, not code<a class="headerlink" href="#bind-inputs-not-code" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">hurdles</span><span class="p">,</span> <span class="n">fee</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reveal each actual store order only when the planned route departs.&quot;&quot;&quot;</span>
+    <span class="n">depot</span> <span class="o">=</span> <span class="n">Distribution</span><span class="p">()</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">PERIODS</span> <span class="ow">or</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MAX_RESERVE</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Supply one row per slot and up to three standby credits&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">hurdles</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">)</span> <span class="ow">or</span> <span class="n">fee</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Marginal hurdles must be nonincreasing and fees nonnegative&quot;</span><span class="p">)</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">reserve</span> <span class="o">=</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">fee</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">fee</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">hurdles</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">if</span> <span class="n">depot</span><span class="o">.</span><span class="n">reserve</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)))</span>
+    <span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">routes</span><span class="p">)</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">PERIODS</span><span class="p">)</span>
+    <span class="n">loads</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">volumes</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">])</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">departures</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)))</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">orders</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">loads</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">length</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="n">distance</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)))</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">used</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">depot</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)[</span><span class="n">depot</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">used</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>A timetable becomes three traces: departures per slot, order volumes per
+route and tour lengths. Training, validation, test and stress weeks use
+the same model class. Only the traces change, so comparing policies
+requires no change to the process or recompilation. Because every policy
+sees the same store-hour orders, differences between policies are paired.</p>
+<p>The model compiles once in about 1.7 seconds. Then it replays 3,000
+weeks, or 36,000 dispatch decisions, in about 25 milliseconds on a
+laptop. That speed lets the next page tune parameters on validation
+weeks and still check the winners on thousands of fresh ones.</p>
+<p><strong>Follow one transition.</strong> A route of length 34 overflows now. A route of
+length 698 may overflow later. Using standby now saves 17 and spends it.
+Waiting saves 349 if the long route spills, so waiting pays when that
+chance exceeds 17/349, about 4.9%. <a class="reference internal" href="policies.html"><span class="doc">Design and compare policies</span></a> turns this trade-off
+into rules.</p>
 </section>
 </section>
 
@@ -266,8 +245,8 @@ Check the available data in <a class="reference internal" href="evidence.html"><
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="decisions.html" class="btn btn-neutral float-left" title="Find the decisions before choosing a model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="evidence.html" class="btn btn-neutral float-right" title="Separate the weekly plan from daily dispatch" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="decisions.html" class="btn btn-neutral float-left" title="Find the decisions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="policies.html" class="btn btn-neutral float-right" title="Design and compare policies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
