@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Look ahead with a buffer &mdash; PyCimba 0.13.0 documentation</title>
+  <title>Should we send the truck before the store calls? &mdash; PyCimba 0.13.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
@@ -56,7 +56,8 @@
 <li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Look ahead with a buffer</a><ul>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Should we send the truck before the store calls?</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#one-truck-two-stores">One truck, two stores</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-do-we-decide-every-five-minutes">What do we decide every five minutes?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-is-an-early-trip-worth">What is an early trip worth?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#which-kind-of-policy-is-this">Which kind of policy is this?</a></li>
@@ -65,7 +66,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#use-the-odds">Use the odds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#tune-the-buffer">Tune the buffer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#test-it-on-new-weeks">Test it on new weeks</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#is-this-the-best-place-for-slack">Is this the best place for slack?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#should-stores-order-earlier-or-should-we-add-a-truck">Should stores order earlier or should we add a truck?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-should-the-dispatcher-do">What should the dispatcher do?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#before-you-believe-it">Before you believe it</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
@@ -105,7 +107,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
-      <li class="breadcrumb-item active">Look ahead with a buffer</li>
+      <li class="breadcrumb-item active">Should we send the truck before the store calls?</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/tutorial/deliveries.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -115,25 +117,33 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="look-ahead-with-a-buffer">
-<h1>Look ahead with a buffer<a class="headerlink" href="#look-ahead-with-a-buffer" title="Link to this heading"></a></h1>
+  <section id="should-we-send-the-truck-before-the-store-calls">
+<h1>Should we send the truck before the store calls?<a class="headerlink" href="#should-we-send-the-truck-before-the-store-calls" title="Link to this heading"></a></h1>
+<p>In this case study, a retailer runs ten trucks across fifty stores. Stores call for a delivery
+when they have three cases left. A truck brings ten cases. If the shelf
+empties first, customers leave and the retailer loses the sale.</p>
+<p>The dispatcher waits for calls before sending a truck. In our simulation,
+stores wait <strong>38 minutes</strong> on average and customers leave without <strong>5% of
+the cases</strong> they wanted. Each lost case costs €12. Could we get closer to
+the stores that will need us next, without spending the savings on driving?</p>
+<p>We’ll keep the fleet and ordering rule fixed at first. Every five minutes,
+we’ll let idle trucks move one block toward a likely call. We’ll work out
+one move by hand, then test the rule across the whole city. The city,
+demand and prices are fictional.</p>
 <div class="chapter-goals admonition">
-<p class="admonition-title">In this chapter</p>
-<p><strong>The question.</strong> An idle truck could leave before a store calls. How sure should you be before
-you send it?</p>
-<p><strong>You will learn to</strong></p>
-<ul class="simple">
-<li><p>score an early trip in euros</p></li>
-<li><p>see what a lookahead misses when it trusts the average day</p></li>
-<li><p>add a buffer to the forecast, and find the size that pays</p></li>
-<li><p>compare a buffer with odds, and with slack in other places</p></li>
-</ul>
-<p><strong>Builds on</strong> <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a>, <a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a> and <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a>.</p>
-<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/d6b9e91028abefee492e39b8f645b61b/deliveries.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">deliveries.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+<p class="admonition-title">Run the case</p>
+<p>Open <a class="reference download internal" download="" href="../_downloads/d6b9e91028abefee492e39b8f645b61b/deliveries.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">deliveries.ipynb</span></code></a>
+(<a class="reference internal" href="notebooks.html"><span class="doc">setup</span></a>) or download the
+<a class="reference download internal" download="" href="../_downloads/2b752f7c0ab262ab16663804b85f4fb2/deliveries.py"><code class="xref download docutils literal notranslate"><span class="pre">simulation</span> <span class="pre">and</span> <span class="pre">experiments</span></code></a>.</p>
+<p>This case applies the approach in Bit Bros’
+<a class="reference external" href="https://bitbros.consulting/insights/sequential-decision-toolbelt/">The Sequential Decision Toolbelt</a>.
+Start with the decision, design a policy and test what happens when
+people use it repeatedly.</p>
 </div>
-<p>Ten trucks restock fifty stores in a city of 10 by 10 blocks, each a kilometer long. A store calls
-when it is down to three cases, and a truck brings it ten. Customers who find an empty shelf leave.</p>
-<p>At 16:00 one truck stands idle in block 66. Nobody has called. Two stores might call soon:</p>
+<section id="one-truck-two-stores">
+<h2>One truck, two stores<a class="headerlink" href="#one-truck-two-stores" title="Link to this heading"></a></h2>
+<p>The city is a ten-by-ten grid. Each block is one kilometer long.
+At 16:00 one truck stands idle in block 66. Nobody has called. Two stores might call soon:</p>
 <table class="input-choices docutils align-default">
 <colgroup>
 <col style="width: 28.0%" />
@@ -162,6 +172,7 @@ when it is down to three cases, and a truck brings it ten. Customers who find an
 </tbody>
 </table>
 <p>Should the truck go to one of them, or stay where it is?</p>
+</section>
 <section id="what-do-we-decide-every-five-minutes">
 <h2>What do we decide every five minutes?<a class="headerlink" href="#what-do-we-decide-every-five-minutes" title="Link to this heading"></a></h2>
 <p>Use the five parts from <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a> to follow the truck through one decision.</p>
@@ -199,9 +210,13 @@ the distance actually driven and counts lost sales too.</p>
             <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">chance</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">*</span> <span class="n">PER_KM</span> <span class="o">*</span> <span class="n">km</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>HiGHS then assigns the idle trucks to stores so that the total is as high as possible. Real calls get 100
-extra points, so they always go first. A truck that heads for an expected call drives one block and
-then decides again.</p>
+<p>For one idle truck, take the highest positive score. With ten trucks, two
+drivers might pick the same store. We use HiGHS to choose the assignments
+together. Each idle truck gets at most one store and each store gets at most
+one truck. Open calls get 100 extra points so they take priority.</p>
+<p>Once assigned to an open call, the driver completes the delivery. For a
+predicted call, the driver moves just one block. Five minutes later the
+dispatcher checks the shelves again and can change the destination.</p>
 </section>
 <section id="which-kind-of-policy-is-this">
 <h2>Which kind of policy is this?<a class="headerlink" href="#which-kind-of-policy-is-this" title="Link to this heading"></a></h2>
@@ -231,20 +246,24 @@ four steps, so the trip is worth 0.50 × (20 − 3 − 4) = €6.50.</p>
 <p>The store in block 67 sells 2.8 cases in the next half hour. That is just short of three, so a truck
 that looks 30 minutes ahead gives it no value at all. Yet it would have called on 31 of the 60 past
 days.</p>
-<p>This is the weak spot. In the <a class="reference external" href="https://bitbros.consulting/insights/sequential-decision-toolbelt/">Sequential Decision Toolbelt</a> Adam DeJans Jr. says it plainly: a
-deterministic lookahead “treats forecasts as certain and does not hedge”.</p>
+<p>The problem is the cutoff. The dispatcher treats 2.8 expected sales just
+like zero. If another truck is already covering 74, our truck stays in 66
+even though 67 needed it on roughly half the days.</p>
 </section>
 <section id="add-a-buffer">
 <h2>Add a buffer<a class="headerlink" href="#add-a-buffer" title="Link to this heading"></a></h2>
-<p>His first repair is to keep the simple model and tune a buffer. We add some cases to the forecast
-once to cumulative demand. For each step up to horizon <strong>H</strong>, ask whether</p>
+<p>Try a margin of half a case. At block 67 the forecast stays at 2.8 cases,
+but the dispatcher now compares 2.8 + 0.5 = 3.3 with the three cases needed
+to trigger a call. That puts 67 on the list.</p>
+<p>To predict <em>when</em> the call will come, check each five-minute step up to
+the <strong>horizon</strong> <em>H</em>. Add the <strong>buffer</strong> <em>b</em> once to the cumulative sales
+forecast at each check.</p>
 <div class="math notranslate nohighlight">
 \[\text{forecast sales by that step} + b \;\ge\;
 \text{stock now} - \text{reorder point}.\]</div>
-<p>The first crossing gives the predicted call time. The <strong>buffer</strong> <em>b</em> changes when
-the dispatcher acts. The store still calls at three cases, and the simulator
-still draws the same demand. Half a case is a decision threshold. Nobody ships
-half a case.</p>
+<p>The first step that satisfies the inequality gives the predicted call time.
+The store still calls at three cases. Changing <em>b</em> affects where the driver
+goes while waiting for that call. It leaves actual stock and demand alone.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">steps_to_call</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;When would the store call if today went like this day? 0 means not in time.&quot;&quot;&quot;</span>
@@ -315,9 +334,10 @@ score was €0.50 × (20 − 3 − 3) = €7.00.</p></li>
 <p>Here <strong>odds</strong> is the code’s label for an empirical probability. For block 67 the probability is
 31/60. The mean path predicts no call despite those 31 days.
 Testing each day first keeps them in the score.</p>
-<p>That is the case for <a class="reference external" href="https://www.lokad.com/probabilistic-forecasting-definition/">probabilistic forecasts</a> that Lokad makes. Costs pile up in the
-unusual cases, and an average hides them. In code the difference is small. The average day is one more row in the
-table of past days, and the lookahead reads either that row or all the others:</p>
+<p>We can test both rules with the same code. The last row of the demand
+table holds the average day. For the buffered rule, read that row and add
+the margin. For the probability rule, read the 60 individual days with
+zero margin and count how often each store calls within the horizon.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">look_ahead</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">MEAN</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">odds</span> <span class="k">else</span> <span class="p">(</span><span class="n">MEAN</span><span class="p">,</span> <span class="n">MEAN</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
@@ -337,13 +357,15 @@ table of past days, and the lookahead reads either that row or all the others:</
 moves with the highest total score for fixed <em>H</em> and <em>b</em>. <strong>Outside</strong> the policy,
 choose <em>H</em> and <em>b</em> with the lowest average simulated bill. A bigger buffer can
 raise both trip scores and still send the truck the wrong way.</p>
-<p>This separation is central to Powell and Ghadimi’s
-<a class="reference external" href="https://arxiv.org/abs/2201.00258">parametric cost function approximation</a>.
-How large should the buffer be? DeJans’ advice is to <a class="reference external" href="https://bitbros.consulting/insights/cost-functions-are-policy-knobs/">let a simulator decide</a>. We simulate five trading days with sales,
-traffic, reloading and two loading bays. The bill adds up €0.85 per kilometer, €0.50 for every five minutes that
-a call stays open, €12 per lost case, €0.12 a day per case on the shelf and €315 a day per
-truck with its driver. The city and its prices are made up.</p>
-<p><code class="docutils literal notranslate"><span class="pre">tune</span></code> tries every buffer with every horizon on the same 60 weeks:</p>
+<p>We follow the tuning method in Bit Bros’
+<a class="reference external" href="https://bitbros.consulting/insights/cost-functions-are-policy-knobs/">Cost Functions Are Policy Knobs</a>.
+Run each candidate through the same 60 simulated weeks. Each week includes
+five trading days of demand, traffic and deliveries. After six deliveries
+a truck returns to the depot and may have to wait for one of two loading bays.</p>
+<p>The weekly bill includes €0.85 per kilometer, €0.50 per five minutes of
+waiting per open call, €12 per lost case, €0.12 per case on the shelf per
+day and €315 per truck and driver per day. Divide by five to compare daily
+costs. Keep the waiting policy as the baseline throughout the experiment.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.deliveries<span class="w"> </span>tune
 </pre></div>
 </div>
@@ -374,8 +396,16 @@ visible call unchanged. A buffer can move it earlier. Tune them together.</p></l
 </section>
 <section id="test-it-on-new-weeks">
 <h2>Test it on new weeks<a class="headerlink" href="#test-it-on-new-weeks" title="Link to this heading"></a></h2>
-<p>We picked 45 minutes and half a case because they did best in those 60 weeks, so they were partly lucky.
-<code class="docutils literal notranslate"><span class="pre">compare</span></code> tests them on 200 new ones. “Bad weeks” is the mean cost of the most expensive tenth.</p>
+<p>The largest estimated saving was €414 per day. Fix the horizon at 45 minutes
+and the buffer at half a case <strong>before</strong> drawing 200 fresh weeks. This
+protects the comparison from picking a setting that happened to suit the
+tuning weeks. Use 45 minutes for the probability rule too.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.deliveries<span class="w"> </span>compare
+</pre></div>
+</div>
+<p>Fill measures the share of requested cases sold. Early kilometers count
+travel before a call and are included in total kilometers. The last column
+averages daily cost over each policy’s 20 most expensive weeks.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                    Fill  Wait min  Early km    Km  Cost €/day   Saving ± SE  Bad weeks €/day
 Wait for calls     95.0%      38.4         0   584       4,912                          5,284
 Mean forecast      97.1%      28.8       207   647       4,546      +366 ± 9            4,918
@@ -404,11 +434,17 @@ choosing that number, but still needs a horizon and a scoring rule. Both use the
 same 60 historical days. Even the probability rule estimates calls store by store.
 It never simulates two stores competing for the same truck at 16:05.</p>
 </section>
-<section id="is-this-the-best-place-for-slack">
-<h2>Is this the best place for slack?<a class="headerlink" href="#is-this-the-best-place-for-slack" title="Link to this heading"></a></h2>
-<p>Joannes Vermorel of Lokad has a sharper question for anyone who adds a buffer. What else could you do
-with the same resources? He asks <a class="reference external" href="https://www.lokad.com/tv/2025/11/6/safety-stocks-arent-safe/">“What is the rate of return?”</a> <code class="docutils literal notranslate"><span class="pre">slack</span></code> compares each option
-with the plain forecast, on 100 new weeks.</p>
+<section id="should-stores-order-earlier-or-should-we-add-a-truck">
+<h2>Should stores order earlier or should we add a truck?<a class="headerlink" href="#should-stores-order-earlier-or-should-we-add-a-truck" title="Link to this heading"></a></h2>
+<p>The operations manager can also change when stores call or hire another
+driver and truck. Earlier orders give drivers more time before shelves
+empty. Another truck lets them handle more calls at once.</p>
+<p>Run each change separately against the plain 45-minute forecast on the
+same 100 new weeks. Use the first row of this table as the baseline because
+these weeks have different demand from the previous experiment.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.deliveries<span class="w"> </span>slack
+</pre></div>
+</div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                    Fill  Wait min  Early km    Km  Cost €/day   Saving ± SE  Bad weeks €/day
 Mean forecast      97.4%      28.2       214   644       4,485                          4,811
 Forecast + buffer  97.5%      26.6       226   631       4,443     +42 ± 11             4,772
@@ -434,9 +470,18 @@ Each extra euro spent saves €0.77 in waiting and lost sales.</p></li>
 </ul>
 <p>These are separate changes to the same baseline. To find the return on earlier
 orders <strong>after</strong> adding a forecast buffer, run those two policies head to head.</p>
-<p>If you chose by waiting time alone, you would buy the truck. That is why Vermorel calls a service level <a class="reference external" href="https://www.lokad.com/tv/2026/2/19/the-hidden-cost-of-service-levels/">a
-proxy</a>: it can point the right
-way, but it doesn’t know what things cost.</p>
+</section>
+<section id="what-should-the-dispatcher-do">
+<h2>What should the dispatcher do?<a class="headerlink" href="#what-should-the-dispatcher-do" title="Link to this heading"></a></h2>
+<p><strong>With the current fleet and ordering rule</strong>, use the 45-minute forecast
+with half a case of buffer. In the 200-week test, that cut average waiting
+from 38.4 to 27.3 minutes and saved €411 per day against waiting for calls.
+The probability rule is a reasonable alternative at a similar cost.</p>
+<p><strong>If stores can change when they order</strong>, test the five-case trigger next.
+It saved €143 per day against the plain forecast even though the average
+wait increased. Stores had more stock left while they waited, so fewer
+customers left empty-handed. The extra truck delivered the shortest waits
+but raised daily cost by about €72.</p>
 </section>
 <section id="before-you-believe-it">
 <h2>Before you believe it<a class="headerlink" href="#before-you-believe-it" title="Link to this heading"></a></h2>
