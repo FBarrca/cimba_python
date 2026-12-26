@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>5. Which deliveries can wait? &mdash; PyCimba 0.13.0 documentation</title>
+  <title>5. Build a rollout policy &mdash; PyCimba 0.13.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
@@ -53,12 +53,12 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../index.html">Case studies</a><ul class="current">
-<li class="toctree-l2 current"><a class="reference internal" href="index.html">Renault logistics | Returning empty containers</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="network.html">1. Reconstruct the dispatch decision</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Renault logistics | Designing a replenishment policy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="network.html">1. Define the regional replenishment policy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="simulation.html">2. Separate planned cover from a buffer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="forecast.html">3. Does a better forecast improve dispatch?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solver.html">4. Can the same deliveries use cheaper routes?</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">5. Which deliveries can wait?</a><ul>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5. Build a rollout policy</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#construct-the-alternatives">Construct the alternatives</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#price-a-dispatch">Price a dispatch</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#reconsider-the-decision-tomorrow">Reconsider the decision tomorrow</a></li>
@@ -102,8 +102,8 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Case studies</a></li>
-          <li class="breadcrumb-item"><a href="index.html">Renault logistics | Returning empty containers</a></li>
-      <li class="breadcrumb-item active">5. Which deliveries can wait?</li>
+          <li class="breadcrumb-item"><a href="index.html">Renault logistics | Designing a replenishment policy</a></li>
+      <li class="breadcrumb-item active">5. Build a rollout policy</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/case_studies/renault/lookahead.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -113,8 +113,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="which-deliveries-can-wait">
-<h1>5. Which deliveries can wait?<a class="headerlink" href="#which-deliveries-can-wait" title="Link to this heading"></a></h1>
+  <section id="build-a-rollout-policy">
+<h1>5. Build a rollout policy<a class="headerlink" href="#build-a-rollout-policy" title="Link to this heading"></a></h1>
 <p>The dispatcher can consolidate shipments by sending several days of
 requirements at once. That saves money only if later routes actually
 disappear or become cheaper. Loading extra containers can also leave a

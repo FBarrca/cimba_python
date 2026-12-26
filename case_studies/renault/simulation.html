@@ -21,7 +21,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="3. Does a better forecast improve dispatch?" href="forecast.html" />
-    <link rel="prev" title="1. Reconstruct the dispatch decision" href="network.html" /> 
+    <link rel="prev" title="1. Define the regional replenishment policy" href="network.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -52,17 +52,18 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../index.html">Case studies</a><ul class="current">
-<li class="toctree-l2 current"><a class="reference internal" href="index.html">Renault logistics | Returning empty containers</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="network.html">1. Reconstruct the dispatch decision</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Renault logistics | Designing a replenishment policy</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="network.html">1. Define the regional replenishment policy</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">2. Separate planned cover from a buffer</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#build-the-daily-process">Build the daily process</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#find-the-first-day-the-policies-diverge">Find the first day the policies diverge</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#audit-one-supplier">Audit one supplier</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#compare-whole-dispatch-histories">Compare whole dispatch histories</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="forecast.html">3. Does a better forecast improve dispatch?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solver.html">4. Can the same deliveries use cheaper routes?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lookahead.html">5. Which deliveries can wait?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">5. Build a rollout policy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="search.html">6. How many days should a shipment cover?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stress.html">7. What would justify a field trial?</a></li>
 </ul>
@@ -100,7 +101,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Case studies</a></li>
-          <li class="breadcrumb-item"><a href="index.html">Renault logistics | Returning empty containers</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Renault logistics | Designing a replenishment policy</a></li>
       <li class="breadcrumb-item active">2. Separate planned cover from a buffer</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/case_studies/renault/simulation.rst.txt" rel="nofollow"> View page source</a>
@@ -113,9 +114,12 @@
              
   <section id="separate-planned-cover-from-a-buffer">
 <h1>2. Separate planned cover from a buffer<a class="headerlink" href="#separate-planned-cover-from-a-buffer" title="Link to this heading"></a></h1>
-<p>The dispatcher sees 90 containers at the depot on July 15 in the July 14
-replay. The July 12 schedule still predicts a Friday release of 158.
-Only the simulator knows it will be zero.</p>
+<p>The cover policy has two parameters. Set the number of calendar days
+to cover and the reserve per stop before the replay. Keep both fixed
+as the policy responds to daily changes in inventory and supply.</p>
+<p>On July 15, the depot has 90 containers in the July 14 replay. The
+July 12 schedule still predicts a Friday release of 158. Only the
+simulator knows it will be zero.</p>
 <p>A <strong>cover rule</strong> fills a stop to meet dated requirements. A <strong>buffer</strong>
 adds units beyond that target to protect against revisions. Both can put
 the same number of containers on a truck, for different reasons.</p>
@@ -225,6 +229,24 @@ only leftover capacity on those stops.</p>
 </pre></div>
 </div>
 </section>
+<section id="find-the-first-day-the-policies-diverge">
+<h2>Find the first day the policies diverge<a class="headerlink" href="#find-the-first-day-the-policies-diverge" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault</span><span class="w"> </span><span class="kn">import</span> <span class="n">DATES</span><span class="p">,</span> <span class="n">ledger</span>
+
+<span class="n">one</span><span class="p">,</span> <span class="n">stock_one</span> <span class="o">=</span> <span class="n">ledger</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">three</span><span class="p">,</span> <span class="n">stock_three</span> <span class="o">=</span> <span class="n">ledger</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">day</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">((</span><span class="n">one</span> <span class="o">!=</span> <span class="n">three</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">stock_one</span><span class="p">[:</span><span class="n">day</span><span class="p">],</span> <span class="n">stock_three</span><span class="p">[:</span><span class="n">day</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">DATES</span><span class="p">[</span><span class="n">day</span><span class="p">],</span> <span class="n">one</span><span class="p">[</span><span class="n">day</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">three</span><span class="p">[</span><span class="n">day</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># 19/07/2021 60.0 91.0</span>
+</pre></div>
+</div>
+<p>Both policies start Monday with the same stock. The depot releases 91
+containers. One-day cover sends 60 and retains 31. Three-day cover sends
+all 91. Both pay 3,590 for eight routes. From Tuesday onward, feed each
+policy its own closing balances. Resetting both to the same inventory
+each morning would erase the effect of Monday’s extra shipment.</p>
+</section>
 <section id="audit-one-supplier">
 <h2>Audit one supplier<a class="headerlink" href="#audit-one-supplier" title="Link to this heading"></a></h2>
 <p>Use <code class="docutils literal notranslate"><span class="pre">cb.Dataset.capture()</span></code> on the loads and closing stocks. The helper
@@ -308,7 +330,7 @@ from 78,006 to 150,952. The reserve improves service at a high cost.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="network.html" class="btn btn-neutral float-left" title="1. Reconstruct the dispatch decision" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="network.html" class="btn btn-neutral float-left" title="1. Define the regional replenishment policy" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="forecast.html" class="btn btn-neutral float-right" title="3. Does a better forecast improve dispatch?" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

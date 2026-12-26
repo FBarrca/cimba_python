@@ -1,9 +1,10 @@
 Case studies
 ============
 
-Each study starts with an operating decision and follows it through data
-preparation, simulation and policy evaluation. The chapters distinguish
-published records from assumptions and simulated outcomes.
+Build a policy for a recurring operating problem. Specify what the policy
+can observe, how it responds and how to measure its performance across
+many days. Each study separates published records, modeling assumptions
+and simulated outcomes.
 
 .. toctree::
    :maxdepth: 1
@@ -11,5 +12,5 @@ published records from assumptions and simulated outcomes.
    renault/index
 
 **Automotive logistics.** :doc:`renault/index` follows a Normandy depot
-serving 35 suppliers. Choose how many empty containers to send, consolidate
-stops into routes and test what happens when the packaging plan changes.
+serving 35 suppliers. Compare replenishment and routing policies under
+changing packaging requirements and uncertain depot releases.

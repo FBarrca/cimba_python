@@ -1,5 +1,5 @@
-1. Reconstruct the dispatch decision
-====================================
+1. Define the regional replenishment policy
+=============================================
 
 A supplier sends parts to the plant. The empty packaging travels back
 to the supplier. In the routing files the supplier is therefore a
@@ -47,8 +47,21 @@ instance. :doc:`solver` measures what this shortcut costs.
 .. literalinclude:: ../../../tutorial/renault.py
    :pyobject: routes
 
-Frame the sequential decision
------------------------------
+Specify the policy
+------------------
+
+In sequential decision analytics, a policy maps the state observed at
+each review to a feasible action. Write this as :math:`x_t = \pi(S_t)`.
+Here :math:`S_t` includes the stock and forecast available on morning
+:math:`t`. The output :math:`x_t` is a manifest and its routes. The
+object we design, tune and evaluate is :math:`\pi`.
+
+The policy has two parts. The loading rule assigns quantities to suppliers.
+The routing rule groups those deliveries into trips. First hold routing
+fixed to compare loading rules. Then hold the manifests fixed to measure
+the contribution of routing. A forecast supplies information to either
+policy. A forecast error matters economically when it changes what the
+policy does or what that action costs.
 
 **State.** After morning consumption, observe the date, stock remaining at
 each supplier and stock available at the depot. Keep the forecast and dated

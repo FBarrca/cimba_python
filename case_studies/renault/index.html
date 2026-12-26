@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Renault logistics | Returning empty containers &mdash; PyCimba 0.13.0 documentation</title>
+  <title>Renault logistics | Designing a replenishment policy &mdash; PyCimba 0.13.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
@@ -20,7 +20,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="1. Reconstruct the dispatch decision" href="network.html" />
+    <link rel="next" title="1. Define the regional replenishment policy" href="network.html" />
     <link rel="prev" title="Case studies" href="../index.html" /> 
 </head>
 
@@ -52,12 +52,12 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../index.html">Case studies</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Renault logistics | Returning empty containers</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="network.html">1. Reconstruct the dispatch decision</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Renault logistics | Designing a replenishment policy</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="network.html">1. Define the regional replenishment policy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="simulation.html">2. Separate planned cover from a buffer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="forecast.html">3. Does a better forecast improve dispatch?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="solver.html">4. Can the same deliveries use cheaper routes?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="lookahead.html">5. Which deliveries can wait?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">5. Build a rollout policy</a></li>
 <li class="toctree-l3"><a class="reference internal" href="search.html">6. How many days should a shipment cover?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stress.html">7. What would justify a field trial?</a></li>
 </ul>
@@ -95,7 +95,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Case studies</a></li>
-      <li class="breadcrumb-item active">Renault logistics | Returning empty containers</li>
+      <li class="breadcrumb-item active">Renault logistics | Designing a replenishment policy</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/case_studies/renault/index.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -105,21 +105,24 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="renault-logistics-returning-empty-containers">
-<h1>Renault logistics | Returning empty containers<a class="headerlink" href="#renault-logistics-returning-empty-containers" title="Link to this heading"></a></h1>
+  <section id="renault-logistics-designing-a-replenishment-policy">
+<h1>Renault logistics | Designing a replenishment policy<a class="headerlink" href="#renault-logistics-designing-a-replenishment-policy" title="Link to this heading"></a></h1>
 <p>A parts supplier ships components to an assembly plant in reusable containers.
 After the parts are unloaded, the empties have to get back to suppliers in time
 for the next shipment. A supplier that runs out can use substitute packaging.
 A supplier that receives too many empties needs space to store them.</p>
-<p>On <strong>Thursday, July 15, 2021</strong>, a depot near Le Havre has 90 empty
-containers available in the revised plan. The previous schedule calls
-for 83 at 26 suppliers on Friday morning. The dispatcher expects another
-158 containers on Friday. The revision moves the next release to Monday.</p>
-<p><strong>Should the depot send the remaining seven containers today?</strong> The
-truck routes already reach most of the region. Loading a few more units
-could save a Sunday departure. But stock sent to one supplier cannot
-cover an unexpected shortage at another, and space at the receiving
-sites changes from day to day.</p>
+<p><strong>Which replenishment policy should a depot use to supply 35 parts
+suppliers as their requirements change?</strong> We want to minimize the combined
+cost of freight, substitute packaging and excess stock over 19 days.</p>
+<p>Start with two policies. Each morning, both identify suppliers whose
+remaining stock falls short of tomorrow’s planned use. One sends enough
+to cover tomorrow. The other tries to cover the next three days at those
+same stops. Both respect available supply and today’s storage allowances.</p>
+<p>In the July 14 replay, the policies produce identical shipments for four
+days. On Monday, July 19, the first sends 60 containers and the second
+sends 91. Both use eight routes. The extra 31 containers change what the
+depot and the suppliers have available on Tuesday. We follow each policy’s
+own inventory through August 2 to find out whether loading ahead pays.</p>
 <figure class="align-default" id="id1">
 <img alt="The depot near Le Havre and 35 supplier sites across northwestern France." src="../../_images/region.png" />
 <figcaption>
@@ -130,8 +133,8 @@ instances. Coastline from <a class="reference external" href="https://www.natura
 </figure>
 <p>This case uses three published planning records from the
 <a class="reference external" href="https://arxiv.org/abs/2209.00412">Renault inventory routing study</a>.
-We vary the information given to the dispatcher and replay the resulting
-decisions in PyCimba. The records describe plans. All dispatches, shortages
+We run each policy against the same sequence of releases and requirements
+in PyCimba. The records describe plans. All dispatches, shortages
 and costs below are simulation results.</p>
 <div class="toctree-wrapper compound">
 </div>
@@ -146,7 +149,7 @@ and costs below are simulation results.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="network.html"><span class="doc">1. Reconstruct the dispatch decision</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="network.html"><span class="doc">1. Define the regional replenishment policy</span></a></p></td>
 <td><p>Reconstruct the routes and identify what the dispatcher knows.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="simulation.html"><span class="doc">2. Separate planned cover from a buffer</span></a></p></td>
@@ -158,8 +161,8 @@ and costs below are simulation results.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="solver.html"><span class="doc">4. Can the same deliveries use cheaper routes?</span></a></p></td>
 <td><p>Use HiGHS to consolidate a fixed manifest into daily routes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="lookahead.html"><span class="doc">5. Which deliveries can wait?</span></a></p></td>
-<td><p>Simulate the consequences of candidate loads before committing to one.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="lookahead.html"><span class="doc">5. Build a rollout policy</span></a></p></td>
+<td><p>Build a rollout policy that compares future costs every morning.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="search.html"><span class="doc">6. How many days should a shipment cover?</span></a></p></td>
 <td><p>Tune a rule on two plans and test its sensitivity to the third.</p></td>
@@ -175,9 +178,9 @@ From the repository root, run</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>all<span class="w"> </span>--with<span class="w"> </span>jupyterlab<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>tutorial/renault.ipynb
 </pre></div>
 </div>
-<p>Start with <a class="reference internal" href="network.html"><span class="doc">1. Reconstruct the dispatch decision</span></a>. Before running the model, decide whether you
-would send the last seven containers. Write down what you would need to know
-to change your answer.</p>
+<p>Start with <a class="reference internal" href="network.html"><span class="doc">1. Define the regional replenishment policy</span></a>. Write down the information your policy needs
+each morning, how it allocates scarce containers and the conditions
+under which you would replace the one-day baseline.</p>
 </section>
 
 
@@ -185,7 +188,7 @@ to change your answer.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../index.html" class="btn btn-neutral float-left" title="Case studies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="network.html" class="btn btn-neutral float-right" title="1. Reconstruct the dispatch decision" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="network.html" class="btn btn-neutral float-right" title="1. Define the regional replenishment policy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
