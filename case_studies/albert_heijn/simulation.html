@@ -62,7 +62,7 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Write the transition as a PyCimba model</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#the-network">The network</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-model">The model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#bind-inputs-not-code">Bind inputs, not code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#one-experiment-every-policy-the-same-weeks">One experiment, every policy, the same weeks</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="policies.html">Design and compare policies</a></li>
@@ -129,110 +129,132 @@ draws hourly orders with a shared daily shock.</p>
 </section>
 <section id="the-model">
 <h2>The model<a class="headerlink" href="#the-model" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Distribution</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
-    <span class="n">count</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
-    <span class="n">reserve</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<p>One replication is one week. The process walks through the twelve
+departures, and the experiment repeats it for as many weeks as we ask.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Week</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;One replication is one week. The timetable and dispatch rule are inputs.&quot;&quot;&quot;</span>
+
+    <span class="n">reserve</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">fee</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="n">largest</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="n">MAX_RESERVE</span><span class="p">)</span>
-    <span class="n">used</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">orders</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">IndexedInput</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">IndexedInput</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">PERIODS</span> <span class="o">*</span> <span class="n">STORES</span><span class="p">)</span>
     <span class="n">departures</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
-    <span class="n">orders</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">first</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">second</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">span</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
     <span class="n">length</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
     <span class="n">threshold</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
-    <span class="n">extra</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
-    <span class="n">cost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">largest</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="n">MAX_RESERVE</span><span class="p">)</span>
+    <span class="n">cost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">extra</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">used</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
 
     <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">):</span>
-            <span class="n">remaining</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reserve</span>
-            <span class="n">extra</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="n">cost</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fee</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">reserve</span>
-            <span class="k">for</span> <span class="n">period</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">PERIODS</span><span class="p">):</span>
-                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reserve</span><span class="p">):</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
-                <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">departures</span><span class="o">.</span><span class="n">next</span><span class="p">()):</span>
-                    <span class="n">volume</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orders</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
-                    <span class="n">additional</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">volume</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">CAPACITY</span><span class="p">)</span>
-                    <span class="n">extra</span> <span class="o">+=</span> <span class="n">additional</span>
-                    <span class="n">length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
-                    <span class="n">cost</span> <span class="o">+=</span> <span class="n">length</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">PREMIUM</span> <span class="o">*</span> <span class="n">additional</span><span class="p">)</span>
-                    <span class="c1"># Keep the longest overflow trips at this departure.</span>
-                    <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">additional</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)):</span>
-                        <span class="n">candidate</span> <span class="o">=</span> <span class="n">length</span>
-                        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">remaining</span><span class="p">):</span>
-                            <span class="k">if</span> <span class="n">candidate</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
-                                <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">candidate</span>
-                                <span class="n">candidate</span> <span class="o">=</span> <span class="n">previous</span>
-                <span class="c1"># Marginal hurdles arrive in descending order of reserve count.</span>
-                <span class="n">spent</span> <span class="o">=</span> <span class="mi">0</span>
-                <span class="k">for</span> <span class="n">credits</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reserve</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
-                    <span class="n">hurdle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="n">credits</span> <span class="o">==</span> <span class="n">remaining</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">spent</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">spent</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">hurdle</span><span class="p">:</span>
-                            <span class="n">cost</span> <span class="o">-=</span> <span class="p">(</span><span class="n">PREMIUM</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">spent</span><span class="p">]</span>
-                            <span class="n">remaining</span> <span class="o">-=</span> <span class="mi">1</span>
-                            <span class="n">spent</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">HOURS</span><span class="p">))</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">used</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reserve</span> <span class="o">-</span> <span class="n">remaining</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">cost</span><span class="p">)</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reserve</span>
+        <span class="n">extra</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">cost</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fee</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">reserve</span>
+        <span class="k">for</span> <span class="n">period</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">PERIODS</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reserve</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">departures</span><span class="o">.</span><span class="n">next</span><span class="p">()):</span>
+                <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">second</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+                <span class="n">span</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">span</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">length</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+                <span class="c1"># The store&#39;s order covers every slot until the group&#39;s next visit.</span>
+                <span class="n">volume</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">span</span><span class="p">):</span>
+                    <span class="n">slot</span> <span class="o">=</span> <span class="p">(</span><span class="n">period</span> <span class="o">+</span> <span class="n">k</span><span class="p">)</span> <span class="o">%</span> <span class="n">PERIODS</span>
+                    <span class="n">volume</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orders</span><span class="p">[</span><span class="n">slot</span> <span class="o">*</span> <span class="n">STORES</span> <span class="o">+</span> <span class="n">a</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">b</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="n">volume</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orders</span><span class="p">[</span><span class="n">slot</span> <span class="o">*</span> <span class="n">STORES</span> <span class="o">+</span> <span class="n">b</span><span class="p">]</span>
+                <span class="n">additional</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">volume</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">CAPACITY</span><span class="p">)</span>
+                <span class="n">extra</span> <span class="o">+=</span> <span class="n">additional</span>
+                <span class="n">cost</span> <span class="o">+=</span> <span class="n">length</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">PREMIUM</span> <span class="o">*</span> <span class="n">additional</span><span class="p">)</span>
+                <span class="c1"># Keep the longest overflow trips at this departure.</span>
+                <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">additional</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)):</span>
+                    <span class="n">candidate</span> <span class="o">=</span> <span class="n">length</span>
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">remaining</span><span class="p">):</span>
+                        <span class="k">if</span> <span class="n">candidate</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                            <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">candidate</span>
+                            <span class="n">candidate</span> <span class="o">=</span> <span class="n">previous</span>
+            <span class="c1"># Marginal hurdles arrive in descending order of reserve count.</span>
+            <span class="n">spent</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">credits</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reserve</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+                <span class="n">hurdle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">credits</span> <span class="o">==</span> <span class="n">remaining</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">spent</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">spent</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">hurdle</span><span class="p">:</span>
+                        <span class="n">cost</span> <span class="o">-=</span> <span class="p">(</span><span class="n">PREMIUM</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">largest</span><span class="p">[</span><span class="n">spent</span><span class="p">]</span>
+                        <span class="n">remaining</span> <span class="o">-=</span> <span class="mi">1</span>
+                        <span class="n">spent</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">HOURS</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">=</span> <span class="n">cost</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra</span> <span class="o">=</span> <span class="n">extra</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">used</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reserve</span> <span class="o">-</span> <span class="n">remaining</span>
 </pre></div>
 </div>
 <p>Each SDA element has a clear place in the model.</p>
 <ul class="simple">
 <li><p><strong>State</strong> is the local data: <code class="docutils literal notranslate"><span class="pre">remaining</span></code> standby trips, the current
-period and the longest overflows seen at this departure.</p></li>
-<li><p><strong>Exogenous information</strong> arrives through <code class="docutils literal notranslate"><span class="pre">cb.Input</span></code> fields. The
-model calls <code class="docutils literal notranslate"><span class="pre">orders.next()</span></code> only when a route departs, so it cannot
-look ahead.</p></li>
-<li><p><strong>The policy is data.</strong> The <code class="docutils literal notranslate"><span class="pre">threshold</span></code> input supplies the minimum
-tour length for spending standby. A greedy rule, a tuned CFA and a
-lookahead differ only in the values bound to it.</p></li>
+period and the longest overflows at this departure.</p></li>
+<li><p><strong>Exogenous information</strong> is <code class="docutils literal notranslate"><span class="pre">orders</span></code>, an <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> holding
+the week’s 60 store-slot orders. A route reads only the slots it
+covers, when it departs.</p></li>
+<li><p><strong>The policy is data.</strong> The timetable arrives as five traces: departures
+per slot, the route’s stores, its span and its length. The dispatch
+rule arrives as a <code class="docutils literal notranslate"><span class="pre">threshold</span></code> trace. A trace replays from the start in
+every replication, so the same plan runs each week.</p></li>
 <li><p><strong>The transition</strong> is the loop body, ending in <code class="docutils literal notranslate"><span class="pre">cb.hold</span></code> to advance
-the clock.</p></li>
-<li><p><strong>The objective</strong> is recorded per week in <code class="docutils literal notranslate"><span class="pre">cb.Dataset</span></code> fields, ready
-for paired comparisons.</p></li>
+the clock six hours.</p></li>
+<li><p><strong>The objective</strong> is the week’s <code class="docutils literal notranslate"><span class="pre">cost</span></code>, an <code class="docutils literal notranslate"><span class="pre">Output</span></code> with one value
+per replication.</p></li>
 </ul>
 </section>
-<section id="bind-inputs-not-code">
-<h2>Bind inputs, not code<a class="headerlink" href="#bind-inputs-not-code" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">hurdles</span><span class="p">,</span> <span class="n">fee</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reveal each actual store order only when the planned route departs.&quot;&quot;&quot;</span>
-    <span class="n">depot</span> <span class="o">=</span> <span class="n">Distribution</span><span class="p">()</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">PERIODS</span> <span class="ow">or</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MAX_RESERVE</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Supply one row per slot and up to three standby credits&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">hurdles</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-8</span><span class="p">)</span> <span class="ow">or</span> <span class="n">fee</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Marginal hurdles must be nonincreasing and fees nonnegative&quot;</span><span class="p">)</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">reserve</span> <span class="o">=</span> <span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">fee</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">fee</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">hurdles</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">if</span> <span class="n">depot</span><span class="o">.</span><span class="n">reserve</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)))</span>
-    <span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">routes</span><span class="p">)</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">PERIODS</span><span class="p">)</span>
-    <span class="n">loads</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">volumes</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">])</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">departures</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)))</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">orders</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">loads</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">length</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="n">distance</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">ordered</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)))</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">used</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
-    <span class="n">depot</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">depot</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)[</span><span class="n">depot</span><span class="p">]</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span>
-            <span class="n">result</span><span class="o">.</span><span class="n">used</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
+<section id="one-experiment-every-policy-the-same-weeks">
+<h2>One experiment, every policy, the same weeks<a class="headerlink" href="#one-experiment-every-policy-the-same-weeks" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">policies</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">replications</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run every policy as a design point of one experiment on common weeks.</span>
+
+<span class="sd">    Returns arrays of shape (policies, replications) for cost, extra trips and standby used.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">depot</span> <span class="o">=</span> <span class="n">Week</span><span class="p">()</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">traces</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">policies</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">policies</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">depot</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="n">depot</span><span class="o">.</span><span class="n">reserve</span> <span class="o">=</span> <span class="n">policies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">depot</span><span class="o">.</span><span class="n">fee</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">policies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">fee</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">linked</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweeps</span><span class="p">(</span><span class="o">*</span><span class="p">([</span><span class="n">c</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">),</span>
+                           <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">hurdles</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">policies</span><span class="p">],</span>
+                           <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">fee</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">policies</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">linked</span><span class="p">):</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">depot</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="n">depot</span><span class="o">.</span><span class="n">reserve</span><span class="p">,</span> <span class="n">depot</span><span class="o">.</span><span class="n">fee</span> <span class="o">=</span> <span class="n">linked</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="n">linked</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># pyright: ignore[reportAttributeAccessIssue]</span>
+    <span class="n">depot</span><span class="o">.</span><span class="n">orders</span> <span class="o">=</span> <span class="n">source</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">depot</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)[</span><span class="n">depot</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">cost</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">extra</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">used</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>A timetable becomes three traces: departures per slot, order volumes per
-route and tour lengths. Training, validation, test and stress weeks use
-the same model class. Only the traces change, so comparing policies
-requires no change to the process or recompilation. Because every policy
-sees the same store-hour orders, differences between policies are paired.</p>
-<p>The model compiles once in about 1.7 seconds. Then it replays 3,000
-weeks, or 36,000 dispatch decisions, in about 25 milliseconds on a
-laptop. That speed lets the next page tune parameters on validation
-weeks and still check the winners on thousands of fresh ones.</p>
+<p>Three PyCimba features do the work.</p>
+<ul class="simple">
+<li><p><strong>Generated weeks.</strong> <code class="docutils literal notranslate"><span class="pre">cb.inputs.generated</span></code> calls the
+<a class="reference download internal" download="" href="../../_downloads/5b614c8d9972107414d44538fbe3bedd/albert_heijn_data.py"><code class="xref download docutils literal notranslate"><span class="pre">order</span> <span class="pre">model</span></code></a>
+with a seeded random generator for each replication, so every
+replication is a fresh week. To replay a recorded week instead, bind
+<code class="docutils literal notranslate"><span class="pre">cb.inputs.trace</span></code> to the same field. The model stays the same.</p></li>
+<li><p><strong>Policies as design points.</strong> <code class="docutils literal notranslate"><span class="pre">cb.sweeps</span></code> links the six policy
+traces, the standby count and the fee into one design axis. One
+experiment runs every policy.</p></li>
+<li><p><strong>Common random numbers.</strong> By default, replication <em>r</em> receives the
+same orders at every design point. Each difference between policies is
+paired on the same week, so a few thousand weeks give tight intervals.</p></li>
+</ul>
+<p>The model compiles once in about 1.5 seconds. After that, three policies
+on 3,000 paired weeks take about a quarter of a second. Every experiment
+on the next page, 219,000 simulated weeks in all, runs in under ten
+seconds.</p>
 <p><strong>Follow one transition.</strong> A route of length 34 overflows now. A route of
 length 698 may overflow later. Using standby now saves 17 and spends it.
 Waiting saves 349 if the long route spills, so waiting pays when that

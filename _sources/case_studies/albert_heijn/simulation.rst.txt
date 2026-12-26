@@ -22,40 +22,52 @@ draws hourly orders with a shared daily shock.
 The model
 ---------
 
+One replication is one week. The process walks through the twelve
+departures, and the experiment repeats it for as many weeks as we ask.
+
 .. literalinclude:: ../../../tutorial/albert_heijn.py
-   :pyobject: Distribution
+   :pyobject: Week
 
 Each SDA element has a clear place in the model.
 
 * **State** is the local data: ``remaining`` standby trips, the current
-  period and the longest overflows seen at this departure.
-* **Exogenous information** arrives through ``cb.Input`` fields. The
-  model calls ``orders.next()`` only when a route departs, so it cannot
-  look ahead.
-* **The policy is data.** The ``threshold`` input supplies the minimum
-  tour length for spending standby. A greedy rule, a tuned CFA and a
-  lookahead differ only in the values bound to it.
+  period and the longest overflows at this departure.
+* **Exogenous information** is ``orders``, an ``IndexedInput`` holding
+  the week's 60 store-slot orders. A route reads only the slots it
+  covers, when it departs.
+* **The policy is data.** The timetable arrives as five traces: departures
+  per slot, the route's stores, its span and its length. The dispatch
+  rule arrives as a ``threshold`` trace. A trace replays from the start in
+  every replication, so the same plan runs each week.
 * **The transition** is the loop body, ending in ``cb.hold`` to advance
-  the clock.
-* **The objective** is recorded per week in ``cb.Dataset`` fields, ready
-  for paired comparisons.
+  the clock six hours.
+* **The objective** is the week's ``cost``, an ``Output`` with one value
+  per replication.
 
-Bind inputs, not code
----------------------
+One experiment, every policy, the same weeks
+--------------------------------------------
 
 .. literalinclude:: ../../../tutorial/albert_heijn.py
-   :pyobject: simulate
+   :pyobject: evaluate
 
-A timetable becomes three traces: departures per slot, order volumes per
-route and tour lengths. Training, validation, test and stress weeks use
-the same model class. Only the traces change, so comparing policies
-requires no change to the process or recompilation. Because every policy
-sees the same store-hour orders, differences between policies are paired.
+Three PyCimba features do the work.
 
-The model compiles once in about 1.7 seconds. Then it replays 3,000
-weeks, or 36,000 dispatch decisions, in about 25 milliseconds on a
-laptop. That speed lets the next page tune parameters on validation
-weeks and still check the winners on thousands of fresh ones.
+* **Generated weeks.** ``cb.inputs.generated`` calls the
+  :download:`order model <../../../tutorial/albert_heijn_data.py>`
+  with a seeded random generator for each replication, so every
+  replication is a fresh week. To replay a recorded week instead, bind
+  ``cb.inputs.trace`` to the same field. The model stays the same.
+* **Policies as design points.** ``cb.sweeps`` links the six policy
+  traces, the standby count and the fee into one design axis. One
+  experiment runs every policy.
+* **Common random numbers.** By default, replication *r* receives the
+  same orders at every design point. Each difference between policies is
+  paired on the same week, so a few thousand weeks give tight intervals.
+
+The model compiles once in about 1.5 seconds. After that, three policies
+on 3,000 paired weeks take about a quarter of a second. Every experiment
+on the next page, 219,000 simulated weeks in all, runs in under ten
+seconds.
 
 **Follow one transition.** A route of length 34 overflows now. A route of
 length 698 may overflow later. Using standby now saves 17 and spends it.
