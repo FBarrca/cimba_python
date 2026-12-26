@@ -14,14 +14,27 @@ import pyomo.environ as pyo
 import cimba as cb
 
 
-SIDE, STORES, DEPOT, MAX_FLEET = 10, 50, 44, 14  # a 10 by 10 city, one block is 1 km
+SIDE, DEPOT, FLEET, MAX_FLEET = 10, 44, 12, 13  # a 10 by 10 city, one block is 1 km
 TOTE, TOTES = 10, 6  # cases in a tote, totes on a truck
 STEP, HOUR, DAY, DAYS = 5, 12, 120, 5  # minutes in a step, then steps, steps and days
 FAR = 2 * SIDE  # farther than any trip
 PER_KM, PER_WAIT, PER_LOST = 0.85, 0.50, 12.0  # euros per km, open call and step, lost case
 PER_CASE, PER_TRUCK = 0.12, 315.0  # euros a day per case on the shelf, truck with driver
 
-BLOCKS = np.array([b for b in range(SIDE**2) if (b // SIDE + b % SIDE) % 2])  # the stores
+# Store addresses by district, north to south. The last digit is the column.
+BLOCKS = np.array([
+    2, 3, 5, 7,
+    11, 12, 13, 14, 15, 16, 18,
+    20, 21, 23, 24, 25, 26, 27, 28,
+    31, 32, 33, 35, 36, 37, 38, 39,
+    40, 42, 43, 46, 48,
+    51, 52, 54, 55, 57, 58,
+    60, 61, 62, 63, 65, 67, 68, 69,
+    71, 72, 73, 74, 75, 77, 78,
+    80, 82, 83, 84, 86, 87, 88,
+    92, 94, 95, 97,
+])
+STORES = len(BLOCKS)
 OPENING = np.random.default_rng(12).integers(4, 14, STORES)
 
 
@@ -101,7 +114,7 @@ class Deliveries(cb.Model):
     steps: cb.Array[float] = cb.Array(STORES)  # until it calls
     # Other places for slack
     trigger: cb.Param[int] = 3  # a store calls at this stock
-    fleet: cb.Param[int] = 10
+    fleet: cb.Param[int] = FLEET
 
     stock: cb.Array[int] = cb.Array(OPENING.tolist())
     age: cb.Array[int] = cb.Array(STORES)  # steps since the call
@@ -265,7 +278,7 @@ def report(names, results):
               f"{results.cost.mean()[i]:12,.0f}{saving:>14}{bad_weeks(results)[i]:17,.0f}")
 
 
-def tune(weeks=60, seed=1):
+def tune(weeks=30, seed=1):
     """Try every buffer with every horizon."""
     horizons, buffers = (4, 6, 9), (0.0, 0.5, 1.0, 2.0, 3.0)
     options = [dict(buffer=b) for b in buffers] + [dict(odds=True)]
@@ -281,7 +294,7 @@ def tune(weeks=60, seed=1):
     return rows, savings
 
 
-def compare(weeks=200, seed=2):
+def compare(weeks=100, seed=2):
     """Test the tuned buffer on new weeks, next to the odds."""
     rows = {"Wait for calls": WAIT, "Mean forecast": FORECAST,
             "Forecast + buffer": BUFFERED, "Odds": ODDS}
@@ -290,13 +303,14 @@ def compare(weeks=200, seed=2):
     return results
 
 
-def slack(weeks=100, seed=3):
+def slack(weeks=50, seed=3):
     """What does a euro of extra slack bring back?"""
     rows = {"Mean forecast": FORECAST, "Forecast + buffer": BUFFERED, "Odds": ODDS,
-            "Call at 5 cases": dict(ahead=9, trigger=5), "11 trucks": dict(ahead=9, fleet=11)}
+            "Call at 5 cases": dict(FORECAST, trigger=5),
+            "13 trucks": dict(FORECAST, fleet=FLEET + 1)}
     results = run(list(rows.values()), weeks, seed)
     report(rows, results)
-    fleet = np.array([row.get("fleet", 10) for row in rows.values()])
+    fleet = np.array([row.get("fleet", FLEET) for row in rows.values()])
     spent = PER_TRUCK * fleet + PER_KM * results.km.mean() + PER_CASE * results.cases.mean()
     print("\nExtra spending on driving, stock and trucks, and what it saves on service")
     for i, name in enumerate(rows):
