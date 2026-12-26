@@ -301,14 +301,18 @@ distance counts, and the truck goes to the store that is less likely to need it.
 </section>
 <section id="use-the-odds">
 <h2>Use the odds<a class="headerlink" href="#use-the-odds" title="Link to this heading"></a></h2>
-<p>The last row uses all 60 days instead of their average. On 87% of them block 74 would have called within
-half an hour. On those 52 days the mean wait until the call was three steps.
-On the eight remaining days the trip scores −€2.55. The average score is</p>
+<p>For block 74, score the two possible outcomes separately.</p>
+<ul class="simple">
+<li><p><strong>Call within 30 minutes.</strong> On 52 of 60 days the store would have called.
+On those days the call came after three steps on average, so the mean
+score was €0.50 × (20 − 3 − 3) = €7.00.</p></li>
+<li><p><strong>No call within 30 minutes.</strong> On the other eight days the trip scored
+−€0.85 × 3 = −€2.55.</p></li>
+</ul>
+<p>Weight each score by the fraction of days it occurred. The result is <strong>€5.73</strong>.</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}\\frac{52}{60} \\times 0.50 \\times (20 - 3 - 3) -
-\\frac{8}{60} \\times 0.85 \\times 3 \\approx 5.73.\end{split}\]</div>
-<p>Here <strong>odds</strong> is the code’s label for an empirical probability. The time in the
-formula is the mean time <strong>among days with a call</strong>. For 67 the probability is
+\[\frac{52}{60} \times 7.00 - \frac{8}{60} \times 2.55 \approx 5.73\]</div>
+<p>Here <strong>odds</strong> is the code’s label for an empirical probability. For block 67 the probability is
 31/60. The mean path predicts no call despite those 31 days.
 Testing each day first keeps them in the score.</p>
 <p>That is the case for <a class="reference external" href="https://www.lokad.com/probabilistic-forecasting-definition/">probabilistic forecasts</a> that Lokad makes. Costs pile up in the

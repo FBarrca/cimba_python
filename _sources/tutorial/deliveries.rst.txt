@@ -181,17 +181,21 @@ distance counts, and the truck goes to the store that is less likely to need it.
 Use the odds
 ------------
 
-The last row uses all 60 days instead of their average. On 87% of them block 74 would have called within
-half an hour. On those 52 days the mean wait until the call was three steps.
-On the eight remaining days the trip scores −€2.55. The average score is
+For block 74, score the two possible outcomes separately.
+
+* **Call within 30 minutes.** On 52 of 60 days the store would have called.
+  On those days the call came after three steps on average, so the mean
+  score was €0.50 × (20 − 3 − 3) = €7.00.
+* **No call within 30 minutes.** On the other eight days the trip scored
+  −€0.85 × 3 = −€2.55.
+
+Weight each score by the fraction of days it occurred. The result is **€5.73**.
 
 .. math::
 
-   \\frac{52}{60} \\times 0.50 \\times (20 - 3 - 3) -
-   \\frac{8}{60} \\times 0.85 \\times 3 \\approx 5.73.
+   \frac{52}{60} \times 7.00 - \frac{8}{60} \times 2.55 \approx 5.73
 
-Here **odds** is the code's label for an empirical probability. The time in the
-formula is the mean time **among days with a call**. For 67 the probability is
+Here **odds** is the code's label for an empirical probability. For block 67 the probability is
 31/60. The mean path predicts no call despite those 31 days.
 Testing each day first keeps them in the score.
 
