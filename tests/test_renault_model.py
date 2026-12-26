@@ -195,3 +195,32 @@ def test_planner_draws_never_touch_the_request_stream():
         np.testing.assert_array_equal(out.shock.prefix(0, r), out.shock.prefix(1, r))
         np.testing.assert_array_equal(out.shock.prefix(0, r), out.shock.prefix(2, r))
     assert (out.requested.values == out.requested.values[0]).all()
+
+
+def test_trucks_unload_at_their_own_times_between_use_and_close():
+    from tutorial.renault.model import CLOSE, DEPART, USE
+    model = Network()
+    model.mode, model.buffer, model.horizon, model.priority = 4, 3., 10, 150.
+    model.manifest.capture()
+    model.unloads.capture()
+    out = cb.Experiment(model, window=WINDOW, seed=11).run(workers=1, on_failure="raise")[model]
+    rows = out.manifest.trial(0, 0)[1].reshape(-1, 7).astype(int)
+    drops = out.unloads.trial(0, 0)[1].reshape(-1, 3)
+    expected = []
+    for day, *stops in rows:
+        here, hours = N, 0
+        for site, units in zip(stops[::2], stops[1::2]):
+            if site < 0:
+                break
+            hours += HOURS[here, site]
+            expected.append((day + hours // DAILY_HOURS, site, units))
+            here = site
+    assert len(drops) == len(expected) > 0
+    assert sorted(map(tuple, drops[:, 1:].astype(int).tolist())) == sorted(
+        (int(s), int(u)) for _, s, u in expected)
+    when, day = drops[:, 0], np.floor(drops[:, 0])
+    assert np.all(when - day >= DEPART) and np.all(when - day < DEPART + DAILY_HOURS / 24)
+    assert USE < DEPART and DEPART + DAILY_HOURS / 24 <= CLOSE
+    assert sorted(zip(day.astype(int).tolist(), drops[:, 1].astype(int).tolist())) == sorted(
+        (int(d), int(s)) for d, s, _ in expected)
+    assert np.all(np.diff(when) >= 0)  # the event queue releases them in time order

@@ -24,9 +24,13 @@ original benchmark and its reference implementation do. In this region
 that column is zero everywhere. :doc:`opening` asks what changes if the
 network was already running, as a labelled sensitivity scenario.
 
+**For a workshop**, start with :doc:`week`: one simulated week as an event
+log and a timeline, in plain language.
+
 .. toctree::
    :maxdepth: 1
 
+   week
    transition
    policies
    evidence

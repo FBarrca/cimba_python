@@ -40,43 +40,60 @@ The simulation clock
 --------------------
 
 The `paper <https://arxiv.org/pdf/2209.00412>`_ gives the route clock in
-equations (3)–(5) and inventory balances in (6). All of the physics lives
-in :download:`transition.py <../../../tutorial/renault/transition.py>`:
-four phase functions, ``morning``, ``book``, ``receive`` and ``storage``,
-and their composition ``step``, which maps the state, tonight's manifest
-and tomorrow's requests to the next state and the day's cost.
-
-In :download:`model.py <../../../tutorial/renault/model.py>` one PyCimba
-process calls the phases at their event times, advancing between them with
-``cb.hold``, and adds only the exogenous draws and the bookkeeping. The
-lookahead in :doc:`policies` calls the same functions on a private copy.
-A test replays every recorded manifest through ``step`` alone and
-reproduces the simulated cost and closing stock exactly. The offsets in
-days encode precedence, independent of the driving-hours calculation.
+equations (3)–(5) and inventory balances in (6). We model them as a
+discrete-event simulation. Each actor is a PyCimba process that waits until
+its own time of day with ``cb.hold`` and then changes the shared state:
+depot and supplier stock, plus the dispatcher's ledger of units on trucks.
+Every route is a ``Truck`` model spawned by the dispatcher, which drives to
+its stops and unloads at each one when it gets there.
 
 .. list-table::
    :header-rows: 1
-   :widths: 15 23 62
+   :widths: 13 17 70
 
-   * - Offset
-     - Event
-     - State change
-   * - 0
-     - Release and use
-     - Add releases. Serve requests from previous evening stock. Buy missing units immediately. No backlog or reusable stock comes from substitutes.
-   * - 0.125
-     - Dispatch
-     - Pass copies to the policy. Validate the whole manifest, debit the depot and schedule each drop.
-   * - 0.750
-     - Receipt
-     - Move only today's due quantities from transit into supplier stock.
-   * - 0.875
-     - Night close
-     - Charge excess and record system stock including goods in transit.
+   * - Time
+     - Process
+     - What happens
+   * - 06:00
+     - ``depot``
+     - The plant posts the region's share of today's empties.
+   * - 06:00
+     - ``suppliers``
+     - Today's requests arrive. Each supplier uses stock it held last night.
+       Missing units are bought as substitutes immediately: no backlog, and
+       substitutes never become reusable stock.
+   * - 07:00
+     - ``dispatcher``
+     - The policy gets a snapshot of the state and returns a manifest. The
+       whole manifest is validated, the depot is debited, and one ``Truck``
+       is spawned per route.
+   * - 08:00–18:00
+     - ``Truck``
+     - The truck leaves at 08:00 and drives at most 10 hours a day, resting
+       overnight. At each stop it unloads into that supplier's stock.
+   * - 22:00
+     - ``night``
+     - Units above each site's limit are charged. Units on hand and on
+       trucks are counted.
 
-For each stop add floor(cumulative driving hours / 10) to the departure
-day. A one-hour trip still arrives **after** morning use. An invalid manifest
-leaves both ledgers unchanged and makes the trajectory cost infinite.
+The times only fix the order of events; the costs do not depend on the clock
+hours. A drop reached after *h* hours of cumulative driving lands on day
+departure + floor(*h* / 10), the reference rule, between 08:00 and 18:00.
+It is always after that morning's use, so even a one-hour trip serves
+requests only from the next morning. An invalid manifest ends the trajectory
+with infinite cost.
+
+:download:`model.py <../../../tutorial/renault/model.py>` holds the
+processes and :download:`transition.py <../../../tutorial/renault/transition.py>`
+the rules they apply, each written once: ``serve`` (use stock, substitute
+the rest), ``freight`` (validate and price a manifest), ``schedule`` (enter
+each drop under its arrival day), ``arrival_day`` and ``storage``. A process
+copies the live state, applies a rule and writes it back. A lookahead policy cannot run the simulation
+inside its own decision, so :doc:`policies` uses ``step``, the same rules
+aggregated to one day: tonight's manifest and night close, then tomorrow
+morning. A test replays every recorded manifest through ``step`` and
+reproduces the simulated cost and closing stock exactly. Another checks that
+each truck unloads at the time and place its route implies.
 
 Check a transition by hand
 --------------------------
