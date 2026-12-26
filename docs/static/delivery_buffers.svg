@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"
+     viewBox="0 0 640 400" role="img" aria-labelledby="title desc">
+<title id="title">A small buffer helps and a large one hurts</title>
+<desc id="desc">Savings per day by buffer size. At all three horizons half a case saves the most, and with three cases most of the saving is gone.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="20" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Saving against waiting for calls (€/day)</text>
+<line x1="62" y1="330" x2="467" y2="330" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="330" dy=".34em" text-anchor="end" fill="#506276" class="">0</text>
+<line x1="62" y1="268" x2="467" y2="268" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="268" dy=".34em" text-anchor="end" fill="#506276" class="">100</text>
+<line x1="62" y1="206" x2="467" y2="206" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="206" dy=".34em" text-anchor="end" fill="#506276" class="">200</text>
+<line x1="62" y1="144" x2="467" y2="144" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="144" dy=".34em" text-anchor="end" fill="#506276" class="">300</text>
+<line x1="62" y1="82" x2="467" y2="82" stroke="#dce3e9" stroke-width="1"/>
+<text x="50" y="82" dy=".34em" text-anchor="end" fill="#506276" class="">400</text>
+<text x="62" y="354" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<text x="197" y="354" dy=".34em" text-anchor="middle" fill="#506276" class="">1</text>
+<text x="332" y="354" dy=".34em" text-anchor="middle" fill="#506276" class="">2</text>
+<text x="467" y="354" dy=".34em" text-anchor="middle" fill="#506276" class="">3</text>
+<text x="264.5" y="380" dy=".34em" text-anchor="middle" fill="#18283d" class="">Buffer on the forecast (cases)</text>
+<line x1="62" y1="113.89" x2="129.5" y2="70.3458" stroke="#006f65" stroke-width="3"/>
+<line x1="129.5" y1="70.3458" x2="197" y2="136.806" stroke="#006f65" stroke-width="3"/>
+<line x1="197" y1="136.806" x2="332" y2="226.938" stroke="#006f65" stroke-width="3"/>
+<line x1="332" y1="226.938" x2="467" y2="259.983" stroke="#006f65" stroke-width="3"/>
+<circle cx="62" cy="113.89" r="5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<circle cx="129.5" cy="70.3458" r="5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<circle cx="197" cy="136.806" r="5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<circle cx="332" cy="226.938" r="5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<circle cx="467" cy="259.983" r="5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<line x1="62" y1="93.3093" x2="129.5" y2="79.0896" stroke="#174c94" stroke-width="3"/>
+<line x1="129.5" y1="79.0896" x2="197" y2="135.602" stroke="#174c94" stroke-width="3"/>
+<line x1="197" y1="135.602" x2="332" y2="217.708" stroke="#174c94" stroke-width="3"/>
+<line x1="332" y1="217.708" x2="467" y2="268.689" stroke="#174c94" stroke-width="3"/>
+<circle cx="62" cy="93.3093" r="5" fill="#174c94" stroke="white" stroke-width="1.8"/>
+<circle cx="129.5" cy="79.0896" r="5" fill="#174c94" stroke="white" stroke-width="1.8"/>
+<circle cx="197" cy="135.602" r="5" fill="#174c94" stroke="white" stroke-width="1.8"/>
+<circle cx="332" cy="217.708" r="5" fill="#174c94" stroke="white" stroke-width="1.8"/>
+<circle cx="467" cy="268.689" r="5" fill="#174c94" stroke="white" stroke-width="1.8"/>
+<line x1="62" y1="126.965" x2="129.5" y2="97.508" stroke="#bd4717" stroke-width="3"/>
+<line x1="129.5" y1="97.508" x2="197" y2="125.65" stroke="#bd4717" stroke-width="3"/>
+<line x1="197" y1="125.65" x2="332" y2="224.314" stroke="#bd4717" stroke-width="3"/>
+<line x1="332" y1="224.314" x2="467" y2="264.693" stroke="#bd4717" stroke-width="3"/>
+<circle cx="62" cy="126.965" r="5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="129.5" cy="97.508" r="5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="197" cy="125.65" r="5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="332" cy="224.314" r="5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<circle cx="467" cy="264.693" r="5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="500" y="60" dy=".34em" text-anchor="start" fill="#006f65" class="name">45 min ahead</text>
+<text x="500" y="84" dy=".34em" text-anchor="start" fill="#174c94" class="name">30 min ahead</text>
+<text x="500" y="108" dy=".34em" text-anchor="start" fill="#bd4717" class="name">20 min ahead</text>
+</svg>

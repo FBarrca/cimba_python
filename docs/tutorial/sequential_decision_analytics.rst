@@ -93,6 +93,10 @@ replay last year with a different buyer, but the ledger only tells
 us what the old buyer could sell. Three short chapters work through
 what we can learn from those records and how to test the answer.
 
+:doc:`deliveries` uses hourly stockout records to decide which products
+merit a check. A separate distribution model tests whether earlier orders
+and a forecast buffer can reduce the need for additional capacity.
+
 .. rubric:: Where the ideas come from
    :class: page-part
 

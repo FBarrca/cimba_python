@@ -82,3 +82,5 @@ More inventory decisions
      - :download:`What price would you pay for better service? <../../tutorial/inventory.ipynb>`
    * - Retail capstone
      - :download:`From sales records to better orders <../../tutorial/retail.ipynb>`
+   * - Logistics capstone
+     - :download:`Preventing afternoon stockouts in retail distribution <../../tutorial/deliveries.ipynb>`

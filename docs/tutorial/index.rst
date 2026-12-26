@@ -11,6 +11,7 @@ Tutorial
    cimba_concepts
    sequential_decision_analytics
    retail/index
+   deliveries
 
 This is a textbook in 22 short chapters. It starts with a single queue and ends with
 a policy that you could defend in front of your colleagues. You need some Python. You don't
@@ -55,6 +56,9 @@ For an optional three-chapter capstone, try :doc:`retail/index`.
 Rebuild a shop's stock from its sales ledger, test a different buyer and check
 the answer against requests hidden by stockouts.
 
+The logistics capstone, :doc:`deliveries`, tests two ways to flag shortages
+in retail records. A separate simulation values earlier orders and extra capacity.
+
 .. rubric:: How a chapter works
    :class: page-part
 
@@ -74,8 +78,9 @@ To run the chapter scripts in a terminal, start at the repository root.
 
    uv run python tutorial/tut_1_1.py
 
-The results on the pages come from these scripts. The businesses are made up, but the
-effects are real ones that you will meet in your own work.
+The results on the pages come from these scripts. The numbered chapters use
+fictional businesses. The capstones describe their data sources and assumptions
+separately.
 
 .. rubric:: Where to start
    :class: page-part
