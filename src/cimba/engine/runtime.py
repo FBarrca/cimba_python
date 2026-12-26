@@ -20,7 +20,7 @@ def worker_limit(workers: int | None) -> int:
     """Resolve the requested limit once under the experiment execution lock."""
     if workers is None:
         # Reset the process-wide limit and ask the engine for its default.
-        return int(load().cimba_threads_use(0))
+        return int(load().cimba_threads_set(0))
     count = operator.index(workers)
     if not 0 < count < 2**32:
         raise ValueError("workers must be positive and fit in uint32")

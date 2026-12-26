@@ -248,6 +248,33 @@ the engine:
 * buffer, resource and dataset statistics; the ``cimba.random`` draws;
   logging with user flags; ``cpy_end_trial``.
 
+.. _arch-native-turns:
+
+``turn.c``: serving requests in order
+-------------------------------------
+
+The engine grants a waiting process by taking it off the guard's queue and
+scheduling its wakeup at the current time. Until the wakeup runs, the units
+look free, so another process running at the same instant could take them. The
+engine's own classes prevent this by making a newcomer wait while a grant is
+pending. ``Container``, ``FractionalContainer``, ``Store`` and
+``PriorityStore`` use them directly.
+
+``Resource`` hands out several units to requests with explicit ranks, so it
+has to know how much was granted to whom. A **turn** is one request's place in
+line, kept on the waiting process's stack:
+
+* A request may take only the units that no request ahead of it needs. Ahead
+  are those of higher rank and, at equal rank, those made earlier, whether
+  still queued or granted and about to wake.
+* The guard's demand function is the grant hook. When it returns true, the
+  turn joins a thread-local list of grants and reserves the amount it wants
+  until its process resumes.
+* A holdable tag marks the process while it has a grant. If the process is
+  stopped before it wakes, the engine calls the tag's ``drop``, which ends the
+  reservation and signals the guard for the next request. An interrupted or
+  timed-out process does the same when it resumes.
+
 .. _arch-native-resource:
 
 ``resource.c``: Resource
@@ -258,16 +285,15 @@ priorities, first come, first served across partial waits and a changing
 capacity need no change to the vendored engine. The engine stays at its
 pinned commit, unmodified. The acquire, preempt and release algorithms, the
 holders queue and the histories follow the engine's ``cmb_resourcepool``, so
-models get the same results as on it, except that a partially served request
-keeps its place in line.
+models get the same results as on it, except that requests are served in turn
+(see :ref:`arch-native-turns`) and a partially served one keeps its place.
 
 It uses these engine extension points, all present in the unmodified engine:
 
 * **The waiting room is a** ``cmb_resourceguard``. Instead of calling
-  ``cmb_resourceguard_wait``, the resource enqueues into the guard's hashheap
+  ``cmb_resourceguard_wait``, a turn enqueues into the guard's hashheap
   itself, with the request's own rank (explicit or the process priority),
-  its first entry time, and a key whose middle bits are the request's
-  sequence number. It registers the ``RESOURCE`` awaitable the engine
+  the request's sequence number, and a key that contains it. It registers the ``RESOURCE`` awaitable the engine
   expects and suspends. From then on the engine treats the entry as any
   guarded wait: ``cmb_resourceguard_signal`` grants the front request with a
   wakeup at the process priority, an interrupt or a stop removes it, and
@@ -303,11 +329,12 @@ as it is, with its length at run time: no copy and no limit on the number
 of members. Handles are written when the trial starts and destroyed when it
 ends, so they are valid for the whole call. A zero count fails the trial.
 
-* If a member has room, it takes a unit from the first such member at once.
+* If a member has a unit free for this request, it takes one from the first
+  such member at once.
   Only a request that registered a wait needs to settle outstanding tags.
   This includes a request that lost a grant before it woke up.
 * Otherwise it enqueues one entry into *every* member's guard, all with the
-  same rank, entry time and key (a fresh key from the same sequence as
+  same rank, place and key (a fresh key from the same sequence as
   ``acquire``, so ``acquire`` and ``acquire_any`` requests are ordered
   first come, first served together), registers one ``RESOURCE`` awaitable
   per member with that key, and suspends. A listed duplicate gets no second
@@ -315,7 +342,7 @@ ends, so they are valid for the whole call. A zero count fails the trial.
 * The entries' demand function is the **grant hook**. The engine calls it
   from ``cmb_resourceguard_signal`` on the front entry and, when it returns
   true, dequeues the entry and schedules the wakeup. Before returning true,
-  the hook records the granting member and removes the request's entries and
+  the hook reserves the unit, records the granting member and removes the request's entries and
   awaitables from every other member. From then on the engine sees one
   ordinary granted guarded wait, so a second member can never grant it, and
   the engine's key check discards the wakeup if the grant goes stale.
@@ -326,10 +353,10 @@ ends, so they are valid for the whole call. A zero count fails the trial.
   every member, passing on a grant that may have been pending.
 * ``priority_set`` re-ranks every member's entry through the engine, and
   each member's ``reprio`` puts an explicitly ranked entry back, because the
-  entry's context starts with the same ``struct request`` as an ``acquire``.
+  entry's context starts with a ``struct cpy_turn``, as for ``acquire``.
 * On success it takes the unit as an ordinary holding of the granting member,
-  ranked by the request. If another process took the unit between the grant
-  and the wakeup, it looks again and waits again at the same place.
+  ranked by the request. If a higher-ranked request took the unit between the
+  grant and the wakeup, it looks again and waits again at the same place.
 
 .. _arch-native-solver:
 
@@ -376,6 +403,8 @@ adjacent 32-bit fields in the prediction header. Replay compares the
 entire header byte for byte, so the layout avoids implicit padding.
 Workers format diagnostic messages only on failed requests.
 ABI 11 adds the solver functions and ``cpy_solver_state``.
+ABI 12 replaces ``cimba_threads_use`` with ``cimba_threads_set``, following
+Cimba 3.1.
 
 The loader checks the ABI version and input-slot and trial-header sizes
 before binding the functions in ``cimba.engine.signatures``. Tests verify

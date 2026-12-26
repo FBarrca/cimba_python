@@ -3,7 +3,7 @@ EXPORTS
     cimba_version
     cimba_run
     cimba_threads_num
-    cimba_threads_use
+    cimba_threads_set
     cimba_trial_abandon
     cmb_random_hwseed
     cpy_process_sizeof

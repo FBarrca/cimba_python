@@ -179,6 +179,8 @@ int64_t cpy_buffer_put(void *bp, const uint64_t amnt)
     const struct cmb_buffer *buffer = bp;
     if (amnt > buffer->capacity - buffer->level)
         cpy_require_process(bp, "put() would wait for space");
+    /* The engine asserts on moving nothing */
+    if (amnt == 0u) return CMB_PROCESS_SUCCESS;
     uint64_t n = amnt;
     return cmb_buffer_put(bp, &n);
 }
@@ -187,6 +189,7 @@ int64_t cpy_buffer_get(void *bp, const uint64_t amnt)
 {
     if (amnt > ((const struct cmb_buffer *)bp)->level)
         cpy_require_process(bp, "get() would wait for content");
+    if (amnt == 0u) return CMB_PROCESS_SUCCESS;
     uint64_t n = amnt;
     return cmb_buffer_get(bp, &n);
 }
@@ -940,7 +943,7 @@ static CMB_THREAD_LOCAL struct {
 static void cpy_spawned_clear(void *unused)
 {
     (void)unused;
-    if (!cmi_memregistry_is_demolishing) {
+    if (!cmi_memregistry_is_abandoning) {
         cmi_memregistry_remove(&cpy_spawned.cleanup);
     }
     free(cpy_spawned.items);

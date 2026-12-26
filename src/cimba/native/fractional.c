@@ -49,7 +49,7 @@ void cpy_fractional_terminate(struct cpy_fractional *fp)
 
 void cpy_fractional_destroy(struct cpy_fractional *fp)
 {
-    if (!cmi_memregistry_is_demolishing)
+    if (!cmi_memregistry_is_abandoning)
         cmi_memregistry_remove(&(fp->destroy));
     cmi_free(fp);
 }

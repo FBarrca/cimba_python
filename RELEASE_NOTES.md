@@ -1,3 +1,23 @@
+# Unreleased
+
+- **Waiting processes are no longer passed over.** A process that released a
+  `Resource` unit and asked for it again at the same instant got it back before
+  the processes already waiting, whatever their priority. `cb.acquire_any`,
+  `Container`, `FractionalContainer`, `Store` and `PriorityStore` did the same.
+  Units now go to the front of the line, as documented. Results change for
+  models where a process asks for units at the instant others are waiting for
+  them. Waits can be shorter for those that were passed over, and some
+  models that used to get stuck now finish. Remove any `cb.hold(0.0)` added
+  after a release to work around this.
+- **`Process.priority_set()` no longer aborts Python** when the other process
+  has just been granted a unit, or woken by a condition, and has yet to run.
+- **`Container.put(0)` does nothing** instead of aborting Python.
+- **Cimba 3.1.2.** The engine moves from 3.0.1 to 3.1.2. Processes waiting for
+  the same process or event now wake in the order they started waiting, and a
+  `get` or `put` of a container that is served in parts keeps its place in
+  line. Results can change where several things happen at one instant.
+- **Native ABI 12.** Rebuild source installations.
+
 # PyCimba 0.13.0
 
 **A model can now solve a Pyomo problem during a trial.** Write a linear or

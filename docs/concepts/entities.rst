@@ -80,7 +80,8 @@ until 2.0 more has been put. ``put(x)`` is the mirror image: it fills the
 container to ``capacity`` and waits for room for the rest.
 
 Waiting processes of both container kinds are served in priority order, then
-first come, first served, with one difference from a ``Resource``: a ``get``
+first come, first served, even if another process asks at the instant units
+arrive. There is one difference from a ``Resource``: a ``get``
 or ``put`` that has moved part of its amount and waits again rejoins the line
 behind the waiting requests of the same priority. Two equal-priority ``get``
 calls waiting for more than arrives at once therefore take turns at the
@@ -184,7 +185,12 @@ The ordering rules:
   and keeps waiting at the front, blocking the requests behind it even if
   they would fit. Nothing bypasses it: each time it waits again it keeps its
   original place in line, so a later request of equal priority is never
-  served before it.
+  served before it. This includes the process that releases the unit: if it
+  asks again at the same instant, it goes behind those already waiting. Only a
+  request of higher priority can still go first at that instant.
+  For containers and stores it can't: once a process has been given its turn,
+  it keeps it. Events and hooks can't wait in line, so a ``get`` or ``put``
+  from one takes what is there at once.
 * **Preempting.** ``preempt`` takes units only from holders with *strictly*
   lower priority than the request: the lowest first, and among equals the
   one whose holding started most recently. Then it waits like ``acquire``
