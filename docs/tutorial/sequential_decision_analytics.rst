@@ -97,9 +97,9 @@ what we can learn from those records and how to test the answer.
 merit a check. A separate distribution model tests whether earlier orders
 and a forecast buffer can reduce the need for additional capacity.
 
-:doc:`/case_studies/renault/index` follows a daily dispatch decision through forecasting,
-route optimization, lookahead and policy evaluation using three revisions
-of an automotive packaging plan.
+:doc:`/case_studies/renault/index` compares replenishment policies across three
+revisions of an automotive packaging plan. Test how forecasts, buffers,
+route optimization and lookahead affect operating cost.
 
 .. rubric:: Where the ideas come from
    :class: page-part

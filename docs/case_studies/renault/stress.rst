@@ -63,8 +63,8 @@ Carlo error in the mean difference under the stated delay model. Even 2,000
 runs tell us nothing about how often the July 14 revision resembles actual
 withdrawals.
 
-A decision for the depot
-------------------------
+Which policy merits a field trial?
+----------------------------------
 
 **Keep the four-day rule out of live dispatch for now.** It costs less
 than the baseline on the two plans used for selection. It costs more on

@@ -1,21 +1,25 @@
-Renault logistics | Returning empty containers
-==============================================
+Renault logistics | Designing a replenishment policy
+====================================================
 
 A parts supplier ships components to an assembly plant in reusable containers.
 After the parts are unloaded, the empties have to get back to suppliers in time
 for the next shipment. A supplier that runs out can use substitute packaging.
 A supplier that receives too many empties needs space to store them.
 
-On **Thursday, July 15, 2021**, a depot near Le Havre has 90 empty
-containers available in the revised plan. The previous schedule calls
-for 83 at 26 suppliers on Friday morning. The dispatcher expects another
-158 containers on Friday. The revision moves the next release to Monday.
+**Which replenishment policy should a depot use to supply 35 parts
+suppliers as their requirements change?** We want to minimize the combined
+cost of freight, substitute packaging and excess stock over 19 days.
 
-**Should the depot send the remaining seven containers today?** The
-truck routes already reach most of the region. Loading a few more units
-could save a Sunday departure. But stock sent to one supplier cannot
-cover an unexpected shortage at another, and space at the receiving
-sites changes from day to day.
+Start with two policies. Each morning, both identify suppliers whose
+remaining stock falls short of tomorrow's planned use. One sends enough
+to cover tomorrow. The other tries to cover the next three days at those
+same stops. Both respect available supply and today's storage allowances.
+
+In the July 14 replay, the policies produce identical shipments for four
+days. On Monday, July 19, the first sends 60 containers and the second
+sends 91. Both use eight routes. The extra 31 containers change what the
+depot and the suppliers have available on Tuesday. We follow each policy's
+own inventory through August 2 to find out whether loading ahead pays.
 
 .. figure:: region.png
    :alt: The depot near Le Havre and 35 supplier sites across northwestern France.
@@ -26,8 +30,8 @@ sites changes from day to day.
 
 This case uses three published planning records from the
 `Renault inventory routing study <https://arxiv.org/abs/2209.00412>`_.
-We vary the information given to the dispatcher and replay the resulting
-decisions in PyCimba. The records describe plans. All dispatches, shortages
+We run each policy against the same sequence of releases and requirements
+in PyCimba. The records describe plans. All dispatches, shortages
 and costs below are simulation results.
 
 .. toctree::
@@ -57,7 +61,7 @@ and costs below are simulation results.
    * - :doc:`solver`
      - Use HiGHS to consolidate a fixed manifest into daily routes.
    * - :doc:`lookahead`
-     - Simulate the consequences of candidate loads before committing to one.
+     - Build a rollout policy that compares future costs every morning.
    * - :doc:`search`
      - Tune a rule on two plans and test its sensitivity to the third.
    * - :doc:`stress`
@@ -71,6 +75,6 @@ From the repository root, run
 
    uv run --extra all --with jupyterlab jupyter lab tutorial/renault.ipynb
 
-Start with :doc:`network`. Before running the model, decide whether you
-would send the last seven containers. Write down what you would need to know
-to change your answer.
+Start with :doc:`network`. Write down the information your policy needs
+each morning, how it allocates scarce containers and the conditions
+under which you would replace the one-day baseline.

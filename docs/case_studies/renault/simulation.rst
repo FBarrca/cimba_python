@@ -1,9 +1,13 @@
 2. Separate planned cover from a buffer
 =======================================
 
-The dispatcher sees 90 containers at the depot on July 15 in the July 14
-replay. The July 12 schedule still predicts a Friday release of 158.
-Only the simulator knows it will be zero.
+The cover policy has two parameters. Set the number of calendar days
+to cover and the reserve per stop before the replay. Keep both fixed
+as the policy responds to daily changes in inventory and supply.
+
+On July 15, the depot has 90 containers in the July 14 replay. The
+July 12 schedule still predicts a Friday release of 158. Only the
+simulator knows it will be zero.
 
 A **cover rule** fills a stop to meet dated requirements. A **buffer**
 adds units beyond that target to protect against revisions. Both can put
@@ -47,6 +51,26 @@ only leftover capacity on those stops.
 
 .. literalinclude:: ../../../tutorial/renault.py
    :pyobject: manifest
+
+Find the first day the policies diverge
+---------------------------------------
+
+.. code-block:: python
+
+   import numpy as np
+   from tutorial.renault import DATES, ledger
+
+   one, stock_one = ledger(2, 1)
+   three, stock_three = ledger(2, 3)
+   day = np.flatnonzero((one != three).any(axis=1))[0]
+   np.testing.assert_array_equal(stock_one[:day], stock_three[:day])
+   print(DATES[day], one[day].sum(), three[day].sum())  # 19/07/2021 60.0 91.0
+
+Both policies start Monday with the same stock. The depot releases 91
+containers. One-day cover sends 60 and retains 31. Three-day cover sends
+all 91. Both pay 3,590 for eight routes. From Tuesday onward, feed each
+policy its own closing balances. Resetting both to the same inventory
+each morning would erase the effect of Monday's extra shipment.
 
 Audit one supplier
 ------------------

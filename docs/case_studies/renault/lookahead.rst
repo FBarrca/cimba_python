@@ -1,5 +1,5 @@
-5. Which deliveries can wait?
-=============================
+5. Build a rollout policy
+=========================
 
 The dispatcher can consolidate shipments by sending several days of
 requirements at once. That saves money only if later routes actually
