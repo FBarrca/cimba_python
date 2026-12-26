@@ -19,7 +19,7 @@ from .results import PairedComparison, Results, Samples, SampleSummary, Signal
 if TYPE_CHECKING:
     from . import optimize as optimize
     from .experiments import Experiment as Experiment, Window as Window
-    from .optimize import Optimization as Optimization
+    from .optimize import Constraint as Constraint, Optimization as Optimization, OptimizationStatus as OptimizationStatus
 
 __version__ = "0.13.0"
 
@@ -40,7 +40,8 @@ __all__ = [
 # Using Samples alone needs no JIT. Loading the experiment runner also
 # registers the modeling language with Numba, which probes for SciPy.
 _FEATURES = {"Experiment": "experiments", "Window": "experiments",
-             "optimize": "optimize", "Optimization": "optimize"}
+             "optimize": "optimize", "Optimization": "optimize",
+             "Constraint": "optimize", "OptimizationStatus": "optimize"}
 
 
 def __getattr__(name: str):

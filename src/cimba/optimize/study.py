@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from types import MappingProxyType
 from math import isfinite
 from numbers import Integral
 from os import cpu_count
@@ -23,8 +25,9 @@ from cimba.results import RunMeta, Samples, TrialFailure
 from cimba.results.intervals import paired_interval, summary_interval
 from cimba.schema import INPUT_KINDS, Assembly
 
+from .constraints import Constraint, OptimizationStatus
 from .de import DifferentialEvolution, SearchStopped
-from .outcome import (BatchRow, Estimate, Evaluation, Finalist, HistoryRow,
+from .outcome import (BatchRow, ConstraintResult, Estimate, Evaluation, Finalist, HistoryRow,
                       OptimizationError, Optimum, Progress, Table)
 from .space import Space
 
@@ -36,13 +39,23 @@ def _positive_integer(value, name, minimum=1):
 
 
 class Optimization:
-    def __init__(self, model, *, minimize=None, maximize=None, replications=32,
+    def __init__(self, model, *, minimize=None, maximize=None, constraints=None, replications=32,
                  window=None, seed=0):
         if (minimize is None) == (maximize is None):
             raise ExperimentConfigError("pass exactly one of minimize or maximize")
         objective = minimize if minimize is not None else maximize
         if not callable(objective):
             raise TypeError("objective must be callable")
+        if constraints is None:
+            constraints = {}
+        if not isinstance(constraints, Mapping):
+            raise TypeError("constraints must map names to Constraint objects")
+        for name, constraint in constraints.items():
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("constraint names must be nonempty strings")
+            if not isinstance(constraint, Constraint):
+                raise TypeError(f"expected a Constraint for {name!r}")
+        self.constraints = MappingProxyType(dict(constraints))
         self.objective = objective
         self.direction = 1 if minimize is not None else -1
         self.model = model
@@ -102,25 +115,42 @@ class Optimization:
         results = self.snapshot.run(design, trial_seeds, workers=workers,
                                     input_memory=input_memory, captures=phase != 'search')
         context = f"{phase}, generation {generation}"
-        try:
-            raw = np.asarray(self.objective(results))
-            if raw.ndim == 0 or raw.shape == (len(candidates),):
-                raise ValueError("return per-trial values shaped (points, replications); a scalar or per-point mean loses pairing")
-            if raw.dtype.kind not in 'biuf':
-                raise ValueError("objective values must be real numbers")
-            values = np.broadcast_to(raw, results.failed.shape).astype(np.float64, copy=True)
-        except (TypeError, ValueError) as exc:
-            raise OptimizationError(f"objective in {context}: {exc}") from exc
         failed = results.failed.copy()
         reasons = results.failure_reasons.astype(object)
-        invalid = ~failed & ~np.isfinite(values)
-        failed |= invalid
-        reasons[invalid] = 'objective is not finite'
-        values[failed] = np.nan
-        estimates = summary_interval(Samples(values).summary())
+
+        def measure(function, label, *, allow_bool=False):
+            try:
+                raw = np.asarray(function(results))
+                if raw.ndim == 0 or raw.shape == (len(candidates),):
+                    raise ValueError("return per-trial values shaped (points, replications); a scalar or per-point mean loses pairing")
+                if raw.dtype.kind not in ('biuf' if allow_bool else 'iuf'):
+                    raise ValueError(f"{label} values must be real numbers")
+                data = np.broadcast_to(raw, failed.shape).astype(np.float64, copy=True)
+            except (TypeError, ValueError) as exc:
+                raise OptimizationError(f"{label} in {context}: {exc}") from exc
+            invalid = ~failed & ~np.isfinite(data)
+            failed[invalid] = True
+            reasons[invalid] = f'{label} is not finite'
+            return data
+
+        values = measure(self.objective, 'objective', allow_bool=True)
+        outputs = {name: measure(bound.measure, f"constraint {name!r}")
+                   for name, bound in self.constraints.items()}
+
+        # Keep objective and constraints paired even under on_failure='ignore'.
+        def summarize(data):
+            data[failed] = np.nan
+            return summary_interval(Samples(data).summary())
+
+        estimates = summarize(values)
+        summaries = {name: summarize(data) for name, data in outputs.items()}
         evaluations = tuple(Evaluation(
             self.space.values(candidate), values[i].copy(), failed[i].copy(),
-            tuple(str(x) for x in reasons[i, failed[i]]), Estimate.from_summary(estimates, i))
+            tuple(str(x) for x in reasons[i, failed[i]]), Estimate.from_summary(estimates, i),
+            MappingProxyType({
+                name: ConstraintResult(Estimate.from_summary(summaries[name], i), bound.lower, bound.upper)
+                for name, bound in self.constraints.items()
+            }))
             for i, candidate in enumerate(candidates))
         # Search batches omit cached candidates and duplicates. Report failures
         # after restoring their original positions in _evaluate.
@@ -173,7 +203,7 @@ class Optimization:
             estimate = evaluation.estimate
             history.append(HistoryRow(generation, evaluation.values, estimate.mean,
                                       estimate.std, estimate.n, int(evaluation.failed.sum()),
-                                      evaluation.reasons, candidate in seen))
+                                      evaluation.reasons, candidate in seen, evaluation.constraints))
             seen.add(candidate)
         return evaluations, history, batch
 
@@ -230,13 +260,25 @@ class Optimization:
             if generation == 0 and not np.isfinite(energies).any():
                 reason = next((reason for record in records for reason in record.reasons), 'no finite objective')
                 raise OptimizationError(f"every candidate in the initial population was rejected: {reason}")
+            if self.constraints:
+                violations = np.array([
+                    [result.violation for result in record.constraints.values()] for record in records
+                ])
+                violations[~np.isfinite(energies)] = np.inf
+                return energies, violations
             return energies
+
+        def rank(record):
+            # Lampinen's pairwise comparisons need no weights. For a single
+            # leader use SciPy's sum of violations, then objective and insertion order.
+            return (sum(c.violation for c in record.constraints.values()),
+                    record.energy(self.direction, on_failure))
 
         def callback(intermediate_result):
             nonlocal stopped
             eligible = [r for r in proposed_candidates.values() if isfinite(r.energy(self.direction, on_failure))]
             if progress is not None and progress(Progress(generation, simulated, min(
-                    eligible, key=lambda r: r.energy(self.direction, on_failure)))):
+                    eligible, key=rank))):
                 stopped = 'progress'
                 return True
             if remaining() < population_size:
@@ -245,10 +287,11 @@ class Optimization:
             return False
 
         reason = optimizer.search(self.space, evaluate, trace_rng(self.seed, 'cimba.optimize.de'),
-                                  settings=settings, initial=initial, callback=callback)
+                                  settings=settings, initial=initial, callback=callback,
+                                  **({'constraint_count': len(self.constraints)} if self.constraints else {}))
         ranked = sorted((candidate for candidate, record in proposed_candidates.items()
                          if isfinite(record.energy(self.direction, on_failure))),
-                        key=lambda candidate: proposed_candidates[candidate].energy(self.direction, on_failure))[:finalists]
+                        key=lambda candidate: rank(proposed_candidates[candidate]))[:finalists]
         selection_seeds = self._trial_seeds(self.selection_seed, validation)
         selection, _, selection_batch = self._batch(
             ranked, selection_seeds, phase='selection', generation=None,
@@ -258,7 +301,8 @@ class Optimization:
         if not any(isfinite(energy) for energy in energies):
             first = next((reason for record in selection for reason in record.reasons), 'no finite objective')
             raise OptimizationError(f"every finalist was rejected on selection seeds: {first}")
-        chosen = int(np.argmin(energies))
+        chosen = min((i for i, energy in enumerate(energies) if isfinite(energy)),
+                     key=lambda i: rank(selection[i]))
         estimation, results, estimation_batch = self._batch(
             [ranked[chosen]], self._trial_seeds(self.estimation_seed, validation),
             phase='estimation', generation=None, proposed=1, cached=0,
@@ -273,7 +317,7 @@ class Optimization:
         reports = tuple(Finalist(
             self.space.values(candidate), proposed_candidates[candidate].estimate.mean,
             selection[i].estimate, paired_interval(samples.compare(a=chosen, b=i), confidence),
-            not isfinite(energies[i])) for i, candidate in enumerate(ranked))
+            not isfinite(energies[i]), selection[i].constraints) for i, candidate in enumerate(ranked))
         batches.extend(selection_batch)
         batches.extend(estimation_batch)
         meta = RunMeta({
@@ -289,5 +333,12 @@ class Optimization:
             'compile': {'misses': sum(batch.compile_misses for batch in batches),
                         'wall_time': sum(batch.compile_wall_time for batch in batches)},
         })
+        status = OptimizationStatus.FEASIBLE
+        if not estimation[0].feasible:
+            if proposed_candidates[ranked[0]].feasible or selection[chosen].feasible:
+                status = OptimizationStatus.VALIDATION_FAILED
+            else:
+                status = OptimizationStatus.NO_FEASIBLE_SOLUTION
         return Optimum(estimation[0].values, estimation[0].estimate, reports, results,
-                       Table(tuple(history)), Table(tuple(batches)), meta, self.space.bindings)
+                       Table(tuple(history)), Table(tuple(batches)), meta, self.space.bindings,
+                       estimation[0].constraints, status)

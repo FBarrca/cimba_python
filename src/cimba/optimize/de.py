@@ -11,7 +11,7 @@ import numpy as np
 from cimba.features import missing
 
 try:
-    from scipy.optimize import differential_evolution
+    from scipy.optimize import NonlinearConstraint, differential_evolution
     from scipy.stats import qmc
 except ImportError as error:
     raise missing("optimize", error) from error
@@ -19,6 +19,44 @@ except ImportError as error:
 
 class SearchStopped(Exception):
     """Internal stop before the initial population's first generation."""
+
+
+class _ConstrainedBatch:
+    """SciPy asks for violations first, then energies of the feasible subset."""
+
+    def __init__(self, evaluate, count, callback):
+        self.evaluate = evaluate
+        self.count = count
+        self.callback = callback
+        self.records = {}
+        self.recheck = False
+
+    def violations(self, vectors):
+        if vectors.ndim == 1:
+            # SciPy probes the output shape before evaluating the population,
+            # then requests the current leader for progress and final reports.
+            if not self.records:
+                return np.zeros(self.count)
+            return self.records[tuple(vectors)][1]
+
+        keys = list(map(tuple, vectors.T))
+        if self.recheck and all(key in self.records for key in keys):
+            self.recheck = False
+            return np.array([self.records[key][1] for key in keys]).T
+        initial = not self.records
+        energies, violations = self.evaluate(vectors.T)
+        self.records.update(zip(keys, zip(energies, violations)))
+        # With no feasible member SciPy rechecks the parent population
+        # before proposing trials. This is not a new generation.
+        self.recheck = initial and not np.any(np.all(violations == 0, axis=1))
+        return violations.T
+
+    def objective(self, vectors):
+        return np.array([self.records[tuple(vector)][0] for vector in vectors.T])
+
+    def progress(self, intermediate_result):
+        self.recheck = not isfinite(intermediate_result.fun)
+        return self.callback(intermediate_result) if self.callback else False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -93,12 +131,21 @@ class DifferentialEvolution:
                 population[i] = space.encode(values)
         return population
 
-    def search(self, space, evaluate, rng, *, settings, initial=None, callback=None):
+    def search(self, space, evaluate, rng, *, settings, initial=None, callback=None, constraint_count=0):
         population = self.population(space, rng, settings, initial)
         options = {key: value for key, value in settings.items() if key != 'init'}
+
+        def objective(vectors):
+            return evaluate(vectors.T)
+
+        if constraint_count:
+            batch = _ConstrainedBatch(evaluate, constraint_count, callback)
+            options['constraints'] = (NonlinearConstraint(batch.violations, 0, 0),)
+            objective = batch.objective
+            callback = batch.progress
         try:
             result = differential_evolution(
-                lambda vectors: evaluate(vectors.T), space.bounds,
+                objective, space.bounds,
                 integrality=space.integrality, vectorized=True, updating='deferred',
                 workers=1, polish=False, rng=rng, callback=callback, disp=False,
                 init=cast(Any, population), **options)

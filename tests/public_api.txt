@@ -239,25 +239,30 @@ cimba.diagrams.Node(key: 'str', label: 'str', kind: 'str', group: 'str | None' =
 cimba.diagrams.mermaid(model: 'Model') -> 'str'
 cimba.diagrams.process_graph(model: 'Model', *, fields: 'bool' = False, hooks: 'bool' = False) -> 'Graph'
 cimba.diagrams.structure(model: 'Model') -> 'Graph'
+cimba.optimize.Constraint(measure: 'Callable', *, lower: 'float | None' = None, upper: 'float | None' = None) -> None
+cimba.optimize.ConstraintResult(estimate: 'Estimate', lower: 'float | None', upper: 'float | None') -> None
+cimba.optimize.ConstraintResult.feasible
+cimba.optimize.ConstraintResult.violation
 cimba.optimize.DifferentialEvolution(*, popsize: 'int | str' = 15, mutation: 'float | tuple[float, float]' = (0.5, 1.0), recombination: 'float' = 0.7, strategy: 'str' = 'best1bin', tol: 'float' = 0.01, atol: 'float' = 0.0, maxiter: 'int' = 1000, init: 'str' = 'latinhypercube') -> None
 cimba.optimize.DifferentialEvolution.population(self, space, rng, settings, initial)
 cimba.optimize.DifferentialEvolution.population_size(self, dimensions, popsize)
 cimba.optimize.DifferentialEvolution.resolved(self, dimensions, replications, workers)
-cimba.optimize.DifferentialEvolution.search(self, space, evaluate, rng, *, settings, initial=None, callback=None)
+cimba.optimize.DifferentialEvolution.search(self, space, evaluate, rng, *, settings, initial=None, callback=None, constraint_count=0)
 cimba.optimize.Estimate(n: 'int', mean: 'float', std: 'float', lower: 'float', upper: 'float') -> None
 cimba.optimize.Estimate.from_summary(summary, index=0)
-cimba.optimize.Evaluation(values: 'MappingProxyType', samples: 'np.ndarray', failed: 'np.ndarray', reasons: 'tuple[str, ...]', estimate: 'Estimate') -> None
+cimba.optimize.Evaluation(values: 'MappingProxyType', samples: 'np.ndarray', failed: 'np.ndarray', reasons: 'tuple[str, ...]', estimate: 'Estimate', constraints: 'MappingProxyType' = <factory>) -> None
 cimba.optimize.Evaluation.energy(self, direction, on_failure)
-cimba.optimize.Finalist(values: 'MappingProxyType', search_mean: 'float', selection: 'Estimate', difference: 'Comparison', rejected: 'bool') -> None
+cimba.optimize.Finalist(values: 'MappingProxyType', search_mean: 'float', selection: 'Estimate', difference: 'Comparison', rejected: 'bool', constraints: 'MappingProxyType' = <factory>) -> None
 cimba.optimize.Finalist.indistinguishable
 cimba.optimize.Finalist.selection_mean
-cimba.optimize.Optimization(model, *, minimize=None, maximize=None, replications=32, window=None, seed=0)
+cimba.optimize.Optimization(model, *, minimize=None, maximize=None, constraints=None, replications=32, window=None, seed=0)
 cimba.optimize.Optimization.describe(self)
 cimba.optimize.Optimization.evaluate(self, candidates, *, workers=None, input_memory=1073741824, on_failure='reject')
 cimba.optimize.Optimization.experiment(self, values)
 cimba.optimize.Optimization.run(self, *, evaluations=None, optimizer=None, initial=None, finalists=5, validation=None, workers=None, input_memory=1073741824, on_failure='reject', progress=None)
 cimba.optimize.OptimizationError
-cimba.optimize.Optimum(values: 'MappingProxyType', estimate: 'Estimate', finalists: 'tuple[Finalist, ...]', results: 'Results', history: 'Table', batches: 'Table', meta: 'RunMeta', bindings: 'tuple') -> None
+cimba.optimize.OptimizationStatus
+cimba.optimize.Optimum(values: 'MappingProxyType', estimate: 'Estimate', finalists: 'tuple[Finalist, ...]', results: 'Results', history: 'Table', batches: 'Table', meta: 'RunMeta', bindings: 'tuple', constraints: 'MappingProxyType' = <factory>, status: 'OptimizationStatus' = <OptimizationStatus.FEASIBLE: 'feasible'>) -> None
 cimba.optimize.Optimum.__getitem__(self, decision: 'Decision')
 cimba.optimize.Optimum.apply(self)
 cimba.optimize.Progress(generation: 'int', evaluations: 'int', best: 'Evaluation') -> None
