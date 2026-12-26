@@ -126,7 +126,8 @@ it, so we treat the calendar as given.
 In many textbooks the transition is one equation. Here it is the whole
 simulation. That is what a simulator adds: orders keep arriving during a
 changeover, and a repair delays every drink behind it, without us having to
-write a formula for it.
+write a formula for it. See :doc:`../concepts/des_and_dts` for how to
+choose between a process model and a fixed-step update.
 
 Where does the uncertainty come from?
 -------------------------------------

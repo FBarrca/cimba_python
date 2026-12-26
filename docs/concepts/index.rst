@@ -17,6 +17,9 @@ that, read in any order.
    * - :doc:`processes`
      - Simulated time, processes, blocking calls and signals, hooks,
        conditions, events, timers and process handles.
+   * - :doc:`des_and_dts`
+     - Build the transition between decisions from interacting processes
+       or run a fixed-step model in a compiled loop.
    * - :doc:`entities`
      - Containers, stores, priority stores, resources, conditions and
        datasets, and what they measure.
@@ -49,6 +52,7 @@ that, read in any order.
    big_picture
    models
    processes
+   des_and_dts
    entities
    inputs
    predictions

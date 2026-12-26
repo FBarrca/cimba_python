@@ -29,6 +29,9 @@ longer to compile than several classes that inherit the same methods.
 Keep the hot loop lean
 ----------------------
 
+* If a single process handles every step and nothing depends on the
+  simulation clock, use a :ref:`finite loop without a hold <fixed-step-loop>`
+  to avoid scheduling a wakeup at every step.
 * Prefer in-trial summaries (``mean_level()``, ``sample_mean()``) to
   captures. Capture only what you're investigating.
 * Leave ``cb.log`` calls in place but disabled; they are cheap when off.

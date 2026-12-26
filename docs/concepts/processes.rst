@@ -40,6 +40,9 @@ with its own stack, living in simulated time.
   inside a loop, a branch or a helper function the process calls. The
   process resumes exactly where it stopped, with its local variables intact.
 
+See :doc:`des_and_dts` for when to use the simulation clock and when
+a single process can run a fixed-step loop without ``cb.hold()``.
+
 What blocking looks like
 ------------------------
 
