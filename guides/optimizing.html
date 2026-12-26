@@ -1,0 +1,326 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find the best parameters &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Compare four inventory policies in one store" href="inventory_benchmark.html" />
+    <link rel="prev" title="Compare policies with polymorphic functions" href="policies.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Find the best parameters</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-recipe">The recipe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#constrain-average-service-and-stock">Constrain average service and stock</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#start-from-your-current-settings">Start from your current settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#choose-replications-and-a-budget">Choose replications and a budget</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#use-every-core">Use every core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#when-trials-fail">When trials fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-or-replay-a-candidate">Check or replay a candidate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compare-policies-or-designs">Compare policies or designs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-can-t-be-a-decision">What can’t be a decision</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Find the best parameters</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/optimizing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="find-the-best-parameters">
+<h1>Find the best parameters<a class="headerlink" href="#find-the-best-parameters" title="Link to this heading"></a></h1>
+<p><strong>Goal:</strong> search parameter values that minimize a cost (or maximize a
+reward), and get an honest estimate of how good the answer is.</p>
+<p>New to optimization in PyCimba? Read <a class="reference internal" href="../tutorial/optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a> first.</p>
+<section id="the-recipe">
+<h2>The recipe<a class="headerlink" href="#the-recipe" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+<span class="n">policy</span> <span class="o">=</span> <span class="n">MinMax</span><span class="p">()</span>
+<span class="n">policy</span><span class="o">.</span><span class="n">minimum</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">policy</span><span class="o">.</span><span class="n">maximum</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">store</span> <span class="o">=</span> <span class="n">Store</span><span class="p">()</span>
+<span class="n">store</span><span class="o">.</span><span class="n">policy</span> <span class="o">=</span> <span class="n">policy</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">results</span><span class="p">):</span>                    <span class="c1"># one value per trial</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">store</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">mean_stock</span> <span class="o">+</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">s</span><span class="o">.</span><span class="n">orders_per_week</span> <span class="o">+</span> <span class="mi">400</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">fill_rate</span><span class="p">)</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="n">cost</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+                        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">365</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">best</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">evaluations</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">best</span><span class="p">[</span><span class="n">policy</span><span class="o">.</span><span class="n">minimum</span><span class="p">],</span> <span class="n">best</span><span class="p">[</span><span class="n">policy</span><span class="o">.</span><span class="n">maximum</span><span class="p">],</span> <span class="n">best</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span>
+<span class="n">best</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>                          <span class="c1"># write the answer into the model</span>
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>Assign <code class="docutils literal notranslate"><span class="pre">cb.decision(low,</span> <span class="pre">high)</span></code> to each <code class="docutils literal notranslate"><span class="pre">Param</span></code> that may change.</p></li>
+<li><p>Write an objective that returns <strong>per-trial</strong> values from <code class="docutils literal notranslate"><span class="pre">results</span></code>.
+Never average inside it.</p></li>
+<li><p>Create the study with the run settings you would give an <code class="docutils literal notranslate"><span class="pre">Experiment</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">run()</span></code>, read the answer through the decision objects, and <code class="docutils literal notranslate"><span class="pre">apply()</span></code> it.</p></li>
+</ol>
+<p>Quote <code class="docutils literal notranslate"><span class="pre">best.estimate</span></code>, not the search’s best mean: the estimate comes from
+fresh trials and isn’t flattered by the search’s luck.</p>
+</section>
+<section id="constrain-average-service-and-stock">
+<h2>Constrain average service and stock<a class="headerlink" href="#constrain-average-service-and-stock" title="Link to this heading"></a></h2>
+<p>Using the same store and cost function, require an average fill rate of
+at least 95% and average stock of at most 100 units. Create this study
+before calling <code class="docutils literal notranslate"><span class="pre">apply()</span></code> on the previous answer.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span>
+    <span class="n">store</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="n">cost</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+    <span class="n">constraints</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">&quot;service&quot;</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Constraint</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="n">store</span><span class="p">]</span><span class="o">.</span><span class="n">fill_rate</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="mf">0.95</span><span class="p">),</span>
+        <span class="s2">&quot;stock&quot;</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Constraint</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="n">store</span><span class="p">]</span><span class="o">.</span><span class="n">mean_stock</span><span class="p">,</span> <span class="n">upper</span><span class="o">=</span><span class="mi">100</span><span class="p">),</span>
+    <span class="p">},</span>
+    <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">365</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">best</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">evaluations</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">best</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">stop_reason</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">best</span><span class="o">.</span><span class="n">constraints</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">estimate</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">violation</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">best</span><span class="o">.</span><span class="n">feasible</span><span class="p">:</span>
+    <span class="n">best</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>A fill rate of 0.94 in one replication and 0.96 in another meets the
+0.95 lower bound on their mean. The final check uses independent trials,
+so a candidate that qualified during search can miss the bound here.
+You can still inspect its decisions, history and violations.</p>
+</section>
+<section id="start-from-your-current-settings">
+<h2>Start from your current settings<a class="headerlink" href="#start-from-your-current-settings" title="Link to this heading"></a></h2>
+<p>Put the configuration you use today into the first generation, so the search
+is sure to consider it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">best</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="p">[{</span><span class="n">policy</span><span class="o">.</span><span class="n">minimum</span><span class="p">:</span> <span class="mf">40.0</span><span class="p">,</span> <span class="n">policy</span><span class="o">.</span><span class="n">maximum</span><span class="p">:</span> <span class="mf">120.0</span><span class="p">}])</span>
+</pre></div>
+</div>
+<p>Each candidate is a mapping from decision objects to values, and must give a
+value for every decision.</p>
+</section>
+<section id="choose-replications-and-a-budget">
+<h2>Choose replications and a budget<a class="headerlink" href="#choose-replications-and-a-budget" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">replications</span></code> is the number of trials per candidate during the search.
+More replications make each comparison more reliable, but every candidate
+costs more. Start with about 32. If <code class="docutils literal notranslate"><span class="pre">best.finalists</span></code> shows the leading
+candidates are all tied, the answer is already as good as these trials can
+tell. If the choice changes when you change <code class="docutils literal notranslate"><span class="pre">seed</span></code>, add replications.</p>
+<p><code class="docutils literal notranslate"><span class="pre">evaluations</span></code> caps how many distinct candidates are simulated. Without it,
+the search runs until the population converges (or 1,000 generations). The
+search never exceeds the cap; it stops early if the next generation would not
+fit.</p>
+<p>The check after the search costs <code class="docutils literal notranslate"><span class="pre">(finalists</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">×</span> <span class="pre">validation</span></code> more
+trials. By default <code class="docutils literal notranslate"><span class="pre">finalists=5</span></code> and <code class="docutils literal notranslate"><span class="pre">validation</span></code> is four times
+<code class="docutils literal notranslate"><span class="pre">replications</span></code> (at least 100).</p>
+<p>To keep searching longer before convergence is declared, lower the
+tolerance: <code class="docutils literal notranslate"><span class="pre">optimizer=optimize.DifferentialEvolution(tol=1e-4)</span></code>.</p>
+</section>
+<section id="use-every-core">
+<h2>Use every core<a class="headerlink" href="#use-every-core" title="Link to this heading"></a></h2>
+<p>Each generation runs as one batch on all worker threads. A batch holds
+<code class="docutils literal notranslate"><span class="pre">population</span> <span class="pre">×</span> <span class="pre">replications</span></code> trials, where the population is <code class="docutils literal notranslate"><span class="pre">popsize</span></code>
+(default 15) per decision. Small batches can leave cores idle. Check with the
+batch report:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">best</span><span class="o">.</span><span class="n">batches</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">phase</span><span class="p">,</span> <span class="n">batch</span><span class="o">.</span><span class="n">trials</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">batch</span><span class="o">.</span><span class="n">busy_cpus</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> busy CPUs&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">busy_cpus</span></code> is how many logical CPUs were working, on average, while the
+batch ran. If it is well below your core count, enlarge the population:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span>
+
+<span class="n">best</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="n">optimize</span><span class="o">.</span><span class="n">DifferentialEvolution</span><span class="p">(</span><span class="n">popsize</span><span class="o">=</span><span class="s2">&quot;fill&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;fill&quot;</span></code> sizes the population so each worker gets about 256 trials per
+generation. A larger population simulates more candidates, but they run side
+by side, so wall time grows much more slowly than the candidate count, and
+the search covers more ground. The default is fixed so that a study gives
+the same result on every machine. <code class="docutils literal notranslate"><span class="pre">&quot;fill&quot;</span></code> depends on the core count, so
+the integer it picked is stored in <code class="docutils literal notranslate"><span class="pre">best.meta.optimizer.popsize</span></code>; pass
+that integer to repeat the run elsewhere.</p>
+</section>
+<section id="when-trials-fail">
+<h2>When trials fail<a class="headerlink" href="#when-trials-fail" title="Link to this heading"></a></h2>
+<p>A trial can fail, for example when a recorded input runs out. <code class="docutils literal notranslate"><span class="pre">on_failure</span></code>
+decides what that means for its candidate:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;reject&quot;</span></code> (default): the candidate is out. This is the safe choice.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ignore&quot;</span></code>: average the trials that succeeded. Be careful: a policy that
+fails exactly in the hardest scenarios then looks better than it is.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;raise&quot;</span></code>: stop with <code class="docutils literal notranslate"><span class="pre">TrialsFailed</span></code> naming the candidate.</p></li>
+</ul>
+<p>A non-finite objective value, such as <code class="docutils literal notranslate"><span class="pre">0/0</span></code>, counts as a failed trial.
+<code class="docutils literal notranslate"><span class="pre">best.history</span></code> lists every candidate with its failure count and reasons.</p>
+</section>
+<section id="check-or-replay-a-candidate">
+<h2>Check or replay a candidate<a class="headerlink" href="#check-or-replay-a-candidate" title="Link to this heading"></a></h2>
+<p>Score a configuration on the search’s trials without searching:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">policy</span><span class="o">.</span><span class="n">minimum</span><span class="p">:</span> <span class="mf">40.0</span><span class="p">,</span> <span class="n">policy</span><span class="o">.</span><span class="n">maximum</span><span class="p">:</span> <span class="mf">120.0</span><span class="p">}</span>
+<span class="n">evaluation</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">evaluate</span><span class="p">([</span><span class="n">values</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">evaluation</span><span class="o">.</span><span class="n">estimate</span><span class="p">,</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">reasons</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Turn a candidate into an ordinary experiment, to capture histories or debug
+one trial:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">experiment</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">experiment</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>       <span class="c1"># the model itself is unchanged</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">one</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">only</span><span class="p">(</span><span class="n">trials</span><span class="o">=</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The search trials are those of an <code class="docutils literal notranslate"><span class="pre">Experiment</span></code> with the study’s seed, so
+this replays them exactly. To replay the final estimate, use
+<code class="docutils literal notranslate"><span class="pre">seed=best.meta.estimation_seed</span></code> and <code class="docutils literal notranslate"><span class="pre">replications=best.meta.validation</span></code>.</p>
+</section>
+<section id="compare-policies-or-designs">
+<h2>Compare policies or designs<a class="headerlink" href="#compare-policies-or-designs" title="Link to this heading"></a></h2>
+<p>An optimization tunes one configured model. To choose between policy
+classes, tune each one, <code class="docutils literal notranslate"><span class="pre">apply()</span></code> the answers, then compare the tuned
+models in an experiment with a new seed. <a class="reference internal" href="comparing.html"><span class="doc">Compare scenarios fairly</span></a> explains the
+paired comparison, and <a class="reference internal" href="../tutorial/optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a> shows the whole
+pattern.</p>
+</section>
+<section id="what-can-t-be-a-decision">
+<h2>What can’t be a decision<a class="headerlink" href="#what-can-t-be-a-decision" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Only scalar <code class="docutils literal notranslate"><span class="pre">Param</span></code> fields (<code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>) of models in the
+tree. Capacities and structure are fixed; to search a number of servers,
+use a <code class="docutils literal notranslate"><span class="pre">Param[int]</span></code> that puts tokens in a <code class="docutils literal notranslate"><span class="pre">Container</span></code>, as in the
+tutorial’s call centre.</p></li>
+<li><p>A study can’t contain sweeps. Run one study per scenario.</p></li>
+<li><p>Relations between decisions, such as <code class="docutils literal notranslate"><span class="pre">maximum</span> <span class="pre">&gt;</span> <span class="pre">minimum</span></code>, aren’t
+supported. Reparametrize instead: decide <code class="docutils literal notranslate"><span class="pre">minimum</span></code> and a <code class="docutils literal notranslate"><span class="pre">gap</span></code>, and
+compute the maximum in the model.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="policies.html" class="btn btn-neutral float-left" title="Compare policies with polymorphic functions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="inventory_benchmark.html" class="btn btn-neutral float-right" title="Compare four inventory policies in one store" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

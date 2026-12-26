@@ -1,0 +1,386 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluate the policies on paired weeks &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Choose capacity and dispatch together" href="contracts.html" />
+    <link rel="prev" title="Decide whether to use standby" href="dispatch.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Evaluate the policies on paired weeks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#how-much-space-should-we-reserve">How much space should we reserve?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#does-pricing-overflow-help">Does pricing overflow help?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-the-result-on-fresh-weeks">Check the result on fresh weeks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#when-should-we-spend-the-standby-allowance">When should we spend the standby allowance?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-did-albert-heijn-achieve">What did Albert Heijn achieve?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Evaluate the policies on paired weeks</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/evaluation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="evaluate-the-policies-on-paired-weeks">
+<h1>Evaluate the policies on paired weeks<a class="headerlink" href="#evaluate-the-policies-on-paired-weeks" title="Link to this heading"></a></h1>
+<p>Start with the three cost comparisons in <a class="reference internal" href="evidence.html"><span class="doc">Separate the weekly plan from daily dispatch</span></a>. The paper
+compares alternative plans on the same stores. Follow that principle
+here. Every policy sees identical store-hour volumes in each simulation
+replication. Sharing a sequence of truck loads would be misleading
+because each policy changes the intervals that trucks cover.</p>
+<p>The results below are <strong>simulations on five stores</strong>. Only the daily
+means and truck capacity come from the Albert Heijn problems. The
+cost scale is specific to the benchmark geometry.</p>
+<section id="how-much-space-should-we-reserve">
+<h2>How much space should we reserve?<a class="headerlink" href="#how-much-space-should-we-reserve" title="Link to this heading"></a></h2>
+<p>Fit forecasts and scenario costs on 52 weeks (seed 10). Use 100 new
+weeks (seed 11) to select a buffer. Both samples use the daily profile
+from problem 1. Hire every overflow trip at 1.5 times the regular cost.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Validation means per week</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Buffer z</p></th>
+<th class="head"><p>Planned trips</p></th>
+<th class="head"><p>Planned cost</p></th>
+<th class="head"><p>Extra trips</p></th>
+<th class="head"><p>Total cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>21</p></td>
+<td><p>8240.9</p></td>
+<td><p>2.67</p></td>
+<td><p>9774.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.5</p></td>
+<td><p>22</p></td>
+<td><p>8275.1</p></td>
+<td><p>1.99</p></td>
+<td><p>9654.5</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>23</p></td>
+<td><p>8972.7</p></td>
+<td><p>1.48</p></td>
+<td><p>9961.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>1.5</p></td>
+<td><p>27</p></td>
+<td><p>11116.4</p></td>
+<td><p>0.58</p></td>
+<td><p>11411.4</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>30</p></td>
+<td><p>11882.3</p></td>
+<td><p>0.24</p></td>
+<td><p>11993.3</p></td>
+</tr>
+</tbody>
+</table>
+<p>Choose half a standard deviation. Choosing on spillovers alone would
+have selected two. That would add eight planned trips a week.</p>
+</section>
+<section id="does-pricing-overflow-help">
+<h2>Does pricing overflow help?<a class="headerlink" href="#does-pricing-overflow-help" title="Link to this heading"></a></h2>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">First test on 500 independent weeks (seed 12)</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Policy</p></th>
+<th class="head"><p>Planned trips</p></th>
+<th class="head"><p>Planned cost</p></th>
+<th class="head"><p>Extra trips</p></th>
+<th class="head"><p>Total cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Fixed times</p></td>
+<td><p>24</p></td>
+<td><p>10869.6</p></td>
+<td><p>1.98</p></td>
+<td><p>12410.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Joint</p></td>
+<td><p>21</p></td>
+<td><p>8240.9</p></td>
+<td><p>2.81</p></td>
+<td><p>9854.0</p></td>
+</tr>
+<tr class="row-even"><td><p>Buffered</p></td>
+<td><p>22</p></td>
+<td><p>8275.1</p></td>
+<td><p>2.08</p></td>
+<td><p>9655.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Scenario</p></td>
+<td><p>21</p></td>
+<td><p>8240.9</p></td>
+<td><p>2.51</p></td>
+<td><p>9586.1</p></td>
+</tr>
+</tbody>
+</table>
+<p>The scenario plan and the joint plan have equal planned mileage.
+They visit stores at different times. The scenario plan pays less
+for exceptions even though it has more extra trips than the buffered
+plan. The length of those trips matters.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.albert_heijn</span><span class="w"> </span><span class="kn">import</span> <span class="n">forecasts</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">replay</span><span class="p">,</span> <span class="n">weeks</span>
+
+<span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">weeks</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">52</span><span class="p">),</span> <span class="n">weeks</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">forecasts</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
+<span class="n">buffered</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">test</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">scenario</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">scenarios</span><span class="o">=</span><span class="n">train</span><span class="p">),</span> <span class="n">test</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">delta</span> <span class="o">=</span> <span class="n">scenario</span> <span class="o">-</span> <span class="n">buffered</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">delta</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The paired difference is −69.6 ± 85.4 cost units per week. The
+approximate 95% interval includes zero. This first experiment alone
+leaves considerable uncertainty over which policy is cheaper.</p>
+</section>
+<section id="check-the-result-on-fresh-weeks">
+<h2>Check the result on fresh weeks<a class="headerlink" href="#check-the-result-on-fresh-weeks" title="Link to this heading"></a></h2>
+<p>Keep the same plans. Generate 3,000 new weeks for each published daily
+profile using seeds 101, 102 and 103. Each row changes the six daily
+means while retaining the same store weights, hourly shares and shock
+model. The original paper supplies three weekly profiles, not 9,000
+independent observations.</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Simulated weekly cost with frozen decisions</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Profile</p></th>
+<th class="head"><p>Joint</p></th>
+<th class="head"><p>Buffered</p></th>
+<th class="head"><p>Scenario</p></th>
+<th class="head"><p>Scenario minus buffered (95%)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>9791.7</p></td>
+<td><p>9619.0</p></td>
+<td><p>9477.2</p></td>
+<td><p>−141.9 ± 32.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>10011.2</p></td>
+<td><p>9804.9</p></td>
+<td><p>9619.8</p></td>
+<td><p>−185.1 ± 33.3</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>9839.1</p></td>
+<td><p>9673.8</p></td>
+<td><p>9506.4</p></td>
+<td><p>−167.4 ± 31.7</p></td>
+</tr>
+</tbody>
+</table>
+<p>On these samples the scenario policy reduces cost by <strong>1.5% to 1.9%</strong>
+relative to the tuned buffer. These pointwise intervals measure Monte
+Carlo uncertainty conditional on one training set and one network.
+They exclude uncertainty about the forecast model, training sample,
+travel times and transfer to the original stores.</p>
+<p>For the opening decision, the scenario plan <strong>separates stores 0 and
+3</strong>. It sends a truck to store 0 on Friday morning and another on
+Saturday afternoon. Store 3 receives its last visit on Saturday morning.
+The saving above measures the whole schedule, not this one change.</p>
+</section>
+<section id="when-should-we-spend-the-standby-allowance">
+<h2>When should we spend the standby allowance?<a class="headerlink" href="#when-should-we-spend-the-standby-allowance" title="Link to this heading"></a></h2>
+<p>Return to the buffered timetable to isolate dispatch. Compare thresholds
+of 0, 200, 400 and 600 on the validation sample. Release the allowance
+without a hurdle at the final slot. The middle two tie at 9406.46.
+Select 200. The DLA uses training rollouts only. Stress the choices
+by increasing the log standard deviation of the daily multiplier from
+0.20 to 0.35 (seed 13, 500 weeks).</p>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Simulated weekly cost on the buffered timetable</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Dispatch rule</p></th>
+<th class="head"><p>Test</p></th>
+<th class="head"><p>Higher volatility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hire all</p></td>
+<td><p>9655.78</p></td>
+<td><p>10121.09</p></td>
+</tr>
+<tr class="row-odd"><td><p>Greedy</p></td>
+<td><p>9453.34</p></td>
+<td><p>9909.72</p></td>
+</tr>
+<tr class="row-even"><td><p>Tuned CFA</p></td>
+<td><p>9416.89</p></td>
+<td><p>9862.04</p></td>
+</tr>
+<tr class="row-odd"><td><p>DLA</p></td>
+<td><p>9420.12</p></td>
+<td><p>9865.94</p></td>
+</tr>
+</tbody>
+</table>
+<p>The tuned rule saves 238.89 against hiring every spill and 36.45
+against greedy dispatch in the base sample. Its advantage over DLA
+is small. A weekly reservation fee above 238.89 would erase its
+estimated benefit over hiring. All orders ship under every rule, so
+these results cannot establish an improvement in shelf availability.</p>
+</section>
+<section id="what-did-albert-heijn-achieve">
+<h2>What did Albert Heijn achieve?<a class="headerlink" href="#what-did-albert-heijn-achieve" title="Link to this heading"></a></h2>
+<p>In <a class="reference external" href="https://pubsonline.informs.org/doi/pdf/10.1287/opre.1040.0150">section 7 of the paper</a>,
+Gaur and Fisher report about <strong>4% first-year transportation cost savings</strong>.
+The <strong>12%–20%</strong> figure was an expectation as more stores changed delivery
+times. These implementation numbers answer a different question from
+the computational comparison of A and E.</p>
+<p>A direct improvement claim would require the original store files,
+matching travel and labor costs, feasibility checks and comparison
+with E on the same three weeks. Before a field trial, check delivery
+windows, driver hours and depot loading peaks. Record rejected
+appointments, missed windows and actual overflow invoices.</p>
+<p><strong>Exercise.</strong> Lower <code class="docutils literal notranslate"><span class="pre">PREMIUM</span></code> towards one and rerun validation.
+Does the same buffer win? What happens to the value of standby when
+the two rates coincide?</p>
+<p>Finish with <a class="reference internal" href="contracts.html"><span class="doc">Choose capacity and dispatch together</span></a> to choose how much standby capacity to buy.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="dispatch.html" class="btn btn-neutral float-left" title="Decide whether to use standby" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="contracts.html" class="btn btn-neutral float-right" title="Choose capacity and dispatch together" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

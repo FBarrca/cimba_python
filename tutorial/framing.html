@@ -1,0 +1,634 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14. Turn a problem into a policy &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="15. Tune and compare policies" href="tuning.html" />
+    <link rel="prev" title="13. See why plans based on averages fail" href="averages.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">14. Turn a problem into a policy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#start-from-the-decision">Start from the decision</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#put-a-price-on-both-mistakes">Put a price on both mistakes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-five-parts-of-the-model">The five parts of the model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-does-the-uncertainty-come-from">Where does the uncertainty come from?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#one-decision-step-by-step">One decision, step by step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#a-policy-is-a-model-with-one-function">A policy is a model with one function</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#exercise-could-you-replay-the-decision">Exercise: could you replay the decision?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#compare-the-two-on-the-same-quarters">Compare the two on the same quarters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-four-ways-to-decide-in-this-plant">The four ways to decide, in this plant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">14. Turn a problem into a policy</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/framing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="turn-a-problem-into-a-policy">
+<h1>14. Turn a problem into a policy<a class="headerlink" href="#turn-a-problem-into-a-policy" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> What exactly do we decide, and what do we know when we decide?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>put a price on both kinds of mistake</p></li>
+<li><p>describe a problem in five parts and write each part in PyCimba</p></li>
+<li><p>swap one policy for another without touching the plant</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a>, for the bottling plant.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/c58cad45072a6fe14f8602dd7ea61660/plans.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">plans.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>The plan in <a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a> was a list of drinks and two numbers, fixed in
+advance. But nobody has to decide a whole quarter on day one. Each time a tank
+is finished, someone can look at the stock and choose again.</p>
+<p>So we look for a <strong>policy</strong>, as in <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a>: a rule that turns what we know
+now into a decision. For the warehouse one line of text was enough. The plant is more
+complicated, and it is easy to start coding before you know what the question is. This
+chapter gives you a way to describe the problem first.</p>
+<section id="start-from-the-decision">
+<h2>Start from the decision<a class="headerlink" href="#start-from-the-decision" title="Link to this heading"></a></h2>
+<p>It is tempting to start with the data or a forecast. <strong>Decision intelligence</strong>
+starts at the other end, with four questions for the people who run the plant.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Question</p></th>
+<th class="head"><p>Answer for the plant</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>What do we decide, and how often?</p></td>
+<td><p>Which drink to make next, at startup, after each tank and every
+hour while idle.</p></td>
+</tr>
+<tr class="row-odd"><td><p>What are we trying to achieve?</p></td>
+<td><p>A low weekly cost of storage, lost sales and changeovers.</p></td>
+</tr>
+<tr class="row-even"><td><p>What can go differently than expected?</p></td>
+<td><p>Orders, demand levels, repairs and cleaning times.</p></td>
+</tr>
+<tr class="row-odd"><td><p>What do we know when we decide?</p></td>
+<td><p>The stock of each drink and what the line is set up for.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The answers tell us what to model and what to leave out. For example, we don’t
+model who drives the trucks, because it doesn’t affect which drink to make.</p>
+</section>
+<section id="put-a-price-on-both-mistakes">
+<h2>Put a price on both mistakes<a class="headerlink" href="#put-a-price-on-both-mistakes" title="Link to this heading"></a></h2>
+<p>“A low weekly cost” needs prices. We can have too much of a drink or too little, so
+each mistake gets one:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 22.0%" />
+<col style="width: 24.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Mistake</p></th>
+<th class="head"><p>Price</p></th>
+<th class="head"><p>Who knows it</p></th>
+<th class="head"><p>Where you see it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Too much stock</p></td>
+<td><p>€1 per pallet per day</p></td>
+<td><p>Finance</p></td>
+<td><p>In the warehouse and in the accounts</p></td>
+</tr>
+<tr class="row-odd"><td><p>Too little stock</p></td>
+<td><p>€120 per lost pallet</p></td>
+<td><p>Sales, with finance</p></td>
+<td><p>Usually <strong>nowhere</strong>: the customer just buys another brand</p></td>
+</tr>
+<tr class="row-even"><td><p>Too many changeovers</p></td>
+<td><p>€800 each</p></td>
+<td><p>Production</p></td>
+<td><p>In lost hours and cleaning costs</p></td>
+</tr>
+</tbody>
+</table>
+<p>The second row is the dangerous one. No invoice arrives for an order that you lost. If
+people only answer for costs they can see, they cut stock, and every report looks good
+while customers leave.</p>
+<p>So agree on the prices first, and write down who agreed. They don’t have to be exact. A
+range that finance and sales both accept is better than a perfect number that nobody
+uses. <a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a> checks whether other prices would change the choice.</p>
+</section>
+<section id="the-five-parts-of-the-model">
+<h2>The five parts of the model<a class="headerlink" href="#the-five-parts-of-the-model" title="Link to this heading"></a></h2>
+<p>Remember the loop: look, decide, learn, change. Add a score, and you have the five parts that
+Warren Powell uses to describe any sequential decision. Each has a natural place in a PyCimba
+model.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 39.0%" />
+<col style="width: 39.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>In the plant</p></th>
+<th class="head"><p>In PyCimba</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>State</strong>: what we know now</p></td>
+<td><p>Stock per drink, the current setup, whether the line is running</p></td>
+<td><p>Entities and plain fields: <code class="docutils literal notranslate"><span class="pre">stock</span></code>, <code class="docutils literal notranslate"><span class="pre">setup</span></code>, <code class="docutils literal notranslate"><span class="pre">running</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Decision</strong>: what we choose</p></td>
+<td><p>The next drink, or wait</p></td>
+<td><p>The value returned by <code class="docutils literal notranslate"><span class="pre">policy.next_drink()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>New information</strong>: what we learn afterwards</p></td>
+<td><p>Orders, repairs, cleaning times, this week’s demand</p></td>
+<td><p>Inputs: <code class="docutils literal notranslate"><span class="pre">gap</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, <code class="docutils literal notranslate"><span class="pre">repair</span></code>, <code class="docutils literal notranslate"><span class="pre">changeover</span></code>, <code class="docutils literal notranslate"><span class="pre">trend</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Transition</strong>: how the state changes</p></td>
+<td><p>Tanks add stock, orders remove it, changeovers take time</p></td>
+<td><p>Processes: <code class="docutils literal notranslate"><span class="pre">bottle</span></code> and <code class="docutils literal notranslate"><span class="pre">sell</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Objective</strong>: how we score a policy</p></td>
+<td><p>Mean cost per week over many possible quarters</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">cost</span></code> output, averaged over replications</p></td>
+</tr>
+</tbody>
+</table>
+<p>Keep the second and third row apart. A <strong>decision</strong> is what you control. <strong>New
+information</strong> is what you don’t. Demand on a hot day is information. A promotion is a
+decision, even if another department makes it. In our plant marketing has already made
+it, so we treat the calendar as given.</p>
+<p>In many textbooks the transition is one equation. Here it is the whole
+simulation. That is what a simulator adds: orders keep arriving during a
+changeover, and a repair delays every drink behind it, without us having to
+write a formula for it. See <a class="reference internal" href="../concepts/des_and_dts.html"><span class="doc">Why we chose DES</span></a> for how to
+choose between a process model and a fixed-step update.</p>
+</section>
+<section id="where-does-the-uncertainty-come-from">
+<h2>Where does the uncertainty come from?<a class="headerlink" href="#where-does-the-uncertainty-come-from" title="Link to this heading"></a></h2>
+<p>The third part, new information, is the one that people most often leave half empty. They add random
+demand and stop there. But a decision can go wrong for many reasons. Go through this list for your own
+problem:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 42.0%" />
+<col style="width: 28.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>What you can’t be sure of</p></th>
+<th class="head"><p>In the plant</p></th>
+<th class="head"><p>Where we deal with it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>What happens next</strong></p></td>
+<td><p>Orders arrive at random, and the line stops for repairs.</p></td>
+<td><p><a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>How conditions drift</strong></p></td>
+<td><p>Demand stays high or low for weeks.</p></td>
+<td><p><a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>How good the forecast is</strong></p></td>
+<td><p>Next week’s demand differs from what we predicted.</p></td>
+<td><p><a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>, <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>What the data say</strong></p></td>
+<td><p>Sales hide the orders that we lost. A data feed gets stuck.</p></td>
+<td><p><a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>, <a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>How things work</strong></p></td>
+<td><p>Nobody knows yet how often the data feed fails.</p></td>
+<td><p><a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Whether the model is right</strong></p></td>
+<td><p>Changeovers take longer than we assumed.</p></td>
+<td><p><a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a>, <a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>What we want</strong></p></td>
+<td><p>Is a lost pallet worth €40 or €300?</p></td>
+<td><p><a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a>, <a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Whether people follow the policy</strong></p></td>
+<td><p>A planner overrides it.</p></td>
+<td><p><a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>You don’t have to model all of them. Start with the ones that could change your decision, and
+write down which ones you left out.</p>
+</section>
+<section id="one-decision-step-by-step">
+<h2>One decision, step by step<a class="headerlink" href="#one-decision-step-by-step" title="Link to this heading"></a></h2>
+<p>Let’s follow the five parts through one choice. The line has just finished a run of
+Cola. The rule is simple: make the drink that will run out first.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 28.6%" />
+<col style="width: 14.3%" />
+<col style="width: 14.3%" />
+<col style="width: 14.3%" />
+<col style="width: 14.3%" />
+<col style="width: 14.3%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>Cola</p></th>
+<th class="head"><p>Lemon</p></th>
+<th class="head"><p>Orange</p></th>
+<th class="head"><p>Tonic</p></th>
+<th class="head"><p>Ginger</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pallets now</p></td>
+<td><p>345</p></td>
+<td><p>50</p></td>
+<td><p>90</p></td>
+<td><p>64</p></td>
+<td><p>15</p></td>
+</tr>
+<tr class="row-odd"><td><p>Days of stock now</p></td>
+<td><p>8.6</p></td>
+<td><p><strong>2.0</strong></p></td>
+<td><p>6.0</p></td>
+<td><p>8.0</p></td>
+<td><p>3.0</p></td>
+</tr>
+<tr class="row-even"><td><p>Days of stock nine hours later</p></td>
+<td><p>8.2</p></td>
+<td><p>2.4</p></td>
+<td><p>5.6</p></td>
+<td><p>7.6</p></td>
+<td><p>2.6</p></td>
+</tr>
+</tbody>
+</table>
+<ol class="arabic simple">
+<li><p><strong>State.</strong> The stock of each drink, and a line that is set up for Cola.</p></li>
+<li><p><strong>Decision.</strong> Lemon has the fewest days left, so we make Lemon.</p></li>
+<li><p><strong>New information.</strong> While the line is busy, orders arrive. We didn’t know them when
+we decided. In the table we assume that they are exactly average.</p></li>
+<li><p><strong>Transition.</strong> Cleaning takes five hours and the first tank four. Lemon gains 20
+pallets, and all five drinks sell for nine hours.</p></li>
+<li><p><strong>Objective.</strong> The changeover costs €800. Storage and any lost sales are added.</p></li>
+</ol>
+<p>Then we decide again, from the new state. Ginger is now down to 2.6 days. The choice
+for Lemon made Ginger more urgent, and that is what makes the decisions
+<em>sequential</em>. One good choice isn’t enough. We need a rule that works out well over
+many of them.</p>
+</section>
+<section id="a-policy-is-a-model-with-one-function">
+<h2>A policy is a model with one function<a class="headerlink" href="#a-policy-is-a-model-with-one-function" title="Link to this heading"></a></h2>
+<p>The plant holds its policy as a child model and only calls <code class="docutils literal notranslate"><span class="pre">next_drink</span></code>.
+To try another rule, we write another subclass.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Policy</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decides what the line does next. This one never makes anything.&quot;&quot;&quot;</span>
+
+    <span class="n">plant</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Plant&quot;</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">attached</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner</span><span class="p">,</span> <span class="n">field</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">Plant</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">plant</span> <span class="o">=</span> <span class="n">owner</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">next_drink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;The drink for the next tank, or -1 to leave the line idle.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">attached</span></code> runs when the policy is assigned to a plant. It stores a
+reference, so the policy can read the plant’s state. The fixed sequence from
+the last chapter is one such policy. Here is another, with the same two
+settings. It asks two questions:</p>
+<ol class="arabic simple">
+<li><p>Is the drink that we are making still below its target? Then carry on.</p></li>
+<li><p>If not, which drink will run out first? Make that one if it is low enough, or wait.</p></li>
+</ol>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MostUrgent</span><span class="p">(</span><span class="n">Policy</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Finish the run, then make the drink that will run out first.&quot;&quot;&quot;</span>
+
+    <span class="n">start</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.5</span>
+    <span class="n">target</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">8.5</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">next_drink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="n">plant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span>
+        <span class="k">if</span> <span class="n">plant</span><span class="o">.</span><span class="n">running</span> <span class="ow">and</span> <span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">plant</span><span class="o">.</span><span class="n">setup</span><span class="p">]</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">plant</span><span class="o">.</span><span class="n">setup</span>
+        <span class="n">urgent</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">urgent</span><span class="p">]</span><span class="o">.</span><span class="n">cover</span><span class="p">():</span>
+                <span class="n">urgent</span> <span class="o">=</span> <span class="n">i</span>
+        <span class="k">return</span> <span class="n">urgent</span> <span class="k">if</span> <span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">urgent</span><span class="p">]</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+</pre></div>
+</div>
+<p>Both finish the current run in the same way. They differ in what comes next.
+The fixed sequence takes the next drink on the list and waits for it, even if
+another drink is about to run out. <code class="docutils literal notranslate"><span class="pre">MostUrgent</span></code> looks at all five and makes
+the one that will run out first.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>A policy may only use what the plant would know at that moment. The model
+also contains <code class="docutils literal notranslate"><span class="pre">trend</span></code>, the true demand level this week. A real planner
+never sees it, so a policy that reads it would look better in the
+simulation than it could ever be in the plant.</p>
+</div>
+</section>
+<section id="exercise-could-you-replay-the-decision">
+<h2>Exercise: could you replay the decision?<a class="headerlink" href="#exercise-could-you-replay-the-decision" title="Link to this heading"></a></h2>
+<p>Suppose your shift log records the stock of all five drinks and the current
+setup. Is that enough to reproduce every choice made by <code class="docutils literal notranslate"><span class="pre">MostUrgent</span></code>?</p>
+<p>Use the table above, but change Cola to 320 pallets. The line is set up for
+Cola. Use the defaults of 2.5 days to start a run and 8.5 days to end it.
+What does <code class="docutils literal notranslate"><span class="pre">next_drink()</span></code> return just after a Cola tank finishes? What if
+the same figures come from an hourly check while the line is idle?</p>
+<p><strong>Check your answer.</strong> Cola has 320 / 40 = 8 days of cover. After a tank,
+<code class="docutils literal notranslate"><span class="pre">running</span></code> is true, so the line continues with Cola (index 0) to reach
+its target. While idle, it skips that test. Lemon has the least cover at
+2 days, below the start threshold, so the line switches to Lemon (index 1).</p>
+<p>Add <code class="docutils literal notranslate"><span class="pre">running</span></code> to the log. Record it <strong>before</strong> the call, since
+<code class="docutils literal notranslate"><span class="pre">Plant.bottle</span></code> sets it to true for either choice. A log taken just
+after the line starts would lose the distinction. Try this test on your
+own policy: if two identical records call for different actions, what
+did the operator know that the log left out?</p>
+</section>
+<section id="compare-the-two-on-the-same-quarters">
+<h2>Compare the two on the same quarters<a class="headerlink" href="#compare-the-two-on-the-same-quarters" title="Link to this heading"></a></h2>
+<p>We give both policies the settings that were tuned on averages, and sweep the
+<code class="docutils literal notranslate"><span class="pre">policy</span></code> field.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="o">*</span><span class="n">policies</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run every policy on the same orders, line stops and demand.&quot;&quot;&quot;</span>
+    <span class="n">plant</span> <span class="o">=</span> <span class="n">bind</span><span class="p">(</span><span class="n">Plant</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="o">*</span><span class="n">policies</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">plant</span><span class="p">,</span> <span class="n">simulate</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">replications</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each policy faces the same orders, repairs and demand, so the difference
+between them comes from their decisions.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                        Stock Changeovers   Lost  Cost/week  95th pct
+Fixed sequence            397         2.6  119.7     19,188    29,238
+Most urgent               454         3.0   42.3     10,654    17,508
+</pre></div>
+</div>
+<p>Looking at the stock before choosing cuts the cost by <strong>44%</strong>, with the same
+line, the same customers and the same two settings.</p>
+<p>Where does that come from? Here are four weeks of one quarter, with the same orders and the
+same repairs under both policies:</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/line_schedule.svg"><img alt="Two charts of what the line makes over four weeks. Under the fixed sequence every drink except Tonic is out of stock for days. Under the most urgent rule the gaps are few and short." src="../_images/line_schedule.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Blue: the line makes this drink. Orange: it is out of stock. With the fixed
+sequence a drink was out of stock for 7.5 of the 28 days on average, and with the
+rule for 1.8.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Follow the upper chart from the end of the first week. Ginger is sold out. But on the list Tonic
+comes before Ginger, and there is still plenty of Tonic. So the line <strong>stands still for a week</strong>,
+next to an empty shelf, until Tonic is low enough to be made. Everyone in the plant can see that
+this is wrong. The plan can’t, because it never looks.</p>
+<p>The rule isn’t perfect either. Ginger still runs out in the third week. But after every run,
+the line turns to the drink that will run out first.</p>
+</section>
+<section id="the-four-ways-to-decide-in-this-plant">
+<h2>The four ways to decide, in this plant<a class="headerlink" href="#the-four-ways-to-decide-in-this-plant" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a> introduced four ways to make such a decision. This is what they
+look like for the line:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Class</p></th>
+<th class="head"><p>For the plant</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Simple rule (<em>policy function approximation</em>)</p></td>
+<td><p>Make the drink with the least cover. <code class="docutils literal notranslate"><span class="pre">MostUrgent</span></code> is one.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tuned optimization (<em>cost function approximation</em>)</p></td>
+<td><p>Score every drink with a formula that has adjustable weights, and make
+the best one.</p></td>
+</tr>
+<tr class="row-even"><td><p>Look-ahead (<em>direct lookahead</em>)</p></td>
+<td><p>Plan the next days with a forecast, make the first tank, then plan again.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Learned value (<em>value function approximation</em>)</p></td>
+<td><p>Estimate what each stock position is worth later, and choose the drink
+that leaves the best one.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The next chapters try all four. The tuned optimization first gets its own example,
+a battery next to a wind farm, in <a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a>. The same idea returns to
+the plant in <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a>.</p>
+<p>Start with the simple rule. It is easy to explain on the shop floor, and it
+sets the cost that anything more complex has to beat.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Describe the decision before you choose a method.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>State</p></td>
+<td><p>Everything you need to know now to decide and to work out what happens
+next.</p></td>
+</tr>
+<tr class="row-odd"><td><p>New information</p></td>
+<td><p>What you learn after you decided, and can’t control.</p></td>
+</tr>
+<tr class="row-even"><td><p>Transition</p></td>
+<td><p>How the state changes, because of your decision and of what happened.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Objective</p></td>
+<td><p>The number by which you judge a policy.</p></td>
+</tr>
+<tr class="row-even"><td><p>Cost of a mistake</p></td>
+<td><p>What one pallet too many costs, and what one pallet too few costs. The two are
+rarely the same.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Describe the decision before the data: what we choose, why, when and with
+what knowledge.</p></li>
+<li><p>Put a price on too much and on too little, including the lost sales that no report
+shows.</p></li>
+<li><p>Look for uncertainty beyond demand: in the data, the model, the prices and the people.</p></li>
+<li><p>State, decision, new information, transition and objective map to fields,
+a policy function, inputs, processes and an output.</p></li>
+<li><p>Swap policies by sweeping a child model, and let them use only what would be
+known at the time.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>Both policies still use settings chosen for an average plant. In
+<a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a> we choose them for the real one.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="averages.html" class="btn btn-neutral float-left" title="13. See why plans based on averages fail" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="tuning.html" class="btn btn-neutral float-right" title="15. Tune and compare policies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

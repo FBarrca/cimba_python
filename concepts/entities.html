@@ -1,0 +1,585 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entities &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Inputs and sources" href="inputs.html" />
+    <link rel="prev" title="Why we chose DES" href="des_and_dts.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Entities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#container">Container</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fractionalcontainer">FractionalContainer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#store-and-prioritystore">Store and PriorityStore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#resource">Resource</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#changing-the-capacity">Changing the capacity</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#one-unit-from-any-of-several-resources">One unit from any of several resources</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#condition">Condition</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#observing-entities">Observing entities</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#dataset">Dataset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#statistics-and-the-measurement-window">Statistics and the measurement window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#capturing-raw-histories">Capturing raw histories</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Entities</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/entities.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="entities">
+<h1>Entities<a class="headerlink" href="#entities" title="Link to this heading"></a></h1>
+<p>Entities are the native objects processes synchronize through. Declare them
+as fields; each trial gets its own fresh copies. All entity methods are called
+from compiled code.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 30.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Entity</p></th>
+<th class="head"><p>Think of it as…</p></th>
+<th class="head"><p>Typical use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.Container" title="cimba.Container"><code class="xref py py-class docutils literal notranslate"><span class="pre">Container</span></code></a></p></td>
+<td><p>a counter of identical units</p></td>
+<td><p>customers waiting (when identity doesn’t matter), work in progress,
+stock levels</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.FractionalContainer" title="cimba.FractionalContainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">FractionalContainer</span></code></a></p></td>
+<td><p>a level of a divisible quantity</p></td>
+<td><p>fluid in a tank, material in a silo, energy in a battery</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.Store" title="cimba.Store"><code class="xref py py-class docutils literal notranslate"><span class="pre">Store[T]</span></code></a></p></td>
+<td><p>a FIFO queue of values</p></td>
+<td><p>jobs, parts, orders, messages</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.PriorityStore" title="cimba.PriorityStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">PriorityStore[T]</span></code></a></p></td>
+<td><p>a queue ordered by priority</p></td>
+<td><p>priority customers, lines people can leave</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.Resource" title="cimba.Resource"><code class="xref py py-class docutils literal notranslate"><span class="pre">Resource</span></code></a></p></td>
+<td><p>a pool of <em>n</em> units to borrow</p></td>
+<td><p>servers, machines, berths, tugs, licences</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.Condition" title="cimba.Condition"><code class="xref py py-class docutils literal notranslate"><span class="pre">Condition</span></code></a></p></td>
+<td><p>a place to wait for “something changed”</p></td>
+<td><p>complex readiness rules</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../reference/modeling.html#cimba.Dataset" title="cimba.Dataset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></p></td>
+<td><p>a list of samples</p></td>
+<td><p>per-customer times, per-order sizes</p></td>
+</tr>
+</tbody>
+</table>
+<section id="container">
+<h2>Container<a class="headerlink" href="#container" title="Link to this heading"></a></h2>
+<p>A counted level. <code class="docutils literal notranslate"><span class="pre">put(n)</span></code> adds <code class="docutils literal notranslate"><span class="pre">n</span></code> units, <code class="docutils literal notranslate"><span class="pre">get(n)</span></code> removes <code class="docutils literal notranslate"><span class="pre">n</span></code>.
+Amounts are integers. <code class="docutils literal notranslate"><span class="pre">get</span></code> takes what is there and blocks until the rest
+arrives.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">put(n)</span></code> / <code class="docutils literal notranslate"><span class="pre">get(n)</span></code></p></td>
+<td><p>Add / remove <code class="docutils literal notranslate"><span class="pre">n</span></code> units (<code class="docutils literal notranslate"><span class="pre">get</span></code> blocks while the level is too low).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">level()</span></code></p></td>
+<td><p>Current level.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mean_level()</span></code></p></td>
+<td><p>Time-weighted mean level over the measurement window.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_level()</span></code></p></td>
+<td><p>Maximum level over the measurement window.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A container starts empty, or with <code class="docutils literal notranslate"><span class="pre">Container(initial=n)</span></code> units in every
+trial. For a level that depends on parameters, <code class="docutils literal notranslate"><span class="pre">put</span></code> it in an
+<code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code> hook instead.</p>
+<p>Passing a <code class="docutils literal notranslate"><span class="pre">float</span></code> amount is a compile-time error rather than a silent
+truncation; use a <a class="reference internal" href="../reference/modeling.html#cimba.FractionalContainer" title="cimba.FractionalContainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">FractionalContainer</span></code></a> for fractional amounts.</p>
+</section>
+<section id="fractionalcontainer">
+<h2>FractionalContainer<a class="headerlink" href="#fractionalcontainer" title="Link to this heading"></a></h2>
+<p>A level of a divisible quantity, with the same methods as <code class="docutils literal notranslate"><span class="pre">Container</span></code> but
+<code class="docutils literal notranslate"><span class="pre">float</span></code> amounts: <code class="docutils literal notranslate"><span class="pre">put(0.75)</span></code>, <code class="docutils literal notranslate"><span class="pre">get(1.2)</span></code>, and a <code class="docutils literal notranslate"><span class="pre">float</span></code> <code class="docutils literal notranslate"><span class="pre">level()</span></code>.
+It starts empty or with <code class="docutils literal notranslate"><span class="pre">FractionalContainer(initial=x)</span></code>, and holds at most
+<code class="docutils literal notranslate"><span class="pre">capacity</span></code> (unlimited by default):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">silo</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">FractionalContainer</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">FractionalContainer</span><span class="p">(</span><span class="n">initial</span><span class="o">=</span><span class="mf">12_000.0</span><span class="p">,</span>
+                                                      <span class="n">capacity</span><span class="o">=</span><span class="mf">30_000.0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">get(x)</span></code> behaves as it does on a <code class="docutils literal notranslate"><span class="pre">Container</span></code>: it takes what is there and
+waits for the rest, so <code class="docutils literal notranslate"><span class="pre">get(5.0)</span></code> with 3.0 present takes the 3.0 and blocks
+until 2.0 more has been put. <code class="docutils literal notranslate"><span class="pre">put(x)</span></code> is the mirror image: it fills the
+container to <code class="docutils literal notranslate"><span class="pre">capacity</span></code> and waits for room for the rest.</p>
+<p>Waiting processes of both container kinds are served in priority order, then
+first come, first served, even if another process asks at the instant units
+arrive. There is one difference from a <code class="docutils literal notranslate"><span class="pre">Resource</span></code>: a <code class="docutils literal notranslate"><span class="pre">get</span></code>
+or <code class="docutils literal notranslate"><span class="pre">put</span></code> that has moved part of its amount and waits again rejoins the line
+behind the waiting requests of the same priority. Two equal-priority <code class="docutils literal notranslate"><span class="pre">get</span></code>
+calls waiting for more than arrives at once therefore take turns at the
+arriving units rather than the first finishing before the second starts.</p>
+<p>The level is kept in fixed point, with <code class="docutils literal notranslate"><span class="pre">decimals</span></code> decimal places (6 by
+default, so milligrams when the unit is a kilogram). Each amount is rounded
+to that many places once, half away from zero, as it goes in or out; the level
+itself is never rounded. So the books always balance exactly: the level is the initial level
+plus everything put in minus everything taken out. <code class="docutils literal notranslate"><span class="pre">put(0.3)</span></code> followed by
+three <code class="docutils literal notranslate"><span class="pre">get(0.1)</span></code> calls leaves exactly <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, and ten thousand <code class="docutils literal notranslate"><span class="pre">get(0.1)</span></code>
+calls drain a <code class="docutils literal notranslate"><span class="pre">put(1000.0)</span></code> to exactly <code class="docutils literal notranslate"><span class="pre">0.0</span></code>, where plain <code class="docutils literal notranslate"><span class="pre">float</span></code>
+arithmetic would leave a residue or wait for one that is missing.</p>
+<p><code class="docutils literal notranslate"><span class="pre">put</span></code> and <code class="docutils literal notranslate"><span class="pre">get</span></code> return the amount actually added or obtained. This is the
+amount rounded to <code class="docutils literal notranslate"><span class="pre">decimals</span></code> places, or less if the wait was interrupted:
+an interrupted <code class="docutils literal notranslate"><span class="pre">put</span></code> or <code class="docutils literal notranslate"><span class="pre">get</span></code> keeps what it already moved. Add up these
+return values to keep running totals that match the level.</p>
+<p>Amounts must be finite and nonnegative; anything else fails the trial, with
+a reason such as <code class="docutils literal notranslate"><span class="pre">plant.silo:</span> <span class="pre">put(-1)</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">a</span> <span class="pre">finite</span> <span class="pre">nonnegative</span> <span class="pre">amount</span></code>.
+The level can count up to 2<sup>64</sup> quanta, about 1.8e13 units with 6
+decimals; reaching that fails the trial. Use fewer <code class="docutils literal notranslate"><span class="pre">decimals</span></code> if you need
+larger levels, or more (up to 12) for finer amounts.</p>
+</section>
+<section id="store-and-prioritystore">
+<h2>Store and PriorityStore<a class="headerlink" href="#store-and-prioritystore" title="Link to this heading"></a></h2>
+<p>A store holds <strong>values</strong>, typed by its annotation: <code class="docutils literal notranslate"><span class="pre">Store[int]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Store[float]</span></code> or <code class="docutils literal notranslate"><span class="pre">Store[SomeModel]</span></code>. Model-valued stores hold handles to
+model instances, so <code class="docutils literal notranslate"><span class="pre">get()</span></code> returns a full view of the stored model.
+Putting the wrong type in is a compile-time error.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">put(value)</span></code></p></td>
+<td><p>Append (blocks while the store is at capacity).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get()</span></code></p></td>
+<td><p>Remove and return the oldest item (blocks while empty).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">length()</span></code></p></td>
+<td><p>Items waiting (stores of models).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Store(capacity=n)</span></code></p></td>
+<td><p>Configure a finite capacity (default: effectively unlimited).</p></td>
+</tr>
+</tbody>
+</table>
+<p>A <code class="docutils literal notranslate"><span class="pre">PriorityStore</span></code> adds a priority (an integer, higher first; ties are
+FIFO):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">put(value,</span> <span class="pre">priority=0)</span></code></p></td>
+<td><p>Insert with a priority.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">get()</span></code></p></td>
+<td><p>Remove and return the highest-priority, longest-waiting item.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">enqueue(model,</span> <span class="pre">priority)</span></code></p></td>
+<td><p>Insert and return a <strong>ticket</strong> (stores of models).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">position(ticket)</span></code></p></td>
+<td><p>Items ahead of this ticket.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cancel(ticket)</span></code></p></td>
+<td><p>Remove the ticketed item. Returns <code class="docutils literal notranslate"><span class="pre">False</span></code> if it was already taken.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="resource">
+<h2>Resource<a class="headerlink" href="#resource" title="Link to this heading"></a></h2>
+<p>A pool of identical units, <code class="docutils literal notranslate"><span class="pre">Resource(capacity=n)</span></code> (default 1). The
+capacity can be zero and can change during a trial.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">acquire(n=1,</span> <span class="pre">priority=None)</span></code></p></td>
+<td><p>Take <code class="docutils literal notranslate"><span class="pre">n</span></code> units, waiting in priority order. Returns a signal.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preempt(n=1,</span> <span class="pre">priority=None)</span></code></p></td>
+<td><p>Take <code class="docutils literal notranslate"><span class="pre">n</span></code> units, taking them from lower-priority holders if needed.
+A preempted holder loses <em>all</em> its units and sees signal <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">release(n=1)</span></code></p></td>
+<td><p>Return <code class="docutils literal notranslate"><span class="pre">n</span></code> units.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">held(process)</span></code></p></td>
+<td><p>Units currently held by a process handle.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">available()</span></code></p></td>
+<td><p>Free units, <code class="docutils literal notranslate"><span class="pre">0</span></code> while the units in use are at or above the capacity.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">capacity()</span></code></p></td>
+<td><p>The current capacity.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">set_capacity(n,</span> <span class="pre">*,</span> <span class="pre">mode=&quot;finish&quot;)</span></code></p></td>
+<td><p>Change the capacity (see <a class="reference internal" href="#concepts-resource-capacity"><span class="std std-ref">Changing the capacity</span></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mean_in_use()</span></code></p></td>
+<td><p>Time-weighted mean of units in use over the measurement window.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mean_capacity()</span></code></p></td>
+<td><p>Time-weighted mean capacity over the measurement window.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">utilization()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mean_in_use()</span> <span class="pre">/</span> <span class="pre">mean_capacity()</span></code>; <code class="docutils literal notranslate"><span class="pre">nan</span></code> if the window offered no
+capacity.</p></td>
+</tr>
+</tbody>
+</table>
+<p id="concepts-resource-order">The ordering rules:</p>
+<ul class="simple">
+<li><p><strong>Waiting.</strong> Requests are served highest priority first, then first come,
+first served. A request that can’t be fully served yet takes what is free
+and keeps waiting at the front, blocking the requests behind it even if
+they would fit. Nothing bypasses it: each time it waits again it keeps its
+original place in line, so a later request of equal priority is never
+served before it. This includes the process that releases the unit: if it
+asks again at the same instant, it goes behind those already waiting. Only a
+request of higher priority can still go first at that instant.
+For containers and stores it can’t: once a process has been given its turn,
+it keeps it. Events and hooks can’t wait in line, so a <code class="docutils literal notranslate"><span class="pre">get</span></code> or <code class="docutils literal notranslate"><span class="pre">put</span></code>
+from one takes what is there at once.</p></li>
+<li><p><strong>Preempting.</strong> <code class="docutils literal notranslate"><span class="pre">preempt</span></code> takes units only from holders with <em>strictly</em>
+lower priority than the request: the lowest first, and among equals the
+one whose holding started most recently. Then it waits like <code class="docutils literal notranslate"><span class="pre">acquire</span></code>
+for whatever is still missing.</p></li>
+<li><p><strong>Holding.</strong> A process’s units in a resource are one holding, ranked at
+the priority of its latest <code class="docutils literal notranslate"><span class="pre">acquire</span></code> or <code class="docutils literal notranslate"><span class="pre">preempt</span></code>. An interrupted call
+keeps the holding’s previous amount and priority.</p></li>
+</ul>
+<p>By default (<code class="docutils literal notranslate"><span class="pre">priority=None</span></code>) a request and its holding are ranked at the
+process priority, and <a class="reference internal" href="../reference/modeling.html#cimba.Process.priority_set" title="cimba.Process.priority_set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Process.priority_set</span></code></a>
+re-ranks both. <code class="docutils literal notranslate"><span class="pre">priority=p</span></code> ranks them at <code class="docutils literal notranslate"><span class="pre">p</span></code> instead, and
+<code class="docutils literal notranslate"><span class="pre">priority_set</span></code> leaves them alone. This separates the two jobs of process
+priority: the request priority decides who is served and who is preempted,
+while the process priority still decides which of several events at the same
+instant runs first, including the wakeup that grants the request.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">RESUME</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="o">...</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">machine</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">priority</span><span class="o">=</span><span class="n">RESUME</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># ahead of fresh work</span>
+        <span class="o">...</span>
+</pre></div>
+</div>
+<section id="changing-the-capacity">
+<span id="concepts-resource-capacity"></span><h3>Changing the capacity<a class="headerlink" href="#changing-the-capacity" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">set_capacity(n,</span> <span class="pre">mode=...)</span></code> models shifts, breaks and staffing calendars.
+Raising the capacity grants waiting requests at once, in queue order.
+Lowering it takes one of two string-literal modes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;finish&quot;</span></code> (the default): holders keep their units and finish their
+work. The units in use may exceed <code class="docutils literal notranslate"><span class="pre">n</span></code> until enough are released; nothing
+new is granted until they drop below <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;preempt&quot;</span></code>: holders are preempted in the <code class="docutils literal notranslate"><span class="pre">preempt</span></code> victim order
+(lowest holding priority, most recent first) until the units in use are at
+most <code class="docutils literal notranslate"><span class="pre">n</span></code>. Victims lose all their units and see <code class="docutils literal notranslate"><span class="pre">-1</span></code>, as with
+<code class="docutils literal notranslate"><span class="pre">preempt</span></code>; the calling process is never its own victim.</p></li>
+</ul>
+<p>Capacity statistics follow the window like the in-use history, so
+<code class="docutils literal notranslate"><span class="pre">utilization()</span></code> measures use against the capacity that was actually
+offered, not against the peak. A calendar is an ordinary process; see
+<a class="reference internal" href="../guides/policies.html#policies-shift-calendar"><span class="std std-ref">Staffing calendars</span></a>.</p>
+</section>
+<section id="one-unit-from-any-of-several-resources">
+<span id="concepts-acquire-any"></span><h3>One unit from any of several resources<a class="headerlink" href="#one-unit-from-any-of-several-resources" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">cb.acquire_any((self.clerks,</span> <span class="pre">self.seniors))</span></code> takes one unit from
+whichever resource grants first and returns its index in the tuple. A free
+unit is taken at once, from the first listed resource that has one.
+Otherwise the request waits in <em>every</em> resource’s queue, at the place an
+<code class="docutils literal notranslate"><span class="pre">acquire</span></code> made now would get there, so it competes with direct acquirers
+by the same ordering rules. The first resource to grant serves it, and the
+request leaves the other queues at that moment.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">role</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">acquire_any</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">clerks</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seniors</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">role</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">service</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+    <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">clerks</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seniors</span><span class="p">)[</span><span class="n">role</span><span class="p">]</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The unit is an ordinary holding of that resource: release it with that
+resource’s <code class="docutils literal notranslate"><span class="pre">release()</span></code>; <code class="docutils literal notranslate"><span class="pre">preempt</span></code> can take it. <code class="docutils literal notranslate"><span class="pre">priority=</span></code> ranks the
+request as for <code class="docutils literal notranslate"><span class="pre">acquire</span></code>. A resource listed twice counts at its first
+index. A negative return value is the signal that ended the wait (<code class="docutils literal notranslate"><span class="pre">-1</span></code>
+preempted elsewhere, <code class="docutils literal notranslate"><span class="pre">-2</span></code> interrupted, a timer’s signal), and leaves no
+request behind in any queue.</p>
+<p>When <em>which</em> resources, and how many, are configuration, hold them in a
+<code class="docutils literal notranslate"><span class="pre">list[cb.Ref[cb.Resource]]</span></code> field (see <a class="reference internal" href="models.html#entity-references"><span class="std std-ref">References to entities</span></a>) and pass
+the field. Its length is read at run time, so one compiled method serves
+pools of any size, and the semantics are those of the tuple form:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Pool</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">resources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">]]</span>
+
+<span class="c1"># on the host: pool.resources = [role.res for role in roles]</span>
+
+<span class="n">role</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">acquire_any</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="o">.</span><span class="n">resources</span><span class="p">,</span> <span class="n">priority</span><span class="o">=</span><span class="n">priority</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">role</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">service</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="n">role</span><span class="p">]</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>An empty list fails the trial. Use a tuple when the resources are fixed by
+the model’s code, and a list of references when they come from the
+configuration, instead of branching on the pool’s size.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">acquire_any</span></code> when a task needs <em>one unit of any of several pools</em>.
+For any other rule (“two clerks, or one senior”, “the least busy pool”),
+wait on a <a class="reference internal" href="#concepts-condition-observe"><span class="std std-ref">Condition that observes the resources</span></a> and acquire once it holds.</p>
+</section>
+</section>
+<section id="condition">
+<h2>Condition<a class="headerlink" href="#condition" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">wait_until(predicate,</span> <span class="pre">timeout=math.inf)</span></code> waits for a <code class="docutils literal notranslate"><span class="pre">&#64;cb.predicate</span></code>
+method to hold, a timeout, or an interruption, and returns whether the
+predicate holds. <code class="docutils literal notranslate"><span class="pre">signal()</span></code> re-evaluates all waiters. See <a class="reference internal" href="processes.html"><span class="doc">Time, processes and hooks</span></a>.</p>
+<section id="observing-entities">
+<span id="concepts-condition-observe"></span><h3>Observing entities<a class="headerlink" href="#observing-entities" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Condition(observe=...)</span></code> makes a condition signal itself whenever an
+observed <code class="docutils literal notranslate"><span class="pre">Resource</span></code>, <code class="docutils literal notranslate"><span class="pre">Store</span></code>, <code class="docutils literal notranslate"><span class="pre">PriorityStore</span></code>, <code class="docutils literal notranslate"><span class="pre">Container</span></code> or
+<code class="docutils literal notranslate"><span class="pre">FractionalContainer</span></code> changes, as if <code class="docutils literal notranslate"><span class="pre">signal()</span></code> were called right after
+every release, grant, capacity change, put and get:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Office</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">clerks</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">seniors</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">staffed</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Condition</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Condition</span><span class="p">(</span><span class="n">observe</span><span class="o">=</span><span class="p">(</span><span class="n">clerks</span><span class="p">,</span> <span class="n">seniors</span><span class="p">))</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">predicate</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">team_free</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>     <span class="c1"># two clerks, or one senior</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">clerks</span><span class="o">.</span><span class="n">available</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">seniors</span><span class="o">.</span><span class="n">available</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">1</span>
+</pre></div>
+</div>
+<p>Observation is structure: it is set when the model is built and fixed for
+the experiment. Pass entities of the same model tree, which the experiment
+checks. In <code class="docutils literal notranslate"><span class="pre">__init__</span></code>, observe your own or your children’s entities
+(<code class="docutils literal notranslate"><span class="pre">cb.Condition(observe=(self.north.counter,</span> <span class="pre">self.south.counter))</span></code>); for
+an owner’s entities, call <code class="docutils literal notranslate"><span class="pre">condition.observe(owner.pool)</span></code> in
+<a class="reference internal" href="../reference/modeling.html#cimba.Model.attached" title="cimba.Model.attached"><code class="xref py py-meth docutils literal notranslate"><span class="pre">attached()</span></code></a>. Each model instance gets its own copies of
+class-default entities, so the class-level form above observes each
+instance’s own resources.</p>
+<p>A waiter woken this way still competes for what it saw: re-check, or
+acquire, after <code class="docutils literal notranslate"><span class="pre">wait_until</span></code> returns. Changes to plain fields still need a
+<code class="docutils literal notranslate"><span class="pre">signal()</span></code>.</p>
+</section>
+</section>
+<section id="dataset">
+<h2>Dataset<a class="headerlink" href="#dataset" title="Link to this heading"></a></h2>
+<p>A tally of samples, recorded explicitly.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">record(x)</span></code></p></td>
+<td><p>Add a sample.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sample_mean()</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_count()</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_max()</span></code></p></td>
+<td><p>Summaries of the samples recorded so far.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="statistics-and-the-measurement-window">
+<h2>Statistics and the measurement window<a class="headerlink" href="#statistics-and-the-measurement-window" title="Link to this heading"></a></h2>
+<p>Entities measure only what happens in the <strong>measurement window</strong>:</p>
+<ul class="simple">
+<li><p><strong>Time-weighted</strong> statistics (container level, resource use, store
+lengths) are recorded from <code class="docutils literal notranslate"><span class="pre">warmup</span></code> to <code class="docutils literal notranslate"><span class="pre">warmup</span> <span class="pre">+</span> <span class="pre">duration</span></code>.</p></li>
+<li><p><strong>Datasets</strong> are cleared when the window opens, at <code class="docutils literal notranslate"><span class="pre">warmup</span></code>. Samples
+recorded later, <em>including during the cooldown</em>, are kept. That lets
+in-flight work that finishes during the cooldown be counted, as in the
+park tutorial.</p></li>
+</ul>
+<p>With <code class="docutils literal notranslate"><span class="pre">Window.until_idle()</span></code> recording starts at time 0 and continues to the
+end.</p>
+</section>
+<section id="capturing-raw-histories">
+<h2>Capturing raw histories<a class="headerlink" href="#capturing-raw-histories" title="Link to this heading"></a></h2>
+<p>Summaries are computed inside the trial and are cheap. When you need the raw
+data, call <code class="docutils literal notranslate"><span class="pre">capture()</span></code> on the entity object before the run:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span><span class="p">()</span>
+<span class="n">model</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+<span class="o">...</span>
+<span class="n">times</span><span class="p">,</span> <span class="n">levels</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">replication</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Captured entity</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">times</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">values</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Container</span></code></p></td>
+<td><p>change times</p></td>
+<td><p>level after each change</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Resource</span></code></p></td>
+<td><p>change times</p></td>
+<td><p>units in use</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Store</span></code> / <code class="docutils literal notranslate"><span class="pre">PriorityStore</span></code></p></td>
+<td><p>change times</p></td>
+<td><p>queue length</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Dataset</span></code></p></td>
+<td><p>empty</p></td>
+<td><p>every recorded sample</p></td>
+</tr>
+</tbody>
+</table>
+<p>Histories cover the measurement window. Captures keep every sample of every
+trial in memory, so capture only what you need.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="des_and_dts.html" class="btn btn-neutral float-left" title="Why we chose DES" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="inputs.html" class="btn btn-neutral float-right" title="Inputs and sources" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

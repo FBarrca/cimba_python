@@ -1,0 +1,276 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assign trucks and balance depot loading &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Decide whether to use standby" href="dispatch.html" />
+    <link rel="prev" title="Plan the shipment mix across the whole week" href="mixed.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Assign trucks and balance depot loading</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#zoom-in-on-monday">Zoom in on Monday</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Assign trucks and balance depot loading</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/fleet.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="assign-trucks-and-balance-depot-loading">
+<h1>Assign trucks and balance depot loading<a class="headerlink" href="#assign-trucks-and-balance-depot-loading" title="Link to this heading"></a></h1>
+<p>A route is a trip. A truck can drive several trips if it returns before
+the next one starts. Section 5 of the
+<a class="reference external" href="https://pubsonline.informs.org/doi/epdf/10.1287/opre.1040.0150">paper</a>
+takes the planned routes into truck assignment and workload balancing.
+A depot that can serve all routes over a day may still struggle to
+load several vehicles at once.</p>
+<section id="zoom-in-on-monday">
+<h2>Zoom in on Monday<a class="headerlink" href="#zoom-in-on-monday" title="Link to this heading"></a></h2>
+<p>The one-truck scenario plan from <a class="reference internal" href="lookahead.html"><span class="doc">Build policies for planning and dispatch</span></a> has four direct
+trips in its first Monday wave. Round its mean loads to whole containers. Keep the loads frozen
+while testing small changes in departure times. The
+<a class="reference download internal" download="" href="../../_downloads/fe5921de103daf81da8c90af98b35a74/albert_heijn_fleet.py"><code class="xref download docutils literal notranslate"><span class="pre">shift</span> <span class="pre">model</span></code></a> uses
+the following assumed durations, including loading and return.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Store</p></th>
+<th class="head"><p>Planned containers</p></th>
+<th class="head"><p>Duration in 15-minute bins</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>18</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>16</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>9</p></td>
+<td><p>5</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>13</p></td>
+<td><p>7</p></td>
+</tr>
+</tbody>
+</table>
+<p>We have six possible starts, numbered 0 through 5. A truck returning
+at the start of bin 5 can leave again in bin 5. Only starts must fit
+the window. Charge 100 per leased truck. At most 30 containers can
+be loaded in any bin. The target is ten per bin. Score imbalance by
+summing the absolute differences from ten over all six bins.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">assign</span><span class="p">(</span><span class="n">starts</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reuse the earliest returning truck, or lease another if all are busy.&quot;&quot;&quot;</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">trucks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">starts</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">starts</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="n">starts</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">):</span>
+        <span class="n">truck</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="n">returns</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">truck</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">returns</span><span class="p">[</span><span class="n">truck</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">starts</span><span class="p">[</span><span class="n">job</span><span class="p">]:</span>
+            <span class="n">truck</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span>
+            <span class="n">returns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">trucks</span><span class="p">[</span><span class="n">job</span><span class="p">]</span> <span class="o">=</span> <span class="n">truck</span>
+        <span class="n">returns</span><span class="p">[</span><span class="n">truck</span><span class="p">]</span> <span class="o">=</span> <span class="n">starts</span><span class="p">[</span><span class="n">job</span><span class="p">]</span> <span class="o">+</span> <span class="n">DURATION</span><span class="p">[</span><span class="n">job</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">trucks</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>For fixed starts, reuse a free truck or lease one if all are busy.
+Each new lease is necessary because all earlier trucks are in use.
+Identical vehicles and no driver constraints make this rule exact.
+Now enumerate the 1,296 possible start vectors and discard infeasible
+ones. Choose the smallest lease bill plus a weight times imbalance.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.albert_heijn_fleet</span><span class="w"> </span><span class="kn">import</span> <span class="n">monday</span><span class="p">,</span> <span class="n">solve</span>
+
+<span class="k">for</span> <span class="n">latest</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">solve</span><span class="p">(</span><span class="n">monday</span><span class="p">(),</span> <span class="n">latest</span><span class="p">,</span> <span class="n">weight</span><span class="p">))</span>
+</pre></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Simulated shift plans in store order 1 through 4</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Latest start</p></th>
+<th class="head"><p>Weight</p></th>
+<th class="head"><p>Starts</p></th>
+<th class="head"><p>Trucks</p></th>
+<th class="head"><p>Imbalance</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>0, 1, 0, 1</p></td>
+<td><p>4</p></td>
+<td><p>76</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>0</p></td>
+<td><p>2, 0, 0, 5</p></td>
+<td><p>2</p></td>
+<td><p>56</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>1</p></td>
+<td><p>3, 1, 0, 5</p></td>
+<td><p>2</p></td>
+<td><p>38</p></td>
+</tr>
+</tbody>
+</table>
+<p>With both starts close together, no truck can return in time for
+another trip. The wider window lets one truck serve store 2 then 1
+and the other serve 3 then 4. Pricing imbalance selects a better
+distribution among equally cheap fleet assignments. At zero weight
+the solver keeps the first tied assignment it encounters.</p>
+<p><strong>Check the loading profile.</strong> The balanced plan loads 9, 16, 0, 18,
+0 and 13 containers. It still has two empty bins. Four indivisible
+jobs cannot fill six bins. Try a loading limit of 20 and check which
+of the three cases becomes infeasible.</p>
+<p>This is a local feasibility exercise. <a class="reference internal" href="joint.html"><span class="doc">Can we beat solution E?</span></a> applies the same
+15-minute decision to every truck serving the 207 stores, using integer
+programming instead of enumeration. The full application must also
+consider traffic, vehicle types, driver shifts and receiving windows.
+If no assignment works, return to the timetable decision. If the
+assignment works but actual orders exceed plan, go to <a class="reference internal" href="dispatch.html"><span class="doc">Decide whether to use standby</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="mixed.html" class="btn btn-neutral float-left" title="Plan the shipment mix across the whole week" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dispatch.html" class="btn btn-neutral float-right" title="Decide whether to use standby" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

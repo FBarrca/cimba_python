@@ -1,0 +1,280 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Returning reusable packaging at Renault &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="From daily decisions to a discrete-event model" href="transition.html" />
+    <link rel="prev" title="Glossary" href="../../concepts/glossary.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Returning reusable packaging at Renault</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="transition.html">From daily decisions to a discrete-event model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Designing a reusable dispatch policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Selecting a policy and checking its cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="service.html">How much service can the depot promise?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="opening.html">Starting with containers in circulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#choosing-a-regional-network">Choosing a regional network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-the-extract-preserves">What the extract preserves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#differences-from-the-reference-implementation">Differences from the reference implementation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Returning reusable packaging at Renault</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/renault/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="returning-reusable-packaging-at-renault">
+<h1>Returning reusable packaging at Renault<a class="headerlink" href="#returning-reusable-packaging-at-renault" title="Link to this heading"></a></h1>
+<p>A plant releases 116 empty containers for this region this morning. One supplier is
+28 km away, another is 54 km away. A truck could visit both before tonight.
+Should the dispatcher send it, wait for a larger load, or buy substitute
+packaging when the suppliers run short?</p>
+<p>Parts travel from suppliers to assembly plants. Once the parts are unpacked,
+the empty packaging travels <strong>back to suppliers</strong> so they can send more parts.
+In this direction the plant is a depot and the parts supplier is a customer.
+The central dispatcher controls departures, stop order and quantities. The
+plant releases empties and suppliers consume them according to production
+needs outside the dispatcher’s control.</p>
+<p>The deliverable is a <strong>policy</strong> that can answer the question every morning
+as conditions change. We will build it for one real regional network and
+test it with synthetic requests. The dispatches and performance estimates
+are teaching results. They describe no observed Renault operations.</p>
+<p>The simulation opens with each site’s published <code class="docutils literal notranslate"><span class="pre">initial_inventory</span></code>
+(the column of the same name in <code class="docutils literal notranslate"><span class="pre">per_commodity.csv</span></code>), exactly as the
+original benchmark and its reference implementation do. In this region
+that column is zero everywhere. <a class="reference internal" href="opening.html"><span class="doc">Starting with containers in circulation</span></a> asks what changes if the
+network was already running, as a labelled sensitivity scenario.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="transition.html">From daily decisions to a discrete-event model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="policies.html">Designing a reusable dispatch policy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evidence.html">Selecting a policy and checking its cost</a></li>
+<li class="toctree-l1"><a class="reference internal" href="service.html">How much service can the depot promise?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="opening.html">Starting with containers in circulation</a></li>
+</ul>
+</div>
+<p><a class="reference download internal" download="" href="../../_downloads/13d3226b10dc29e827c83bd8caa6f049/renault.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Run</span> <span class="pre">the</span> <span class="pre">case</span> <span class="pre">notebook</span></code></a>
+in a source checkout. It reconstructs a decision, runs the parameter search
+and compares the selected policies.</p>
+<section id="choosing-a-regional-network">
+<h2>Choosing a regional network<a class="headerlink" href="#choosing-a-regional-network" title="Link to this heading"></a></h2>
+<p>Bouvier, Dalle, Parmentier and Vidal describe a continent-wide problem in
+<a class="reference external" href="https://arxiv.org/pdf/2209.00412">Solving a Continent-Scale Inventory Routing Problem at Renault</a> (§§1–2, 7.1, 8 and Appendix C).
+The paper solves planning instances using flow relaxations, packing and
+large neighborhood search. Its authors mention additional treatment of
+noisy forecasts in production. They do not specify a production forecasting
+rule that we could replay.</p>
+<p>The authors’ <a class="reference external" href="https://zenodo.org/records/8177237">71 instances</a> include
+overlapping calendars. Treat the six-digit directory names as planning
+vintages in YYMMDD order. Snapshot <strong>210526</strong> has 18 depots, 613 supplier
+codes, 30 packaging types and 21 service dates from 27 May to 16 June 2021.
+We chose this snapshot for its full three weeks, earlier fitting data and
+active release schedule.</p>
+<ol class="arabic simple">
+<li><p>Pick depot <strong>90016100</strong> in northern France and type <strong>BAC-O-6423</strong>.
+This pair has a dense catchment and substantial releases.</p></li>
+<li><p>Sum each supplier’s <code class="docutils literal notranslate"><span class="pre">demand.csv</span></code> row for that type across the original
+calendar. Of 613 codes, 238 have a positive sum. This is the definition
+of active, fixed before generating requests.</p></li>
+<li><p>Sort by outbound kilometres in <code class="docutils literal notranslate"><span class="pre">distances.csv</span></code>, then numeric code.
+Keep the first 35, at 24–187 km. Retain distinct codes even where
+coordinates coincide. Join by code throughout, since row order can change.</p></li>
+</ol>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../_images/network.png"><img alt="Northern France supplier coordinates with a short two-stop route east of the depot and a longer route south then north." src="../../_images/network.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Coordinates come from each site’s global.csv. Lines connect stops in
+sequence. The distance and duration matrices supply the road metrics.
+Some supplier symbols overlap.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The solid route visits 26610800 then 22040200. Its 28 + 34 km cost
+€150 for a truck, €80 for two stops and €62 for distance, <strong>€292</strong> in
+all. Separate direct trips cost €218 + €244 = €462. Both drops take
+effect tonight. On the dashed route to 22102700 then 40741601, 4 + 6
+hours reaches the daily driving limit exactly. The second drop becomes
+available tomorrow evening. The detour takes 430 km versus 331 km for two direct trips.
+One fewer truck still saves €51 (€660 versus €711). Four extra substitutes
+at €16 each would erase that saving.</p>
+</section>
+<section id="what-the-extract-preserves">
+<h2>What the extract preserves<a class="headerlink" href="#what-the-extract-preserves" title="Link to this heading"></a></h2>
+<p>The snapshot plans 1,286 units of supplier requirements and 1,471 depot
+releases. All 36 opening stocks are zero. The files assign no releases to
+a region. In the full instance, which the reference implementation reads
+whole, 14 depots release this type and any of them may serve any of the
+238 active suppliers. Network-wide, 10,529 units are released against
+10,587 required, a ratio of 0.9945. We give the region the same ratio: it
+receives 0.9945 × 1,286 / 1,471 = <strong>86.94%</strong> of each day’s depot release,
+rounded down daily, or 1,274 units over 21 days. Giving the region the
+whole stream would oversupply it by 14% and turn storage into the largest
+cost. <a class="reference internal" href="evidence.html"><span class="doc">Selecting a policy and checking its cost</span></a> also tests 85% and 70% of this share.</p>
+<ul class="simple">
+<li><p>The truck holds floor(13,000 / 84) = <strong>154 units</strong> using the common
+length scale in <code class="docutils literal notranslate"><span class="pre">general_constants.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">commodity_lengths.csv</span></code>.
+We need no assumption about the physical unit of length.</p></li>
+<li><p>We interpret cost units as euros following the paper’s Figure 8.
+The directed matrices give km and hours. Each substitute costs €16.
+Each unit above the nightly free limit costs €85 at the depot or €170
+at a supplier, every night. The depot’s free limit is 211 units.
+The site files <code class="docutils literal notranslate"><span class="pre">per_commodity.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">maximum_stock.csv</span></code> give
+these rates, initial stocks and dated limits.</p></li>
+<li><p>Routes may make up to <strong>three stops</strong>, the <code class="docutils literal notranslate"><span class="pre">S_max</span> <span class="pre">=</span> <span class="pre">3</span></code> that
+InventoryRoutingLNS.jl fixes in its reader (the files do not state it).
+The simulator keeps the reference timing, including next-day arrivals;
+the policies search only same-evening deliveries.</p></li>
+<li><p>There is no model here for the inbound parts network, plant turnaround
+or other regions.</p></li>
+</ul>
+</section>
+<section id="differences-from-the-reference-implementation">
+<h2>Differences from the reference implementation<a class="headerlink" href="#differences-from-the-reference-implementation" title="Link to this heading"></a></h2>
+<p>We read and interpret every file as <a class="reference external" href="https://github.com/LouisBouvier/InventoryRoutingLNS.jl">InventoryRoutingLNS.jl</a> does: per-site
+<code class="docutils literal notranslate"><span class="pre">initial_inventory</span></code>, excess and shortage rates from <code class="docutils literal notranslate"><span class="pre">per_commodity.csv</span></code>
+by column name; daily <code class="docutils literal notranslate"><span class="pre">release.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">demand.csv</span></code> and
+<code class="docutils literal notranslate"><span class="pre">maximum_stock.csv</span></code> on one calendar (the extractor checks the dates);
+directed distances without a return leg; and arrival on day
+<code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">+</span> <span class="pre">floor(hours</span> <span class="pre">/</span> <span class="pre">10)</span></code>. Three differences are deliberate.</p>
+<ul class="simple">
+<li><p><strong>Demand is a plan, not a known future.</strong> The reference code solves each
+snapshot offline with <code class="docutils literal notranslate"><span class="pre">demand.csv</span></code> as certain demand. We treat it as
+the issued plan, perturb it with historical revisions, and let a policy
+decide each morning from what it has seen. That is the sequential
+decision problem this case studies; its costs are not comparable to the
+paper’s offline solutions.</p></li>
+<li><p><strong>One depot and one packaging type.</strong> The reference model routes 30
+types from all depots at once. Here a truck carries only BAC-O-6423, so
+it never shares capacity or stop costs with other types. Freight per unit
+is likely overstated relative to a mixed load.</p></li>
+<li><p><strong>A regional release share.</strong> In place of competition among depots for
+suppliers, the region receives the instance-wide release-to-demand ratio
+described above.</p></li>
+</ul>
+<p>The bundled extract adapts <em>Continent-scale inventory routing instances</em>,
+Louis Bouvier, Guillaume Dalle, Axel Parmentier and Thibaut Vidal (2023),
+<a class="reference external" href="https://doi.org/10.5281/zenodo.8177237">DOI 10.5281/zenodo.8177237</a>,
+under <a class="reference external" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+It subsets sites and matrices and aggregates earlier revisions.
+<a class="reference download internal" download="" href="../../_downloads/63949dbb9a6174d31b15a7abe4a723ab/SOURCE.md"><code class="xref download docutils literal notranslate"><span class="pre">Source</span> <span class="pre">and</span> <span class="pre">rebuild</span> <span class="pre">instructions</span></code></a>
+include the archive checksum.</p>
+<p>Next, <a class="reference internal" href="transition.html"><span class="doc">From daily decisions to a discrete-event model</span></a> specifies what the dispatcher sees before committing
+a truck.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../concepts/glossary.html" class="btn btn-neutral float-left" title="Glossary" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="transition.html" class="btn btn-neutral float-right" title="From daily decisions to a discrete-event model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

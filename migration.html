@@ -1,0 +1,459 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Migration guide &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=1019fba8"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Principles and decisions" href="architecture/principles.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Migration guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#upgrading-to-0-13">Upgrading to 0.13</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#package-name-in-0-12">Package name in 0.12</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#simulation-statistics-in-0-12">Simulation statistics in 0.12</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#exporting-and-rerunning-trials">Exporting and rerunning trials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#inputs-in-0-12">Inputs in 0.12</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#upgrading-prediction-sources-from-0-12-0-dev1">Upgrading prediction sources from 0.12.0.dev1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#prediction-calls-and-recordings">Prediction calls and recordings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#input-helpers-removed-in-0-12">Input helpers removed in 0.12</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#other-behavior-changes">Other behavior changes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#migrating-from-0-6">Migrating from 0.6</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Migration guide</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/migration.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="migration-guide">
+<h1>Migration guide<a class="headerlink" href="#migration-guide" title="Link to this heading"></a></h1>
+<section id="upgrading-to-0-13">
+<h2>Upgrading to 0.13<a class="headerlink" href="#upgrading-to-0-13" title="Link to this heading"></a></h2>
+<p><strong>The analysis namespace is gone.</strong> <code class="docutils literal notranslate"><span class="pre">cimba.analysis</span></code> and the <code class="docutils literal notranslate"><span class="pre">analysis</span></code>
+extra were deprecated in 0.12. Importing the module now raises an
+<code class="docutils literal notranslate"><span class="pre">ImportError</span></code>. Use the replacements in <a class="reference internal" href="#migration-statistics"><span class="std std-ref">Simulation statistics in 0.12</span></a> and
+drop the extra from your dependencies. If you relied on it for
+statsmodels, install statsmodels directly.</p>
+<p><strong>Integers in compiled code are signed.</strong> Levels, lengths, capacities and
+integer draws from <code class="docutils literal notranslate"><span class="pre">cb.random</span></code> were <code class="docutils literal notranslate"><span class="pre">uint64</span></code> and are now <code class="docutils literal notranslate"><span class="pre">int64</span></code>. You can
+drop conversions such as <code class="docutils literal notranslate"><span class="pre">int(self.stock.level())</span></code>. Check code that relied
+on unsigned arithmetic, or on a mix of the two becoming a float. See
+<a class="reference internal" href="reference/modeling.html#integer-types"><span class="std std-ref">integers in compiled code</span></a>.</p>
+<p><strong>The native ABI is 11.</strong> Rebuild PyCimba if you install it from source.</p>
+</section>
+<section id="package-name-in-0-12">
+<h2>Package name in 0.12<a class="headerlink" href="#package-name-in-0-12" title="Link to this heading"></a></h2>
+<p>Replace <code class="docutils literal notranslate"><span class="pre">cimba</span></code> with <code class="docutils literal notranslate"><span class="pre">pycimba</span></code> in your dependencies, including extras
+such as <code class="docutils literal notranslate"><span class="pre">pycimba[stats]</span></code>. Keep using <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cimba</span> <span class="pre">as</span> <span class="pre">cb</span></code>. Both
+distributions provide the same Python module, so remove the old one before
+installing PyCimba in the same environment.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>uninstall<span class="w"> </span>cimba
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>pycimba
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">importlib.metadata.version(&quot;pycimba&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">cb.__version__</span></code> for the
+Python package version. <code class="docutils literal notranslate"><span class="pre">cb.engine_version()</span></code> reports the C library’s version.</p>
+</section>
+<section id="simulation-statistics-in-0-12">
+<span id="migration-statistics"></span><h2>Simulation statistics in 0.12<a class="headerlink" href="#simulation-statistics-in-0-12" title="Link to this heading"></a></h2>
+<p>The standalone <code class="docutils literal notranslate"><span class="pre">cb.analysis</span></code> namespace was deprecated in 0.12 and
+removed in 0.13. For <code class="docutils literal notranslate"><span class="pre">cost</span> <span class="pre">=</span> <span class="pre">results[model].cost</span></code> use the following
+<a class="reference internal" href="concepts/results.html"><span class="doc">Samples methods</span></a>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 48.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>0.11</p></th>
+<th class="head"><p>0.12</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.analysis.summary(cost).mean</span></code> or <code class="docutils literal notranslate"><span class="pre">.std</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cost.mean()</span></code> or <code class="docutils literal notranslate"><span class="pre">cost.std()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cb.analysis.summary(cost).n</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cost.summary().count</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">summary.lower,</span> <span class="pre">summary.upper</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cost.summary().confidence_interval(.95)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cb.analysis.compare(cost,</span> <span class="pre">a=0,</span> <span class="pre">b=1)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">change</span> <span class="pre">=</span> <span class="pre">cost.compare(a=0,</span> <span class="pre">b=1)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">change.n</span></code>, <code class="docutils literal notranslate"><span class="pre">change.lower,</span> <span class="pre">change.upper</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">change.count</span></code>, <code class="docutils literal notranslate"><span class="pre">change.confidence_interval(.95)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check_input</span></code>, <code class="docutils literal notranslate"><span class="pre">InputCheck</span></code> and <code class="docutils literal notranslate"><span class="pre">JointInputCheck</span></code></p></td>
+<td><p>Inspect the actual paths with <a class="reference internal" href="guides/input_models.html"><span class="doc">external diagnostics</span></a>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The core install provides finite counts, means, sample standard deviations,
+standard errors and empirical quantiles. Wrap a derived two-dimensional
+array in <code class="docutils literal notranslate"><span class="pre">cb.Samples</span></code>. Paired comparisons report <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">-</span> <span class="pre">a</span></code> using only
+columns valid for both points. A single pair gives a difference and NaN
+uncertainty.</p>
+<p>Install <code class="docutils literal notranslate"><span class="pre">pycimba[stats]</span></code> for exact Student’s t intervals. <code class="docutils literal notranslate"><span class="pre">pycimba[optimize]</span></code>
+also supplies SciPy. Optimization reports keep their existing fields.</p>
+</section>
+<section id="exporting-and-rerunning-trials">
+<h2>Exporting and rerunning trials<a class="headerlink" href="#exporting-and-rerunning-trials" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">results.to_table()</span></code> uses the full instance paths from
+<code class="docutils literal notranslate"><span class="pre">experiment.describe()</span></code> for output columns. Update scripts that read
+<code class="docutils literal notranslate"><span class="pre">Depot.stock</span></code> to use paths such as <code class="docutils literal notranslate"><span class="pre">network.east.stock</span></code> and
+<code class="docutils literal notranslate"><span class="pre">network.west.stock</span></code>. Previously one depot could overwrite the other.</p>
+<p><code class="docutils literal notranslate"><span class="pre">experiment.only()</span></code> accepts <code class="docutils literal notranslate"><span class="pre">(point,</span> <span class="pre">replication)</span></code> pairs and records from
+<code class="docutils literal notranslate"><span class="pre">results.failures()</span></code>. Flat integer indices still work. Tables now identify
+the original trials, while arrays keep the shape <code class="docutils literal notranslate"><span class="pre">(selected</span> <span class="pre">trials,</span> <span class="pre">1)</span></code>.</p>
+</section>
+<section id="inputs-in-0-12">
+<h2>Inputs in 0.12<a class="headerlink" href="#inputs-in-0-12" title="Link to this heading"></a></h2>
+<p>Keep <code class="docutils literal notranslate"><span class="pre">Input</span></code> and <code class="docutils literal notranslate"><span class="pre">Series</span></code> fields. Bind <code class="docutils literal notranslate"><span class="pre">inputs.dist</span></code> for native draws or
+<code class="docutils literal notranslate"><span class="pre">inputs.trace</span></code> for the same precomputed observations in every replication. Use
+<code class="docutils literal notranslate"><span class="pre">cb.IndexedInput[T]</span> <span class="pre">=</span> <span class="pre">cb.IndexedInput(size=n)</span></code> for stable case IDs.
+Change the field only if its access semantics change. Source changes alone
+reuse the compiled class.</p>
+<p>For replication-specific paths, pass a function <code class="docutils literal notranslate"><span class="pre">draw(rng,</span> <span class="pre">n)</span></code> to
+<code class="docutils literal notranslate"><span class="pre">inputs.generated(draw)</span></code>. Supply <code class="docutils literal notranslate"><span class="pre">length=</span></code> for sequences and unbounded
+series. See <a class="reference internal" href="concepts/inputs.html"><span class="doc">Inputs and sources</span></a> for examples of all four sources.</p>
+<p>When a predictor needs values from a running model, install <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code>
+and bind a fitted regressor with <code class="docutils literal notranslate"><span class="pre">model.duration</span> <span class="pre">=</span> <span class="pre">cb.inputs.sklearn(fitted)</span></code>.
+Use the same call for scikit-learn and LightGBM, including pipelines and
+native boosters. Install <code class="docutils literal notranslate"><span class="pre">lightgbm</span></code> separately to train with it. For class probabilities
+bind <code class="docutils literal notranslate"><span class="pre">inputs.sklearn(classifier)</span></code> and call
+<code class="docutils literal notranslate"><span class="pre">self.risk.predict_proba(self.probabilities,</span> <span class="pre">*features)</span></code>. Declare <code class="docutils literal notranslate"><span class="pre">risk</span></code> as
+<code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span></code> and <code class="docutils literal notranslate"><span class="pre">probabilities</span></code> as <code class="docutils literal notranslate"><span class="pre">cb.Array[float]</span></code>. Integer and
+Boolean probability storage now fails at compilation. Pass regression features to
+<code class="docutils literal notranslate"><span class="pre">self.duration.predict(*features)</span></code>, individually or as a <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code>.
+Use <code class="docutils literal notranslate"><span class="pre">predict_into(array,</span> <span class="pre">*features)</span></code> for a vector.
+The worker evaluates the fitted model locally. Verify predictions
+near decision thresholds and bind a new source after refitting. See
+<a class="reference internal" href="guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> and <a class="reference internal" href="reference/inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.sklearn()</span></code></a>.</p>
+<p>Existing series stay unrestricted. Add <code class="docutils literal notranslate"><span class="pre">available_after</span></code> to the
+<code class="docutils literal notranslate"><span class="pre">Series</span></code> declaration to prevent premature reads. See
+<a class="reference internal" href="tutorial/rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a> for a fitted skforecast estimator
+that uses each replication’s own history. Replaying a recorded
+realization requires <code class="docutils literal notranslate"><span class="pre">record=True</span></code> and checks the features and timing
+of each request.</p>
+<section id="upgrading-prediction-sources-from-0-12-0-dev1">
+<h3>Upgrading prediction sources from 0.12.0.dev1<a class="headerlink" href="#upgrading-prediction-sources-from-0-12-0-dev1" title="Link to this heading"></a></h3>
+<p>Replace <code class="docutils literal notranslate"><span class="pre">cb.inputs.onnx(graph)</span></code> with <code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn(fitted)</span></code>.
+Pass the original fitted estimator, pipeline or LightGBM booster. A saved
+<code class="docutils literal notranslate"><span class="pre">.onnx</span></code> file, graph object or serialized bytes alone are no longer sufficient.
+PyCimba handles conversion and output selection internally. The source’s
+<code class="docutils literal notranslate"><span class="pre">onnx_bytes</span></code> and <code class="docutils literal notranslate"><span class="pre">output</span></code> attributes have been removed.</p>
+<p>Source descriptions now report <code class="docutils literal notranslate"><span class="pre">method=&quot;sklearn&quot;</span></code> for both libraries and
+omit the graph’s <code class="docutils literal notranslate"><span class="pre">output</span></code> name. The <code class="docutils literal notranslate"><span class="pre">sha256</span></code> fingerprint is still available
+for comparing converted models.</p>
+</section>
+<section id="prediction-calls-and-recordings">
+<h3>Prediction calls and recordings<a class="headerlink" href="#prediction-calls-and-recordings" title="Link to this heading"></a></h3>
+<p>Keep <code class="docutils literal notranslate"><span class="pre">next()</span></code> for a single draw and <code class="docutils literal notranslate"><span class="pre">fill(array)</span></code> for successive draws.
+The 0.12.0.dev1 prediction forms with features still work without warnings.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 36.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Earlier prediction call</p></th>
+<th class="head"><p>Preferred call</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">InputRequest.operation</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">next(*features)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">predict(*features)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;predict&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fill(array,</span> <span class="pre">*features)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">predict_into(array,</span> <span class="pre">*features)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;predict_into&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">predict_proba(array,</span> <span class="pre">*features)</span></code></p></td>
+<td><p>Unchanged</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;predict_proba&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Both spellings in each row produce the same recording. Update filters that
+checked for <code class="docutils literal notranslate"><span class="pre">&quot;next&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;fill&quot;</span></code>. Vector requests and probability requests
+remain distinct even when their arrays have the same size.</p>
+<p>When upgrading from source, rebuild the native runtime for ABI 10.
+Regenerate prediction recordings made with 0.12.0.dev1. Those recordings
+lack the probability flag and output element type that replay now checks.</p>
+</section>
+<section id="input-helpers-removed-in-0-12">
+<h3>Input helpers removed in 0.12<a class="headerlink" href="#input-helpers-removed-in-0-12" title="Link to this heading"></a></h3>
+<p><strong>Breaking change.</strong> Remove imports of <code class="docutils literal notranslate"><span class="pre">inputs.bootstrap</span></code>, <code class="docutils literal notranslate"><span class="pre">inputs.fit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">inputs.FitResult</span></code> and <code class="docutils literal notranslate"><span class="pre">inputs.fitted</span></code>. Fit statistical models and choose
+resampling rules in application code. Validate the assumptions in each
+recipe against your own data before replacing an old fit.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 44.0%" />
+<col style="width: 56.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Removed entry point</p></th>
+<th class="head"><p>Suggested replacement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.bootstrap.iid</span></code></p></td>
+<td><p>Pass a function returning <code class="docutils literal notranslate"><span class="pre">rng.choice(history,</span> <span class="pre">size=n)</span></code> to <code class="docutils literal notranslate"><span class="pre">inputs.generated</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.bootstrap.stationary</span></code> and <code class="docutils literal notranslate"><span class="pre">stationary_indices</span></code></p></td>
+<td><p>Sample circular blocks with geometric lengths in Python.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.bootstrap.joint</span></code></p></td>
+<td><p>Sample aligned rows together and pass <code class="docutils literal notranslate"><span class="pre">columns=</span></code> with unique string names.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.fit</span></code> and <code class="docutils literal notranslate"><span class="pre">FitResult</span></code></p></td>
+<td><p>Fit in SciPy or your own code and pass the estimated parameters to <code class="docutils literal notranslate"><span class="pre">inputs.dist.*</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.fitted.residual</span></code></p></td>
+<td><p>Wrap a forecast plus resampled errors in <code class="docutils literal notranslate"><span class="pre">inputs.generated</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.fitted.sieve</span></code></p></td>
+<td><p>Fit an autoregression externally and generate paths with resampled innovations.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.fitted.wild</span></code></p></td>
+<td><p>Keep residuals at their original positions and randomize their weights in a generator.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.bootstrap.moving_block</span></code> and <code class="docutils literal notranslate"><span class="pre">circular_block</span></code></p></td>
+<td><p>Generate fixed blocks externally.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.bootstrap.intermittent</span></code> and <code class="docutils literal notranslate"><span class="pre">inputs.fitted.intermittent</span></code></p></td>
+<td><p>Model occurrence and size in a generator.</p></td>
+</tr>
+</tbody>
+</table>
+<p>See <a class="reference internal" href="guides/input_models.html#bootstrap-recipes"><span class="std std-ref">Replay with trace or resample with generated</span></a>. For sequences or unbounded series pass
+<code class="docutils literal notranslate"><span class="pre">length=1024</span></code> to retain the old initial size. For automatic extension
+set <code class="docutils literal notranslate"><span class="pre">prefix_stable=True,</span> <span class="pre">on_exhausted=&quot;extend&quot;</span></code> only when longer draws
+preserve every earlier value. Keep the same <code class="docutils literal notranslate"><span class="pre">max_length</span></code> and stream tag.
+Joint generators default to the first field path, so specify the old
+panel’s tag explicitly for matching draws. Keep data fixed for replay.
+<a class="reference internal" href="guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> covers the single-path and batch contracts.</p>
+</section>
+<section id="other-behavior-changes">
+<h3>Other behavior changes<a class="headerlink" href="#other-behavior-changes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Use a nonblank stream tag. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the field’s path. To reproduce an
+older run with an explicit empty tag, save the old values as a trace.</p></li>
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">record.prefix(p,</span> <span class="pre">r)</span></code> for the raw positional prefix or
+<code class="docutils literal notranslate"><span class="pre">record.realization(p,</span> <span class="pre">r)</span></code> to feed it to a new study. <code class="docutils literal notranslate"><span class="pre">rows(p,</span> <span class="pre">r)</span></code>
+still returns the complete reference for a trace.</p></li>
+<li><p>Short finite series use their window to size empirical rows. An extension
+grows to the required position or doubles within a per-source limit.
+Use <code class="docutils literal notranslate"><span class="pre">max_length</span></code> to override the default ceiling. A copied input in a
+spawned model only extends its own originating binding.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;end_trial&quot;</span></code> exits scheduled events and lifecycle
+callbacks immediately. Remaining end hooks still run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">analysis.check_input</span></code> now uses the native trial sampler and respects
+distribution stream tags. Its seeded diagnostic samples change from
+0.11. The simulation’s distribution streams are unchanged.</p></li>
+<li><p>Bound sources and generated rows are validated before use. Replace any
+accidental access through the wrong field type, such as <code class="docutils literal notranslate"><span class="pre">series.next()</span></code>,
+with the corresponding accessor. Supply finite numeric or boolean arrays.
+Strings, objects and complex numbers are rejected before conversion.</p></li>
+</ul>
+</section>
+</section>
+<section id="migrating-from-0-6">
+<h2>Migrating from 0.6<a class="headerlink" href="#migrating-from-0-6" title="Link to this heading"></a></h2>
+<p>Version 0.7 replaces the Python modeling core; the Cimba engine is
+unchanged. The old <code class="docutils literal notranslate"><span class="pre">cimba.sim</span></code> and <code class="docutils literal notranslate"><span class="pre">cimba.bootstrap</span></code> imports raise an
+<code class="docutils literal notranslate"><span class="pre">ImportError</span></code> that points here, so a half-migrated model can’t run by
+accident. The full guide is
+<a class="reference external" href="https://github.com/FBarrca/cimba_python/blob/master/MIGRATION.md">MIGRATION.md on GitHub</a>.
+This table covers the most common changes:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 45.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>0.6</p></th>
+<th class="head"><p>0.7</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cimba.sim</span> <span class="pre">as</span> <span class="pre">sim</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cimba</span> <span class="pre">as</span> <span class="pre">cb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sim.Model</span></code>, <code class="docutils literal notranslate"><span class="pre">Component</span></code>, <code class="docutils literal notranslate"><span class="pre">Struct</span></code>, spawnable processes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.Model</span></code> for everything; <code class="docutils literal notranslate"><span class="pre">cb.spawn(Class,</span> <span class="pre">...)</span></code> during a trial</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sim.Trace</span></code> field and a manual cursor</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.Input[T]</span></code> with <code class="docutils literal notranslate"><span class="pre">next()</span></code>; <code class="docutils literal notranslate"><span class="pre">cb.Series[T]</span></code> with <code class="docutils literal notranslate"><span class="pre">now()</span></code>/<code class="docutils literal notranslate"><span class="pre">at(t)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">random.*</span></code> for arrivals, services, demand</p></td>
+<td><p>an input bound to <code class="docutils literal notranslate"><span class="pre">inputs.dist.*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cimba.bootstrap.*(data,</span> <span class="pre">length=...)</span></code></p></td>
+<td><p>For 0.12 use <code class="docutils literal notranslate"><span class="pre">inputs.generated(draw,</span> <span class="pre">length=...)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trace_rng_name</span></code></p></td>
+<td><p>For 0.12 use <code class="docutils literal notranslate"><span class="pre">inputs.generated(draw,</span> <span class="pre">columns=names)[key]</span></code> or a shared <code class="docutils literal notranslate"><span class="pre">tag</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>trace arrays passed to <code class="docutils literal notranslate"><span class="pre">experiment(field=...)</span></code></p></td>
+<td><p>assign the source on the model object</p></td>
+</tr>
+<tr class="row-odd"><td><p>exhaustion tripwire outputs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">on_exhausted=</span></code> policies. In 0.12, opt into extension for prefix-stable generators.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sim.Param</span></code>/<code class="docutils literal notranslate"><span class="pre">Output</span></code>/<code class="docutils literal notranslate"><span class="pre">State</span></code>/<code class="docutils literal notranslate"><span class="pre">FloatState</span></code>/<code class="docutils literal notranslate"><span class="pre">Const</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.Param[T]</span></code>, <code class="docutils literal notranslate"><span class="pre">cb.Output[T]</span></code>, plain annotated <code class="docutils literal notranslate"><span class="pre">T</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Queue</span></code>, opaque <code class="docutils literal notranslate"><span class="pre">Store</span></code>, <code class="docutils literal notranslate"><span class="pre">f2i</span></code>/<code class="docutils literal notranslate"><span class="pre">i2f</span></code>, <code class="docutils literal notranslate"><span class="pre">Pool</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Container</span></code>, typed <code class="docutils literal notranslate"><span class="pre">Store[T]</span></code>/<code class="docutils literal notranslate"><span class="pre">PriorityStore[T]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Resource(capacity=n)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Predicate</span></code>/<code class="docutils literal notranslate"><span class="pre">Event</span></code>/<code class="docutils literal notranslate"><span class="pre">Processes</span></code> fields with <code class="docutils literal notranslate"><span class="pre">field=</span></code></p></td>
+<td><p>decorated methods referenced directly: <code class="docutils literal notranslate"><span class="pre">wait_until(self.ready)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;collect</span></code>, an initialization process, <code class="docutils literal notranslate"><span class="pre">&#64;function</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> (now with
+annotated parameters and dynamic dispatch)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model.experiment(**params)</span></code>, flattened names, <code class="docutils literal notranslate"><span class="pre">{i:</span> <span class="pre">v}</span></code> dicts</p></td>
+<td><p>configure objects, then <code class="docutils literal notranslate"><span class="pre">cb.Experiment(model,</span> <span class="pre">replications=,</span>
+<span class="pre">window=,</span> <span class="pre">seed=)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exp.trials</span></code>, <code class="docutils literal notranslate"><span class="pre">exp[&quot;x&quot;]</span></code>, result namespaces</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results[model].x</span></code> (immutable, object-indexed)</p></td>
+</tr>
+<tr class="row-even"><td><p>in-trial reports</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Samples</span></code> after the run and <code class="docutils literal notranslate"><span class="pre">cb.log</span></code> for tracing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">model.process_dag()</span></code> with <code class="docutils literal notranslate"><span class="pre">to_mermaid()</span></code>/<code class="docutils literal notranslate"><span class="pre">to_dot()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cimba.diagrams.process_graph(model)</span></code> (same renderers, plus
+spawned models and inputs); <code class="docutils literal notranslate"><span class="pre">cimba.diagrams.structure(model)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Every tutorial script uses the 0.7 API. <a class="reference internal" href="tutorial/index.html"><span class="doc">Tutorial</span></a> is a good way to
+relearn the library quickly.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="architecture/principles.html" class="btn btn-neutral float-left" title="Principles and decisions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

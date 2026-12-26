@@ -1,0 +1,880 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time, processes and hooks &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Why we chose DES" href="des_and_dts.html" />
+    <link rel="prev" title="Models and fields" href="models.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Time, processes and hooks</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#simulated-time">Simulated time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#processes">Processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-blocking-looks-like">What blocking looks like</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#blocking-calls-and-signals">Blocking calls and signals</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hooks">Hooks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-trial-lifecycle">The trial lifecycle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stopping-early">Stopping early</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#conditions-and-predicates">Conditions and predicates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#events">Events</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#process-handles-and-timers">Process handles and timers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dynamic-models-spawn-and-release">Dynamic models: spawn and release</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#logging-from-compiled-code">Logging from compiled code</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Time, processes and hooks</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/processes.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="time-processes-and-hooks">
+<h1>Time, processes and hooks<a class="headerlink" href="#time-processes-and-hooks" title="Link to this heading"></a></h1>
+<section id="simulated-time">
+<h2>Simulated time<a class="headerlink" href="#simulated-time" title="Link to this heading"></a></h2>
+<p>A trial has a clock that starts at 0 and an <strong>event queue</strong> of things
+scheduled to happen at future times. The engine repeatedly takes the earliest
+event and runs it: a process waking up, a scheduled event method, the window
+opening or closing. Time jumps from event to event. Nothing happens
+“between” events, so an hour of quiet costs nothing.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cb.now()</span></code> returns the current simulated time. Time units are whatever you
+decide (minutes, hours, days), as long as you’re consistent.</p>
+<p>When several events fall at the same time, higher <strong>priority</strong> goes first;
+equal priorities run in the order they were scheduled. A process’s events,
+including the wakeups that end its waits, are scheduled at its process
+priority.</p>
+</section>
+<section id="processes">
+<h2>Processes<a class="headerlink" href="#processes" title="Link to this heading"></a></h2>
+<p>A method decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cb.process</span></code> runs as a <strong>process</strong>: a coroutine
+with its own stack, living in simulated time.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>                        <span class="c1"># one copy, priority 0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+
+<span class="nd">@cb</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">copies</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">priority</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># three identical servers, run first on ties</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">server</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> <span class="o">...</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Static processes start at time 0, after every <code class="docutils literal notranslate"><span class="pre">on_start</span></code> hook.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">copies=n</span></code> starts <em>n</em> independent processes over the same model.</p></li>
+<li><p>A process may run forever (<code class="docutils literal notranslate"><span class="pre">while</span> <span class="pre">True:</span></code>) or return. Returning ends that
+process, not the trial.</p></li>
+<li><p>Processes are stackful. A blocking call can appear anywhere, including
+inside a loop, a branch or a helper function the process calls. The
+process resumes exactly where it stopped, with its local variables intact.</p></li>
+</ul>
+<p>See <a class="reference internal" href="des_and_dts.html"><span class="doc">Why we chose DES</span></a> for when to use the simulation clock and when
+a single process can run a fixed-step loop without <code class="docutils literal notranslate"><span class="pre">cb.hold()</span></code>.</p>
+</section>
+<section id="what-blocking-looks-like">
+<h2>What blocking looks like<a class="headerlink" href="#what-blocking-looks-like" title="Link to this heading"></a></h2>
+<p>Here is how the first events of the M/M/1 model from <a class="reference internal" href="../tutorial/mm1.html"><span class="doc">1. Build and run your first model</span></a>
+unfold. Only one process runs at a time. A blocking call hands control back to
+the event loop, which wakes whichever process is due next:</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  participant L as event loop
+  participant A as arrival
+  participant S as service
+  participant Q as queue
+  L-&gt;&gt;A: t = 0: start
+  A-&gt;&gt;L: hold(gap₁)
+  L-&gt;&gt;S: t = 0: start
+  S-&gt;&gt;Q: get(1)
+  Note over S,Q: queue empty, so service blocks
+  L-&gt;&gt;A: t = t₁: wake
+  A-&gt;&gt;Q: put(1)
+  Q--&gt;&gt;S: a customer is available: service resumes
+  A-&gt;&gt;L: hold(gap₂)
+  S-&gt;&gt;L: hold(service₁)
+  L-&gt;&gt;S: t = t₁ + service₁: wake
+  S-&gt;&gt;Q: get(1)
+  Note over S,Q: blocks again unless another customer arrived
+    </pre></section>
+<section id="blocking-calls-and-signals">
+<h2>Blocking calls and signals<a class="headerlink" href="#blocking-calls-and-signals" title="Link to this heading"></a></h2>
+<p>These calls may suspend the calling process:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Call</p></th>
+<th class="head"><p>Suspends until…</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.hold(duration)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">duration</span></code> time units have passed.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">container.get(n)</span></code> / <code class="docutils literal notranslate"><span class="pre">put(n)</span></code></p></td>
+<td><p>the container can satisfy the request.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">store.get()</span></code> / <code class="docutils literal notranslate"><span class="pre">store.put(value)</span></code></p></td>
+<td><p>an item is available / there is room.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resource.acquire(n)</span></code> / <code class="docutils literal notranslate"><span class="pre">preempt(n)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">n</span></code> units are granted.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.acquire_any((r0,</span> <span class="pre">r1,</span> <span class="pre">...))</span></code> or <code class="docutils literal notranslate"><span class="pre">cb.acquire_any(pool.resources)</span></code></p></td>
+<td><p>one unit of any of the resources is granted; returns its index.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">condition.wait_until(predicate,</span> <span class="pre">timeout=math.inf)</span></code></p></td>
+<td><p>the predicate holds, the timeout expires, or the process is interrupted.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.suspend()</span></code></p></td>
+<td><p>something resumes, interrupts or times out the process.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">hold</span></code>, <code class="docutils literal notranslate"><span class="pre">acquire</span></code>, <code class="docutils literal notranslate"><span class="pre">preempt</span></code> and <code class="docutils literal notranslate"><span class="pre">suspend</span></code> return an integer
+<strong>signal</strong> that explains why the process resumed (<code class="docutils literal notranslate"><span class="pre">acquire_any</span></code> returns
+the index it was granted, or a negative signal):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 12.0%" />
+<col style="width: 20.0%" />
+<col style="width: 68.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Signal</p></th>
+<th class="head"><p>Name</p></th>
+<th class="head"><p>Cause</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p>success</p></td>
+<td><p>Normal completion.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-1</span></code></p></td>
+<td><p>preempted</p></td>
+<td><p>A higher-priority process took this process’s resource units.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-2</span></code></p></td>
+<td><p>interrupted</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Process.interrupt()</span></code> was called on this process.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-3</span></code></p></td>
+<td><p>stopped</p></td>
+<td><p>The process was stopped.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-4</span></code></p></td>
+<td><p>cancelled</p></td>
+<td><p>The wait was cancelled.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-5</span></code></p></td>
+<td><p>timeout</p></td>
+<td><p>A timeout expired.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">0</span></code></p></td>
+<td><p>user-defined</p></td>
+<td><p>A custom <code class="docutils literal notranslate"><span class="pre">interrupt</span></code> code, a <code class="docutils literal notranslate"><span class="pre">resume(signal)</span></code> or a
+<code class="docutils literal notranslate"><span class="pre">timer_set(delay,</span> <span class="pre">signal)</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Defining named module constants (<code class="docutils literal notranslate"><span class="pre">PREEMPTED</span> <span class="pre">=</span> <span class="pre">-1</span></code>) keeps models readable.</p>
+</section>
+<section id="hooks">
+<h2>Hooks<a class="headerlink" href="#hooks" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code></dt><dd><p>Runs once per model instance before any process starts. Use it to set
+starting values that depend on parameters
+(<code class="docutils literal notranslate"><span class="pre">self.on_hand</span> <span class="pre">=</span> <span class="pre">self.initial_inventory</span></code>) or to put initial stock into
+entities.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code></dt><dd><p>Runs once per model instance after the event loop finishes. Use it for
+results computed at the end: entity statistics, averages and ratios.
+Counters need no hook; processes count into the output directly.</p>
+</dd>
+</dl>
+<p>For static models, hooks run <strong>bottom-up</strong>: children before their parents.
+So a parent’s <code class="docutils literal notranslate"><span class="pre">on_end</span></code> can aggregate outputs its children have just
+computed. <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks of dynamic models that are still alive run after
+those of the static tree.</p>
+</section>
+<section id="the-trial-lifecycle">
+<h2>The trial lifecycle<a class="headerlink" href="#the-trial-lifecycle" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>create entities
+on_start hooks (bottom-up)
+start processes at t = 0
+─────────── event loop ───────────
+  t = warmup                    open the window: reset entity statistics, clear datasets
+  t = warmup + duration         close the window: stop time-weighted recording
+  t = warmup + duration + cooldown   stop all processes (static and spawned)
+  … remaining events drain …
+──────────────────────────────────
+on_end hooks (bottom-up, then live dynamic models)
+copy captures and outputs, release everything
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">cb.Window.until_idle()</span></code> the window opens at 0 and the loop runs until
+no events remain. <a class="reference internal" href="experiments.html"><span class="doc">Experiments</span></a> covers the window in detail.</p>
+</section>
+<section id="stopping-early">
+<h2>Stopping early<a class="headerlink" href="#stopping-early" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cb.end_trial()</span></code> clears the event queue and ends the calling process. The
+<code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks still run and the trial counts as <strong>successful</strong>. Use it
+for domain stop conditions such as “after the 1,000th customer”.</p>
+</section>
+<section id="conditions-and-predicates">
+<h2>Conditions and predicates<a class="headerlink" href="#conditions-and-predicates" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../reference/modeling.html#cimba.Condition" title="cimba.Condition"><code class="xref py py-class docutils literal notranslate"><span class="pre">Condition</span></code></a> lets a process wait until any predicate over
+the model holds. Two pieces are involved:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Gate</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">ready</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">gate</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Condition</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">predicate</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ready</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">waiter</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="o">.</span><span class="n">wait_until</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">is_ready</span><span class="p">)</span>    <span class="c1"># returns whether ready holds</span>
+        <span class="o">...</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">opener</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ready</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="o">.</span><span class="n">signal</span><span class="p">()</span>                      <span class="c1"># re-evaluate waiters now</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A <strong>predicate</strong> is a method decorated <code class="docutils literal notranslate"><span class="pre">&#64;cb.predicate</span></code> that returns a
+bool. Pass it <em>without calling it</em>: <code class="docutils literal notranslate"><span class="pre">wait_until(self.is_ready)</span></code>. A
+predicate on another model works too: <code class="docutils literal notranslate"><span class="pre">wait_until(self.plant.is_open)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">signal()</span></code> makes the condition re-evaluate its waiters’ predicates and
+wake those that are true. Conditions don’t watch fields by themselves:
+whoever changes a field a predicate reads must signal.</p></li>
+<li><p>A condition can <strong>observe</strong> entities instead:
+<code class="docutils literal notranslate"><span class="pre">cb.Condition(observe=(self.clerks,</span> <span class="pre">self.seniors))</span></code> signals itself after
+every change to those resources, stores or containers, so a predicate that
+reads only them needs no manual <code class="docutils literal notranslate"><span class="pre">signal()</span></code>. See
+<a class="reference internal" href="entities.html#concepts-condition-observe"><span class="std std-ref">Observing entities</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wait_until</span></code> checks the predicate before blocking and returns a bool.
+Use <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">self.gate.wait_until(self.is_ready,</span> <span class="pre">timeout=5.0):</span> <span class="pre">...</span></code> to wait at
+most five time units.</p></li>
+</ul>
+</section>
+<section id="events">
+<h2>Events<a class="headerlink" href="#events" title="Link to this heading"></a></h2>
+<p>An <strong>event</strong> is a method decorated <code class="docutils literal notranslate"><span class="pre">&#64;cb.event</span></code> that runs once at a
+scheduled time, outside any process:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">event</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">shift_change</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">shift</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">gate</span><span class="o">.</span><span class="n">signal</span><span class="p">()</span>
+
+<span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">planner</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="n">handle</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">schedule</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shift_change</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">)</span>   <span class="c1"># 8 time units from now</span>
+    <span class="k">if</span> <span class="n">handle</span><span class="o">.</span><span class="n">pending</span><span class="p">():</span>
+        <span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.schedule(event,</span> <span class="pre">delay,</span> <span class="pre">priority=0)</span></code> returns a
+<a class="reference internal" href="../reference/modeling.html#cimba.Scheduled" title="cimba.Scheduled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheduled</span></code></a> handle with <code class="docutils literal notranslate"><span class="pre">pending()</span></code> and <code class="docutils literal notranslate"><span class="pre">cancel()</span></code>. Event
+methods must not block.</p>
+</section>
+<section id="process-handles-and-timers">
+<h2>Process handles and timers<a class="headerlink" href="#process-handles-and-timers" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cb.this_process()</span></code> returns a <a class="reference internal" href="../reference/modeling.html#cimba.Process" title="cimba.Process"><code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></a> handle for the running
+process. <code class="docutils literal notranslate"><span class="pre">handle.pointer</span></code> is an integer you can store in an <code class="docutils literal notranslate"><span class="pre">int</span></code> field,
+and <code class="docutils literal notranslate"><span class="pre">cb.Process(pointer)</span></code> rebuilds the handle elsewhere, for example in the
+process that needs to wake it.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> initialized, <code class="docutils literal notranslate"><span class="pre">1</span></code> running, <code class="docutils literal notranslate"><span class="pre">2</span></code> finished.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">priority_set(p)</span></code></p></td>
+<td><p>Change the process’s priority. Its pending events and the resource
+requests and holdings ranked at the process priority move with it;
+requests made with an explicit <code class="docutils literal notranslate"><span class="pre">priority=</span></code> keep their own rank.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">interrupt(signal,</span> <span class="pre">priority=0)</span></code></p></td>
+<td><p>Wake the process from its current blocking call, which returns
+<code class="docutils literal notranslate"><span class="pre">signal</span></code>. Resources held are kept.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resume(signal=0)</span></code></p></td>
+<td><p>Wake a process blocked in <code class="docutils literal notranslate"><span class="pre">cb.suspend()</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timer_set(delay,</span> <span class="pre">signal)</span></code></p></td>
+<td><p>Wake this process with <code class="docutils literal notranslate"><span class="pre">signal</span></code> after <code class="docutils literal notranslate"><span class="pre">delay</span></code>, unless it wakes
+earlier. Several timers may be pending.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timers_clear()</span></code></p></td>
+<td><p>Cancel all of the process’s pending timers.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The <em>enqueue, set timers, suspend, and see who wins</em> pattern, shown in
+<a class="reference internal" href="../tutorial/park.html"><span class="doc">3. Model customers who queue, wait and leave</span></a>, is how you model patience, deadlines and timeouts.</p>
+</section>
+<section id="dynamic-models-spawn-and-release">
+<h2>Dynamic models: spawn and release<a class="headerlink" href="#dynamic-models-spawn-and-release" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cb.spawn(ModelClass,</span> <span class="pre">field=value,</span> <span class="pre">...)</span></code> creates a model during a trial:</p>
+<ol class="arabic simple">
+<li><p>memory for its record is allocated from the trial;</p></li>
+<li><p>fields are set from keyword arguments, falling back to class defaults
+(every plain or <code class="docutils literal notranslate"><span class="pre">Param</span></code> field without a default must be given; an
+<code class="docutils literal notranslate"><span class="pre">Output</span></code> without one starts at <code class="docutils literal notranslate"><span class="pre">nan</span></code> or <code class="docutils literal notranslate"><span class="pre">0</span></code>);</p></li>
+<li><p>input fields must be passed an input of the spawning model; the new model
+gets an independent cursor and a new random stream derived from the trial
+seed and the spawn order. Optional inputs may be omitted or passed as
+<code class="docutils literal notranslate"><span class="pre">None</span></code> and behave as empty sources;
+an array field takes an <code class="docutils literal notranslate"><span class="pre">int</span></code> length and gets a zeroed array of that
+length, or the class default’s array when omitted (see
+<a class="reference internal" href="models.html#array-fields"><span class="std std-ref">Array fields</span></a>); a reference field takes a model, or for an optional
+one <code class="docutils literal notranslate"><span class="pre">None</span></code> or an optional value;</p></li>
+<li><p>its <code class="docutils literal notranslate"><span class="pre">on_start</span></code> hooks run immediately;</p></li>
+<li><p>its processes are scheduled to start at the current time;</p></li>
+<li><p>a handle to the new model is returned.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">cb.release(model)</span></code> stops a static or spawned model’s processes, ending
+the caller if it releases its own model. Static models keep their field values
+and <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks; spawned models are retired and skip those hooks. Children
+continue independently. A released spawned model’s arrays are freed at once;
+its record is reclaimed when the trial ends, so references to it stay valid.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cb.is_dynamic(model)</span></code> returns whether an instance was created by
+<code class="docutils literal notranslate"><span class="pre">cb.spawn</span></code>. It returns <code class="docutils literal notranslate"><span class="pre">False</span></code> for static tree models and stays <code class="docutils literal notranslate"><span class="pre">True</span></code>
+for spawned models after release. Like <code class="docutils literal notranslate"><span class="pre">spawn</span></code> and <code class="docutils literal notranslate"><span class="pre">release</span></code>, it is
+available only in compiled model code.</p>
+<p>Track it in a field to prevent repeated release:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Document</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">closed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">closed</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">closed</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">release</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Here, closing either kind of document stops its model processes. The <code class="docutils literal notranslate"><span class="pre">closed</span></code>
+guard avoids releasing the same instance twice, which would fail the trial.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>At the end of the cooldown the window stops every process, spawned ones
+included. Under <code class="docutils literal notranslate"><span class="pre">Window.until_idle()</span></code> nothing is stopped, so spawned
+processes must finish or block for the trial to end.</p>
+</div>
+</section>
+<section id="logging-from-compiled-code">
+<h2>Logging from compiled code<a class="headerlink" href="#logging-from-compiled-code" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cb.log(flags,</span> <span class="pre">&quot;literal</span> <span class="pre">message&quot;,</span> <span class="pre">value=None)</span></code> writes a line to the
+engine’s log, prefixed with the trial index, simulated time and process name.
+<code class="docutils literal notranslate"><span class="pre">flags</span></code> is a 32-bit category mask. Messages print only when their category
+is enabled with <code class="docutils literal notranslate"><span class="pre">cb.set_engine_log_level(mask)</span></code> on the host (off by
+default, so <code class="docutils literal notranslate"><span class="pre">log</span></code> calls can stay in your model). The message must be a
+string literal.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="models.html" class="btn btn-neutral float-left" title="Models and fields" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="des_and_dts.html" class="btn btn-neutral float-right" title="Why we chose DES" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

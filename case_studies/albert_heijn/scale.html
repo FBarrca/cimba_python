@@ -1,0 +1,361 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test the policies on 207 stores &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Can we beat solution E?" href="joint.html" />
+    <link rel="prev" title="Calibrate the network before comparing policies" href="calibration.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Test the policies on 207 stores</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#build-a-network-and-an-order-history">Build a network and an order history</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-changes-at-full-scale">What changes at full scale?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compare-with-gaur-and-fisher">Compare with Gaur and Fisher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#which-dispatch-rule-uses-one-reservation-best">Which dispatch rule uses one reservation best?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Test the policies on 207 stores</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/scale.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="test-the-policies-on-207-stores">
+<h1>Test the policies on 207 stores<a class="headerlink" href="#test-the-policies-on-207-stores" title="Link to this heading"></a></h1>
+<p>This sensitivity analysis returns to the original three synthetic
+layouts. It deliberately omits the distance and handling adjustments
+from <a class="reference internal" href="calibration.html"><span class="doc">Calibrate the network before comparing policies</span></a>. Use that chapter for the calibrated comparison.</p>
+<p><strong>Does a more expensive timetable pay for itself when orders arrive?</strong>
+In all 18 reconstructed cases, the scenario plan spent more on regular
+trucks than the mean-based plan and less overall. The comparison with
+the historical plans depends on geography and time assumptions.</p>
+<p>Download the <a class="reference download internal" download="" href="../../_downloads/9dd06aff53c81bdb6c3c17d9c6d3cfab/albert_heijn_207_results.csv"><code class="xref download docutils literal notranslate"><span class="pre">72</span> <span class="pre">plan</span> <span class="pre">results</span></code></a>
+and <a class="reference download internal" download="" href="../../_downloads/11d78600173100fdbd67a72e564df4bd/albert_heijn_207.py"><code class="xref download docutils literal notranslate"><span class="pre">experiment</span></code></a>.
+From a source checkout, use SciPy from the optimization extra.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>optimize<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.albert_heijn_207<span class="w"> </span>--export<span class="w"> </span>results.csv
+</pre></div>
+</div>
+<section id="build-a-network-and-an-order-history">
+<h2>Build a network and an order history<a class="headerlink" href="#build-a-network-and-an-order-history" title="Link to this heading"></a></h2>
+<p>Use both <a class="reference internal" href="reconstruction.html"><span class="doc">What can we recover about 207 stores?</span></a> panels and all three Table 1 problems.
+The daily forecast at every synthetic store is known when planning.
+The uncertain part is how much that store will actually order.</p>
+<ul class="simple">
+<li><p><strong>Geography.</strong> Draw 207 locations uniformly over a disk around a
+central depot. The compact, regional and wide disks have radii of
+45, 65 and 85 km and independent layouts. Multiply straight-line
+distances by 1.2. These are assumptions, not Dutch road measurements.</p></li>
+<li><p><strong>Time.</strong> Allow morning appointments at every store. A fixed random
+draw gives each store an 80% chance of accepting afternoons too.
+Use 50 km/h in the morning and 42 km/h in the afternoon. Add 35
+minutes per truck and 20 per stop. Time affects cost. The simulator
+does not check exact arrival times or driver shifts.</p></li>
+<li><p><strong>Hourly forecast.</strong> Give each store a morning share between 40% and
+60%. Within each half-day use the six relative weights from
+<a class="reference internal" href="forecast.html"><span class="doc">Forecast the load between visits</span></a>. Rounding cumulative volumes preserves the daily
+totals to the hundredth of a container.</p></li>
+<li><p><strong>Orders.</strong> Allocate each slot’s forecast across 100 training weeks
+by multinomial sampling with a shared daily lognormal shock. This
+preserves each slot’s forecast mean exactly. Generate 100 validation
+and 100 test weeks independently by conditional Poisson sampling.
+The daily shock has mean one and log standard deviation 0.20.
+Reuse the same test orders across policies and network layouts.</p></li>
+</ul>
+<p>For example, inspect the first synthetic store on Monday in problem 1.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.albert_heijn_207</span><span class="w"> </span><span class="kn">import</span> <span class="n">geography</span><span class="p">,</span> <span class="n">hourly</span><span class="p">,</span> <span class="n">panels</span>
+
+<span class="n">week</span> <span class="o">=</span> <span class="n">panels</span><span class="p">()[</span><span class="s2">&quot;persistent&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">km</span><span class="p">,</span> <span class="n">afternoon</span><span class="p">,</span> <span class="n">groups</span> <span class="o">=</span> <span class="n">geography</span><span class="p">(</span><span class="mi">65</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">hourly</span><span class="p">(</span><span class="n">week</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">100</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">km</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">afternoon</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># depot distance and afternoon eligibility</span>
+</pre></div>
+</div>
+</section>
+<section id="what-changes-at-full-scale">
+<h2>What changes at full scale?<a class="headerlink" href="#what-changes-at-full-scale" title="Link to this heading"></a></h2>
+<p>Enumerating all subsets of 207 stores is impractical. Keep every
+single store and each pair where either store is among the other’s
+four nearest neighbours. For each group solve the cyclic scheduling
+problem with up to three slots between visits. Use the direct and
+shared shipment optimizer from <a class="reference internal" href="mixed.html"><span class="doc">Plan the shipment mix across the whole week</span></a>. Select groups by binary
+optimization with one equality per store requiring exactly one group.
+The solver optimizes over this restricted list. It can miss useful
+distant pairs and groups of three or more.</p>
+<p>Compare four rules. <strong>Fixed</strong> visits every morning. <strong>Joint</strong> chooses
+visit times and groups to minimize regular cost at the mean forecast.
+<strong>Buffer</strong> adds half a training standard deviation per store and
+interval before booking. This adapts the earlier route buffer to split
+loads. <strong>Scenario</strong> minimizes regular plus average hired cost on the
+training orders. All four use the same dispatcher. Pay 1.5 times the
+regular rate for extra trucks. Each plan is checked for group membership,
+window eligibility, capacity and exact cyclic coverage before PyCimba
+reveals the test orders.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Mean simulated weekly cost including overflow, before standby</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Network</p></th>
+<th class="head"><p>Fixed</p></th>
+<th class="head"><p>Joint</p></th>
+<th class="head"><p>Buffer</p></th>
+<th class="head"><p>Scenario</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Compact</p></td>
+<td><p>182479</p></td>
+<td><p>166367</p></td>
+<td><p>166855</p></td>
+<td><p>161251</p></td>
+</tr>
+<tr class="row-odd"><td><p>Regional</p></td>
+<td><p>228099</p></td>
+<td><p>207565</p></td>
+<td><p>208865</p></td>
+<td><p>202023</p></td>
+</tr>
+<tr class="row-even"><td><p>Wide</p></td>
+<td><p>294685</p></td>
+<td><p>270023</p></td>
+<td><p>271549</p></td>
+<td><p>261842</p></td>
+</tr>
+</tbody>
+</table>
+<p>Each cell averages the six problem and panel combinations. Relative
+to joint planning, scenario planning saves 3.08%, 2.67% and 3.03%
+respectively. On the regional network it adds about 6,237 units to
+planned cost and removes about 11,778 in expected hiring charges.</p>
+<p>In the CSV, <code class="docutils literal notranslate"><span class="pre">vs_joint</span></code> and <code class="docutils literal notranslate"><span class="pre">vs_fixed</span></code> subtract the comparator on
+the same test week. Add and subtract <code class="docutils literal notranslate"><span class="pre">joint_half_width</span></code> or
+<code class="docutils literal notranslate"><span class="pre">half_width</span></code> respectively for an approximate 95% paired interval.
+All 18 scenario versus joint intervals lie below zero. They are
+pointwise Monte Carlo intervals conditional on the fitted schedules.
+They do not quantify uncertainty about geography or store identities.</p>
+</section>
+<section id="compare-with-gaur-and-fisher">
+<h2>Compare with Gaur and Fisher<a class="headerlink" href="#compare-with-gaur-and-fisher" title="Link to this heading"></a></h2>
+<p>Use the <strong>planned</strong> bill for the historical comparison. Table 2 reports
+the inventory routing solutions. Its E column does not give the cost
+of our simulated emergency dispatches.</p>
+<figure class="align-default" id="id2">
+<img alt="Scenario planned costs are lower than E on compact and regional layouts and higher on the wide layout." src="../../_images/weekly_cost.svg" />
+<figcaption>
+<p><span class="caption-text">Cost components use the inferred rates in <a class="reference internal" href="evidence.html"><span class="doc">Separate the weekly plan from daily dispatch</span></a> of 0.60
+per kilometre and 50 per hour. Historical totals use Table 2.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Mean weekly plans before overflow</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Plan</p></th>
+<th class="head"><p>Trips</p></th>
+<th class="head"><p>Kilometres</p></th>
+<th class="head"><p>Minutes</p></th>
+<th class="head"><p>Cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Published E</p></td>
+<td><p>713.0</p></td>
+<td><p>60578</p></td>
+<td><p>199921</p></td>
+<td><p>202948</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compact scenario</p></td>
+<td><p>804.2</p></td>
+<td><p>60791</p></td>
+<td><p>130525</p></td>
+<td><p>145245</p></td>
+</tr>
+<tr class="row-even"><td><p>Regional scenario</p></td>
+<td><p>803.2</p></td>
+<td><p>82828</p></td>
+<td><p>158859</p></td>
+<td><p>182079</p></td>
+</tr>
+<tr class="row-odd"><td><p>Wide scenario</p></td>
+<td><p>805.0</p></td>
+<td><p>115578</p></td>
+<td><p>200582</p></td>
+<td><p>236499</p></td>
+</tr>
+</tbody>
+</table>
+<p>The compact plan travels almost the same distance as E but consumes
+about 69,400 fewer minutes despite running more trips. This points
+to the time assumptions. On the regional network, adding only about
+31 minutes per planned trip would erase the apparent cost advantage,
+holding the routes fixed. On the wide network, scenario planning
+already costs more than E. These are different instances, so none
+of the differences establishes an improvement on the historical routes.</p>
+<p>The closest timing comparison is B to D in
+<a class="reference external" href="https://pubsonline.informs.org/doi/epdf/10.1287/opre.1040.0150">Table 2</a>.
+Both limit groups to two stops. Their mean cost falls from 224,437 to
+210,787, a 6.08% reduction. Our regional fixed and joint plans fall
+from 203,003 to 175,842 before overflow. Our fixed appointments are
+daily mornings, while B keeps the retailer’s actual appointments.
+Our pairs also stay fixed across the week. The two percentages
+therefore describe different amounts of scheduling freedom.</p>
+</section>
+<section id="which-dispatch-rule-uses-one-reservation-best">
+<h2>Which dispatch rule uses one reservation best?<a class="headerlink" href="#which-dispatch-rule-uses-one-reservation-best" title="Link to this heading"></a></h2>
+<p>Freeze each plan’s emergency routes and apply one rate discount per
+week. At each slot the highest-priced hired trip is eligible. Greedy
+takes the first opportunity. CFA selects a threshold from 0 to 500
+in steps of 100 on validation weeks and releases it in the final
+slot. DLA rolls later decisions forward on training weeks. VFA values
+keeping the credit by averaging the better of the current offer and
+the estimated continuation value, working backwards.</p>
+<p>For the 18 scenario plans the average gross weekly savings are 126.70
+for greedy, 141.06 for CFA, 148.77 for DLA and 147.93 for VFA.
+These are the four final policy columns before the paper references
+in the CSV. At a fee of 120, DLA saves 28.77 net on average. Its
+small lead over VFA is a sample result. This comparison fixes one
+reservation and leaves truck leasing and depot workload outside the
+objective.</p>
+<p><strong>Decision for a pilot.</strong> Test scenario booking against the joint
+mean plan with matched actual orders. Record loading, travel and
+service times before claiming a fleet saving. The historical comparison
+shows why those minutes matter as much as the route list.</p>
+<p>Return to the frozen calibration in <a class="reference internal" href="joint.html"><span class="doc">Can we beat solution E?</span></a> to choose the weekly
+plan and the operating policies together.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="calibration.html" class="btn btn-neutral float-left" title="Calibrate the network before comparing policies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="joint.html" class="btn btn-neutral float-right" title="Can we beat solution E?" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

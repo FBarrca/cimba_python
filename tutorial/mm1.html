@@ -1,0 +1,1227 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Build and run your first model &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="2. Share resources and interrupt processes" href="cheese.html" />
+    <link rel="prev" title="Cimba concepts" href="cimba_concepts.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">1. Build and run your first model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#arrival-service-and-the-queue">Arrival, service and the queue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-an-experiment">Running an experiment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-a-trial-runs-and-how-it-stops">How a trial runs, and how it stops</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#watching-it-run-logging">Watching it run: logging</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#collecting-statistics">Collecting statistics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#packaging-the-queue-as-a-component">Packaging the queue as a component</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sweeping-utilization-across-all-cores">Sweeping utilization across all cores</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#from-distributions-to-data">From distributions to data</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="park.html">3. Model customers who queue, wait and leave</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="assembly.html">5. Find a bottleneck</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inventory.html">6. Drive a model with real data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecasting.html">7. Simulate with a demand forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dispatch_forecast.html">8. Predict from the simulation state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">11. Find the best settings with cb.Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">1. Build and run your first model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/mm1.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="build-and-run-your-first-model">
+<span id="tut-1"></span><h1>1. Build and run your first model<a class="headerlink" href="#build-and-run-your-first-model" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> How long is the line, and can we trust the answer?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>describe a system as a model with processes, queues and random inputs</p></li>
+<li><p>run it many times and read the average with its uncertainty</p></li>
+<li><p>replace invented randomness with recorded data</p></li>
+</ul>
+<p><strong>Builds on</strong> a little Python. No simulation experience needed.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/e56dae4816a2608335b3aa25be3a6554/queue.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">queue.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>A shop has one clerk. Every minute 0.75 customers come in on average, and serving one takes a
+minute on average. So the clerk is free a quarter of the time. How many customers are waiting?</p>
+<p>It’s tempting to say <em>none</em>: there is more time than work. The real answer is 2.25. This
+chapter shows where that number comes from, and how to find it when no formula exists.</p>
+<p>We build one small model from scratch and then let it grow. We watch it run, measure it
+properly, turn it into a reusable part, and test 39 different levels of business on all CPU
+cores. At the end we swap the invented randomness for recorded data.</p>
+<p>Mathematicians call our shop the <strong>M/M/1 queue</strong>. The two Ms say that the time between
+customers and the time to serve one are both random, with many short times and a few long
+ones (an <em>exponential</em> distribution). The 1 is the single clerk. It is about the
+best-understood system in queueing theory, and that is why we start here. If our
+simulation disagrees with the formula, the bug is ours.</p>
+<p>The formula gives the average number of customers <em>waiting</em>, not counting the one being
+served:</p>
+<div class="math notranslate nohighlight">
+\[L_q = \frac{\rho^2}{1 - \rho}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\rho\)</span> is the <strong>utilization</strong>, the share of the time that the clerk is busy. You
+get it by dividing the arrival rate by the service rate. Here that is 0.75 / 1.0 = 0.75, so
+<span class="math notranslate nohighlight">\(L_q = 2.25\)</span>.</p>
+<p>Why is there a queue at all, when the clerk is free a quarter of the time?
+Because arrivals bunch up. If four customers come at once, three must wait. If
+nobody comes for a while, the server can’t use that time to work ahead. <strong>Idle time
+is lost, but busy time leaves a queue.</strong> The less spare time there is, the longer a
+queue takes to clear:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Utilization</p></th>
+<th class="head"><p>Customers waiting, on average</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>50%</p></td>
+<td><p>0.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>75%</p></td>
+<td><p>2.25</p></td>
+</tr>
+<tr class="row-even"><td><p>90%</p></td>
+<td><p>8.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>95%</p></td>
+<td><p>18.05</p></td>
+</tr>
+</tbody>
+</table>
+<p>From 90% to 95% the server works only a little more, and the queue more than doubles.
+With gaps and services that never vary, there would be no queue in any of these
+rows. If you plan with averages only, you don’t see it coming.</p>
+<section id="arrival-service-and-the-queue">
+<h2>Arrival, service and the queue<a class="headerlink" href="#arrival-service-and-the-queue" title="Link to this heading"></a></h2>
+<p>Think about what the system <em>is</em> before thinking about code. There is:</p>
+<ul class="simple">
+<li><p>an <strong>arrival process</strong> that, again and again, waits a random time and then
+adds a customer to the line;</p></li>
+<li><p>a <strong>service process</strong> that, again and again, takes a customer from the line
+(waiting if there is none) and spends a random time serving them;</p></li>
+<li><p>the <strong>line</strong> itself. We don’t care who the customers are, only how many are
+waiting, so a simple counter is enough.</p></li>
+</ul>
+<p>In PyCimba, each of those becomes one line or one method of a
+<a class="reference internal" href="../reference/modeling.html#cimba.Model" title="cimba.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Model</span></code></a> subclass:</p>
+<div class="literal-block-wrapper docutils container" id="id1">
+<div class="code-block-caption"><span class="caption-text">tutorial/tut_1_1.py</span><a class="headerlink" href="#id1" title="Link to this code"></a></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">class</span><span class="w"> </span><span class="nc">MM1</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<span class="linenos"> 2</span>    <span class="n">interarrival</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">0.75</span><span class="p">)</span>
+<span class="linenos"> 3</span>    <span class="n">service_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="linenos"> 4</span>    <span class="n">queue</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span>
+<span class="linenos"> 5</span>    <span class="n">avg_queue_length</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="linenos"> 8</span>    <span class="k">def</span><span class="w"> </span><span class="nf">arrival</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 9</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">10</span>            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interarrival</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+<span class="linenos">11</span>            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="linenos">14</span>    <span class="k">def</span><span class="w"> </span><span class="nf">service</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">15</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">16</span>            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos">17</span>            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">service_time</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+<span class="linenos">20</span>    <span class="k">def</span><span class="w"> </span><span class="nf">collect_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">21</span>        <span class="bp">self</span><span class="o">.</span><span class="n">avg_queue_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">mean_level</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<p>Before reading it line by line, here is the model as
+<a class="reference internal" href="../reference/analysis.html#cimba.diagrams.process_graph" title="cimba.diagrams.process_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.diagrams.process_graph()</span></code></a> draws it straight from this code:
+inputs feed processes, the arrival process puts into the queue, and the
+service process gets from it.</p>
+<pre  class="mermaid">
+        ---
+config:
+  layout: elk
+---
+flowchart LR
+  subgraph g0[&quot;mm1: MM1&quot;]
+    n0[/&quot;interarrival · exponential&quot;/]
+    n1[/&quot;service_time · exponential&quot;/]
+    n2[&quot;queue · Container&quot;]
+    n3([&quot;arrival&quot;])
+    n4([&quot;service&quot;])
+  end
+  n0 --&gt;|next| n3
+  n3 --&gt;|put| n2
+  n2 --&gt;|get| n4
+  n1 --&gt;|next| n4
+    </pre><p>Let’s go through it.</p>
+<p><strong>Inputs</strong> (lines 2–3). <code class="docutils literal notranslate"><span class="pre">interarrival</span></code> and <code class="docutils literal notranslate"><span class="pre">service_time</span></code> are the two
+sources of randomness in the system. Declaring them as
+<code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span></code> says “this model consumes a sequence of floats”. The value
+after <code class="docutils literal notranslate"><span class="pre">=</span></code> is the <em>default source</em>: exponential distributions with means
+1/0.75 and 1.0. We’ll see later why keeping <em>what</em> the model consumes separate
+from <em>how</em> it is produced is so useful.</p>
+<p><strong>An entity</strong> (line 4). <code class="docutils literal notranslate"><span class="pre">queue:</span> <span class="pre">cb.Container</span></code> declares a native simulation
+entity: a counted level that processes can <code class="docutils literal notranslate"><span class="pre">put</span></code> into and <code class="docutils literal notranslate"><span class="pre">get</span></code> from. A
+<code class="docutils literal notranslate"><span class="pre">get</span></code> on an empty container <em>blocks</em> until something arrives. The container
+also keeps time-weighted statistics about its level.</p>
+<p><strong>An output</strong> (line 5). <code class="docutils literal notranslate"><span class="pre">avg_queue_length:</span> <span class="pre">cb.Output[float]</span></code> is a number the
+trial reports when it finishes. A <strong>trial</strong> is one complete run of the model, from start
+to end, with its own random numbers. Each trial gets its own copy.</p>
+<p><strong>Processes</strong> (lines 7–17). Methods decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cb.process</span></code> run as
+simulated processes. They start when the trial starts and run concurrently in
+simulated time. Read <code class="docutils literal notranslate"><span class="pre">arrival</span></code> aloud: <em>forever: wait for the next gap, then
+put one customer in the queue.</em> <code class="docutils literal notranslate"><span class="pre">service</span></code> reads just as naturally.</p>
+<p>The interesting lines are the blocking calls. <code class="docutils literal notranslate"><span class="pre">cb.hold(t)</span></code> suspends the
+process for <code class="docutils literal notranslate"><span class="pre">t</span></code> units of simulated time. <code class="docutils literal notranslate"><span class="pre">self.queue.get(1)</span></code> suspends it
+until the queue has a customer to hand over. While one process is suspended,
+the engine runs whichever event is next in time, maybe the other process
+waking up. When a process resumes, it continues on the very next line, with
+all its local variables intact. There is no <code class="docutils literal notranslate"><span class="pre">yield</span></code>, no callback chain and
+no state machine. PyCimba processes are <em>stackful coroutines</em>: each one keeps its
+own place in the code while it waits. So a blocking call can happen anywhere, even
+deep inside a helper function.</p>
+<p><strong>A hook</strong> (lines 19–21). <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code> marks a method that runs once after
+the simulation stops. Here it reads the container’s time-weighted mean level
+into our output.</p>
+<div class="note admonition">
+<p class="admonition-title">What is <code class="docutils literal notranslate"><span class="pre">self</span></code> inside a process?</p>
+<p>Process and hook methods are compiled to machine code with Numba. Inside
+them, <code class="docutils literal notranslate"><span class="pre">self</span></code> is not the Python object you created. It is a typed <em>view</em>
+of this trial’s private copy of the model’s data. <code class="docutils literal notranslate"><span class="pre">self.queue</span></code> is the
+trial’s native container, and <code class="docutils literal notranslate"><span class="pre">self.interarrival</span></code> is the trial’s input
+handle. That is why every trial can run on its own core without sharing
+anything. The rules for compiled code are collected in
+<a class="reference internal" href="../concepts/compiled_code.html"><span class="doc">Writing compiled code</span></a>.</p>
+</div>
+</section>
+<section id="running-an-experiment">
+<h2>Running an experiment<a class="headerlink" href="#running-an-experiment" title="Link to this heading"></a></h2>
+<p>A model class only describes the system. To simulate it we create an instance
+and hand it to an <a class="reference internal" href="../reference/experiments.html#cimba.Experiment" title="cimba.Experiment"><code class="xref py py-class docutils literal notranslate"><span class="pre">Experiment</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">2</span>    <span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+<span class="linenos">3</span>    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos">4</span>                            <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">10.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="linenos">5</span>    <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+<span class="linenos">6</span>        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;M/M/1 trial failed&quot;</span><span class="p">)</span>
+<span class="linenos">7</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Average queue length over the first 10 time units: &quot;</span>
+<span class="linenos">8</span>          <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.Window(duration=10.0)</span></code> tells the trial to simulate ten time units.
+<code class="docutils literal notranslate"><span class="pre">seed=42</span></code> makes the run reproducible: the same seed gives exactly the same
+random numbers, on any machine and with any number of worker threads.</p>
+<p><code class="docutils literal notranslate"><span class="pre">run()</span></code> compiles the model class (the first time only), runs the trial on
+the native engine and returns a <a class="reference internal" href="../reference/experiments.html#cimba.Results" title="cimba.Results"><code class="xref py py-class docutils literal notranslate"><span class="pre">Results</span></code></a>. We read the output
+back <strong>through the model object</strong>: <code class="docutils literal notranslate"><span class="pre">results[model].avg_queue_length</span></code>. That
+is an array shaped <code class="docutils literal notranslate"><span class="pre">(design</span> <span class="pre">points,</span> <span class="pre">replications)</span></code>. A <strong>design point</strong> is one setup to
+try, and a <strong>replication</strong> is one more run of the same setup with other random numbers. We
+have one of each, so <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">0]</span></code> picks our only trial.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_1_1.py
+<span class="go">Average queue length over the first 10 time units: 0.301895</span>
+</pre></div>
+</div>
+<p>That’s nowhere near 2.25, and it shouldn’t be. Ten time units is a handful of
+customers, and the queue started empty. But it proves the pieces are
+connected. Next, let’s see what’s going on inside.</p>
+</section>
+<section id="how-a-trial-runs-and-how-it-stops">
+<h2>How a trial runs, and how it stops<a class="headerlink" href="#how-a-trial-runs-and-how-it-stops" title="Link to this heading"></a></h2>
+<p>Both processes loop forever, so what stops the simulation? The
+<strong>measurement window</strong> does. Every trial follows the same timeline:</p>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 210" role="img" aria-labelledby="t-timeline d-timeline">
+<title id="t-timeline">The measurement window of a trial</title><desc id="d-timeline">A trial runs a warm-up, a measurement window, a cool-down and a drain phase, then on_end hooks.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="band-label" x="40" y="24">One trial</text>
+<rect x="40" y="70" width="170" height="46" rx="4" ry="4" style="fill:#eef2f7;stroke:#9aa5b1;stroke-width:1.4"/>
+<text class="title plain" x="125.0" y="90" text-anchor="middle">warm-up</text>
+<text class="sub" x="125.0" y="134" text-anchor="middle">processes run</text>
+<text class="sub" x="125.0" y="148" text-anchor="middle">statistics not kept</text>
+<rect x="210" y="70" width="360" height="46" rx="4" ry="4" style="fill:#e3f0fb;stroke:#2980b9;stroke-width:1.4"/>
+<text class="title plain" x="390.0" y="90" text-anchor="middle">measurement (duration)</text>
+<text class="sub" x="390.0" y="134" text-anchor="middle">time-weighted statistics recorded · datasets cleared at start</text>
+<rect x="570" y="70" width="170" height="46" rx="4" ry="4" style="fill:#f5f7fa;stroke:#9aa5b1;stroke-width:1.4"/>
+<text class="title plain" x="655.0" y="90" text-anchor="middle">cool-down</text>
+<text class="sub" x="655.0" y="134" text-anchor="middle">work in flight finishes</text>
+<text class="sub" x="655.0" y="148" text-anchor="middle">datasets still record</text>
+<rect x="740" y="70" width="90" height="46" rx="4" ry="4" style="fill:#ffffff;stroke:#b8c2cc;stroke-width:1.4" stroke-dasharray="4 3"/>
+<text class="title plain" x="785.0" y="90" text-anchor="middle">drain</text>
+<text class="sub" x="785.0" y="134" text-anchor="middle">all processes stopped</text>
+<text class="sub" x="785.0" y="148" text-anchor="middle">events run out</text>
+<line x1="40" y1="58" x2="40" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="40" y="52" text-anchor="middle">t = 0</text>
+<line x1="210" y1="58" x2="210" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="210" y="52" text-anchor="middle">warmup</text>
+<line x1="570" y1="58" x2="570" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="570" y="52" text-anchor="middle">warmup + duration</text>
+<line x1="740" y1="58" x2="740" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="740" y="52" text-anchor="middle">+ cooldown</text>
+<line x1="830" y1="58" x2="830" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<rect class="box " x="848" y="70" width="110" height="46" rx="6" ry="6"/>
+<text class="title" x="903.0" y="90.0" text-anchor="middle">on_end</text>
+<text class="sub" x="903.0" y="106.0" text-anchor="middle">hooks, bottom-up</text>
+<path class="edge " d="M 830 93.0 L 846 93.0" marker-end="url(#arrow)"/>
+<text class="sub" x="40" y="180">on_start hooks run and processes start at t = 0. Window.until_idle() has no warm-up or cool-down: it records from 0 until no events remain.</text>
+</svg></div>
+<ol class="arabic simple">
+<li><p>Entities are created and every <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code> hook runs.</p></li>
+<li><p>All <code class="docutils literal notranslate"><span class="pre">&#64;cb.process</span></code> methods start at time 0.</p></li>
+<li><p>At <code class="docutils literal notranslate"><span class="pre">warmup</span></code>, entity statistics are reset and recording begins.</p></li>
+<li><p>At <code class="docutils literal notranslate"><span class="pre">warmup</span> <span class="pre">+</span> <span class="pre">duration</span></code>, recording stops.</p></li>
+<li><p>At <code class="docutils literal notranslate"><span class="pre">warmup</span> <span class="pre">+</span> <span class="pre">duration</span> <span class="pre">+</span> <span class="pre">cooldown</span></code>, the model’s processes are stopped.</p></li>
+<li><p>Once no events remain, every <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code> hook runs, and outputs are
+read.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">cb.Window(warmup=100,</span> <span class="pre">duration=5_000)</span></code> is the usual choice for a
+steady-state question, such as “how long is the queue on a normal day?”. The model
+starts empty, which isn’t normal. The warmup lets the queue fill up to its usual level
+before we start to measure.</p>
+<p>Some systems have a natural end instead: a day’s orders, a batch of jobs. For
+those, use <code class="docutils literal notranslate"><span class="pre">cb.Window.until_idle()</span></code> (also the default if you pass no
+window). The trial runs until the event queue is empty, recording from time 0.
+And when the <em>model</em> decides it’s done, for example after the 1,000th
+customer, a process can call <code class="docutils literal notranslate"><span class="pre">cb.end_trial()</span></code>. The event loop stops
+immediately, the <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks still run, and the trial counts as a
+success.</p>
+</section>
+<section id="watching-it-run-logging">
+<h2>Watching it run: logging<a class="headerlink" href="#watching-it-run-logging" title="Link to this heading"></a></h2>
+<p>When a model is small, the fastest way to trust it is to watch it. Compiled
+processes can write to the engine’s logger with <a class="reference internal" href="../reference/modeling.html#cimba.log" title="cimba.log"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.log()</span></code></a>, which
+takes a flag, a <strong>literal</strong> message string and an optional number:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">arrival</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">gap</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">interarrival</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">USERFLAG1</span><span class="p">,</span> <span class="s2">&quot;Holds for&quot;</span><span class="p">,</span> <span class="n">gap</span><span class="p">)</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">USERFLAG1</span><span class="p">,</span> <span class="s2">&quot;Puts one into the queue&quot;</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>User messages are filtered by a bitmask, so you can leave <code class="docutils literal notranslate"><span class="pre">cb.log</span></code> calls in
+your model and switch categories on only when you need them:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">set_engine_log_level</span><span class="p">(</span><span class="n">USERFLAG1</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+            <span class="n">model</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">10.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">44</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;M/M/1 trial failed&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Average queue length with user logging enabled: &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">set_engine_log_level</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_1_3.py
+<span class="go">0     0.85030  arrival  python (0):  Puts one into the queue</span>
+<span class="go">0     0.85030  arrival  python (0):  Holds for 0.497785</span>
+<span class="go">0      1.0076  service  python (0):  Gets one from the queue</span>
+<span class="go">0      1.0076  service  python (0):  Got one, services it for 0.283735</span>
+<span class="go">0      1.2913  service  python (0):  Gets one from the queue</span>
+<span class="go">0      1.3481  arrival  python (0):  Puts one into the queue</span>
+<span class="go">...</span>
+</pre></div>
+</div>
+<p>Each line shows the trial index, the simulated time, the process name and our
+message. The trace reads like a story. At t = 1.2913 the server asks for a
+customer, finds none and blocks. At 1.3481 the arrival puts one in, and in the
+same instant the server wakes up and starts serving. That is the blocking
+semantics working exactly as described.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Log output from parallel trials interleaves. Use <code class="docutils literal notranslate"><span class="pre">run(workers=1)</span></code> and a
+short window while debugging, and turn logging off
+(<code class="docutils literal notranslate"><span class="pre">cb.set_engine_log_level(0)</span></code>) before large runs.</p>
+</div>
+</section>
+<section id="collecting-statistics">
+<h2>Collecting statistics<a class="headerlink" href="#collecting-statistics" title="Link to this heading"></a></h2>
+<p>Now let’s measure properly. We need two things: a long run, so the average
+settles, and a warmup, so the empty start doesn’t bias it.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+        <span class="n">model</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">5_000.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;M/M/1 trial failed&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Average queue length: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_1_4.py
+<span class="go">Average queue length: 2.119869</span>
+</pre></div>
+</div>
+<p>Closer to 2.25. The remaining gap is noise from a single run, which we’ll deal
+with shortly by running many replications.</p>
+<section id="datasets-and-captured-histories">
+<h3>Datasets and captured histories<a class="headerlink" href="#datasets-and-captured-histories" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mean_level()</span></code> is a <em>time-weighted</em> statistic: it answers “on average over
+time, how long was the queue?” If the queue is empty for eight minutes and holds five
+customers for two, the time-weighted mean is 5 × 2 / 10 = 1, not the 2.5 halfway
+between 0 and 5. Sometimes you want plain samples instead, such
+as one value per customer. That’s what a <a class="reference internal" href="../reference/modeling.html#cimba.Dataset" title="cimba.Dataset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a> is for:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MM1</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">interarrival</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">0.75</span><span class="p">)</span>
+    <span class="n">service_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">queue</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span>
+<span class="hll">    <span class="n">interarrival_times</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span>
+</span>    <span class="n">avg_queue_length</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">avg_interarrival_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">arrival</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">gap</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">interarrival</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span>
+<span class="hll">            <span class="bp">self</span><span class="o">.</span><span class="n">interarrival_times</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span>
+</span>            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">service</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">service_time</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">avg_queue_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">mean_level</span><span class="p">()</span>
+<span class="hll">        <span class="bp">self</span><span class="o">.</span><span class="n">avg_interarrival_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">interarrival_times</span><span class="o">.</span><span class="n">sample_mean</span><span class="p">()</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">record(value)</span></code> adds a sample; <code class="docutils literal notranslate"><span class="pre">sample_mean()</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_count()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">sample_max()</span></code> summarize them inside the trial. Datasets are cleared when the
+measurement window opens, so warm-up samples never pollute your statistics.
+Without a warmup the window opens as the processes start, so samples they
+record at time 0 count, but samples recorded in <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code> hooks do not.</p>
+<p>Summaries are often enough. When you want the full picture, a histogram or a
+plot of the queue over time, ask PyCimba to <strong>capture</strong> the entity:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+<span class="hll">    <span class="n">model</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span><span class="p">()</span>
+</span><span class="hll">    <span class="n">model</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+</span>    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">25.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;M/M/1 trial failed&quot;</span><span class="p">)</span>
+<span class="hll">    <span class="n">time</span><span class="p">,</span> <span class="n">level</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Queue mean: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;interarrival mean: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_interarrival_time</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">; &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;captured points: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>An entity declared without a value, like <code class="docutils literal notranslate"><span class="pre">queue:</span> <span class="pre">cb.Container</span></code>, is created
+for you when the experiment is set up. To <em>configure</em> one, create it yourself
+and assign it (line 3). Then <code class="docutils literal notranslate"><span class="pre">capture()</span></code> is set on that entity <strong>object</strong>
+before the run. Afterwards
+<code class="docutils literal notranslate"><span class="pre">results[model].queue</span></code> is a <a class="reference internal" href="../reference/experiments.html#cimba.Signal" title="cimba.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a>, and
+<code class="docutils literal notranslate"><span class="pre">.trial(point,</span> <span class="pre">replication)</span></code> returns read-only <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">values)</span></code> arrays.
+A captured container gives you every change of its level. A captured dataset
+gives you its samples (and an empty <code class="docutils literal notranslate"><span class="pre">times</span></code> array). Plotting the queue is
+then ordinary matplotlib:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">times</span><span class="p">,</span> <span class="n">level</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">&quot;post&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;simulated time&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;customers waiting&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Captures keep every sample of every trial in memory, so enable them on the
+entities you need to look at, not by default.</p>
+</section>
+</section>
+<section id="packaging-the-queue-as-a-component">
+<h2>Packaging the queue as a component<a class="headerlink" href="#packaging-the-queue-as-a-component" title="Link to this heading"></a></h2>
+<p>Real models have parts. Before our model grows, let’s separate the <em>station</em>,
+the queue with its arrivals and server, from the <em>study</em> that measures it.
+Models can contain other models:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MM1Station</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">interarrival</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="mf">0.75</span><span class="p">)</span>
+    <span class="n">service_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">queue</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">arrival</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interarrival</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">service</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">service_time</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MM1</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">station</span><span class="p">:</span> <span class="n">MM1Station</span>
+    <span class="n">avg_queue_length</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">station</span> <span class="o">=</span> <span class="n">MM1Station</span><span class="p">()</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">collect_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">avg_queue_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">station</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">mean_level</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">station:</span> <span class="pre">MM1Station</span></code> declares a <strong>child model</strong>. We create it in
+<code class="docutils literal notranslate"><span class="pre">__init__</span></code> like any Python attribute. Inside compiled code,
+<code class="docutils literal notranslate"><span class="pre">self.station.queue</span></code> reaches the child’s container directly. A child can
+have its own processes, hooks, inputs and children, to any depth.</p>
+<p>Because the station is an object, we configure it as one. Here we set the
+utilization by replacing the station’s arrival source:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run_mm1_trial</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">utilization</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+                  <span class="n">warmup</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+<span class="hll">    <span class="n">model</span><span class="o">.</span><span class="n">station</span><span class="o">.</span><span class="n">interarrival</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">utilization</span><span class="p">)</span>
+</span>    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+        <span class="n">model</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="n">warmup</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;M/M/1 trial failed&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">__init__</span></code> runs only in Python, when you <em>build</em> the model. It wires up
+the object graph and sets values. It is never compiled and never runs
+inside a trial. Constructing a model is cheap and has no side effects:
+nothing is compiled until <code class="docutils literal notranslate"><span class="pre">run()</span></code>.</p>
+</div>
+</section>
+<section id="sweeping-utilization-across-all-cores">
+<h2>Sweeping utilization across all cores<a class="headerlink" href="#sweeping-utilization-across-all-cores" title="Link to this heading"></a></h2>
+<p>One trial answers one question once. To validate the model we want the
+average queue length at many utilizations, each with several independent
+<strong>replications</strong>, so we can put a confidence interval on it. The interval says how
+far our average may be from the true one because we ran only a limited number of
+trials. More replications make it narrower. Trying many values is a <strong>sweep</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">sweep_rho</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0e6</span><span class="p">,</span>
+              <span class="n">warmup</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0e3</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">42</span>
+              <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">]:</span>
+    <span class="n">rhos</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.025</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+<span class="hll">    <span class="n">axis</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="o">*</span><span class="n">rhos</span><span class="p">)</span>
+</span><span class="hll">    <span class="n">model</span><span class="o">.</span><span class="n">station</span><span class="o">.</span><span class="n">interarrival</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span>
+</span><span class="hll">        <span class="n">mean</span><span class="o">=</span><span class="n">axis</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">rho</span><span class="p">:</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">rho</span><span class="p">))</span>
+</span>    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+        <span class="n">model</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="n">warmup</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">results</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;M/M/1 sweep failed&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rhos</span><span class="p">,</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.sweep(*values)</span></code> creates a <strong>design axis</strong>. You can assign a sweep to any
+<code class="docutils literal notranslate"><span class="pre">Param</span></code> field, or, as here, use it inside a source: <code class="docutils literal notranslate"><span class="pre">axis.map(f)</span></code> derives
+a second sweep that moves in lockstep with the first. The experiment expands
+every sweep into <strong>design points</strong> (39 here) and runs <code class="docutils literal notranslate"><span class="pre">replications</span></code> trials
+at each: 390 trials, spread over all CPU cores.</p>
+<p>Results keep that shape. <code class="docutils literal notranslate"><span class="pre">results[model].avg_queue_length.values</span></code> is a
+<code class="docutils literal notranslate"><span class="pre">(39,</span> <span class="pre">10)</span></code> array, one row per design point, and <code class="docutils literal notranslate"><span class="pre">results.levels(axis)</span></code>
+tells you the swept value at each row. The command-line version prints
+standard errors by default. With <code class="docutils literal notranslate"><span class="pre">pycimba[stats]</span></code> installed, pass
+<code class="docutils literal notranslate"><span class="pre">--intervals</span></code> for exact Student’s t intervals.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_1_7.py<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>-d<span class="w"> </span><span class="m">100000</span><span class="w"> </span>-w<span class="w"> </span><span class="m">1000</span><span class="w"> </span>-t<span class="w"> </span>--intervals
+<span class="go">Cimba engine 3.0.0</span>
+<span class="go">     rho  simulated     +/-95%     theory</span>
+<span class="go">   0.025     0.0006     0.0001     0.0006</span>
+<span class="go">   ...</span>
+<span class="go">   0.500     0.4980     0.0097     0.5000</span>
+<span class="go">   ...</span>
+<span class="go">   0.750     2.2335     0.0841     2.2500</span>
+<span class="go">   ...</span>
+<span class="go">   0.950    17.8149     2.2587    18.0500</span>
+<span class="go">   0.975    38.9006     7.3710    38.0250</span>
+
+<span class="go">390 trials in 0.64 s</span>
+</pre></div>
+</div>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/tut_1_6_python.svg"><img alt="Simulated mean queue length against utilization, matching the theoretical curve." src="../_images/tut_1_6_python.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Mean queue length over ten replications, with 95% Student’s t intervals,
+against the theoretical curve <span class="math notranslate nohighlight">\(\rho^2/(1-\rho)\)</span>.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>At 97.5% utilization, the estimated mean is 38.90 customers and the
+interval spans 31.53 to 46.27. A nearly saturated
+queue has long, slow excursions, so each run says less about the mean.
+You can inspect the estimate and its uncertainty per point.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lengths</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">lengths</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">std</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">standard_error</span><span class="p">)</span>
+<span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">.95</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="important admonition">
+<p class="admonition-title">Why every design point sees the same random numbers</p>
+<p>By default, replication <em>r</em> uses the same seed at every design point. This
+is called <strong>common random numbers</strong> (CRN). It works like testing two cars on
+the same road in the same weather: a difference then comes from the cars. If the
+17th gap in replication 3 is unusually long at <span class="math notranslate nohighlight">\(\rho = 0.5\)</span>, it is just as
+unusual at 0.9. <a class="reference internal" href="../reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cimba.Samples.compare()</span></code></a> can use
+this pairing to obtain tighter intervals for the change. Pass
+<code class="docutils literal notranslate"><span class="pre">seeding=&quot;independent&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">Experiment</span></code> if you need independent
+points instead.</p>
+</div>
+</section>
+<section id="from-distributions-to-data">
+<h2>From distributions to data<a class="headerlink" href="#from-distributions-to-data" title="Link to this heading"></a></h2>
+<p>So far our arrivals come from a textbook exponential distribution. In a real
+study you would have <em>data</em>: timestamps from a door counter, log lines from a
+web server. This is where PyCimba differs from most simulation
+libraries. The model doesn’t change at all. Only the <strong>source</strong> bound to the
+input changes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">inputs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.tut_1_4</span><span class="w"> </span><span class="kn">import</span> <span class="n">MM1</span>
+
+<span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;observed_gaps.csv&quot;</span><span class="p">)</span>   <span class="c1"># measured inter-arrival times</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">MM1</span><span class="p">()</span>
+<span class="n">model</span><span class="o">.</span><span class="n">interarrival</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span>
+    <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mf">0.75</span><span class="p">),</span>   <span class="c1"># the textbook assumption</span>
+    <span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">gaps</span><span class="p">,</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;wrap&quot;</span><span class="p">),</span>  <span class="c1"># replay exactly what happened</span>
+    <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="k">lambda</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">gaps</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">),</span>
+                     <span class="n">length</span><span class="o">=</span><span class="mi">2048</span><span class="p">,</span> <span class="n">prefix_stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;extend&quot;</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+                        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">2_000.0</span><span class="p">),</span>
+                        <span class="n">seed</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">lengths</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">avg_queue_length</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lengths</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">lengths</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">.95</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lengths</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Here we swept the <em>source itself</em>. Three design points run the same compiled
+class: one draws from a distribution inside the trial, one replays the
+recording, one resamples it. The three inputs are called differently but read
+identically: every process still just calls <code class="docutils literal notranslate"><span class="pre">self.interarrival.next()</span></code>.</p>
+<p>They aren’t equally random, though. The trace gives every replication the same
+arrivals, so only the service times differ. The resample builds new arrivals from
+the recorded gaps for each replication.</p>
+<p>Each source kind answers a different question:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 38.0%" />
+<col style="width: 62.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>Use it when…</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.dist.*</span></code></p></td>
+<td><p>you have a theoretical distribution or externally fitted parameters.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.trace(data)</span></code></p></td>
+<td><p>you want to replay history exactly, for example to validate the model
+against what really happened.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.generated(draw)</span></code></p></td>
+<td><p>your function resamples observations or simulates a new path per replication.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.sklearn(fitted)</span></code></p></td>
+<td><p>the prediction uses current state. Pass features to <code class="docutils literal notranslate"><span class="pre">predict</span></code> during the trial.</p></td>
+</tr>
+</tbody>
+</table>
+<p>After the run, each input reports what it did:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">record</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">interarrival</span>
+<span class="n">record</span><span class="o">.</span><span class="n">source</span>      <span class="c1"># one provenance description per design point</span>
+<span class="n">record</span><span class="o">.</span><span class="n">consumed</span>    <span class="c1"># values drawn in every trial, shaped (points, replications)</span>
+<span class="n">record</span><span class="o">.</span><span class="n">extended</span>    <span class="c1"># how often a resample had to be regenerated longer</span>
+<span class="n">record</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># the exact values trial (point 1, replication 0) saw</span>
+</pre></div>
+</div>
+<p>A recorded trace is finite. What happens when a trial needs more gaps than
+you recorded? You decide with <code class="docutils literal notranslate"><span class="pre">on_exhausted</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> (the default, which
+fails the trial with a message naming the input) or <code class="docutils literal notranslate"><span class="pre">&quot;wrap&quot;</span></code> (start again
+from the beginning). Use <code class="docutils literal notranslate"><span class="pre">&quot;end_trial&quot;</span></code> for a successful early stop.
+The example opts into extension up to <code class="docutils literal notranslate"><span class="pre">max_length</span></code>. When a trial needs
+more values, PyCimba regenerates a longer row that starts with the same
+values and reruns the affected trial.</p>
+<p><a class="reference internal" href="inventory.html"><span class="doc">6. Drive a model with real data</span></a> builds a full study on this idea. The concepts behind it
+are in <a class="reference internal" href="../concepts/inputs.html"><span class="doc">Inputs and sources</span></a>.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Free time is lost, but busy time leaves a queue. That is why a system with time
+to spare still has people waiting.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Model</p></td>
+<td><p>A description of the system: its queues, its random inputs and what
+happens in it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Process</p></td>
+<td><p>Something that acts over time, such as customers arriving. It waits,
+acts and waits again.</p></td>
+</tr>
+<tr class="row-even"><td><p>Simulated time</p></td>
+<td><p>The clock inside the model. It jumps from one event to the next, so a
+simulated year can take a fraction of a second.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Trial</p></td>
+<td><p>One complete run of the model, from start to end, with its own random
+numbers.</p></td>
+</tr>
+<tr class="row-even"><td><p>Replication</p></td>
+<td><p>The same setup run again with other random numbers. One trial shows what
+<em>could</em> happen. Many show what usually happens.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Design point</p></td>
+<td><p>One setup to try, such as one arrival rate. An <strong>experiment</strong> runs every
+design point for a number of replications.</p></td>
+</tr>
+<tr class="row-even"><td><p>Utilization</p></td>
+<td><p>The share of time the server is busy.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A model is a class; annotated fields declare <strong>inputs</strong>, <strong>entities</strong>,
+<strong>outputs</strong>, and later <strong>params</strong>, plain fields, children and references.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&#64;cb.process</span></code> methods are concurrent simulated processes. Blocking calls
+such as <code class="docutils literal notranslate"><span class="pre">cb.hold</span></code> and <code class="docutils literal notranslate"><span class="pre">get</span></code> suspend them, anywhere in the code.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code> and <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code> hooks run before and after the event
+loop.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">Window</span></code> sets warmup, measurement and cooldown, or runs until idle.</p></li>
+<li><p>Datasets collect samples; <code class="docutils literal notranslate"><span class="pre">capture()</span></code> keeps full histories for plotting.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.sweep</span></code> creates design axes; an experiment runs points × replications
+in parallel with common random numbers.</p></li>
+<li><p>Inputs separate <em>what</em> a model consumes from <em>how</em> it is produced, so the
+same compiled model runs on distributions, traces and resamples.</p></li>
+</ul>
+<p>Next, in <a class="reference internal" href="cheese.html"><span class="doc">2. Share resources and interrupt processes</span></a>, processes stop being polite and start fighting over a
+shared resource.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="cimba_concepts.html" class="btn btn-neutral float-left" title="Cimba concepts" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="cheese.html" class="btn btn-neutral float-right" title="2. Share resources and interrupt processes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

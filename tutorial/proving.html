@@ -1,0 +1,440 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>22. Prove a policy and keep it working &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="From sales records to better orders" href="retail/index.html" />
+    <link rel="prev" title="21. Weigh the risks and choose a policy" href="recommendation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">22. Prove a policy and keep it working</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#collect-evidence-step-by-step">Collect evidence step by step</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#check-the-simulation-first">Check the simulation first</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#don-t-fool-yourself-with-a-backtest">Don’t fool yourself with a backtest</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#plan-the-live-trial">Plan the live trial</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#watch-for-signs-of-wear">Watch for signs of wear</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#learn-from-overrides">Learn from overrides</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#give-every-part-an-owner">Give every part an owner</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#looking-back">Looking back</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#further-reading">Further reading</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">22. Prove a policy and keep it working</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/proving.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="prove-a-policy-and-keep-it-working">
+<h1>22. Prove a policy and keep it working<a class="headerlink" href="#prove-a-policy-and-keep-it-working" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> It works in the simulation. How do we show that it works in the plant?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>collect evidence in steps, from past data to a live trial</p></li>
+<li><p>see why comparing two quarters misleads</p></li>
+<li><p>notice early when a policy wears out</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/b0757f0cffde339c4aed01a9272c1be5/pilot.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">pilot.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>In <a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a> we chose the network with a guard. It saves about €1,300 a week
+in the simulation. Now somebody has to believe that, and the policy has to keep working
+after the first months.</p>
+<p>This chapter has no new model. It uses the plant to answer three questions: can we trust
+the simulation, how do we prove the saving in the real plant, and what do we watch
+afterwards?</p>
+<p>The numbers come from <a class="reference download internal" download="" href="../_downloads/cec4b165e07cc99a1612ed1efae15e45/bottling_stress.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/bottling_stress.py</span></code></a>.</p>
+<section id="collect-evidence-step-by-step">
+<h2>Collect evidence step by step<a class="headerlink" href="#collect-evidence-step-by-step" title="Link to this heading"></a></h2>
+<p>So far, everything is true <em>in the simulation</em>. Before a company relies on the policy, it
+needs stronger evidence. Collect it step by step. Each step costs more and answers a
+doubt that the one before leaves open.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 38.0%" />
+<col style="width: 38.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>What it shows</p></th>
+<th class="head"><p>What it can’t show</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><ol class="arabic simple">
+<li><p><strong>Backtest</strong>: replay last year with the new policy</p></li>
+</ol>
+</td>
+<td><p>Better decisions were possible with the data you had</p></td>
+<td><p>How it does in a year unlike the last one</p></td>
+</tr>
+<tr class="row-odd"><td><ol class="arabic simple" start="2">
+<li><p><strong>Simulation</strong>: thousands of possible quarters</p></li>
+</ol>
+</td>
+<td><p>How it does in good, normal and bad quarters</p></td>
+<td><p>Anything the model gets wrong</p></td>
+</tr>
+<tr class="row-even"><td><ol class="arabic simple" start="3">
+<li><p><strong>Parallel run</strong>: the policy advises, people still decide</p></li>
+</ol>
+</td>
+<td><p>It works with live data, and people can tell you what it misses</p></td>
+<td><p>What its choices would really have led to</p></td>
+</tr>
+<tr class="row-odd"><td><ol class="arabic simple" start="4">
+<li><p><strong>Live trial</strong>: some plants use it, others don’t, chosen at random</p></li>
+</ol>
+</td>
+<td><p>The policy <em>caused</em> the saving</p></td>
+<td><p>That the saving will last</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="check-the-simulation-first">
+<h2>Check the simulation first<a class="headerlink" href="#check-the-simulation-first" title="Link to this heading"></a></h2>
+<p>Give it the decisions that the plant really made, and
+compare the results with what really happened. For each week, take the range that holds
+80% of the simulated costs. About 8 in 10 real weeks should fall inside it. If only half
+do, the model is too sure of itself, and so are its comparisons. It helps when
+someone other than the author of the policy does this check.</p>
+</section>
+<section id="don-t-fool-yourself-with-a-backtest">
+<h2>Don’t fool yourself with a backtest<a class="headerlink" href="#don-t-fool-yourself-with-a-backtest" title="Link to this heading"></a></h2>
+<p>Three mistakes make a backtest look too good:</p>
+<ul class="simple">
+<li><p>You use sales as demand, so the lost orders are missing (<a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>).</p></li>
+<li><p>The policy sees something that wasn’t known yet, such as a corrected forecast.</p></li>
+<li><p>You pick a quiet period. Choose the dates before you see any results, and include a bad
+season.</p></li>
+</ul>
+<p>If a backtest shows a huge saving, look for one of these first.
+The optional <a class="reference internal" href="retail/index.html"><span class="doc">From sales records to better orders</span></a> capstone works through the first
+mistake. A shop can reproduce every recorded sale and still pick
+the wrong buyer.</p>
+</section>
+<section id="plan-the-live-trial">
+<h2>Plan the live trial<a class="headerlink" href="#plan-the-live-trial" title="Link to this heading"></a></h2>
+<p>Many companies switch to a new policy, and compare this quarter with the last one. Our
+plant shows how risky that is. The script takes about three minutes:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_stress<span class="w"> </span>--pilot
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Compare                  New policy looks better  Quarters needed
+The same quarters                            86%                8
+Different quarters                           67%              191 each
+</pre></div>
+</div>
+<p>The guarded network really is cheaper here. Still, if you compare one quarter of the
+rule with one <em>other</em> quarter of the network, the network looks worse <strong>one time in
+three</strong>. Demand changes more between quarters than the policy does. You would need about
+191 quarters of each to be reasonably sure.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/bottling_trial.svg"><img alt="Two histograms of the weekly saving. In the same quarters the savings are close together and mostly above zero. Between different quarters they are spread from minus to plus 15,000 euros and a third are below zero." src="../_images/bottling_trial.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">4,000 comparisons of each kind. The outer bars include everything beyond. The policy is the same in both pictures. In the
+lower one, the difference between the quarters hides it.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>In the simulation we can run both policies through the same quarters, and then 8 are
+enough. In the real world that is impossible, but we can come closer:</p>
+<ul class="simple">
+<li><p>With many plants or warehouses, pick at random which ones switch. A strike or a hot
+summer then hits both groups.</p></li>
+<li><p>Don’t give half the drinks to each policy. They share one line, so one policy would
+take time from the other.</p></li>
+<li><p>With a single plant, a live trial can’t settle it soon. Rely on the first three steps,
+and keep comparing the real cost with what the simulation expected.</p></li>
+</ul>
+<p>Agree beforehand which result means <em>stop</em>, <em>go on testing</em> or <em>switch everywhere</em>. If
+you decide that afterwards, every result looks like a success.</p>
+</section>
+<section id="watch-for-signs-of-wear">
+<h2>Watch for signs of wear<a class="headerlink" href="#watch-for-signs-of-wear" title="Link to this heading"></a></h2>
+<p>Policies rarely fail with a bang. People stop trusting them, and the old spreadsheet
+comes back. These signs show it early:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 36.0%" />
+<col style="width: 64.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>What to watch</p></th>
+<th class="head"><p>What it tells you</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Real cost against expected cost</p></td>
+<td><p>If they drift apart, the prices or the model are out of date.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Saving against the simple rule</p></td>
+<td><p>Near zero? Then go back to the rule. It is easier to look after.</p></td>
+</tr>
+<tr class="row-even"><td><p>Overrides in normal weeks</p></td>
+<td><p>Should become fewer. If not, people don’t trust the policy, or it misses
+something.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Overrides in unusual weeks</p></td>
+<td><p>Should <em>not</em> disappear. People know things that the data don’t.</p></td>
+</tr>
+<tr class="row-even"><td><p>Private spreadsheets still in use</p></td>
+<td><p>Each one is a decision that the policy doesn’t really make.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="learn-from-overrides">
+<h2>Learn from overrides<a class="headerlink" href="#learn-from-overrides" title="Link to this heading"></a></h2>
+<p>Planners must be able to overrule the policy. Ask for three
+things only: what they chose, the reason, and what they expect to happen. For example:</p>
+<blockquote>
+<div><p><em>Make Lemon instead of Cola. A supermarket chain opens eight shops on Monday. We expect
+60 extra pallets.</em></p>
+</div></blockquote>
+<p>Afterwards, check who was right. If the same reason keeps being right, it isn’t an
+exception. It is an input that the model is missing, so add the calendar of shop
+openings. If a reason keeps being wrong, talk about it.</p>
+</section>
+<section id="give-every-part-an-owner">
+<h2>Give every part an owner<a class="headerlink" href="#give-every-part-an-owner" title="Link to this heading"></a></h2>
+<p>“The model said so” is not an answer.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 36.0%" />
+<col style="width: 64.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Who</p></th>
+<th class="head"><p>Answers for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Finance, with sales</p></td>
+<td><p>The prices of too much and too little. Review them every quarter.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Leadership</p></td>
+<td><p>The objective, and how much risk to take.</p></td>
+</tr>
+<tr class="row-even"><td><p>Planners</p></td>
+<td><p>Unusual situations, and their overrides.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Analysts</p></td>
+<td><p>The forecast, the policy and the simulation: are they still right?</p></td>
+</tr>
+</tbody>
+</table>
+<p>In a small company one person may do several of these jobs. What counts is that somebody
+does each of them.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>A policy needs proof before it starts and an owner after that.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Backtest</p></td>
+<td><p>Replaying the past to see what a policy would have cost.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Parallel run</p></td>
+<td><p>The policy gives advice, but people still make the decisions.</p></td>
+</tr>
+<tr class="row-even"><td><p>Live trial</p></td>
+<td><p>Some plants, chosen at random, use the policy. The others don’t.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Override</p></td>
+<td><p>A person makes another choice than the policy suggests.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Check the simulation against real weeks before you trust its comparisons.</p></li>
+<li><p>Collect evidence in steps: a backtest, the simulation, a parallel run, a live trial.</p></li>
+<li><p>Don’t judge a policy by comparing two different quarters. Use the same quarters in
+the simulation, and a random split in the real world.</p></li>
+<li><p>Agree what counts as success before you see the results.</p></li>
+<li><p>Record overrides and check them. They show what the model is missing.</p></li>
+<li><p>Give the prices, the objective, the overrides and the models an owner.</p></li>
+</ul>
+</section>
+<section id="looking-back">
+<h2>Looking back<a class="headerlink" href="#looking-back" title="Link to this heading"></a></h2>
+<p>This book started with one queue and one clerk. In this section we took a plan that looked
+good on paper and cost three times as much in the simulation. From there we framed the decision, tuned a
+rule, tested what a forecast is worth, planned ahead, trained a network and worked out how
+to prove that it helps. The cost of running the line fell by more than half, and most of that came
+from the first two steps (<a class="reference internal" href="learned_value.html"><span class="doc">19. Train a neural network to decide</span></a> has the score).
+At every step the simulation answered the same question: <em>what would happen if
+we decided this way?</em></p>
+<p>To use this on your own problem, begin with <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a> and a simple rule. Add
+the next step only when the simulation shows that it pays.</p>
+</section>
+<section id="further-reading">
+<h2>Further reading<a class="headerlink" href="#further-reading" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Warren B. Powell, <a class="reference external" href="https://castle.princeton.edu/sda/">Sequential Decision Analytics and Modeling</a>: the framework behind these chapters,
+taught with examples.</p></li>
+<li><p>Adam DeJans Jr. and John Brandon Elam, <a class="reference external" href="https://thedecisionfactory.com/#papers">The Decision Factory papers</a>: six short papers on pricing mistakes,
+judging forecasts, and proving and running a policy. The section on what it is worth
+to find out in <a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a> builds on paper 4, and this chapter on papers 4
+to 6. Their novel with the same name
+tells the story of a team that learns to work this way.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="recommendation.html" class="btn btn-neutral float-left" title="21. Weigh the risks and choose a policy" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="retail/index.html" class="btn btn-neutral float-right" title="From sales records to better orders" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

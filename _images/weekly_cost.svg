@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 305" role="img" aria-labelledby="title description">
+<title id="title">Planned weekly cost by network</title>
+<desc id="description">Comparison of reported solution E with scenario plans for three synthetic networks. Time and distance contributions use reconstructed rates.</desc>
+<rect width="760" height="305" rx="8" fill="#f3f6fa"/>
+<g font-family="sans-serif" fill="#163249" font-size="15">
+<text x="20" y="33" font-weight="bold" font-size="19">Weekly transport cost before overflow</text>
+<rect x="20" y="54" width="14" height="14" fill="#145875"/><text x="42" y="66">Distance</text>
+<rect x="143" y="54" width="14" height="14" fill="#46b7a3"/><text x="165" y="66">Driving and handling time</text>
+<text x="20" y="110">Paper E</text><rect x="115" y="91" width="78.17" height="27" fill="#145875"/><rect x="193.17" y="91" width="358.28" height="27" fill="#46b7a3"/><text x="562.45" y="110" font-weight="bold">202,948</text>
+<text x="20" y="156">Compact</text><rect x="115" y="137" width="78.44" height="27" fill="#145875"/><rect x="193.44" y="137" width="233.91" height="27" fill="#46b7a3"/><text x="438.35" y="156" font-weight="bold">145,245</text>
+<text x="20" y="202">Regional</text><rect x="115" y="183" width="106.88" height="27" fill="#145875"/><rect x="221.88" y="183" width="284.69" height="27" fill="#46b7a3"/><text x="517.57" y="202" font-weight="bold">182,079</text>
+<text x="20" y="248">Wide</text><rect x="115" y="229" width="149.13" height="27" fill="#145875"/><rect x="264.13" y="229" width="359.47" height="27" fill="#46b7a3"/><text x="634.60" y="248" font-weight="bold">236,499</text>
+<text x="20" y="288" font-size="13">Paper E averages three historical problems. Each synthetic network averages six reconstructions.</text></g></svg>

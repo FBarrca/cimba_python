@@ -1,0 +1,250 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forecast the load between visits &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Choose direct and shared shipments" href="shipments.html" />
+    <link rel="prev" title="What can we recover about 207 stores?" href="reconstruction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Forecast the load between visits</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#generate-a-history">Generate a history</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#estimate-route-uncertainty">Estimate route uncertainty</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Forecast the load between visits</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/forecast.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="forecast-the-load-between-visits">
+<h1>Forecast the load between visits<a class="headerlink" href="#forecast-the-load-between-visits" title="Link to this heading"></a></h1>
+<p>A daily total cannot tell the planner how much to send on Friday
+afternoon. If the next truck comes Saturday afternoon, the current
+load covers Friday afternoon and Saturday morning, slots 9 and 10.
+Waiting until Monday adds slot 11.</p>
+<section id="generate-a-history">
+<h2>Generate a history<a class="headerlink" href="#generate-a-history" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">weeks</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">volatility</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span> <span class="n">problem</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Shape (weeks, trading hours, stores). One common shock per day.&quot;&quot;&quot;</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">problem</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Choose published problem 1, 2 or 3&quot;</span><span class="p">)</span>
+    <span class="n">weekday</span> <span class="o">=</span> <span class="n">MEANS</span><span class="p">[</span><span class="n">problem</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">hourly</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">])</span> <span class="o">/</span> <span class="mi">100</span>
+    <span class="n">shock</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">lognormal</span><span class="p">(</span><span class="o">-</span><span class="n">volatility</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">volatility</span><span class="p">,</span> <span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">shock</span> <span class="o">*</span> <span class="n">weekday</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">hourly</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">DAILY</span> <span class="o">/</span> <span class="n">DAILY</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">PERIODS</span> <span class="o">*</span> <span class="n">HOURS</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">DAILY</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The weekday values are the published means for problem 1 by default.
+The twelve assumed hourly shares sum to one. Each simulated day gets a shared lognormal multiplier with
+mean one. Conditional on it, store-hour counts are independent Poisson
+draws. A busy day tends to affect both stores on a truck. The parameter
+0.20 is the standard deviation on the log scale. The hourly shape and shock model are assumptions.
+The generator does not reproduce the observed extremes across 207 stores.</p>
+<p>Fit a separate mean for each store and trading hour from 52 weeks.
+On 500 independent test weeks, the root mean squared error is 1.068
+containers per store-hour. A flat forecast using each store’s overall
+mean scores 1.132. This comparison checks the value of the weekly
+pattern built into the generator. It says little about the cost of a
+particular timetable.</p>
+</section>
+<section id="estimate-route-uncertainty">
+<h2>Estimate route uncertainty<a class="headerlink" href="#estimate-route-uncertainty" title="Link to this heading"></a></h2>
+<p>For each proposed group, start and duration, sum the corresponding
+orders <strong>within each historical week</strong>. Now compute the sample mean
+and sample standard deviation of those 52 totals. Summing first keeps
+the covariance between stores and hours. Adding individual variances
+would miss the effect of the common daily shock.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.albert_heijn</span><span class="w"> </span><span class="kn">import</span> <span class="n">forecasts</span><span class="p">,</span> <span class="n">weeks</span>
+
+<span class="n">stats</span> <span class="o">=</span> <span class="n">forecasts</span><span class="p">(</span><span class="n">weeks</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">52</span><span class="p">))</span>
+<span class="n">mean</span><span class="p">,</span> <span class="n">sd</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">][</span><span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>  <span class="c1"># duration two uses column one</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">mean</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">sd</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>  <span class="c1"># 24.25 6.01</span>
+</pre></div>
+</div>
+<p>The planner accepts a route when its mean plus <code class="docutils literal notranslate"><span class="pre">z</span></code> times its standard
+deviation fits in 26. Section 5 describes reserving space in proportion
+to demand uncertainty. Here <code class="docutils literal notranslate"><span class="pre">z</span></code> is a tuning parameter. We make no
+distributional promise about the probability of a spillover.</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Stores 0 and 3 together, alternative two-slot intervals</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Start</p></th>
+<th class="head"><p>Mean</p></th>
+<th class="head"><p>Standard deviation</p></th>
+<th class="head"><p>Fits with z = 1?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Monday morning</p></td>
+<td><p>15.83</p></td>
+<td><p>5.17</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tuesday afternoon</p></td>
+<td><p>15.04</p></td>
+<td><p>4.48</p></td>
+<td><p>Yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Thursday morning</p></td>
+<td><p>22.12</p></td>
+<td><p>5.84</p></td>
+<td><p>No</p></td>
+</tr>
+<tr class="row-odd"><td><p>Friday afternoon</p></td>
+<td><p>24.25</p></td>
+<td><p>6.01</p></td>
+<td><p>No</p></td>
+</tr>
+</tbody>
+</table>
+<p>Friday’s expected headroom is only 1.75 containers. With one standard
+deviation reserved, the planning requirement rises to 30.26. This
+rules out one departure interval. The pair may still work on a
+different timetable.</p>
+<p><strong>Try it.</strong> Inspect <code class="docutils literal notranslate"><span class="pre">stats[0,</span> <span class="pre">3][9]</span></code>. Which durations pass
+the same test? First solve <a class="reference internal" href="shipments.html"><span class="doc">Choose direct and shared shipments</span></a> for one interval. Then choose
+the timetable for the rest of the week.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reconstruction.html" class="btn btn-neutral float-left" title="What can we recover about 207 stores?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="shipments.html" class="btn btn-neutral float-right" title="Choose direct and shared shipments" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

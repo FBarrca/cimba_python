@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="310"
+     viewBox="0 0 640 310" role="img" aria-labelledby="title desc">
+<title id="title">What each forecast is worth to the plant</title>
+<desc id="desc">Both forecasts raise the cost when trusted fully. With tuned trust, only the forecast that knows the calendar lowers it. Known demand lowers it most.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Change in weekly cost against no forecast (euros)</text>
+<circle cx="16" cy="56" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="30" y="56" dy=".34em" text-anchor="start" fill="#18283d" class="">Full trust</text>
+<circle cx="146" cy="56" r="6" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<text x="160" y="56" dy=".34em" text-anchor="start" fill="#18283d" class="">Tuned trust</text>
+<line x1="216" y1="80" x2="216" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="216" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">-800</text>
+<line x1="272" y1="80" x2="272" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="272" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">-600</text>
+<line x1="328" y1="80" x2="328" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="328" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">-400</text>
+<line x1="384" y1="80" x2="384" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="384" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">-200</text>
+<line x1="440" y1="80" x2="440" y2="270" stroke="#18283d" stroke-width="1.5"/>
+<text x="440" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<line x1="496" y1="80" x2="496" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="496" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">+200</text>
+<line x1="552" y1="80" x2="552" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="552" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">+400</text>
+<line x1="608" y1="80" x2="608" y2="270" stroke="#dce3e9" stroke-width="1"/>
+<text x="608" y="290" dy=".34em" text-anchor="middle" fill="#506276" class="">+600</text>
+<text x="8" y="110" dy=".34em" text-anchor="start" fill="#18283d" class="">Recent orders</text>
+<line x1="571.568" y1="110" x2="591.267" y2="110" stroke="#bd4717" stroke-width="3"/>
+<circle cx="581.418" cy="110" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="581.418" y="132" dy=".34em" text-anchor="middle" fill="#18283d" class="">+505</text>
+<line x1="453.616" y1="110" x2="470.233" y2="110" stroke="#2a78d6" stroke-width="3"/>
+<circle cx="461.924" cy="110" r="6" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<text x="461.924" y="132" dy=".34em" text-anchor="middle" fill="#18283d" class="">+78</text>
+<text x="8" y="175" dy=".34em" text-anchor="start" fill="#18283d" class="">Orders and calendar</text>
+<line x1="571.237" y1="175" x2="596.57" y2="175" stroke="#bd4717" stroke-width="3"/>
+<circle cx="583.903" cy="175" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="583.903" y="197" dy=".34em" text-anchor="middle" fill="#18283d" class="">+514</text>
+<line x1="400.327" y1="175" x2="417.034" y2="175" stroke="#2a78d6" stroke-width="3"/>
+<circle cx="408.681" cy="175" r="6" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<text x="408.681" y="197" dy=".34em" text-anchor="middle" fill="#18283d" class="">-112</text>
+<text x="8" y="240" dy=".34em" text-anchor="start" fill="#18283d" class="">Known demand</text>
+<line x1="235.312" y1="240" x2="256.123" y2="240" stroke="#2a78d6" stroke-width="3"/>
+<circle cx="245.718" cy="240" r="6" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<text x="245.718" y="262" dy=".34em" text-anchor="middle" fill="#18283d" class="">-694</text>
+</svg>

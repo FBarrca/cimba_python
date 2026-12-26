@@ -1,0 +1,265 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optimization &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Solving problems during a trial" href="solvers.html" />
+    <link rel="prev" title="Results and analysis" href="results.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Optimization</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#decisions">Decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-objective-scores-each-trial">The objective scores each trial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#every-candidate-sees-the-same-scenarios">Every candidate sees the same scenarios</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-search-differential-evolution">The search: differential evolution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#why-the-answer-is-checked-on-fresh-trials">Why the answer is checked on fresh trials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reproducibility">Reproducibility</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Optimization</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/optimization.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="optimization">
+<h1>Optimization<a class="headerlink" href="#optimization" title="Link to this heading"></a></h1>
+<p>An experiment runs the configurations you list. An <strong>optimization study</strong>
+looks for the configuration that makes an objective as small (or as large)
+as possible. You say which parameters may change and how to score a trial;
+PyCimba searches, then estimates the chosen configuration on fresh trials.</p>
+<p><a class="reference internal" href="../tutorial/optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a> shows a complete study. This page explains
+the ideas behind it.</p>
+<section id="decisions">
+<h2>Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<p>A <strong>decision</strong> gives a <code class="docutils literal notranslate"><span class="pre">Param</span></code> a range instead of a value:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">policy</span><span class="o">.</span><span class="n">level</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">)</span>          <span class="c1"># any value in [40, 250]</span>
+<span class="n">centre</span><span class="o">.</span><span class="n">staff</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>                <span class="c1"># Param[int]: 1, 2, ..., 20</span>
+</pre></div>
+</div>
+<p>The field’s annotation sets the kind of value: real for <code class="docutils literal notranslate"><span class="pre">Param[float]</span></code>,
+integer for <code class="docutils literal notranslate"><span class="pre">Param[int]</span></code>, <code class="docutils literal notranslate"><span class="pre">False</span></code>/<code class="docutils literal notranslate"><span class="pre">True</span></code> for <code class="docutils literal notranslate"><span class="pre">Param[bool]</span></code>. An
+enum <code class="docutils literal notranslate"><span class="pre">Param</span></code> can’t hold a decision, because its members need not be evenly
+spaced or ordered; compare them with a sweep.
+<code class="docutils literal notranslate"><span class="pre">step=</span></code> restricts a real range to evenly spaced values, and <code class="docutils literal notranslate"><span class="pre">log=True</span></code>
+searches a positive range on a log scale.</p>
+<p>Each decision object is one <strong>dimension</strong> of the search. Assign the same
+object to several fields and they always take the same value. Use <code class="docutils literal notranslate"><span class="pre">map</span></code> to
+derive another field from it without adding a dimension:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">level</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">)</span>
+<span class="n">policy</span><span class="o">.</span><span class="n">level</span> <span class="o">=</span> <span class="n">level</span>
+<span class="n">policy</span><span class="o">.</span><span class="n">reorder_point</span> <span class="o">=</span> <span class="n">level</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="mf">0.35</span> <span class="o">*</span> <span class="n">value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Decisions are configuration, like sweeps. The compiled model code never
+changes, and a plain <code class="docutils literal notranslate"><span class="pre">cb.Experiment</span></code> refuses a model that still holds
+decisions.</p>
+</section>
+<section id="the-objective-scores-each-trial">
+<h2>The objective scores each trial<a class="headerlink" href="#the-objective-scores-each-trial" title="Link to this heading"></a></h2>
+<p>The objective is a function of a batch’s <code class="docutils literal notranslate"><span class="pre">Results</span></code> that returns one
+number per trial, shaped <code class="docutils literal notranslate"><span class="pre">(candidates,</span> <span class="pre">replications)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">results</span><span class="p">):</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">store</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">outputs</span><span class="o">.</span><span class="n">mean_stock</span> <span class="o">+</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">outputs</span><span class="o">.</span><span class="n">orders_per_week</span>
+</pre></div>
+</div>
+<p>The study minimizes (<code class="docutils literal notranslate"><span class="pre">minimize=</span></code>) or maximizes (<code class="docutils literal notranslate"><span class="pre">maximize=</span></code>) the
+objective’s <strong>expected value</strong>, estimated by the mean over replications.
+Per-trial values are what let PyCimba compute confidence intervals, compare
+candidates trial by trial and set failed trials aside.</p>
+</section>
+<section id="every-candidate-sees-the-same-scenarios">
+<h2>Every candidate sees the same scenarios<a class="headerlink" href="#every-candidate-sees-the-same-scenarios" title="Link to this heading"></a></h2>
+<p>All candidates run on the same replication seeds: replication <em>r</em> of every
+candidate sees the same demand, arrivals and delays. This is the
+<a class="reference internal" href="glossary.html#term-Common-random-numbers"><span class="xref std std-term">common random numbers</span></a> idea from experiments, and it matters even
+more here. When two candidates differ, the difference comes from their
+settings, not from one of them drawing easier scenarios.</p>
+<p>Because the seeds never change during the search, evaluating a candidate
+twice would give exactly the same trials. PyCimba remembers every candidate it
+has simulated and never runs it again.</p>
+</section>
+<section id="the-search-differential-evolution">
+<h2>The search: differential evolution<a class="headerlink" href="#the-search-differential-evolution" title="Link to this heading"></a></h2>
+<p><strong>Differential evolution</strong> keeps a population of candidates. Each generation
+it builds a challenger for every member by combining other members, and the
+better of each pair survives. While the population is spread out it takes
+large steps; as it converges, the steps shrink.</p>
+<p>All challengers of a generation are independent, so PyCimba runs a generation
+as <strong>one batch</strong>: every new candidate × every replication, in one native call
+across all cores. The population size sets how much work each batch holds.
+The search stops when the population has converged, when the evaluation
+budget is spent, or when a generation limit is reached.</p>
+</section>
+<section id="why-the-answer-is-checked-on-fresh-trials">
+<h2>Why the answer is checked on fresh trials<a class="headerlink" href="#why-the-answer-is-checked-on-fresh-trials" title="Link to this heading"></a></h2>
+<p>The best mean found during a search is too optimistic. The search picked it
+<em>because</em> it looked good on those particular scenarios, and part of looking
+good was luck. This is sometimes called the <strong>optimizer’s curse</strong>.</p>
+<p>So after the search, PyCimba uses two more sets of seeds that the search never
+saw:</p>
+<ol class="arabic simple">
+<li><p><strong>Selection.</strong> The best few candidates, the <strong>finalists</strong>, run on fresh
+shared seeds. The best one is chosen, and each other finalist is compared
+with it trial by trial.</p></li>
+<li><p><strong>Estimation.</strong> The chosen candidate runs once more, on yet another set of
+seeds. Those trials played no part in the choice, so their mean and
+confidence interval, <code class="docutils literal notranslate"><span class="pre">best.estimate</span></code>, are an honest measure of how good
+the answer is.</p></li>
+</ol>
+<p>The optimizer uses the same <a class="reference internal" href="../reference/experiments.html#cimba.Samples.summary" title="cimba.Samples.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> and
+<a class="reference internal" href="../reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compare()</span></code></a> calculations as a regular experiment.
+It computes all candidate estimates in one batch. Each comparison drops a
+replication if either candidate failed or returned a non-finite value.
+The selection intervals use a Bonferroni adjustment for the comparisons
+against the winner.</p>
+<p>A finalist whose comparison interval contains zero is statistically tied
+with the choice. That doesn’t prove they are equal, only that these trials
+can’t tell them apart.</p>
+<p>Fresh seeds give fresh draws from distributions and stochastic
+external generators. A recorded <strong>trace</strong> replays the same data on every seed, so for that
+input the check is not on unseen data.</p>
+</section>
+<section id="reproducibility">
+<h2>Reproducibility<a class="headerlink" href="#reproducibility" title="Link to this heading"></a></h2>
+<p>A study’s search, choice and estimate depend only on the model, its
+configuration, the seed and the optimizer settings (and the NumPy and SciPy
+versions). The number of worker threads changes how fast it runs, not what
+it finds.</p>
+<p>The search trials are exactly those of an <code class="docutils literal notranslate"><span class="pre">Experiment</span></code> with the same seed,
+so any candidate can be replayed as an ordinary experiment. The selection and
+estimation seeds are recorded in <code class="docutils literal notranslate"><span class="pre">best.meta</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="results.html" class="btn btn-neutral float-left" title="Results and analysis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solvers.html" class="btn btn-neutral float-right" title="Solving problems during a trial" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

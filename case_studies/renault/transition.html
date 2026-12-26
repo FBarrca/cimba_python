@@ -1,0 +1,260 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From daily decisions to a discrete-event model &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Designing a reusable dispatch policy" href="policies.html" />
+    <link rel="prev" title="Returning reusable packaging at Renault" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Returning reusable packaging at Renault</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">From daily decisions to a discrete-event model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-decision-problem">The decision problem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-simulation-clock">The simulation clock</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-a-transition-by-hand">Check a transition by hand</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Designing a reusable dispatch policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Selecting a policy and checking its cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="service.html">How much service can the depot promise?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="opening.html">Starting with containers in circulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#choosing-a-regional-network">Choosing a regional network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#what-the-extract-preserves">What the extract preserves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#differences-from-the-reference-implementation">Differences from the reference implementation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Returning reusable packaging at Renault</a></li>
+      <li class="breadcrumb-item active">From daily decisions to a discrete-event model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/renault/transition.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="from-daily-decisions-to-a-discrete-event-model">
+<h1>From daily decisions to a discrete-event model<a class="headerlink" href="#from-daily-decisions-to-a-discrete-event-model" title="Link to this heading"></a></h1>
+<p>Sequential decision analytics starts with the information available at
+the instant of choice. A truck sent today changes tomorrow’s options.
+A substitute bought this morning is already a sunk cost.</p>
+<section id="the-decision-problem">
+<h2>The decision problem<a class="headerlink" href="#the-decision-problem" title="Link to this heading"></a></h2>
+<p><strong>State.</strong> At the decision epoch on day <em>t</em>, keep available depot stock,
+supplier stocks after morning use, shipments indexed by future receipt
+evening, and requests observed through this morning. The calendar, original
+plan, allocation factor, release schedule, capacities, rates, routes and
+fitted coefficients are fixed inputs. The forecast needs only today’s
+deviation from plan, but the history also supports an audit.</p>
+<p><strong>Action.</strong> Choose zero or more open truck routes. A manifest row
+<code class="docutils literal notranslate"><span class="pre">(i,</span> <span class="pre">a,</span> <span class="pre">j,</span> <span class="pre">b,</span> <span class="pre">k,</span> <span class="pre">c)</span></code> drops <em>a</em> units at supplier <em>i</em>, then <em>b</em> at <em>j</em>
+and <em>c</em> at <em>k</em>, all distinct. At most three stops are allowed, as in the
+reference implementation. Use <code class="docutils literal notranslate"><span class="pre">(-1,</span> <span class="pre">0)</span></code> for each absent later stop.
+Each actual drop is a positive integer. Loads cannot exceed 154 per truck or collectively
+exceed available depot stock. Every stop must arrive within the calendar.
+The fleet is unlimited and no return arc is charged.</p>
+<p><strong>Exogenous information.</strong> The next morning brings the next vector of
+synthetic requests. Releases follow the fixed plan times the known allocation
+factor, rounded down daily. The policy sees neither future shocks nor future
+requests. The order of posting both morning events before dispatch is a
+teaching assumption consistent with the paper’s morning and evening balances.</p>
+<p><strong>Objective.</strong> A policy maps that state to a manifest. Choose its parameters
+to minimize expected cost over whole 21-day trajectories. For each day add
+freight, €16 times missing units, and each site’s excess rate times units
+above its evening limit. Include the final night. There is no terminal stock
+credit or service constraint. Report the fraction of requests filled with
+reusable stock separately, since cheap substitution may lower service.</p>
+</section>
+<section id="the-simulation-clock">
+<h2>The simulation clock<a class="headerlink" href="#the-simulation-clock" title="Link to this heading"></a></h2>
+<p>The <a class="reference external" href="https://arxiv.org/pdf/2209.00412">paper</a> gives the route clock in
+equations (3)–(5) and inventory balances in (6). All of the physics lives
+in <a class="reference download internal" download="" href="../../_downloads/28c82247db7897a6b5359048d6fe0118/transition.py"><code class="xref download docutils literal notranslate"><span class="pre">transition.py</span></code></a>:
+four phase functions, <code class="docutils literal notranslate"><span class="pre">morning</span></code>, <code class="docutils literal notranslate"><span class="pre">book</span></code>, <code class="docutils literal notranslate"><span class="pre">receive</span></code> and <code class="docutils literal notranslate"><span class="pre">storage</span></code>,
+and their composition <code class="docutils literal notranslate"><span class="pre">step</span></code>, which maps the state, tonight’s manifest
+and tomorrow’s requests to the next state and the day’s cost.</p>
+<p>In <a class="reference download internal" download="" href="../../_downloads/23a6e75740221788eed4c27dcca2e596/model.py"><code class="xref download docutils literal notranslate"><span class="pre">model.py</span></code></a> one PyCimba
+process calls the phases at their event times, advancing between them with
+<code class="docutils literal notranslate"><span class="pre">cb.hold</span></code>, and adds only the exogenous draws and the bookkeeping. The
+lookahead in <a class="reference internal" href="policies.html"><span class="doc">Designing a reusable dispatch policy</span></a> calls the same functions on a private copy.
+A test replays every recorded manifest through <code class="docutils literal notranslate"><span class="pre">step</span></code> alone and
+reproduces the simulated cost and closing stock exactly. The offsets in
+days encode precedence, independent of the driving-hours calculation.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 15.0%" />
+<col style="width: 23.0%" />
+<col style="width: 62.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Offset</p></th>
+<th class="head"><p>Event</p></th>
+<th class="head"><p>State change</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>Release and use</p></td>
+<td><p>Add releases. Serve requests from previous evening stock. Buy missing units immediately. No backlog or reusable stock comes from substitutes.</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.125</p></td>
+<td><p>Dispatch</p></td>
+<td><p>Pass copies to the policy. Validate the whole manifest, debit the depot and schedule each drop.</p></td>
+</tr>
+<tr class="row-even"><td><p>0.750</p></td>
+<td><p>Receipt</p></td>
+<td><p>Move only today’s due quantities from transit into supplier stock.</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.875</p></td>
+<td><p>Night close</p></td>
+<td><p>Charge excess and record system stock including goods in transit.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For each stop add floor(cumulative driving hours / 10) to the departure
+day. A one-hour trip still arrives <strong>after</strong> morning use. An invalid manifest
+leaves both ledgers unchanged and makes the trajectory cost infinite.</p>
+</section>
+<section id="check-a-transition-by-hand">
+<h2>Check a transition by hand<a class="headerlink" href="#check-a-transition-by-hand" title="Link to this heading"></a></h2>
+<p>Suppose the first morning follows the original plan exactly. With zero
+opening stock all 83 units need substitutes (€1,328). The depot releases
+134, of which the region’s share is floor(0.8694 × 134) = 116. Send 20
+units to 26610800 and 10 to 22040200 on the solid route.
+Immediately after booking there are 86 at the depot and 30 in transit.
+At night the suppliers hold 20 and 10, below their limits of 51 and 43.
+The day’s cost is €1,620. Tomorrow’s planned requests of four and five
+would leave 16 and five before any new arrivals.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">INITIAL</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">T</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault.transition</span><span class="w"> </span><span class="kn">import</span> <span class="n">book</span><span class="p">,</span> <span class="n">receive</span>
+
+<span class="n">stock</span> <span class="o">=</span> <span class="n">INITIAL</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">stock</span><span class="p">[</span><span class="n">N</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">116</span>
+<span class="n">due</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">T</span> <span class="o">*</span> <span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">book</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">due</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]))</span> <span class="o">==</span> <span class="p">(</span><span class="mi">292</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">stock</span><span class="p">[</span><span class="n">N</span><span class="p">]</span> <span class="o">==</span> <span class="mi">86</span> <span class="ow">and</span> <span class="n">due</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">30</span>
+<span class="n">receive</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">stock</span><span class="p">,</span> <span class="n">due</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">stock</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">stock</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">due</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">==</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>An invariant holds at every close. Total reusable units on hand and in
+transit equal opening units plus cumulative releases less requests actually
+served from reusable inventory. Neither dispatch nor receipt creates stock.
+Check this before comparing policies. A system that lets tonight’s arrivals
+cover this morning’s use would overstate service even with perfect forecasts.</p>
+<p>Next, <a class="reference internal" href="policies.html"><span class="doc">Designing a reusable dispatch policy</span></a> turns these states and actions into five rules.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Returning reusable packaging at Renault" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="policies.html" class="btn btn-neutral float-right" title="Designing a reusable dispatch policy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

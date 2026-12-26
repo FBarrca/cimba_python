@@ -1,0 +1,982 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Find a bottleneck &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="6. Drive a model with real data" href="inventory.html" />
+    <link rel="prev" title="4. Combine models and wait for conditions" href="harbor.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mm1.html">1. Build and run your first model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="park.html">3. Model customers who queue, wait and leave</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">5. Find a bottleneck</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#parts-that-carry-their-own-history">Parts that carry their own history</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#stations-hand-parts-downstream">Stations hand parts downstream</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#capturing-what-happened">Capturing what happened</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#seeing-the-structure">Seeing the structure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#reading-the-results">Reading the results</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#fixing-the-bottleneck-with-a-crossed-sweep">Fixing the bottleneck with a crossed sweep</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#finish-the-job">Finish the job</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="inventory.html">6. Drive a model with real data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecasting.html">7. Simulate with a demand forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dispatch_forecast.html">8. Predict from the simulation state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">11. Find the best settings with cb.Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">5. Find a bottleneck</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/assembly.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="find-a-bottleneck">
+<span id="tut-5"></span><h1>5. Find a bottleneck<a class="headerlink" href="#find-a-bottleneck" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Which station limits the whole line, and what should we improve?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>follow parts from station to station</p></li>
+<li><p>look inside a run with recorded histories and diagrams</p></li>
+<li><p>test every combination of improvements</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="park.html"><span class="doc">3. Model customers who queue, wait and leave</span></a> and <a class="reference internal" href="harbor.html"><span class="doc">4. Combine models and wait for conditions</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/a70b50a8b081b80b2cf901345ed927cc/flow.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">flow.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>A production line is a chain of stations. Parts arrive, wait, get processed,
+and move on. Throughput is limited by the slowest station, the
+<strong>bottleneck</strong>, and finding it is the first question anyone asks. This chapter
+builds a three-station line where individual parts flow between stations,
+then uses captured data, diagrams and a crossed sweep to find the bottleneck
+and fix it. That turns out to take three tries.</p>
+<p>The full script is <code class="docutils literal notranslate"><span class="pre">tutorial/tut_5_1.py</span></code>.</p>
+<section id="parts-that-carry-their-own-history">
+<h2>Parts that carry their own history<a class="headerlink" href="#parts-that-carry-their-own-history" title="Link to this heading"></a></h2>
+<p>Each part is a small dynamic model with just enough fields to measure its
+journey:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Part</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">part_id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">arrival_system</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">station_entry</span><span class="p">:</span> <span class="nb">float</span>
+</pre></div>
+</div>
+<p>It has no processes. Stations push it around. A model without behavior is
+perfectly fine: it’s a record that lives in the simulation and can be
+stored, passed and released.</p>
+</section>
+<section id="stations-hand-parts-downstream">
+<h2>Stations hand parts downstream<a class="headerlink" href="#stations-hand-parts-downstream" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">class</span><span class="w"> </span><span class="nc">Station</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<span class="linenos"> 2</span>    <span class="n">processing_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+<span class="linenos"> 3</span>    <span class="n">inbox</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Store</span><span class="p">[</span><span class="n">Part</span><span class="p">]</span>
+<span class="linenos"> 4</span>    <span class="n">downstream</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Station&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="linenos"> 5</span>    <span class="n">finished</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="n">FinishedParts</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="linenos"> 6</span>    <span class="n">resource</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span>
+<span class="linenos"> 7</span>    <span class="n">wait_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span>
+<span class="linenos"> 8</span>    <span class="n">avg_wait_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="linenos"> 9</span>    <span class="n">utilization</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mean_processing_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
+<span class="linenos">12</span>                 <span class="n">downstream</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">finished</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="linenos">13</span>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+<span class="linenos">14</span>        <span class="bp">self</span><span class="o">.</span><span class="n">processing_time</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">mean_processing_time</span><span class="p">)</span>
+<span class="linenos">15</span>        <span class="bp">self</span><span class="o">.</span><span class="n">downstream</span> <span class="o">=</span> <span class="n">downstream</span>
+<span class="linenos">16</span>        <span class="bp">self</span><span class="o">.</span><span class="n">finished</span> <span class="o">=</span> <span class="n">finished</span>
+<span class="linenos">17</span>
+<span class="linenos">18</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="linenos">19</span>    <span class="k">def</span><span class="w"> </span><span class="nf">server</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">20</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">21</span>            <span class="n">part</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inbox</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+<span class="linenos">22</span>            <span class="bp">self</span><span class="o">.</span><span class="n">wait_time</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">part</span><span class="o">.</span><span class="n">station_entry</span><span class="p">)</span>
+<span class="linenos">23</span>            <span class="bp">self</span><span class="o">.</span><span class="n">resource</span><span class="o">.</span><span class="n">acquire</span><span class="p">()</span>
+<span class="linenos">24</span>            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">processing_time</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+<span class="linenos">25</span>            <span class="bp">self</span><span class="o">.</span><span class="n">resource</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+<span class="linenos">26</span>            <span class="n">part</span><span class="o">.</span><span class="n">station_entry</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+<span class="linenos">27</span>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">downstream</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">28</span>                <span class="bp">self</span><span class="o">.</span><span class="n">downstream</span><span class="o">.</span><span class="n">inbox</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+<span class="linenos">29</span>            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">finished</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">30</span>                <span class="bp">self</span><span class="o">.</span><span class="n">finished</span><span class="o">.</span><span class="n">inbox</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+<span class="linenos">31</span>
+<span class="linenos">32</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+<span class="linenos">33</span>    <span class="k">def</span><span class="w"> </span><span class="nf">station_stats</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">34</span>        <span class="bp">self</span><span class="o">.</span><span class="n">avg_wait_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wait_time</span><span class="o">.</span><span class="n">sample_mean</span><span class="p">()</span>
+<span class="linenos">35</span>        <span class="bp">self</span><span class="o">.</span><span class="n">utilization</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">resource</span><span class="o">.</span><span class="n">mean_in_use</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Things to notice:</p>
+<ul class="simple">
+<li><p><strong>Typed inboxes.</strong> <code class="docutils literal notranslate"><span class="pre">inbox:</span> <span class="pre">cb.Store[Part]</span></code> holds part handles.
+<code class="docutils literal notranslate"><span class="pre">self.inbox.get()</span></code> returns a <code class="docutils literal notranslate"><span class="pre">Part</span></code> view, so <code class="docutils literal notranslate"><span class="pre">part.station_entry</span></code> is
+a normal field access, and <code class="docutils literal notranslate"><span class="pre">put</span></code> refuses anything that isn’t a <code class="docutils literal notranslate"><span class="pre">Part</span></code>
+when the class is compiled.</p></li>
+<li><p><strong>Optional references.</strong> <code class="docutils literal notranslate"><span class="pre">downstream:</span> <span class="pre">cb.Ref[&quot;Station&quot;]</span> <span class="pre">|</span> <span class="pre">None</span></code> may be
+<code class="docutils literal notranslate"><span class="pre">None</span></code>: the last station has no downstream station and hands parts to the
+<code class="docutils literal notranslate"><span class="pre">FinishedParts</span></code> sink instead. The <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">self.downstream</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">None</span></code> test
+works in compiled code exactly as it reads.</p></li>
+<li><p><strong>Host-only attributes.</strong> <code class="docutils literal notranslate"><span class="pre">self.name</span> <span class="pre">=</span> <span class="pre">name</span></code> (line 13) is <em>not</em> declared
+as a field. It’s an ordinary Python attribute that the compiled code never
+sees. That’s handy for labels you use when printing results.</p></li>
+<li><p><strong>A resource per station.</strong> The server acquires the station’s resource while
+processing, so <code class="docutils literal notranslate"><span class="pre">mean_in_use()</span></code> becomes the station’s utilization.</p></li>
+</ul>
+<p>The line itself creates the stations back to front, so each one can be given
+its downstream neighbour, and spawns parts into station 1:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">SIMULATION_TIME</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">duration</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">finished_parts</span> <span class="o">=</span> <span class="n">FinishedParts</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">station_3</span> <span class="o">=</span> <span class="n">Station</span><span class="p">(</span><span class="n">STATION_NAMES</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">STATION_MEANS</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+                             <span class="n">finished</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">finished_parts</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">station_2</span> <span class="o">=</span> <span class="n">Station</span><span class="p">(</span><span class="n">STATION_NAMES</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">STATION_MEANS</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                             <span class="n">downstream</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">station_3</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">station_1</span> <span class="o">=</span> <span class="n">Station</span><span class="p">(</span><span class="n">STATION_NAMES</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">STATION_MEANS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                             <span class="n">downstream</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">station_2</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">system</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">cycle_time</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">cycle_time</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">station</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">station_1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">station_2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">station_3</span><span class="p">):</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">wait_time</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">wait_time</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">arrival_gap</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generated_parts</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">Part</span><span class="p">,</span> <span class="n">part_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">generated_parts</span><span class="p">,</span>
+                        <span class="n">arrival_system</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">(),</span> <span class="n">station_entry</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">station_1</span><span class="o">.</span><span class="n">inbox</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">system</span></code> container counts parts in the system: up by one on arrival,
+down by one when <code class="docutils literal notranslate"><span class="pre">FinishedParts</span></code> releases a part. Its time-weighted mean
+level is the average <strong>work in progress</strong> (WIP): the parts that have arrived but not yet
+left.</p>
+</section>
+<section id="capturing-what-happened">
+<h2>Capturing what happened<a class="headerlink" href="#capturing-what-happened" title="Link to this heading"></a></h2>
+<p>The constructor also <strong>captures</strong> three kinds of history: the WIP container,
+the cycle-time dataset (how long each part took from arrival to finish) and each station’s wait-time dataset. After the run,
+each captured entity is a <a class="reference internal" href="../reference/experiments.html#cimba.Signal" title="cimba.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a> indexed by design point and
+replication:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_results</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">AssemblyLine</span><span class="p">,</span> <span class="n">results</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Results</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>  <span class="c1"># pyright: ignore[reportMissingImports]</span>
+    <span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Install the plot extra to create figures&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="n">PLOT_DIR</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">cycle_times</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">cycle_time</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">cycle_times</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Part cycle time&quot;</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Minutes&quot;</span><span class="p">)</span>
+    <span class="n">utilizations</span> <span class="o">=</span> <span class="p">[</span><span class="n">results</span><span class="p">[</span><span class="n">station</span><span class="p">]</span><span class="o">.</span><span class="n">utilization</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">station</span> <span class="ow">in</span>
+                    <span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">station_1</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">station_2</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">station_3</span><span class="p">)]</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">STATION_NAMES</span><span class="p">,</span> <span class="n">utilizations</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Station utilization&quot;</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Percent&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">PLOT_DIR</span> <span class="o">/</span> <span class="s2">&quot;assembly_line.png&quot;</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>For a captured dataset, <code class="docutils literal notranslate"><span class="pre">trial(p,</span> <span class="pre">r)</span></code> returns <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">values)</span></code> where
+<code class="docutils literal notranslate"><span class="pre">times</span></code> is empty and <code class="docutils literal notranslate"><span class="pre">values</span></code> holds every recorded sample: here, every
+part’s cycle time. For a captured container or resource you get the full step
+history of its level.</p>
+</section>
+<section id="seeing-the-structure">
+<h2>Seeing the structure<a class="headerlink" href="#seeing-the-structure" title="Link to this heading"></a></h2>
+<p>When a model has more than a couple of parts, a picture helps.
+<code class="docutils literal notranslate"><span class="pre">cimba.diagrams</span></code> draws two, straight from the configured model, without
+compiling or running it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">diagrams</span>
+
+<span class="n">line</span> <span class="o">=</span> <span class="n">AssemblyLine</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">diagrams</span><span class="o">.</span><span class="n">structure</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="o">.</span><span class="n">to_mermaid</span><span class="p">())</span>       <span class="c1"># who owns and references whom</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">diagrams</span><span class="o">.</span><span class="n">process_graph</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="o">.</span><span class="n">to_mermaid</span><span class="p">())</span>   <span class="c1"># how processes interact</span>
+</pre></div>
+</div>
+<p>The <strong>structure</strong> shows ownership (solid) and references (dotted). The
+labels, <code class="docutils literal notranslate"><span class="pre">assemblyline.station_2</span></code> and so on, are the <strong>canonical paths</strong>
+PyCimba uses in error messages and provenance:</p>
+<div class="narrow-diagram docutils container">
+<pre  class="mermaid">
+        ---
+config:
+  layout: elk
+---
+flowchart TD
+  n0[&quot;assemblyline: AssemblyLine&quot;]
+  n1[&quot;assemblyline.finished_parts: FinishedParts&quot;]
+  n2[&quot;assemblyline.station_1: Station&quot;]
+  n3[&quot;assemblyline.station_2: Station&quot;]
+  n4[&quot;assemblyline.station_3: Station&quot;]
+  n0 --&gt;|finished_parts| n1
+  n0 --&gt;|station_1| n2
+  n0 --&gt;|station_2| n3
+  n0 --&gt;|station_3| n4
+  n1 -.-&gt;|line| n0
+  n2 -.-&gt;|downstream| n3
+  n3 -.-&gt;|downstream| n4
+  n4 -.-&gt;|finished| n1
+    </pre></div>
+<p>The <strong>process graph</strong> follows a part through the line. Arrivals spawn it and
+put it in station 1’s inbox. Each server gets it, acquires its resource,
+reads a processing time and puts the part downstream, until the finishing
+process records the cycle time. The graph stops at station 2, because stations 2 and 3 work
+exactly like station 1:</p>
+<pre  class="mermaid">
+        ---
+config:
+  layout: elk
+---
+flowchart TD
+  subgraph g0[&quot;assemblyline: AssemblyLine&quot;]
+    n0[/&quot;arrival_gap · exponential&quot;/]
+    n1[&quot;system · Container&quot;]
+    n2([&quot;arrivals&quot;])
+  end
+  subgraph g2[&quot;assemblyline.station_1: Station&quot;]
+    n3[&quot;inbox · Store[Part]&quot;]
+    n4[/&quot;processing_time · exponential&quot;/]
+    n5[&quot;resource · Resource&quot;]
+    n6[&quot;wait_time · Dataset&quot;]
+    n7([&quot;server&quot;])
+  end
+  subgraph g3[&quot;assemblyline.station_2: Station&quot;]
+    n8[&quot;inbox · Store[Part]&quot;]
+    n9([&quot;server&quot;])
+  end
+  subgraph g5[&quot;Part (spawned)&quot;]
+    n10[[&quot;new Part&quot;]]
+  end
+  n0 --&gt;|next| n2
+  n2 --&gt;|spawn| n10
+  n2 --&gt;|put| n1
+  n2 --&gt;|put| n3
+  n3 --&gt;|get| n7
+  n7 --&gt;|record| n6
+  n5 --&gt;|acquire| n7
+  n4 --&gt;|next| n7
+  n7 --&gt;|release| n5
+  n7 --&gt;|put| n8
+  n8 --&gt;|get| n9
+    </pre><p>Both return a <a class="reference internal" href="../reference/analysis.html#cimba.diagrams.Graph" title="cimba.diagrams.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.diagrams.Graph</span></code></a> that renders to Mermaid or
+Graphviz DOT. The script saves both as <code class="docutils literal notranslate"><span class="pre">.mmd</span></code> files next to its plots. See
+<a class="reference internal" href="../guides/diagrams.html"><span class="doc">Draw your model</span></a> for everything they can show.</p>
+</section>
+<section id="reading-the-results">
+<h2>Reading the results<a class="headerlink" href="#reading-the-results" title="Link to this heading"></a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_5_1.py
+<span class="go">--- Simulation Results Analysis (PyCimba) ---</span>
+<span class="go">Total parts produced: 1389</span>
+<span class="go">Average cycle time: 3023.54 minutes</span>
+<span class="go">Maximum cycle time: 5948.39 minutes</span>
+<span class="go">Throughput rate: 0.14 parts/minute</span>
+<span class="go">Station 1: wait 2135.80 min, utilization 99.77%</span>
+<span class="go">Station 2: wait 1487.98 min, utilization 99.97%</span>
+<span class="go">Station 3: wait 4.63 min, utilization 55.85%</span>
+<span class="go">Average parts in system: 1031.00</span>
+<span class="go">Maximum parts in system: 2064</span>
+<span class="go">Parts still in system: 2062</span>
+</pre></div>
+</div>
+<p>Something is badly wrong, and the model tells us exactly what. Parts arrive
+every 3 minutes on average (0.33 per minute), but only 0.14 per minute leave.
+Work in progress climbs to over 2,000 parts and is still climbing when the
+window closes. Stations 1 and 2 are busy essentially all the time.</p>
+<p>The mean processing times are 5, 7 and 4 minutes. Station 2 can finish at
+most 1/7 ≈ 0.143 parts per minute, which matches the measured throughput:
+<strong>station 2 is the bottleneck</strong>. Station 1 (1/5 per minute) is also slower
+than the arrivals, and station 3 is starved.</p>
+<p>Look out for one trap here. This line is <strong>not stable</strong>: about 3,300 parts arrive in
+10,000 minutes and only about 1,400 leave. The queue keeps growing, so the average
+cycle time depends on how long we simulate:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Minutes simulated</p></th>
+<th class="head"><p>Average cycle time</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>5,000</p></td>
+<td><p>1,498</p></td>
+</tr>
+<tr class="row-odd"><td><p>10,000</p></td>
+<td><p>2,932</p></td>
+</tr>
+<tr class="row-even"><td><p>20,000</p></td>
+<td><p>5,836</p></td>
+</tr>
+</tbody>
+</table>
+<p>These are means of ten replications. Twice the time gives twice the cycle time, so
+none of these numbers describes the line. A warmup doesn’t help either, because there
+is no normal level to settle at. For a line like this, report the throughput and
+fix the bottleneck. Measure waiting times once parts leave as fast as they arrive.</p>
+</section>
+<section id="fixing-the-bottleneck-with-a-crossed-sweep">
+<h2>Fixing the bottleneck with a crossed sweep<a class="headerlink" href="#fixing-the-bottleneck-with-a-crossed-sweep" title="Link to this heading"></a></h2>
+<p>Suppose we can speed up stations 1 and 2 to a mean of 2.5 minutes each. Which
+upgrades do we need? Each station’s processing time is an input, so we can
+sweep its <strong>source</strong>, and two independent sweeps <strong>cross</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">line</span> <span class="o">=</span> <span class="n">AssemblyLine</span><span class="p">()</span>
+<span class="n">line</span><span class="o">.</span><span class="n">station_1</span><span class="o">.</span><span class="n">processing_time</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">5.0</span><span class="p">),</span>
+                                          <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">2.5</span><span class="p">))</span>
+<span class="n">line</span><span class="o">.</span><span class="n">station_2</span><span class="o">.</span><span class="n">processing_time</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">7.0</span><span class="p">),</span>
+                                          <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">2.5</span><span class="p">))</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">10_000.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">results</span><span class="p">[</span><span class="n">line</span><span class="p">]</span><span class="o">.</span><span class="n">throughput_rate</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Point</p></th>
+<th class="head"><p>Station 1 mean</p></th>
+<th class="head"><p>Station 2 mean</p></th>
+<th class="head"><p>Throughput (parts/min)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>5.0</p></td>
+<td><p>7.0</p></td>
+<td><p>0.140</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>5.0</p></td>
+<td><p>2.5</p></td>
+<td><p>0.199</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>2.5</p></td>
+<td><p>7.0</p></td>
+<td><p>0.140</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>2.5</p></td>
+<td><p>2.5</p></td>
+<td><p>0.249</p></td>
+</tr>
+</tbody>
+</table>
+<p>This is the classic <strong>shifting bottleneck</strong>. Speeding up station 1 alone
+(point 2) changes nothing, because station 2 still limits the line. Speeding up
+station 2 alone (point 1) lifts throughput to station 1’s limit of 0.2.
+Upgrading both (point 3) helps most, but throughput stops at 0.25, not 0.33:
+now station 3, at 4 minutes per part, is the bottleneck.</p>
+<p>Two sweeps give 2 × 2 = 4 design points. Design points are ordered like
+nested loops, with the first sweep found in the model tree as the outer loop.
+<code class="docutils literal notranslate"><span class="pre">results.levels(sweep)</span></code> returns each point’s value on any axis, so you never
+need to work the order out by hand. If you want two sweeps to move
+<em>together</em> instead of crossing, create them with <code class="docutils literal notranslate"><span class="pre">cb.sweeps</span></code> (see
+<a class="reference internal" href="../concepts/experiments.html"><span class="doc">Experiments</span></a>).</p>
+</section>
+<section id="finish-the-job">
+<h2>Finish the job<a class="headerlink" href="#finish-the-job" title="Link to this heading"></a></h2>
+<p>Parts arrive at 0.33 a minute, and the line still makes only 0.25. So we aren’t done. We speed
+up station 3 as well, to a mean of 2.5 minutes, and watch the number of parts in the line:</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/assembly_wip.svg"><img alt="Parts in the line over 10,000 minutes. With no, one or two faster stations the number keeps growing, to about 2,000, 1,500 and 1,000. With three faster stations it stays near zero." src="../_images/assembly_wip.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">One run of each design. Upgrading one or two stations makes the queue grow more
+slowly. Only the third upgrade stops it.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">station</span> <span class="ow">in</span> <span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">station_1</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">station_2</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">station_3</span><span class="p">):</span>
+    <span class="n">station</span><span class="o">.</span><span class="n">processing_time</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Now parts leave as fast as they arrive, and the average cycle time finally means something. Try
+it with the three run lengths from before:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 33.0%" />
+<col style="width: 33.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Minutes simulated</p></th>
+<th class="head"><p>Average cycle time, old line</p></th>
+<th class="head"><p>All three stations faster</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>5,000</p></td>
+<td><p>1,498</p></td>
+<td><p>48</p></td>
+</tr>
+<tr class="row-odd"><td><p>10,000</p></td>
+<td><p>2,932</p></td>
+<td><p>46</p></td>
+</tr>
+<tr class="row-even"><td><p>20,000</p></td>
+<td><p>5,836</p></td>
+<td><p>45</p></td>
+</tr>
+</tbody>
+</table>
+<p>A part now takes about <strong>45 minutes</strong>, however long we simulate. Of those, only 3 × 2.5 = 7.5
+minutes are work. The rest is waiting, because each station is busy 83% of the time. You saw
+in <a class="reference internal" href="mm1.html"><span class="doc">1. Build and run your first model</span></a> what that does to a queue. The formula from that chapter gives 15 minutes per
+station, and three stations make 45.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Improving anything but the bottleneck changes nothing. And when you fix it, look
+for the next one.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Throughput</p></td>
+<td><p>How many parts leave the line per minute.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bottleneck</p></td>
+<td><p>The slowest station. It sets the throughput of the whole line.</p></td>
+</tr>
+<tr class="row-even"><td><p>Work in progress (WIP)</p></td>
+<td><p>The parts that have arrived but not yet left.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cycle time</p></td>
+<td><p>How long one part takes from arrival to finish, including all waiting.</p></td>
+</tr>
+<tr class="row-even"><td><p>Stable line</p></td>
+<td><p>Parts leave as fast as they arrive, on average. In an unstable line the
+WIP keeps growing for as long as you run it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Crossed sweep</p></td>
+<td><p>Try every combination of two or more settings.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Dynamic models can be pure data records passed between typed stores.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Ref[M]</span> <span class="pre">|</span> <span class="pre">None</span></code> expresses optional links; undeclared attributes stay in
+Python.</p></li>
+<li><p>Captured datasets and containers give per-trial raw data for plots.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cimba.diagrams.structure</span></code> and <code class="docutils literal notranslate"><span class="pre">process_graph</span></code> draw the configured
+structure and the process interactions.</p></li>
+<li><p>Independent sweeps cross into a full factorial design, and sweeping input
+<em>sources</em> is as easy as sweeping parameters.</p></li>
+</ul>
+<p>The next chapter, <a class="reference internal" href="inventory.html"><span class="doc">6. Drive a model with real data</span></a>, turns to what makes PyCimba
+different: driving a model with real data.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="harbor.html" class="btn btn-neutral float-left" title="4. Combine models and wait for conditions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="inventory.html" class="btn btn-neutral float-right" title="6. Drive a model with real data" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

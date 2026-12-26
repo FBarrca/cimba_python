@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"
+     viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+<title id="title">First three days of path 3</title>
+<desc id="desc">Monday and Tuesday leave 27 cases. Wednesday’s 34 orders cause seven lost sales unless a 30-case pallet arrives on Wednesday morning.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Stock on hand</text>
+<text x="632" y="24" dy=".34em" text-anchor="end" fill="#506276" class="name">Path 3</text>
+<line x1="68" y1="316" x2="476" y2="316" stroke="#dce3e9" stroke-width="1"/>
+<text x="53" y="316" dy=".34em" text-anchor="end" fill="#506276" class="">0</text>
+<line x1="68" y1="193.5" x2="476" y2="193.5" stroke="#dce3e9" stroke-width="1"/>
+<text x="53" y="193.5" dy=".34em" text-anchor="end" fill="#506276" class="">50</text>
+<line x1="68" y1="71" x2="476" y2="71" stroke="#dce3e9" stroke-width="1"/>
+<text x="53" y="71" dy=".34em" text-anchor="end" fill="#506276" class="">100</text>
+<text x="136" y="355" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Mon</text>
+<text x="136" y="389" dy=".34em" text-anchor="middle" fill="#506276" class="">32 cases</text>
+<text x="272" y="355" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Tue</text>
+<text x="272" y="389" dy=".34em" text-anchor="middle" fill="#506276" class="">41 cases</text>
+<line x1="204" y1="58.75" x2="204" y2="328.25" stroke="#dce3e9" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="408" y="355" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Wed</text>
+<text x="408" y="389" dy=".34em" text-anchor="middle" fill="#506276" class="">34 cases</text>
+<line x1="340" y1="58.75" x2="340" y2="328.25" stroke="#dce3e9" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline points="68.0,71.0 136.0,71.0 136.0,149.4 272.0,149.4 272.0,249.9 340.0,249.9" fill="none" stroke="#18283d" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="340.0,249.9 408.0,249.9 408.0,316.0 476.0,316.0" fill="none" stroke="#75459d" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="340.0,249.9 340.0,176.4 408.0,176.4 408.0,259.6 476.0,259.6" fill="none" stroke="#006f65" stroke-width="3" stroke-linejoin="round"/>
+<text x="181" y="126.4" dy=".34em" text-anchor="middle" fill="#18283d" class="name">68</text>
+<text x="306" y="226.85" dy=".34em" text-anchor="middle" fill="#18283d" class="name">27</text>
+<text x="374" y="151.35" dy=".34em" text-anchor="middle" fill="#006f65" class="name">+30</text>
+<circle cx="476" cy="259.65" r="5" fill="#006f65" stroke="white" stroke-width="1.8"/>
+<text x="494" y="243.65" dy=".34em" text-anchor="start" fill="#006f65" class="name">Below 40</text>
+<text x="494" y="273.65" dy=".34em" text-anchor="start" fill="#18283d" class="">23 left</text>
+<circle cx="476" cy="316" r="5" fill="#75459d" stroke="white" stroke-width="1.8"/>
+<text x="494" y="318" dy=".34em" text-anchor="start" fill="#75459d" class="name">Never</text>
+<text x="494" y="348" dy=".34em" text-anchor="start" fill="#18283d" class="">7 short</text>
+</svg>

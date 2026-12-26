@@ -1,0 +1,305 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sequential decision analytics &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="12. Think in sequential decisions" href="sequential_decisions.html" />
+    <link rel="prev" title="11. Find the best settings with cb.Optimization" href="optimization.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Sequential decision analytics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+      <li class="breadcrumb-item active">Sequential decision analytics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/sequential_decision_analytics.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="sequential-decision-analytics">
+<h1>Sequential decision analytics<a class="headerlink" href="#sequential-decision-analytics" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<p>In the first section you learned to copy a system and ask it questions. Now you use the
+copy to <strong>decide better</strong>.</p>
+<p>Start with <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a>. It explains the main idea with the warehouse that
+you already know. After that, one bottling plant stays with us almost to the end. Its line
+is shared by five drinks, so every choice affects what the plant can do next. Each
+chapter tries to beat the way of deciding from the chapter before.</p>
+<p class="page-part rubric">Part 1: What is the problem?</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Chapter</p></th>
+<th class="head"><p>The question</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a></p></td>
+<td><p>What makes some decisions different from others, and what do we look for?</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a></p></td>
+<td><p>Why does a plan that looks perfect on paper fail in the plant?</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a></p></td>
+<td><p>What exactly do we decide, and what do we know when we decide?</p></td>
+</tr>
+</tbody>
+</table>
+<p class="page-part rubric">Part 2: How could we decide?</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Chapter</p></th>
+<th class="head"><p>The question</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a></p></td>
+<td><p>How good can a simple rule get?</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a></p></td>
+<td><p>Does the rule get better when it can see a forecast?</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a></p></td>
+<td><p>Can an optimizer make each decision? For this chapter we leave the plant and
+visit a battery next to a wind farm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a></p></td>
+<td><p>Can the policy try out its options before it chooses?</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="learned_value.html"><span class="doc">19. Train a neural network to decide</span></a></p></td>
+<td><p>Can a model remember what good decisions look like?</p></td>
+</tr>
+</tbody>
+</table>
+<p class="page-part rubric">Part 3: Which one do we use?</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Chapter</p></th>
+<th class="head"><p>The question</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a></p></td>
+<td><p>What happens to a good policy when the world changes?</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a></p></td>
+<td><p>Who pays for the saving, how bad can it get, and what do we recommend?</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a></p></td>
+<td><p>How do we show that it works in the real plant, and keep it working?</p></td>
+</tr>
+</tbody>
+</table>
+<p>Read the chapters in order. The more advanced policies only make sense once you know what
+a simple rule can do.</p>
+<p>To try the ideas from chapters 15 to 18 together, see
+<a class="reference internal" href="../guides/inventory_benchmark.html"><span class="doc">Compare four inventory policies in one store</span></a>. One store compares a tuned rule, two
+rolling plans and stochastic lookahead on the same demand and delivery delays.</p>
+<p>For an optional capstone, try <a class="reference internal" href="retail/index.html"><span class="doc">From sales records to better orders</span></a>. A shop wants to
+replay last year with a different buyer, but the ledger only tells
+us what the old buyer could sell. Three short chapters work through
+what we can learn from those records and how to test the answer.</p>
+<p class="page-part rubric">Where the ideas come from</p>
+<p>The framework is <a class="reference external" href="https://castle.princeton.edu/sda/">Warren Powell’s</a>. The chapters also
+put the ideas of Adam DeJans Jr. and John Brandon Elam to work. Their six short <a class="reference external" href="https://thedecisionfactory.com/#papers">papers</a> are written for the people who own the
+decision, and don’t need any code. This is where you can try each idea in a simulation:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Paper</p></th>
+<th class="head"><p>Where to try it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><ol class="arabic simple">
+<li><p><a class="reference external" href="https://thedecisionfactory.com/case-for-change/">The Case for Change</a></p></li>
+</ol>
+</td>
+<td><p>One objective in euros, and the costs that no report shows: <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><ol class="arabic simple" start="2">
+<li><p><a class="reference external" href="https://thedecisionfactory.com/cost-of-error/">What Being Wrong Costs</a></p></li>
+</ol>
+</td>
+<td><p>A price for too much and for too little: <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a>. Why a service level
+isn’t an objective: <a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a></p></td>
+</tr>
+<tr class="row-even"><td><ol class="arabic simple" start="3">
+<li><p><a class="reference external" href="https://thedecisionfactory.com/forecasting/">Forecasting Is Not the Point</a></p></li>
+</ol>
+</td>
+<td><p>Accuracy against cost: <a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>. A forecast as many possible
+futures: <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><ol class="arabic simple" start="4">
+<li><p><a class="reference external" href="https://thedecisionfactory.com/decision-architecture/">The Decision Factory</a></p></li>
+</ol>
+</td>
+<td><p>Sales that hide lost orders: <a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>. What a test is worth:
+<a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a>. Learning from overrides: <a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a></p></td>
+</tr>
+<tr class="row-even"><td><ol class="arabic simple" start="5">
+<li><p><a class="reference external" href="https://thedecisionfactory.com/staffing/">Who Does What Now</a></p></li>
+</ol>
+</td>
+<td><p>Average cost against bad quarters: <a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a>. Who owns each choice:
+<a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><ol class="arabic simple" start="6">
+<li><p><a class="reference external" href="https://thedecisionfactory.com/proving-it/">Proving It</a></p></li>
+</ol>
+</td>
+<td><p>From backtest to live trial, and signs that a policy is wearing out:
+<a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="optimization.html" class="btn btn-neutral float-left" title="11. Find the best settings with cb.Optimization" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="sequential_decisions.html" class="btn btn-neutral float-right" title="12. Think in sequential decisions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

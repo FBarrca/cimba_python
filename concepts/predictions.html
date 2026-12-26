@@ -1,0 +1,437 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictions during a trial &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Experiments" href="experiments.html" />
+    <link rel="prev" title="Inputs and sources" href="inputs.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Predictions during a trial</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#choosing-where-a-prediction-comes-from">Choosing where a prediction comes from</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#asking-for-a-prediction">Asking for a prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fitting-and-reusing-a-predictor">Fitting and reusing a predictor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightgbm-models-and-pipelines">LightGBM models and pipelines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-it-runs">How it runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#diagnosing-a-failed-prediction">Diagnosing a failed prediction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#recording-and-replay">Recording and replay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#provenance">Provenance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#further-reading">Further reading</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Predictions during a trial</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/predictions.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="predictions-during-a-trial">
+<h1>Predictions during a trial<a class="headerlink" href="#predictions-during-a-trial" title="Link to this heading"></a></h1>
+<p>Some inputs depend on what has already happened in the trial. How long a
+trip takes depends on when the van leaves, and the risk of a late repair
+depends on how many jobs are already waiting. Those values can’t be drawn
+before the trial starts, because the state they depend on only exists while
+it runs.</p>
+<p>Bind a fitted scikit-learn or LightGBM model with
+<a class="reference internal" href="../reference/inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.sklearn()</span></code></a>. PyCimba converts the fitted model once.
+Each simulation worker evaluates the features its trial supplies.</p>
+<nav class="contents local" id="on-this-page">
+<p class="topic-title">On this page</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#choosing-where-a-prediction-comes-from" id="id1">Choosing where a prediction comes from</a></p></li>
+<li><p><a class="reference internal" href="#asking-for-a-prediction" id="id2">Asking for a prediction</a></p></li>
+<li><p><a class="reference internal" href="#fitting-and-reusing-a-predictor" id="id3">Fitting and reusing a predictor</a></p></li>
+<li><p><a class="reference internal" href="#lightgbm-models-and-pipelines" id="id4">LightGBM models and pipelines</a></p></li>
+<li><p><a class="reference internal" href="#how-it-runs" id="id5">How it runs</a></p></li>
+<li><p><a class="reference internal" href="#diagnosing-a-failed-prediction" id="id6">Diagnosing a failed prediction</a></p></li>
+<li><p><a class="reference internal" href="#recording-and-replay" id="id7">Recording and replay</a></p></li>
+<li><p><a class="reference internal" href="#provenance" id="id8">Provenance</a></p></li>
+<li><p><a class="reference internal" href="#further-reading" id="id9">Further reading</a></p></li>
+</ul>
+</nav>
+<section id="choosing-where-a-prediction-comes-from">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Choosing where a prediction comes from</a><a class="headerlink" href="#choosing-where-a-prediction-comes-from" title="Link to this heading"></a></h2>
+<p>A fitted model can supply a forecast before or during a trial. The
+decision depends on when its features become available.</p>
+<ul class="simple">
+<li><p><strong>One forecast shared by every replication.</strong> Compute the values once
+and bind them with <a class="reference internal" href="../reference/inputs.html#cimba.inputs.trace" title="cimba.inputs.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.trace()</span></code></a>.</p></li>
+<li><p><strong>A new forecast path per replication.</strong> Use <a class="reference internal" href="../reference/inputs.html#cimba.inputs.generated" title="cimba.inputs.generated"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.generated()</span></code></a>
+to draw paths in Python before the trials. The <a class="reference internal" href="../tutorial/forecasting.html"><span class="doc">warehouse example</span></a> compares policies on the same orders.</p></li>
+<li><p><strong>Features depend on simulated events.</strong> Use <a class="reference internal" href="../reference/inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.sklearn()</span></code></a>.
+The <a class="reference internal" href="../tutorial/dispatch_forecast.html"><span class="doc">dispatch example</span></a> predicts
+duration each time a van leaves.</p></li>
+</ul>
+<p>If a short formula describes the relationship, you can implement it in
+a <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> with fitted coefficients as parameters. For a known
+distribution, see <a class="reference internal" href="inputs.html#input-dist"><span class="std std-ref">Draw from a distribution with dist</span></a>.</p>
+</section>
+<section id="asking-for-a-prediction">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Asking for a prediction</a><a class="headerlink" href="#asking-for-a-prediction" title="Link to this heading"></a></h2>
+<p>Suppose a fitted model predicts trip duration from distance, number of
+stops and departure time. The van supplies the first two features as
+parameters and reads the third from the simulation clock when it leaves.</p>
+<p>The examples on this page import the repository’s <code class="docutils literal notranslate"><span class="pre">tutorial</span></code> modules.
+Run them from a checkout with <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code> installed. For a
+standalone example, see <a class="reference internal" href="inputs.html#input-sklearn"><span class="std std-ref">Predict at departure with sklearn</span></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.dispatch_forecast</span><span class="w"> </span><span class="kn">import</span> <span class="n">TRIPS</span><span class="p">,</span> <span class="n">fit</span>
+
+<span class="n">fitted</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">TRIPS</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Van</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">km</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">18.0</span>
+    <span class="n">stops</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">duration</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">deliver</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">minutes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">km</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stops</span><span class="p">,</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="n">minutes</span><span class="p">)</span>
+
+<span class="n">van</span> <span class="o">=</span> <span class="n">Van</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Binding the fitted estimator on the class converts it once. Each van
+uses that default unless you assign another source to <code class="docutils literal notranslate"><span class="pre">van.duration</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">predict(*features)</span></code> returns one value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predict_into(array,</span> <span class="pre">*features)</span></code> writes several values in one request.
+For example, <code class="docutils literal notranslate"><span class="pre">forecast.predict_into(week,</span> <span class="pre">orders,</span> <span class="pre">yesterday)</span></code> can
+predict seven days from two features.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predict_proba(array,</span> <span class="pre">*features)</span></code> writes one probability per class
+into a reusable <code class="docutils literal notranslate"><span class="pre">cb.Array[float]</span></code>, in <code class="docutils literal notranslate"><span class="pre">classifier.classes_</span></code> order.
+Declare the input as <code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span></code>. The compiler rejects integer
+and Boolean storage because it would discard fractional probabilities.</p></li>
+</ul>
+<p>Both methods that write to an array return <code class="docutils literal notranslate"><span class="pre">None</span></code>. The array’s length
+must equal the number of values the model returns.</p>
+<p>The features are <strong>positional</strong>, in the order of the training columns.
+Each one can be an <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code>. A <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> passes
+its elements in order, so <code class="docutils literal notranslate"><span class="pre">predict(self.lags)</span></code> is the same as listing
+<code class="docutils literal notranslate"><span class="pre">self.lags[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">self.lags[1]</span></code> and so on. That’s convenient for a row
+of lags. PyCimba checks the number of features against the estimator, but it
+can’t check their order. <code class="docutils literal notranslate"><span class="pre">inputs.sklearn</span></code> copies feature names from
+<code class="docutils literal notranslate"><span class="pre">feature_names_in_</span></code> and class labels from <code class="docutils literal notranslate"><span class="pre">classes_</span></code> when available.
+For a classifier with labels <code class="docutils literal notranslate"><span class="pre">(&quot;late&quot;,</span> <span class="pre">&quot;on_time&quot;)</span></code>, the <strong>first</strong>
+probability is the risk of a late delivery. Check the order in
+<code class="docutils literal notranslate"><span class="pre">results[van].risk.source[0][&quot;metadata&quot;][&quot;classes&quot;]</span></code>.
+You can supply your own <code class="docutils literal notranslate"><span class="pre">features</span></code> and <code class="docutils literal notranslate"><span class="pre">classes</span></code> in <code class="docutils literal notranslate"><span class="pre">metadata</span></code>.</p>
+<p>A prediction takes no simulation time and doesn’t consume random numbers.
+Use a deterministic predictor. To add variation, sample a residual
+from a separate input, as in <a class="reference internal" href="../tutorial/dispatch_forecast.html"><span class="doc">8. Predict from the simulation state</span></a>.</p>
+</section>
+<section id="fitting-and-reusing-a-predictor">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Fitting and reusing a predictor</a><a class="headerlink" href="#fitting-and-reusing-a-predictor" title="Link to this heading"></a></h2>
+<p>Here <code class="docutils literal notranslate"><span class="pre">X</span></code> contains the three training columns in the same order as
+the arguments to <code class="docutils literal notranslate"><span class="pre">duration.predict</span></code>. Install <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code> to
+fit and run the model.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">minutes</span> <span class="o">=</span> <span class="n">TRIPS</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">],</span> <span class="n">TRIPS</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">fitted</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
+<span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;features&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;km&quot;</span><span class="p">,</span> <span class="s2">&quot;stops&quot;</span><span class="p">,</span> <span class="s2">&quot;departure&quot;</span><span class="p">)})</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Pass the whole pipeline.</strong> If scalers or encoders were fitted with
+the model, pass the pipeline so the worker applies the same steps.
+Steps outside the estimator, such as skforecast’s transformers, aren’t
+in <code class="docutils literal notranslate"><span class="pre">forecaster.estimator</span></code>. Either compute those features in the model
+or keep them out of the forecaster (<a class="reference internal" href="../tutorial/rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a>).</p></li>
+<li><p><strong>Check the conversion.</strong> The example uses float32 features.
+Compare the worker’s predictions with the fitted estimator on held-out rows
+(<a class="reference internal" href="../tutorial/rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a>). A tree can take a different branch when
+a feature lies exactly on a split.</p></li>
+<li><p><strong>Bind the fitted model.</strong> PyCimba detects whether it is a regressor
+or a classifier. Use <code class="docutils literal notranslate"><span class="pre">predict</span></code> for a scalar forecast and <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code>
+for class probabilities.</p></li>
+<li><p><strong>Bind a new source after refitting.</strong> An existing source keeps a
+snapshot of the fitted model as it was when you created the source.</p></li>
+</ul>
+</section>
+<section id="lightgbm-models-and-pipelines">
+<span id="lightgbm-inputs"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">LightGBM models and pipelines</a><a class="headerlink" href="#lightgbm-models-and-pipelines" title="Link to this heading"></a></h2>
+<p>Install <code class="docutils literal notranslate"><span class="pre">lightgbm</span></code> alongside <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code>. Use the same
+<code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn</span></code> call for a fitted LightGBM model.
+To compare classifiers in <a class="reference internal" href="../tutorial/rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a>, keep the job log
+and admission thresholds fixed. Fit the model on the first 1,000 jobs
+and check the converted probabilities on held-out jobs before running it.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LGBMClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.rush_orders</span><span class="w"> </span><span class="kn">import</span> <span class="n">job_log</span><span class="p">,</span> <span class="n">risk_input</span><span class="p">,</span> <span class="n">check</span><span class="p">,</span> <span class="n">simulate</span>
+
+<span class="n">x</span><span class="p">,</span> <span class="n">late</span> <span class="o">=</span> <span class="n">job_log</span><span class="p">()</span>
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">&quot;median&quot;</span><span class="p">),</span>
+    <span class="n">LGBMClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">num_leaves</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">verbosity</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">pipeline</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="mi">1000</span><span class="p">],</span> <span class="n">late</span><span class="p">[:</span><span class="mi">1000</span><span class="p">])</span>
+<span class="n">risk</span> <span class="o">=</span> <span class="n">risk_input</span><span class="p">(</span><span class="n">pipeline</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Maximum probability error&quot;</span><span class="p">,</span> <span class="n">check</span><span class="p">(</span><span class="n">risk</span><span class="p">,</span> <span class="n">pipeline</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="mi">1000</span><span class="p">:]))</span>
+<span class="n">days</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">risk</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">days</span><span class="o">.</span><span class="n">profit</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>The worker runs the imputer and trees together. Preserve the feature
+order from the training log when calling <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code>.</p>
+<p>You can also pass a <code class="docutils literal notranslate"><span class="pre">lightgbm.Booster</span></code> returned by <code class="docutils literal notranslate"><span class="pre">lightgbm.train</span></code>.
+Use <code class="docutils literal notranslate"><span class="pre">predict</span></code> for regression and <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> for classification.
+A binary booster supplies both probabilities in class order, even though
+its Python <code class="docutils literal notranslate"><span class="pre">predict</span></code> returns only the positive-class probability.
+A booster alone doesn’t include preprocessing from a pipeline.</p>
+<p>PyCimba registers the LightGBM converter from <code class="docutils literal notranslate"><span class="pre">onnxmltools</span></code> with
+<code class="docutils literal notranslate"><span class="pre">skl2onnx</span></code> when needed. Each step must support ONNX conversion and
+the input must be a single numeric feature tensor. Check predictions
+near tree splits before using a converted model for decisions.</p>
+</section>
+<section id="how-it-runs">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">How it runs</a><a class="headerlink" href="#how-it-runs" title="Link to this heading"></a></h2>
+<p>PyCimba loads ONNX Runtime’s C library and gives each worker its own input and
+output buffers. Small graphs get a session per worker. Larger graphs share
+sessions to limit memory. Each request converts the features, runs the graph
+on one row and checks the result before the process continues.</p>
+<p>For a deterministic graph, changing the worker count leaves the predictions
+unchanged. <code class="docutils literal notranslate"><span class="pre">result.meta.predictions.requests</span></code> counts successful graph
+evaluations across all attempts, including retries. One vector request counts as
+one request regardless of the vector length. Replaying a recording adds
+no graph evaluations.</p>
+<p>The following errors fail only the trial that made the request.</p>
+<ul class="simple">
+<li><p>The number of features differs from the training feature count.</p></li>
+<li><p>A feature or prediction is infinite or NaN.</p></li>
+<li><p>A feature exceeds the range of a graph’s float32 input.</p></li>
+<li><p>A fitted classifier receives a <code class="docutils literal notranslate"><span class="pre">predict</span></code> call or a fitted regressor
+receives a <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> call.</p></li>
+<li><p>A fitted classifier receives a <code class="docutils literal notranslate"><span class="pre">predict_into</span></code> call with an integer or Boolean array.
+The worker checks this when the input is bound to a classifier.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predict</span></code> receives several values or the destination array has
+the wrong length.</p></li>
+<li><p>An integer input receives a prediction outside the signed 64-bit range.</p></li>
+<li><p>ONNX Runtime reports an error.</p></li>
+</ul>
+<p>A spawned model that shares the input (<code class="docutils literal notranslate"><span class="pre">cb.spawn(Job,</span> <span class="pre">work=self.work)</span></code>)
+uses the same graph. Its requests appear in the owner’s record with a
+nonzero <code class="docutils literal notranslate"><span class="pre">spawn</span></code> number.</p>
+</section>
+<section id="diagnosing-a-failed-prediction">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Diagnosing a failed prediction</a><a class="headerlink" href="#diagnosing-a-failed-prediction" title="Link to this heading"></a></h2>
+<p>Read <code class="docutils literal notranslate"><span class="pre">result.failure_reasons[point,</span> <span class="pre">replication]</span></code> to see which input
+failed. For example, a warehouse model trained on three columns might
+report one of the following errors.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>warehouse.duration: expected 3 features, received 2. Training order: distance, departure_time, backlog
+warehouse.duration: NaN at feature 2 (backlog)
+warehouse.risk: expected array length 3 for class probabilities, received 2
+warehouse.risk: classifier requires predict_proba(array, *features)
+</pre></div>
+</div>
+<p>If you call <code class="docutils literal notranslate"><span class="pre">next()</span></code> on a predictor, the error suggests a prediction
+method. If you call <code class="docutils literal notranslate"><span class="pre">predict(...)</span></code> on a sequence, it suggests <code class="docutils literal notranslate"><span class="pre">next()</span></code>.
+Check which source you bound to the field before changing the process.</p>
+<p>Feature positions start at zero and count each element of a <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code>.
+PyCimba takes the names from the fitted model when available. For an
+unnamed input, you can supply labels at binding time.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span>
+    <span class="n">fitted</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;features&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;km&quot;</span><span class="p">,</span> <span class="s2">&quot;stops&quot;</span><span class="p">,</span> <span class="s2">&quot;departure&quot;</span><span class="p">]}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The labels must match the model’s feature count to appear in diagnostics.
+They describe the training order. PyCimba can’t detect two numeric
+features passed in the wrong order.</p>
+</section>
+<section id="recording-and-replay">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Recording and replay</a><a class="headerlink" href="#recording-and-replay" title="Link to this heading"></a></h2>
+<p>A seed alone can’t reproduce a prediction, because the features come from
+the trial. Set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to keep each request.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">van</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">van</span><span class="p">]</span><span class="o">.</span><span class="n">duration</span>
+<span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">record</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">operation</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">features</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">spawn</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each <a class="reference internal" href="../reference/inputs.html#cimba.inputs.InputRequest" title="cimba.inputs.InputRequest"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputRequest</span></code></a> gives the simulation time, the
+operation, the features with their types, the returned values and the
+spawned copy. The operation is <code class="docutils literal notranslate"><span class="pre">&quot;predict&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;predict_into&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;predict_proba&quot;</span></code>.
+<code class="docutils literal notranslate"><span class="pre">record.prefix(p,</span> <span class="pre">r)</span></code> flattens the values in request order.
+When a trial restarts because another input
+needs a longer row, its recording contains only the final attempt.</p>
+<p><code class="docutils literal notranslate"><span class="pre">record.realization(p,</span> <span class="pre">r)</span></code> turns one replication’s requests into a source.
+Bind it in place of the fitted model to replay the trial without running inference.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">realization</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">replay</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">van</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">replay</span><span class="p">[</span><span class="n">van</span><span class="p">]</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">record</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A replay checks the time, spawned copy, operation, feature types and
+values, output count and destination type against the next recorded request.
+A difference fails the trial with <code class="docutils literal notranslate"><span class="pre">replay</span> <span class="pre">mismatch</span> <span class="pre">at</span> <span class="pre">request</span> <span class="pre">N</span></code>.
+For example, replaying a recorded <code class="docutils literal notranslate"><span class="pre">predict_into</span></code> through <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code>
+fails even when both arrays have the same length.
+Asking for more requests than were recorded, or fewer, also fails it.</p>
+<p>Use replay to check changes that should leave the requests unchanged.
+In <a class="reference internal" href="../tutorial/rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a> a refused customer leaves the shop. Changing
+the threshold can change the queue and make the next request differ. To
+compare those policies, keep the estimator bound and reuse the seeds.</p>
+<p>Recording keeps every request in memory until the results are released.
+Leave it off for large studies and turn it on for the replications you want
+to inspect.</p>
+</section>
+<section id="provenance">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Provenance</a><a class="headerlink" href="#provenance" title="Link to this heading"></a></h2>
+<p>The source description in <code class="docutils literal notranslate"><span class="pre">record.source</span></code> reports <code class="docutils literal notranslate"><span class="pre">method=&quot;sklearn&quot;</span></code>
+for both scikit-learn and LightGBM. It includes the feature count,
+a SHA-256 fingerprint of the converted model and a copy of <code class="docutils literal notranslate"><span class="pre">metadata</span></code>.
+Use metadata to identify a training run or dataset. A replayed realization
+reports <code class="docutils literal notranslate"><span class="pre">method=&quot;prediction.trace&quot;</span></code> and its number of requests.</p>
+</section>
+<section id="further-reading">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Further reading</a><a class="headerlink" href="#further-reading" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../tutorial/dispatch_forecast.html"><span class="doc">8. Predict from the simulation state</span></a>: a regression at each departure.</p></li>
+<li><p><a class="reference internal" href="../tutorial/rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a>: skforecast lags supplied from the trial.</p></li>
+<li><p><a class="reference internal" href="../tutorial/rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a>: a classifier pipeline, checks, recording
+and replay.</p></li>
+<li><p><a class="reference internal" href="../guides/performance.html#sklearn-simpy-benchmark"><span class="std std-ref">Scikit-learn and LightGBM in PyCimba and SimPy</span></a> compares the two implementations
+on the parcel forecast and delivery classifier.</p></li>
+<li><p><a class="reference internal" href="../guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a>: forests, float32 thresholds and
+multi-output models.</p></li>
+<li><p><a class="reference internal" href="../reference/inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.sklearn()</span></code></a> describes the supported estimators,
+feature order and recording options.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="inputs.html" class="btn btn-neutral float-left" title="Inputs and sources" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="experiments.html" class="btn btn-neutral float-right" title="Experiments" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

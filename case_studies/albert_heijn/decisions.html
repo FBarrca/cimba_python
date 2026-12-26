@@ -1,0 +1,282 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find the decisions before choosing a model &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Model the transition with discrete events" href="simulation.html" />
+    <link rel="prev" title="Albert Heijn | From store appointments to dispatch" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Find the decisions before choosing a model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#work-backwards-from-friday">Work backwards from Friday</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#frame-the-linked-decisions">Frame the linked decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#which-policy-belongs-where">Which policy belongs where?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Find the decisions before choosing a model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/decisions.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="find-the-decisions-before-choosing-a-model">
+<h1>Find the decisions before choosing a model<a class="headerlink" href="#find-the-decisions-before-choosing-a-model" title="Link to this heading"></a></h1>
+<p>Suppose a dispatcher says, “We keep hiring extra trucks on Friday.”
+Before fitting a forecast, ask four questions. What can we change?
+When must we commit? What do we know then? What consequence matters?</p>
+<p>This is the starting point of
+<a class="reference external" href="https://bookstore.emerald.com/sequential-decision-analytics-and-modeling-hb.html">Warren Powell’s Sequential Decision Analytics and Modeling</a>
+and the <a class="reference internal" href="../../tutorial/framing.html"><span class="doc">PyCimba framing tutorial</span></a>.
+The same physical event can lead to several different decision problems.</p>
+<section id="work-backwards-from-friday">
+<h2>Work backwards from Friday<a class="headerlink" href="#work-backwards-from-friday" title="Link to this heading"></a></h2>
+<p>The orders are 18 and 12 containers. One vehicle holds 26.
+The missing four places are a consequence of earlier decisions.
+Use the following map to match each decision to its information.
+Section numbers refer to the
+<a class="reference external" href="https://pubsonline.informs.org/doi/epdf/10.1287/opre.1040.0150">paper</a>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23.0%" />
+<col style="width: 37.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Decision maker</p></th>
+<th class="head"><p>Decision and timing</p></th>
+<th class="head"><p>Information then available</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Network planner (section 3)</p></td>
+<td><p>When revising the week, which stores form a permanent group?</p></td>
+<td><p>Store locations, restrictions and travel costs.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Replenishment planner (section 3)</p></td>
+<td><p>At what times should the group receive deliveries? How long may it wait?</p></td>
+<td><p>Hourly demand forecasts, receiving windows and maximum delivery gap.</p></td>
+</tr>
+<tr class="row-even"><td><p>Load planner (section 3)</p></td>
+<td><p>For each interval, how many trucks go direct or shared? How much goes on each?</p></td>
+<td><p>Volume by store until the following visit and vehicle capacities.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Planner managing uncertainty (section 5)</p></td>
+<td><p>How much space should remain free in planned trucks?</p></td>
+<td><p>Forecast errors and the cost of handling overflow.</p></td>
+</tr>
+<tr class="row-even"><td><p>Fleet scheduler (section 5)</p></td>
+<td><p>Which truck type and vehicle should cover each route today?</p></td>
+<td><p>Route durations, leased fleet, driver limits and feasible start times.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Depot supervisor (section 5)</p></td>
+<td><p>Which departures can move by 15 minutes to smooth loading?</p></td>
+<td><p>Loading profile, travel delays and remaining appointment slack.</p></td>
+</tr>
+<tr class="row-even"><td><p>Dispatcher (sections 1 and 5)</p></td>
+<td><p>When orders arrive, what additional trips must leave?</p></td>
+<td><p>Actual order quantities and available vehicles.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The teaching model adds one contract decision. Before a week begins,
+how many discounted extra trips should we reserve? This creates a
+scarce resource whose use today changes tomorrow’s choices. The paper
+models fleet assignment in greater detail and does not specify this
+contract.</p>
+</section>
+<section id="frame-the-linked-decisions">
+<h2>Frame the linked decisions<a class="headerlink" href="#frame-the-linked-decisions" title="Link to this heading"></a></h2>
+<p>At the planning review, the state contains the network, operating
+constraints and a history of store orders. An action fixes the groups
+and timetable. A separate purchasing decision fixes the number of
+reserved trips. These commitments become part of the dispatcher’s
+state. Forecasting produces information for those decisions. A forecast
+does not assign a truck.</p>
+<p>At a departure, let <span class="math notranslate nohighlight">\(r\)</span> be the remaining reservation count and
+<span class="math notranslate nohighlight">\(m\)</span> the number of overflow trips. Choose <span class="math notranslate nohighlight">\(u\)</span> reservations
+to spend, with <span class="math notranslate nohighlight">\(0 \le u \le \min(r,m)\)</span>. Hire the other
+<span class="math notranslate nohighlight">\(m-u\)</span> trips. The next state has <span class="math notranslate nohighlight">\(r-u\)</span> reservations, the
+same timetable and newly revealed orders. Unused reservations expire
+at the end of the week.</p>
+<p>The objective is to minimize expected weekly cost of planned trips,
+reservation fees and extra trips while shipping every order. A shorter
+route may increase total cost if it leaves too little room for a busy
+day. A cheap standby contract may be wasted if the schedule already
+has ample space.</p>
+</section>
+<section id="which-policy-belongs-where">
+<h2>Which policy belongs where?<a class="headerlink" href="#which-policy-belongs-where" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Powell policy class</p></th>
+<th class="head"><p>Decision in this series</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Policy function approximation (PFA)</p></td>
+<td><p>Use a reserved trip at the first opportunity. This simple rule
+maps the current state directly to an action.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cost function approximation (CFA)</p></td>
+<td><p>Change the truck capacity available to the planning optimizer
+with a tunable buffer, or penalize spending a reservation.</p></td>
+</tr>
+<tr class="row-even"><td><p>Direct lookahead (DLA)</p></td>
+<td><p>Compare using standby now with rolling out later departures on
+historical weeks.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Value function approximation (VFA)</p></td>
+<td><p>Estimate what one additional reservation will be worth after
+this departure, given how many remain.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The shipment and fleet labs isolate decisions from the paper. They
+hold other choices fixed to expose the trade-offs. The final experiment
+combines weekly planning, reservation quantity and dispatch. Its cost
+excludes the separate fleet lab’s lease and workload scores.</p>
+<p><strong>Before continuing</strong>, write down the earliest decision you would
+change to prevent the Friday overflow. Which decisions are still
+available after the two stores have placed their orders? Follow the
+clock in <a class="reference internal" href="simulation.html"><span class="doc">Model the transition with discrete events</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Albert Heijn | From store appointments to dispatch" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="simulation.html" class="btn btn-neutral float-right" title="Model the transition with discrete events" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

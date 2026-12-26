@@ -1,0 +1,390 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results and analysis &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Optimization" href="optimization.html" />
+    <link rel="prev" title="Experiments" href="experiments.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Results and analysis</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#samples-one-output-across-the-design">Samples: one output across the design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inputrecord-what-each-input-did">InputRecord: what each input did</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#signal-captured-histories">Signal: captured histories</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#trial-status-and-failures">Trial status and failures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#run-metadata">Run metadata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tables">Tables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#statistics-across-replications">Statistics across replications</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#paired-changes">Paired changes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#confidence-intervals">Confidence intervals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#derived-metrics-and-numpy">Derived metrics and NumPy</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Results and analysis</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/results.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="results-and-analysis">
+<h1>Results and analysis<a class="headerlink" href="#results-and-analysis" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">run()</span></code> returns an immutable <a class="reference internal" href="../reference/experiments.html#cimba.Results" title="cimba.Results"><code class="xref py py-class docutils literal notranslate"><span class="pre">Results</span></code></a>. You read it through the
+<strong>same model objects</strong> you configured, so there are no field-name strings, no
+flattened paths and no index bookkeeping.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">mean_queue</span>          <span class="c1"># an Output          -&gt; Samples</span>
+<span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">interarrival</span>        <span class="c1"># any input field -&gt; InputRecord</span>
+<span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">queue</span>               <span class="c1"># a captured entity  -&gt; Signal</span>
+<span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">station</span><span class="p">]</span><span class="o">.</span><span class="n">utilization</span> <span class="c1"># any model in the tree works</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">results[obj]</span></code> accepts any static model instance in the tree.</p>
+<section id="samples-one-output-across-the-design">
+<h2>Samples: one output across the design<a class="headerlink" href="#samples-one-output-across-the-design" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../reference/experiments.html#cimba.Samples" title="cimba.Samples"><code class="xref py py-class docutils literal notranslate"><span class="pre">Samples</span></code></a> wraps a read-only NumPy array shaped
+<code class="docutils literal notranslate"><span class="pre">(design</span> <span class="pre">points,</span> <span class="pre">replications)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">samples</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">mean_queue</span>
+<span class="n">samples</span><span class="o">.</span><span class="n">shape</span>              <span class="c1"># (3, 100)</span>
+<span class="n">samples</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span>              <span class="c1"># design point 1, replication 7</span>
+<span class="n">samples</span><span class="o">.</span><span class="n">values</span>             <span class="c1"># the underlying ndarray (read-only)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>        <span class="c1"># works anywhere NumPy does</span>
+</pre></div>
+</div>
+<p>Values are <code class="docutils literal notranslate"><span class="pre">float64</span></code>, even for <code class="docutils literal notranslate"><span class="pre">int</span></code> and <code class="docutils literal notranslate"><span class="pre">bool</span></code> outputs, so that failed
+trials can be masked as <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+</section>
+<section id="inputrecord-what-each-input-did">
+<h2>InputRecord: what each input did<a class="headerlink" href="#inputrecord-what-each-input-did" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">source</span></code></p></td>
+<td><p>Tuple with one <code class="docutils literal notranslate"><span class="pre">describe()</span></code> dict per design point: method,
+parameters, data fingerprints, tag and policy.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">consumed</span></code></p></td>
+<td><p>The number of sequential draws, or one plus the highest time
+bucket or case index read. An unused field reports zero.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extended</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code>: how many times each trial’s row was
+regenerated longer.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rows(point,</span> <span class="pre">replication)</span></code></p></td>
+<td><p>Returns the full trace for recorded data and the prefix for other sources.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prefix(point,</span> <span class="pre">replication)</span></code></p></td>
+<td><p>Raw values in positional order through the furthest read, including
+skipped positions and wraps. Repeated reads stay at the same position.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">realization(point,</span> <span class="pre">replication)</span></code></p></td>
+<td><p>A reusable trace of that prefix. An additional position fails the trial.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">requests(point,</span> <span class="pre">replication)</span></code></p></td>
+<td><p>Recorded predictions with their simulation times, features
+and values.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Generated paths normally replay with the original seed and generation length.
+For an external scenario, <code class="docutils literal notranslate"><span class="pre">record=True</span></code> retains the numeric rows instead.
+For <code class="docutils literal notranslate"><span class="pre">inputs.sklearn</span></code>, set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to
+inspect or replay predictions. The realization checks that the trial
+makes the same requests. See <a class="reference internal" href="inputs.html"><span class="doc">Inputs and sources</span></a> for examples.</p>
+</section>
+<section id="signal-captured-histories">
+<h2>Signal: captured histories<a class="headerlink" href="#signal-captured-histories" title="Link to this heading"></a></h2>
+<p>For an entity marked with <code class="docutils literal notranslate"><span class="pre">capture()</span></code> before the run,
+<code class="docutils literal notranslate"><span class="pre">results[model].entity</span></code> is a <a class="reference internal" href="../reference/experiments.html#cimba.Signal" title="cimba.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a>.
+<code class="docutils literal notranslate"><span class="pre">signal.trial(point,</span> <span class="pre">replication)</span></code> returns read-only <code class="docutils literal notranslate"><span class="pre">(times,</span> <span class="pre">values)</span></code>
+arrays (see <a class="reference internal" href="entities.html"><span class="doc">Entities</span></a> for what each entity records).</p>
+</section>
+<section id="trial-status-and-failures">
+<h2>Trial status and failures<a class="headerlink" href="#trial-status-and-failures" title="Link to this heading"></a></h2>
+<p>A trial that hits an engine error (for example an input that runs out under
+<code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code>, or an invalid operation in model code) is <strong>abandoned</strong>. The
+engine cleans up everything it allocated, records a reason, and moves on. One
+bad trial never stops the experiment.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results.failed</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code> bool array.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results.failure_reasons</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code> string array; empty for successful trials.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results.failures()</span></code></p></td>
+<td><p>One record per failure with its original point, replication, seed and reason.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results.seeds</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code> seeds actually used.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Outputs of failed trials are <code class="docutils literal notranslate"><span class="pre">nan</span></code>. <a class="reference internal" href="../reference/experiments.html#cimba.Samples" title="cimba.Samples"><code class="xref py py-class docutils literal notranslate"><span class="pre">Samples</span></code></a> statistics
+omit non-finite observations. Always check
+<code class="docutils literal notranslate"><span class="pre">results.failed.any()</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">run(on_failure=&quot;raise&quot;)</span></code> to turn any
+failure into a <code class="docutils literal notranslate"><span class="pre">TrialsFailed</span></code> exception instead.</p>
+</section>
+<section id="run-metadata">
+<h2>Run metadata<a class="headerlink" href="#run-metadata" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">results.meta</span></code> is a read-only mapping (also readable as attributes):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">meta.wall_time</span></code></p></td>
+<td><p>Seconds for the whole run.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">meta.compile.misses</span></code>, <code class="docutils literal notranslate"><span class="pre">meta.compile.wall_time</span></code></p></td>
+<td><p>Number of classes compiled during this run and seconds spent
+preparing the selected trees, including compilation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">meta.extensions</span></code></p></td>
+<td><p>Total input extensions (reruns).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">meta.workers</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">workers</span></code> argument.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">meta.chunks</span></code></p></td>
+<td><p>Present when replications were processed in several memory chunks.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">meta.variants</span></code></p></td>
+<td><p>Present when a child model was swept: the number of model trees run.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">meta.predictions</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">requests</span></code>, the number of successful model evaluations, including retries.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tables">
+<h2>Tables<a class="headerlink" href="#tables" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">results.to_table()</span></code> returns one dict per trial with the original
+<code class="docutils literal notranslate"><span class="pre">point</span></code>, <code class="docutils literal notranslate"><span class="pre">replication</span></code>, <code class="docutils literal notranslate"><span class="pre">seed</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, <code class="docutils literal notranslate"><span class="pre">reason</span></code> and one column per
+output. The column name is the instance path from <code class="docutils literal notranslate"><span class="pre">experiment.describe()</span></code>
+followed by the output name. Two instances of <code class="docutils literal notranslate"><span class="pre">Depot</span></code> can therefore have
+separate columns <code class="docutils literal notranslate"><span class="pre">network.east.stock</span></code> and <code class="docutils literal notranslate"><span class="pre">network.west.stock</span></code>.
+Collection items use <code class="docutils literal notranslate"><span class="pre">[i]</span></code> and swept children use <code class="docutils literal notranslate"><span class="pre">#i</span></code>. These paths stay
+the same when rerunning selected trials. The rows can go directly into
+<code class="docutils literal notranslate"><span class="pre">pandas.DataFrame(...)</span></code>.</p>
+</section>
+<section id="statistics-across-replications">
+<h2>Statistics across replications<a class="headerlink" href="#statistics-across-replications" title="Link to this heading"></a></h2>
+<p>For each design point, the replications estimate how the same design
+performs under different random draws. Use the core NumPy methods to
+summarize the output matrix in one call.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cost</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span>
+<span class="n">means</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">deviations</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+<span class="n">p95</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">count</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">summary</span><span class="o">.</span><span class="n">mean</span><span class="p">[</span><span class="n">point</span><span class="p">],</span> <span class="n">summary</span><span class="o">.</span><span class="n">std</span><span class="p">[</span><span class="n">point</span><span class="p">],</span>
+          <span class="n">summary</span><span class="o">.</span><span class="n">standard_error</span><span class="p">[</span><span class="n">point</span><span class="p">],</span> <span class="n">p95</span><span class="p">[</span><span class="n">point</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The <strong>sample standard deviation</strong> (divisor <code class="docutils literal notranslate"><span class="pre">count</span> <span class="pre">-</span> <span class="pre">1</span></code>) describes the
+spread of individual outcomes. The <strong>standard error</strong> divides that spread
+by the square root of the count to estimate uncertainty in the mean.
+The <strong>95th percentile</strong> is a value near the high end of observed costs.
+Use <code class="docutils literal notranslate"><span class="pre">cost.quantile([.05,</span> <span class="pre">.5,</span> <span class="pre">.95])</span></code> for three rows of quantiles.</p>
+<p>A failed replication reduces the count for the affected point. With one
+finite replication you can estimate a mean and a quantile. The deviation,
+standard error and interval endpoints are NaN. With none, all estimates
+are NaN. Check failure reasons before interpreting an estimate. Failures
+concentrated in expensive scenarios can bias it downward.</p>
+<section id="paired-changes">
+<h3>Paired changes<a class="headerlink" href="#paired-changes" title="Link to this heading"></a></h3>
+<p>When designs share random numbers, compare the outcomes within each
+replication before averaging. A point with a failure can still contribute
+to other comparisons.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">change</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">std</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">standard_error</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This is the mean of point 1 minus point 0 over columns where both values
+are finite. For example, rows <code class="docutils literal notranslate"><span class="pre">[3,</span> <span class="pre">10,</span> <span class="pre">NaN]</span></code> and <code class="docutils literal notranslate"><span class="pre">[4,</span> <span class="pre">12,</span> <span class="pre">90]</span></code> give
+paired differences <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">2]</span></code> and a mean change of 1.5. Subtracting the
+two separate means would include the unpaired 90. See <a class="reference internal" href="../guides/comparing.html"><span class="doc">Compare scenarios fairly</span></a>.</p>
+</section>
+<section id="confidence-intervals">
+<h3>Confidence intervals<a class="headerlink" href="#confidence-intervals" title="Link to this heading"></a></h3>
+<p>Install <code class="docutils literal notranslate"><span class="pre">pycimba[stats]</span></code> for the optional SciPy dependency. A call to
+<code class="docutils literal notranslate"><span class="pre">confidence_interval</span></code> uses the exact two-sided Student’s t critical value
+with one fewer degree of freedom than the number of observations or pairs.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>  <span class="c1"># vectors for point means</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>      <span class="c1"># scalars for a mean change</span>
+</pre></div>
+</div>
+<p>A 95% confidence interval describes uncertainty in an estimated mean.
+Its width typically shrinks as you add independent replications.</p>
+</section>
+<section id="derived-metrics-and-numpy">
+<h3>Derived metrics and NumPy<a class="headerlink" href="#derived-metrics-and-numpy" title="Link to this heading"></a></h3>
+<p>Arithmetic returns arrays. Wrap a derived matrix in <code class="docutils literal notranslate"><span class="pre">cb.Samples</span></code> to use
+the same statistics. Direct NumPy reductions keep their usual semantics.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">net</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">revenue</span> <span class="o">-</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="p">)</span>
+<span class="n">net</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>                     <span class="c1"># one finite mean per point</span>
+<span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">net</span><span class="p">)</span>                   <span class="c1"># one mean over the raw array, including NaNs</span>
+<span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>    <span class="c1"># population standard deviations by row</span>
+</pre></div>
+</div>
+<p>Passing <strong>any argument</strong> to <code class="docutils literal notranslate"><span class="pre">mean()</span></code> or <code class="docutils literal notranslate"><span class="pre">std()</span></code> also selects NumPy’s
+rules. For example, adding just <code class="docutils literal notranslate"><span class="pre">dtype=float</span></code> changes both the shape of
+the result and how failed trials are handled.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cost</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]])</span>
+<span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>                  <span class="c1"># array([2., 5.])</span>
+<span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>       <span class="c1"># nan</span>
+<span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>  <span class="c1"># array([nan,  5.])</span>
+<span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>  <span class="c1"># array([2., 5.], dtype=float32)</span>
+</pre></div>
+</div>
+<p>For input diagnostics, inspect recorded paths with your own tools as in
+<a class="reference internal" href="../guides/input_models.html"><span class="doc">Choose and check an input model</span></a>. See <a class="reference internal" href="../migration.html"><span class="doc">Migration guide</span></a> for older <code class="docutils literal notranslate"><span class="pre">cb.analysis</span></code> code.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="experiments.html" class="btn btn-neutral float-left" title="Experiments" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="optimization.html" class="btn btn-neutral float-right" title="Optimization" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

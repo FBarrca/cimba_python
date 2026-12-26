@@ -1,0 +1,342 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose capacity and dispatch together &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Calibrate the network before comparing policies" href="calibration.html" />
+    <link rel="prev" title="Evaluate the policies on paired weeks" href="evaluation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lookahead.html">Build policies for planning and dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Choose capacity and dispatch together</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-the-next-reservation-worth">What is the next reservation worth?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#search-over-the-decisions">Search over the decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-the-recommendation">Test the recommendation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Choose capacity and dispatch together</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/contracts.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="choose-capacity-and-dispatch-together">
+<h1>Choose capacity and dispatch together<a class="headerlink" href="#choose-capacity-and-dispatch-together" title="Link to this heading"></a></h1>
+<p>The dispatcher wants one more reserved trip. The planner argues that
+a different timetable would remove the need for it. To compare their
+proposals fairly, charge both the weekly reservation <strong>and</strong> the cost of
+driving each trip. A reservation buys access to the regular rate. It
+does not pay for the mileage.</p>
+<p>This final experiment is a teaching extension. Its 120-unit weekly fee
+per reservation is an assumption. No such fee is attributed to Albert
+Heijn. The separate depot shift score stays outside the weekly bill.</p>
+<section id="what-is-the-next-reservation-worth">
+<h2>What is the next reservation worth?<a class="headerlink" href="#what-is-the-next-reservation-worth" title="Link to this heading"></a></h2>
+<p>A current overflow trip of length 400 costs 600 hired or 400 reserved.
+Using a reservation saves 200. With one left, waiting might be better.
+With three left, spending one can be sensible even if a longer trip
+is likely later. A single threshold for the entire week misses both
+the time remaining and the number of reservations still available.</p>
+<p>For each slot, estimate the future saving from one, two and three
+remaining reservations. Use tour lengths as units because every
+discount has the same factor of 0.5. Work backwards from zero future
+value at closing. In each training week, pool the current overflow
+lengths with the marginal values of keeping reservations. Sort them
+and average the largest, second largest and third largest separately
+across weeks. These become the continuation values one slot earlier.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">marginal_values</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="n">training</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Approximate the future value of each extra credit in tour-length units.&quot;&quot;&quot;</span>
+    <span class="n">future</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">MAX_RESERVE</span><span class="p">)</span>
+    <span class="n">hurdles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">PERIODS</span><span class="p">,</span> <span class="n">MAX_RESERVE</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">slot</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">PERIODS</span><span class="p">)):</span>
+        <span class="n">hurdles</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span> <span class="o">=</span> <span class="n">future</span>
+        <span class="c1"># A credit either covers a current trip or keeps its future value.</span>
+        <span class="n">offers</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">future</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">training</span><span class="p">),</span> <span class="n">MAX_RESERVE</span><span class="p">))]</span>
+        <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">routes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">slot</span><span class="p">:</span>
+                <span class="n">orders</span> <span class="o">=</span> <span class="n">volumes</span><span class="p">(</span><span class="n">training</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+                <span class="n">trips</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">orders</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">CAPACITY</span><span class="p">)</span>
+                <span class="n">offers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">distance</span><span class="p">(</span><span class="n">group</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">trips</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">MAX_RESERVE</span><span class="p">)))</span>
+        <span class="n">ordered</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">offers</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">ordered</span><span class="p">[:,</span> <span class="o">-</span><span class="n">MAX_RESERVE</span><span class="p">:][:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">hurdles</span>
+</pre></div>
+</div>
+<p>This <strong>value function approximation</strong> keeps time and capacity as the
+state used to value the future. It ignores information about later
+orders conveyed by the current shock. In the live simulation, spend
+the least valuable remaining reservation on the longest current
+overflow if the immediate saving justifies it. Repeat until no
+eligible trip remains. A trip needing two extra trucks offers two
+opportunities. The simulator resets the count only at the next week.</p>
+</section>
+<section id="search-over-the-decisions">
+<h2>Search over the decisions<a class="headerlink" href="#search-over-the-decisions" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">menu</span><span class="p">(</span><span class="n">training</span><span class="p">,</span> <span class="n">validation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Validation costs before reservation fees for every candidate package.&quot;&quot;&quot;</span>
+    <span class="n">stats</span> <span class="o">=</span> <span class="n">forecasts</span><span class="p">(</span><span class="n">training</span><span class="p">)</span>
+    <span class="n">schedules</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;Fixed&quot;</span><span class="p">:</span> <span class="n">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+                 <span class="o">**</span><span class="p">{</span><span class="sa">f</span><span class="s2">&quot;z=</span><span class="si">{</span><span class="n">z</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">BUFFERS</span><span class="p">},</span>
+                 <span class="s2">&quot;Scenario&quot;</span><span class="p">:</span> <span class="n">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">scenarios</span><span class="o">=</span><span class="n">training</span><span class="p">)}</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">routes</span> <span class="ow">in</span> <span class="n">schedules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">marginal_values</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="n">training</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">rule</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;Greedy&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">value</span><span class="p">)),</span> <span class="p">(</span><span class="s2">&quot;VFA&quot;</span><span class="p">,</span> <span class="n">value</span><span class="p">)):</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">MAX_RESERVE</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">k</span> <span class="ow">and</span> <span class="n">rule</span> <span class="o">==</span> <span class="s2">&quot;VFA&quot;</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">hurdles</span> <span class="o">=</span> <span class="n">table</span><span class="p">[:,</span> <span class="p">:</span><span class="n">k</span><span class="p">]</span>
+                <span class="n">_</span><span class="p">,</span> <span class="n">costs</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="n">validation</span><span class="p">,</span> <span class="n">hurdles</span><span class="p">)</span>
+                <span class="n">options</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">rule</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">costs</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">routes</span><span class="p">,</span> <span class="n">hurdles</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">options</span>
+</pre></div>
+</div>
+<p>Use the seven one-truck timetable candidates from <a class="reference internal" href="lookahead.html"><span class="doc">Build policies for planning and dispatch</span></a>. One fixes visit times, five use the
+buffer grid including zero, and one prices overflow from training
+scenarios. For each timetable, compare hiring everything with reserving
+one, two or three trips under greedy dispatch or the value rule.
+That gives 49 candidate combinations. Each receives the same 100
+validation weeks. For every candidate add the fee times the number
+reserved, including any that expire unused.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.albert_heijn_levels</span><span class="w"> </span><span class="kn">import</span> <span class="n">choose</span><span class="p">,</span> <span class="n">menu</span><span class="p">,</span> <span class="n">weeks</span>
+
+<span class="n">options</span> <span class="o">=</span> <span class="n">menu</span><span class="p">(</span><span class="n">weeks</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">52</span><span class="p">),</span> <span class="n">weeks</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">fee</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">300</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">fee</span><span class="p">,</span> <span class="n">choose</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">fee</span><span class="p">))</span>
+</pre></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Decisions chosen on validation weeks</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Fee per trip</p></th>
+<th class="head"><p>Reserved</p></th>
+<th class="head"><p>Dispatch</p></th>
+<th class="head"><p>Weekly cost including fees</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>3</p></td>
+<td><p>Value rule</p></td>
+<td><p>9132.12</p></td>
+</tr>
+<tr class="row-odd"><td><p>60</p></td>
+<td><p>2</p></td>
+<td><p>Value rule</p></td>
+<td><p>9306.32</p></td>
+</tr>
+<tr class="row-even"><td><p>120</p></td>
+<td><p>1</p></td>
+<td><p>Value rule</p></td>
+<td><p>9411.04</p></td>
+</tr>
+<tr class="row-odd"><td><p>180</p></td>
+<td><p>1</p></td>
+<td><p>Value rule</p></td>
+<td><p>9471.04</p></td>
+</tr>
+<tr class="row-even"><td><p>300</p></td>
+<td><p>0</p></td>
+<td><p>Hire all</p></td>
+<td><p>9512.49</p></td>
+</tr>
+</tbody>
+</table>
+<p>The scenario timetable wins at each price. At 120, choose <strong>one
+reservation and value-based dispatch</strong>. This is the best validation
+combination among the candidates. Reoptimizing every possible
+timetable with the contract inside its objective could change the result.</p>
+</section>
+<section id="test-the-recommendation">
+<h2>Test the recommendation<a class="headerlink" href="#test-the-recommendation" title="Link to this heading"></a></h2>
+<p>Freeze that choice. Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">tutorial.albert_heijn_levels</span></code>.
+The <a class="reference download internal" download="" href="../../_downloads/6ad206cea106b2a6cfec569a4f7b2454/albert_heijn_levels.py"><code class="xref download docutils literal notranslate"><span class="pre">experiment</span></code></a>
+uses 3,000 fresh simulated weeks (seed 21, problem 1 profile).
+Here are the results with the same timetable and a fee of 120.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Reserved</p></th>
+<th class="head"><p>Rule</p></th>
+<th class="head"><p>Mean used</p></th>
+<th class="head"><p>Mean weekly cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>Hire all</p></td>
+<td><p>0.00</p></td>
+<td><p>9503.74</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>Greedy</p></td>
+<td><p>0.86</p></td>
+<td><p>9426.95</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Value rule</p></td>
+<td><p>0.79</p></td>
+<td><p>9406.16</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Value rule</p></td>
+<td><p>1.33</p></td>
+<td><p>9419.81</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Value rule</p></td>
+<td><p>1.79</p></td>
+<td><p>9489.23</p></td>
+</tr>
+</tbody>
+</table>
+<p>The selected policy saves <strong>97.58 units per week</strong> against hiring all
+overflow, with a paired approximate 95% interval of 92.12 to 103.04.
+It uses fewer reservations than greedy dispatch because it sometimes
+declines short trips. An unused booking can be the outcome of a good
+decision made before the rest of the orders were known.</p>
+<p><strong>Return to Friday.</strong> If the appointment is still negotiable, reconsider
+the next delivery time. If the loads are known but trucks have not yet
+been assigned, solve the direct versus shared problem. If the tour is
+committed, compare the cost of hiring with the future value of standby.
+Each recommendation depends on what the decision maker can still change.</p>
+<p>Before comparing policies on all 207 stores, check how closely the
+network reproduces the published plans in <a class="reference internal" href="calibration.html"><span class="doc">Calibrate the network before comparing policies</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="evaluation.html" class="btn btn-neutral float-left" title="Evaluate the policies on paired weeks" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="calibration.html" class="btn btn-neutral float-right" title="Calibrate the network before comparing policies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

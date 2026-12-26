@@ -1,0 +1,420 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20. Stress-test a policy and guard it &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="21. Weigh the risks and choose a policy" href="recommendation.html" />
+    <link rel="prev" title="19. Train a neural network to decide" href="learned_value.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">20. Stress-test a policy and guard it</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#decide-what-could-go-wrong">Decide what could go wrong</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-the-stress-test">Run the stress test</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-often-may-it-fail">How often may it fail?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-is-it-worth-to-find-out">What is it worth to find out?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-try-decides-what-you-learn">What you try decides what you learn</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#add-a-guard">Add a guard</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">20. Stress-test a policy and guard it</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/stress_test.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="stress-test-a-policy-and-guard-it">
+<h1>20. Stress-test a policy and guard it<a class="headerlink" href="#stress-test-a-policy-and-guard-it" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> What happens to a good policy when the world changes?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>test policies in conditions they weren’t made for</p></li>
+<li><p>turn an unknown risk into a question that people can answer</p></li>
+<li><p>catch bad data before a policy acts on them</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="learned_value.html"><span class="doc">19. Train a neural network to decide</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/b0757f0cffde339c4aed01a9272c1be5/pilot.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">pilot.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>We have four policies for the bottling plant. The rule is the simplest. The plan
+with a safety stock, the planner with 100 futures and the network are each
+cheaper than the one before. That comparison assumed that the plant
+stays as it is and that the data are right.</p>
+<p>Before we recommend one, we break those assumptions. The result surprised us.
+The network copes with almost every change to the <strong>plant</strong>, but a failed
+<strong>forecast</strong> costs up to €11,598 a week more than the rule. A few lines of code
+fix that.</p>
+<p>The script is <a class="reference download internal" download="" href="../_downloads/cec4b165e07cc99a1612ed1efae15e45/bottling_stress.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/bottling_stress.py</span></code></a>.
+It runs in about four minutes and needs the <code class="docutils literal notranslate"><span class="pre">sklearn</span></code> and <code class="docutils literal notranslate"><span class="pre">optimize</span></code> extras.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_stress
+</pre></div>
+</div>
+<section id="decide-what-could-go-wrong">
+<h2>Decide what could go wrong<a class="headerlink" href="#decide-what-could-go-wrong" title="Link to this heading"></a></h2>
+<p>List the conditions before you look at results, and ask the people who run the
+plant to help. Ours come in two groups:</p>
+<ul class="simple">
+<li><p><strong>The plant changes.</strong> Demand rises, halves or moves between drinks. Repairs or
+changeovers take longer.</p></li>
+<li><p><strong>The data are wrong.</strong> The marketing calendar is two weeks off, or the
+forecast is stuck at one value because a data feed failed.</p></li>
+</ul>
+<p>If nothing breaks, look further. Our first list had smaller changes and no stuck
+forecast, and the network won every time. That showed only that the list was too
+kind.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">CONDITIONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;As expected&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(),</span>
+    <span class="s2">&quot;Demand 20</span><span class="si">% hi</span><span class="s2">gher&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">demand</span><span class="o">=</span><span class="p">(</span><span class="mf">1.2</span><span class="p">,)</span> <span class="o">*</span> <span class="n">N</span><span class="p">),</span>
+    <span class="s2">&quot;Demand halved&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">demand</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,)</span> <span class="o">*</span> <span class="n">N</span><span class="p">),</span>
+    <span class="s2">&quot;Cola down, Tonic up&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">demand</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)),</span>
+    <span class="s2">&quot;Repairs twice as long&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span>
+        <span class="n">line</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;repair&quot;</span><span class="p">:</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">REPAIR</span><span class="p">)}),</span>
+    <span class="s2">&quot;Changeovers x2&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">line</span><span class="o">=</span><span class="n">changeovers</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span>
+    <span class="s2">&quot;Changeovers x3&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">line</span><span class="o">=</span><span class="n">changeovers</span><span class="p">(</span><span class="mi">3</span><span class="p">)),</span>
+    <span class="s2">&quot;Calendar 2 weeks off&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">calendar_shift</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+    <span class="s2">&quot;Forecast stuck low&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">stuck</span><span class="o">=</span><span class="mf">0.2</span><span class="p">),</span>
+    <span class="s2">&quot;Forecast stuck high&quot;</span><span class="p">:</span> <span class="n">Condition</span><span class="p">(</span><span class="n">stuck</span><span class="o">=</span><span class="mf">3.0</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+</pre></div>
+</div>
+<p>The important part is that <strong>nobody tells the policies</strong>. The planner still
+imagines the old changeover time, and the network was trained on the old
+plant. That is how it goes in practice: the plant changes first, and the model
+is updated later.</p>
+<p>Every policy faces the same 200 new quarters in every condition.</p>
+</section>
+<section id="run-the-stress-test">
+<h2>Run the stress test<a class="headerlink" href="#run-the-stress-test" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Cost per week             Rule  Safety Planner Network Guarded  Guarded vs rule, 95% CI
+As expected             12,636  12,442  11,762  11,307  11,322  -1,313 -1,508 to -1,118
+Demand 20% higher       22,071  22,175  22,118  21,850  21,824    -247      -548 to +54
+Demand halved            8,419  10,356   8,218   7,045   7,236  -1,183 -1,269 to -1,097
+Cola down, Tonic up     13,404  13,243  12,042  10,814  11,485  -1,918 -2,110 to -1,726
+Repairs twice as long   14,571  14,381  13,840  13,484  13,537  -1,034   -1,267 to -802
+Changeovers x2          14,377  14,518  14,507  14,052  14,180    -197      -461 to +67
+Changeovers x3          16,485  16,897  18,111  17,766  17,605  +1,121   +801 to +1,440
+Calendar 2 weeks off    12,636  13,422  12,370  12,062  11,901    -734     -918 to -550
+Forecast stuck low      12,636  15,558  16,089  24,234  11,676    -960   -1,139 to -781
+Forecast stuck high     12,636  16,494  35,911  20,891  11,676    -960   -1,139 to -781
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Guarded</span></code> is explained below. <code class="docutils literal notranslate"><span class="pre">Safety</span></code> is the plan with a
+safety stock from <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a>. Look at the first four columns first.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/bottling_stress.svg"><img alt="Change in weekly cost against the rule for four policies in ten conditions. Most changes are small. A stuck forecast adds between 2,922 and 23,275 euros for every policy that uses it, but not with a guard." src="../_images/bottling_stress.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Change in weekly cost against the rule in each condition. Left of the line is
+cheaper than the rule.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><strong>When the plant changes,</strong> costs move for everyone, but the order mostly stays
+the same. We expected the network to fail here, and it didn’t. It decides from
+the current stock, so when a drink sells faster than planned, it sees the
+stock fall.</p>
+<p>There are three limits. With 20% more demand the line can’t keep up, and no
+policy can do much about that: the plant needs capacity, not a better policy.
+With changeovers three times as long, the rule becomes the cheapest. The other
+policies still change drinks as if it were quick. And when demand halves, the
+safety stock plan costs €1,937 a week more than the rule. Its safety stock was
+set for the old demand, so it holds 1,315 pallets where the rule holds 929.</p>
+<p><strong>When the forecast fails,</strong> the order turns around. The rule never uses the
+forecast, so nothing happens to it. The other three believe it completely. The
+safety stock softens the blow, but that plan still costs about €3,000 to €4,000
+a week more than the rule.</p>
+</section>
+<section id="how-often-may-it-fail">
+<h2>How often may it fail?<a class="headerlink" href="#how-often-may-it-fail" title="Link to this heading"></a></h2>
+<p>The network saves €1,329 a week when all is well and costs €11,598 more than
+the rule while the forecast is stuck low. It only pays if the feed is broken
+less than 1,329 / (1,329 + 11,598), or <strong>about 10% of the time</strong>. To check this, take
+100 weeks. In 90 good weeks we gain 90 × 1,329 = €119,610. In 10 bad weeks we lose
+10 × 11,598 = €115,980. The two nearly cancel out. For the planner and a forecast
+stuck high, the limit is under 4%.</p>
+<p>This is a good question to take to a meeting. Nobody knows the exact chance of a
+failure, but people can often say whether it is above or below 10%.</p>
+</section>
+<section id="what-is-it-worth-to-find-out">
+<h2>What is it worth to find out?<a class="headerlink" href="#what-is-it-worth-to-find-out" title="Link to this heading"></a></h2>
+<p>Suppose they can’t say. Half the team thinks the feed fails 2% of the time, the other
+half says 30%, and both seem equally likely. (We made up these two numbers.) We can
+switch now, keep the rule, or watch the feed for a while first.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Saving per week</p></th>
+<th class="head"><p>Fails 2%</p></th>
+<th class="head"><p>Fails 30%</p></th>
+<th class="head"><p>Average</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Switch now</p></td>
+<td><p>€1,070</p></td>
+<td><p>-€2,549</p></td>
+<td><p>-€739</p></td>
+</tr>
+<tr class="row-odd"><td><p>Keep the rule</p></td>
+<td><p>€0</p></td>
+<td><p>€0</p></td>
+<td><p>€0</p></td>
+</tr>
+<tr class="row-even"><td><p>Watch first, then choose</p></td>
+<td><p>€1,070</p></td>
+<td><p>€0</p></td>
+<td><p><strong>€535</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>Without more information we should keep the rule. But if we first find out which half of
+the team is right, we switch only when it pays. That is worth €535 a week on average, for
+as long as the policy is used. The test pays because <strong>a bad result costs nothing more:
+we simply keep the rule</strong>.</p>
+<p>The same reasoning works for a new promotion or a new supplier. Ask which uncertainty
+could change your decision, and what it would cost to remove it. If no answer would
+change the decision, skip the test.</p>
+</section>
+<section id="what-you-try-decides-what-you-learn">
+<h2>What you try decides what you learn<a class="headerlink" href="#what-you-try-decides-what-you-learn" title="Link to this heading"></a></h2>
+<p>There is a trap in “keep the rule”. While the plant runs on the rule, we never see what the network
+would have saved. So we have no reason to change, and next year we keep the rule again. The choice
+that looks safe can stay in place forever, because nothing shows that it is the wrong one.</p>
+<p>So a decision has two results: what it earns today, and what it teaches you for next time.
+Choosing what looks best now is called <em>exploiting</em>. Trying something to learn about it is called
+<em>exploring</em>. What you believe, and how sure you are, belongs to the state just like the stock does.</p>
+<p>Three questions tell you whether a try is worth it:</p>
+<ul class="simple">
+<li><p><strong>Will you decide again?</strong> The longer you can use what you learn, the more a try may cost.</p></li>
+<li><p><strong>Could the result change your mind?</strong> If not, it teaches you nothing useful.</p></li>
+<li><p><strong>Can you afford a bad result?</strong> If not, try it small, or in the simulation first.</p></li>
+</ul>
+<p>Powell calls policies that choose their tries this way <em>learning policies</em>. We don’t build one here.
+<a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a> shows the simplest version: a live trial in some of the plants.</p>
+</section>
+<section id="add-a-guard">
+<h2>Add a guard<a class="headerlink" href="#add-a-guard" title="Link to this heading"></a></h2>
+<p>A failure this simple is easy to catch. In normal operation nearly all
+forecasts are between 0.4 and 2.5 times mean demand. When one is outside that
+range, the guarded policy assumes mean demand for that drink.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">GuardedValue</span><span class="p">(</span><span class="n">LearnedValue</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Assume mean demand for a drink when its forecast isn&#39;t plausible.&quot;&quot;&quot;</span>
+
+    <span class="n">lowest</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.4</span>
+    <span class="n">highest</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.5</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">score_options</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+            <span class="n">drink</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">plausible</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lowest</span> <span class="o">&lt;</span> <span class="n">drink</span><span class="o">.</span><span class="n">outlook</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">highest</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">drink</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="n">N</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">drink</span><span class="o">.</span><span class="n">outlook</span> <span class="k">if</span> <span class="n">plausible</span> <span class="k">else</span> <span class="mf">1.0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">N</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span><span class="o">.</span><span class="n">setup</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">predict_into</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>In the table, the guarded network is €960 a week cheaper than the rule while the
+forecast is stuck, and only €15 more expensive than the network without a guard
+when all is well.</p>
+<p>The guard isn’t free. When Tonic really sells three times as much, it ignores a
+forecast that was right and gives up €671 a week. It also can’t catch a wrong
+forecast that looks normal, such as the calendar that is two weeks off. There
+the policy still beats the rule, but by less.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Break it yourself before reality does.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Stress test</p></td>
+<td><p>Run the policies in conditions they weren’t made for, to see what breaks.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Break-even point</p></td>
+<td><p>How often something may go wrong before a better policy stops paying.</p></td>
+</tr>
+<tr class="row-even"><td><p>Guard</p></td>
+<td><p>A simple check that catches bad input before the policy uses it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Exploring</p></td>
+<td><p>Trying an option to learn about it, not only for what it earns today.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Test policies on a plant they weren’t made for, without telling them.</p></li>
+<li><p>Break the data as well as the plant. Here the data mattered more.</p></li>
+<li><p>If nothing breaks, your list of conditions was too kind.</p></li>
+<li><p>Turn an unknown chance into a break-even point that people can judge.</p></li>
+<li><p>A test is worth its price when the result could change your decision.</p></li>
+<li><p>What you never try, you never learn. Count what a try teaches you, not only what it earns.</p></li>
+<li><p>Guard the inputs of a learned policy, and measure what the guard costs.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>The network with a guard now survives everything on our list except very slow changeovers. That
+makes it a strong candidate, but not yet the winner. An average hides who pays for it, and how
+bad a bad quarter gets. <a class="reference internal" href="recommendation.html"><span class="doc">21. Weigh the risks and choose a policy</span></a> looks behind the average and makes the choice.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="learned_value.html" class="btn btn-neutral float-left" title="19. Train a neural network to decide" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="recommendation.html" class="btn btn-neutral float-right" title="21. Weigh the risks and choose a policy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

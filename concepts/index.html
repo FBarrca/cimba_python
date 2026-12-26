@@ -1,0 +1,212 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyCimba explained &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The big picture" href="big_picture.html" />
+    <link rel="prev" title="3. How much should we trust the answer?" href="../tutorial/retail/decision.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">PyCimba explained</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">PyCimba explained</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pycimba-explained">
+<h1>PyCimba explained<a class="headerlink" href="#pycimba-explained" title="Link to this heading"></a></h1>
+<p>The tutorial shows the ideas in action. These pages explain them one at a
+time, precisely, including the edge cases. Start with the big picture; after
+that, read in any order.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="big_picture.html"><span class="doc">The big picture</span></a></p></td>
+<td><p>The whole library on one page: two worlds, five steps, one
+vocabulary.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="models.html"><span class="doc">Models and fields</span></a></p></td>
+<td><p>Model classes, the kinds of field, composition, references,
+collections, inheritance, static and dynamic instances.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="processes.html"><span class="doc">Time, processes and hooks</span></a></p></td>
+<td><p>Simulated time, processes, blocking calls and signals, hooks,
+conditions, events, timers and process handles.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="des_and_dts.html"><span class="doc">Why we chose DES</span></a></p></td>
+<td><p>Build the transition between decisions from interacting processes
+or run a fixed-step model in a compiled loop.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="entities.html"><span class="doc">Entities</span></a></p></td>
+<td><p>Containers, stores, priority stores, resources, conditions and
+datasets, and what they measure.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="inputs.html"><span class="doc">Inputs and sources</span></a></p></td>
+<td><p>Choose between <code class="docutils literal notranslate"><span class="pre">dist</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">generated</span></code> and <code class="docutils literal notranslate"><span class="pre">sklearn</span></code>.
+Read by order, time, case ID or current features and replay a trial.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="predictions.html"><span class="doc">Predictions during a trial</span></a></p></td>
+<td><p>How to bind fitted models, supply features, diagnose failures,
+record predictions and replay them.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="experiments.html"><span class="doc">Experiments</span></a></p></td>
+<td><p>Trials, replications, sweeps and design points, the measurement
+window, seeding and common random numbers, parallel execution.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="results.html"><span class="doc">Results and analysis</span></a></p></td>
+<td><p>Reading results through objects, samples, input records, captured
+signals, failures and sample statistics.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="optimization.html"><span class="doc">Optimization</span></a></p></td>
+<td><p>How decisions and objectives define a search, why candidates share
+seeds, and how fresh trials select and estimate a solution.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solvers.html"><span class="doc">Solving problems during a trial</span></a></p></td>
+<td><p>Solving a Pyomo problem inside a trial: parameters, variables,
+statuses, and what can be converted.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="compiled_code.html"><span class="doc">Writing compiled code</span></a></p></td>
+<td><p>What you can write inside process and hook methods, and why.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="glossary.html"><span class="doc">Glossary</span></a></p></td>
+<td><p>Every term in one alphabetical list.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../tutorial/retail/decision.html" class="btn btn-neutral float-left" title="3. How much should we trust the answer?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="big_picture.html" class="btn btn-neutral float-right" title="The big picture" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

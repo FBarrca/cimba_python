@@ -1,0 +1,268 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starting with containers in circulation &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Albert Heijn | From store appointments to dispatch" href="../albert_heijn/index.html" />
+    <link rel="prev" title="How much service can the depot promise?" href="service.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Returning reusable packaging at Renault</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="transition.html">From daily decisions to a discrete-event model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Designing a reusable dispatch policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Selecting a policy and checking its cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="service.html">How much service can the depot promise?</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Starting with containers in circulation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#reconstruct-the-previous-evening">Reconstruct the previous evening</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#re-optimize-at-95-mean-fill">Re-optimize at 95% mean fill</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#choosing-a-regional-network">Choosing a regional network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#what-the-extract-preserves">What the extract preserves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#differences-from-the-reference-implementation">Differences from the reference implementation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Returning reusable packaging at Renault</a></li>
+      <li class="breadcrumb-item active">Starting with containers in circulation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/renault/opening.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="starting-with-containers-in-circulation">
+<h1>Starting with containers in circulation<a class="headerlink" href="#starting-with-containers-in-circulation" title="Link to this heading"></a></h1>
+<p>If the dispatcher takes over on 27 May, what did the previous shift leave?
+This sensitivity scenario opens with <strong>173 units at suppliers and 117 at the
+depot</strong>. The first release then adds the region’s 116 at the depot. Only the
+173 already at suppliers can serve the first morning, and they must be at
+the right sites.</p>
+<p>The published snapshot reports zero initial units everywhere in this region.
+All 48 earlier vintages also show zero for this type at the selected sites
+where present. These files cannot establish actual opening balances. The reference
+implementation (InventoryRoutingLNS.jl) reads the same
+<code class="docutils literal notranslate"><span class="pre">initial_inventory</span></code> column and uses it directly; it neither estimates
+opening stock nor carries balances between snapshots. Our default does
+the same.
+We therefore keep the empty start as a benchmark and reconstruct one
+possible handover from a separate week of plans.</p>
+<section id="reconstruct-the-previous-evening">
+<h2>Reconstruct the previous evening<a class="headerlink" href="#reconstruct-the-previous-evening" title="Link to this heading"></a></h2>
+<p>Use snapshot 210520 for the same sites. Fix the network before replaying
+the week. The region was selected from the later plan, so this is a
+conditional scenario for these 35 suppliers, not a historical backtest.</p>
+<ol class="arabic simple">
+<li><p>Start on 20 May with the published zeros. From 20 through 26 May use
+the older file’s planned requests as a deterministic scenario. Post the
+region’s share of each release and consume prior stock each morning.
+Substitute any shortages.</p></li>
+<li><p>Dispatch under one fixed incumbent rule. Give tomorrow’s uncovered
+requirements a €400 priority premium, use five days of cover and no
+buffer, and respect the older nightly limits. The five-day window
+matches the original builder. Only the <strong>May 20 forecast</strong> supplies
+estimates beyond May 26. The incumbent never sees the May 26 plan
+revisions or any test shocks.</p></li>
+<li><p>Use the same truck and receipt logic as the scored simulation. All
+trucks arrive by their departure evening. Carry every site balance
+into May 27, with nothing in transit. Reset performance counters.
+The 21-day bill excludes the preceding week’s costs.</p></li>
+</ol>
+<p>The region’s share of the seven releases sums to 560 units (646 before
+the share). Of 359 planned requests, the first 89 require substitutes and
+the remaining 270 consume reusable stock. That leaves <strong>560 − 270 = 290</strong>
+units in circulation. This accounting
+preserves the published May 27 release stream and counts each date once.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Network</span><span class="p">,</span> <span class="n">opening_stock</span>
+
+<span class="n">stock</span> <span class="o">=</span> <span class="n">opening_stock</span><span class="p">()</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">stock</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">stock</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="p">(</span><span class="mi">173</span><span class="p">,</span> <span class="mi">117</span><span class="p">)</span>
+<span class="n">network</span> <span class="o">=</span> <span class="n">Network</span><span class="p">()</span>          <span class="c1"># default: published initial_inventory (zero)</span>
+<span class="n">network</span><span class="o">.</span><span class="n">opening_cover</span> <span class="o">=</span> <span class="mi">5</span>    <span class="c1"># this chapter&#39;s reconstructed opening</span>
+</pre></div>
+</div>
+</section>
+<section id="re-optimize-at-95-mean-fill">
+<h2>Re-optimize at 95% mean fill<a class="headerlink" href="#re-optimize-at-95-mean-fill" title="Link to this heading"></a></h2>
+<p>Keep this opening fixed across all 81 designs and use the same
+<a class="reference internal" href="service.html"><span class="doc">How much service can the depot promise?</span></a> constraint with a higher illustrative floor of 95%.
+On 64 common tuning paths (seed 57121), the lowest-cost qualifying rule
+uses 10 days of cover, a three-day buffer and €150 priority. It also has
+the lowest unconstrained tuning cost. Cover hits the top of the menu, so
+the result is limited to the tested settings. 34 of 81 designs qualify.</p>
+<p>Use 512 fresh matched paths (seed 57122) for validation. Freeze the selected
+rule and vary only the incumbent’s cover. A one-day incumbent leaves most
+units at the depot. A ten-day incumbent sends more out before handover.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Prior rule</p></th>
+<th class="head"><p>Suppliers</p></th>
+<th class="head"><p>Depot</p></th>
+<th class="head"><p>Mean first-day misses</p></th>
+<th class="head"><p>Mean fill</p></th>
+<th class="head"><p>Mean cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Empty benchmark</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>80.5</p></td>
+<td><p>82.77%</p></td>
+<td><p>€40,376</p></td>
+</tr>
+<tr class="row-odd"><td><p>One day</p></td>
+<td><p>73</p></td>
+<td><p>217</p></td>
+<td><p>17.1</p></td>
+<td><p>95.54%</p></td>
+<td><p>€47,451</p></td>
+</tr>
+<tr class="row-even"><td><p>Five days</p></td>
+<td><p>173</p></td>
+<td><p>117</p></td>
+<td><p>8.3</p></td>
+<td><p>96.14%</p></td>
+<td><p>€45,864</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ten days</p></td>
+<td><p>238</p></td>
+<td><p>52</p></td>
+<td><p>9.7</p></td>
+<td><p>96.09%</p></td>
+<td><p>€45,859</p></td>
+</tr>
+</tbody>
+</table>
+<p>The five-day opening gives a 95% interval of <strong>96.04–96.25%</strong> for mean
+fill. Individually, 428 of 512 paths (83.6%) meet 95%. The largest change
+comes from inheriting stock. On the same five-day opening the previous 80%
+policy already fills 96.38%, but costs €50,839 on average, mostly because
+it leaves €25,585 of excess at the depot.</p>
+<p>The region inherits 290 units on top of its 1,274 units of releases over
+the 21 days. The selected rule incurs €26,492 of supplier excess and €170
+of depot excess on average. Before using these figures for a decision,
+confirm which units actually belong to this region and obtain a physical
+stock count. Moving the empty start back one week does not establish a
+steady state. The sensitivity check varies placement while keeping the
+inherited total fixed.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--extra</span> <span class="pre">optimize</span> <span class="pre">--extra</span> <span class="pre">stats</span> <span class="pre">python</span> <span class="pre">-m</span> <span class="pre">tutorial.renault.continuing</span></code>
+or section 8 of the <a class="reference download internal" download="" href="../../_downloads/13d3226b10dc29e827c83bd8caa6f049/renault.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">notebook</span></code></a>.
+The <a class="reference download internal" download="" href="../../_downloads/8b82ac13b6b03f217077fe8c7c6b7a30/continuing.py"><code class="xref download docutils literal notranslate"><span class="pre">experiment</span></code></a> sets
+<code class="docutils literal notranslate"><span class="pre">opening_cover</span> <span class="pre">=</span> <span class="pre">5</span></code> explicitly. Every other script and chapter uses the
+published <code class="docutils literal notranslate"><span class="pre">initial_inventory</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="service.html" class="btn btn-neutral float-left" title="How much service can the depot promise?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../albert_heijn/index.html" class="btn btn-neutral float-right" title="Albert Heijn | From store appointments to dispatch" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

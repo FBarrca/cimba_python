@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="398"
+     viewBox="0 0 640 398" role="img" aria-labelledby="title desc">
+<title id="title">The saving in the same and in different quarters</title>
+<desc id="desc">In the same quarters the new policy is cheaper in 86% of cases. Between different quarters the savings are spread so widely that it looks worse one time in three.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Saving with the new policy (euros a week)</text>
+<text x="8" y="68" dy=".34em" text-anchor="start" fill="#18283d" class="name">In the same quarters</text>
+<rect x="24.0" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="43.8" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="63.6" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="83.4" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="103.2" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="123.0" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="142.8" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="162.6" y="190.0" width="17.8" height="0.0" fill="#bd4717"/>
+<rect x="182.4" y="189.8" width="17.8" height="0.2" fill="#bd4717"/>
+<rect x="202.2" y="189.8" width="17.8" height="0.2" fill="#bd4717"/>
+<rect x="222.0" y="189.2" width="17.8" height="0.8" fill="#bd4717"/>
+<rect x="241.8" y="189.1" width="17.8" height="0.9" fill="#bd4717"/>
+<rect x="261.6" y="186.5" width="17.8" height="3.5" fill="#bd4717"/>
+<rect x="281.4" y="178.3" width="17.8" height="11.7" fill="#bd4717"/>
+<rect x="301.2" y="161.9" width="17.8" height="28.1" fill="#bd4717"/>
+<rect x="321.0" y="127.8" width="17.8" height="62.2" fill="#2a78d6"/>
+<rect x="340.8" y="63.0" width="17.8" height="127.0" fill="#2a78d6"/>
+<rect x="360.6" y="126.0" width="17.8" height="64.0" fill="#2a78d6"/>
+<rect x="380.4" y="166.6" width="17.8" height="23.4" fill="#2a78d6"/>
+<rect x="400.2" y="183.5" width="17.8" height="6.5" fill="#2a78d6"/>
+<rect x="420.0" y="188.8" width="17.8" height="1.2" fill="#2a78d6"/>
+<rect x="439.8" y="189.8" width="17.8" height="0.2" fill="#2a78d6"/>
+<rect x="459.6" y="189.9" width="17.8" height="0.1" fill="#2a78d6"/>
+<rect x="479.4" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<rect x="499.2" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<rect x="519.0" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<rect x="538.8" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<rect x="558.6" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<rect x="578.4" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<rect x="598.2" y="190.0" width="17.8" height="0.0" fill="#2a78d6"/>
+<line x1="23" y1="190" x2="617" y2="190" stroke="#506276" stroke-width="1"/>
+<text x="32.9" y="130" dy=".34em" text-anchor="start" fill="#18283d" class="">Looks worse: 14%</text>
+<text x="607.1" y="130" dy=".34em" text-anchor="end" fill="#18283d" class="">Looks better: 86%</text>
+<text x="8" y="238" dy=".34em" text-anchor="start" fill="#18283d" class="name">Between two different quarters</text>
+<rect x="24.0" y="351.2" width="17.8" height="8.8" fill="#bd4717"/>
+<rect x="43.8" y="358.0" width="17.8" height="2.0" fill="#bd4717"/>
+<rect x="63.6" y="357.5" width="17.8" height="2.5" fill="#bd4717"/>
+<rect x="83.4" y="357.8" width="17.8" height="2.2" fill="#bd4717"/>
+<rect x="103.2" y="356.9" width="17.8" height="3.1" fill="#bd4717"/>
+<rect x="123.0" y="356.0" width="17.8" height="4.0" fill="#bd4717"/>
+<rect x="142.8" y="355.6" width="17.8" height="4.4" fill="#bd4717"/>
+<rect x="162.6" y="355.7" width="17.8" height="4.3" fill="#bd4717"/>
+<rect x="182.4" y="353.6" width="17.8" height="6.4" fill="#bd4717"/>
+<rect x="202.2" y="353.1" width="17.8" height="6.9" fill="#bd4717"/>
+<rect x="222.0" y="352.1" width="17.8" height="7.9" fill="#bd4717"/>
+<rect x="241.8" y="350.6" width="17.8" height="9.4" fill="#bd4717"/>
+<rect x="261.6" y="347.1" width="17.8" height="12.9" fill="#bd4717"/>
+<rect x="281.4" y="344.0" width="17.8" height="16.0" fill="#bd4717"/>
+<rect x="301.2" y="340.7" width="17.8" height="19.3" fill="#bd4717"/>
+<rect x="321.0" y="329.8" width="17.8" height="30.2" fill="#2a78d6"/>
+<rect x="340.8" y="318.5" width="17.8" height="41.5" fill="#2a78d6"/>
+<rect x="360.6" y="327.2" width="17.8" height="32.8" fill="#2a78d6"/>
+<rect x="380.4" y="337.6" width="17.8" height="22.4" fill="#2a78d6"/>
+<rect x="400.2" y="342.8" width="17.8" height="17.2" fill="#2a78d6"/>
+<rect x="420.0" y="346.2" width="17.8" height="13.8" fill="#2a78d6"/>
+<rect x="439.8" y="349.4" width="17.8" height="10.6" fill="#2a78d6"/>
+<rect x="459.6" y="349.7" width="17.8" height="10.3" fill="#2a78d6"/>
+<rect x="479.4" y="351.4" width="17.8" height="8.6" fill="#2a78d6"/>
+<rect x="499.2" y="354.2" width="17.8" height="5.8" fill="#2a78d6"/>
+<rect x="519.0" y="354.9" width="17.8" height="5.1" fill="#2a78d6"/>
+<rect x="538.8" y="355.8" width="17.8" height="4.2" fill="#2a78d6"/>
+<rect x="558.6" y="357.1" width="17.8" height="2.9" fill="#2a78d6"/>
+<rect x="578.4" y="357.3" width="17.8" height="2.7" fill="#2a78d6"/>
+<rect x="598.2" y="348.1" width="17.8" height="11.9" fill="#2a78d6"/>
+<line x1="23" y1="360" x2="617" y2="360" stroke="#506276" stroke-width="1"/>
+<text x="32.9" y="300" dy=".34em" text-anchor="start" fill="#18283d" class="">Looks worse: 33%</text>
+<text x="607.1" y="300" dy=".34em" text-anchor="end" fill="#18283d" class="">Looks better: 67%</text>
+<text x="122" y="380" dy=".34em" text-anchor="middle" fill="#506276" class="">-10,000</text>
+<text x="221" y="380" dy=".34em" text-anchor="middle" fill="#506276" class="">-5,000</text>
+<text x="320" y="380" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<text x="419" y="380" dy=".34em" text-anchor="middle" fill="#506276" class="">+5,000</text>
+<text x="518" y="380" dy=".34em" text-anchor="middle" fill="#506276" class="">+10,000</text>
+</svg>

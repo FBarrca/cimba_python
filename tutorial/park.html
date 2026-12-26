@@ -1,0 +1,962 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. Model customers who queue, wait and leave &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="4. Combine models and wait for conditions" href="harbor.html" />
+    <link rel="prev" title="2. Share resources and interrupt processes" href="cheese.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mm1.html">1. Build and run your first model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">3. Model customers who queue, wait and leave</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#a-visitor-is-a-model-too">A visitor is a model too</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lines-you-can-leave-priority-stores">Lines you can leave: priority stores</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#waiting-with-timers">Waiting with timers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sharing-logic-with-a-function">Sharing logic with a function</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#several-servers-per-line">Several servers per line</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#a-park-that-closes">A park that closes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="assembly.html">5. Find a bottleneck</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inventory.html">6. Drive a model with real data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecasting.html">7. Simulate with a demand forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dispatch_forecast.html">8. Predict from the simulation state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">11. Find the best settings with cb.Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">3. Model customers who queue, wait and leave</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/park.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="model-customers-who-queue-wait-and-leave">
+<span id="tut-3"></span><h1>3. Model customers who queue, wait and leave<a class="headerlink" href="#model-customers-who-queue-wait-and-leave" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> How do we follow individual customers who come, wait and give up?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>create a model during a run and remove it again</p></li>
+<li><p>give a waiting customer patience and a deadline</p></li>
+<li><p>let people finish after closing time</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="cheese.html"><span class="doc">2. Share resources and interrupt processes</span></a>, for priorities and signals.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/b9b6d8a071b0b2f8aa44eea3261b64c5/resources.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">resources.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>So far the “customers” in our models were anonymous: a number in a container.
+Many questions need individuals. How long did <em>this</em> visitor spend in the
+park? Did gold-card holders wait less? How many people gave up and left a
+line? For that, each visitor needs its own data and its own behavior. And
+visitors come and go during the day, so they can’t be built up front like the
+rest of the model.</p>
+<p>This chapter introduces <strong>dynamic models</strong>: model instances created with
+<code class="docutils literal notranslate"><span class="pre">cb.spawn</span></code> while a trial runs and removed with <code class="docutils literal notranslate"><span class="pre">cb.release</span></code>. Along the way
+we meet priority queues you can leave, process <strong>timers</strong>, and
+<code class="docutils literal notranslate"><span class="pre">suspend</span></code>/<code class="docutils literal notranslate"><span class="pre">resume</span></code>.</p>
+<p>The scenario, from the C library’s tutorial 3:</p>
+<ul class="simple">
+<li><p>Visitors arrive at the park entrance and wander between <strong>nine
+attractions</strong>, choosing the next one from a transition matrix (the chance of going
+from each attraction to each other one). Walking times follow a PERT
+distribution, which you describe with a lowest, a most likely and a highest value.</p></li>
+<li><p>Each attraction has one or more <strong>priority lines</strong>, served by batch-loading
+ride servers. A quarter of visitors hold <strong>gold cards</strong> and queue at a higher
+priority.</p></li>
+<li><p>Each visitor has a <strong>patience</strong> factor that drives three behaviors:</p>
+<ul>
+<li><p><strong>balking</strong>: refusing to join if the shortest line is too long;</p></li>
+<li><p><strong>jockeying</strong>: switching to a shorter line after waiting a while;</p></li>
+<li><p><strong>reneging</strong>: giving up and walking away after waiting too long.</p></li>
+</ul>
+</li>
+</ul>
+<p>The full script is <code class="docutils literal notranslate"><span class="pre">tutorial/tut_3_1.py</span></code>. Here is its process graph. The
+park spawns visitors; each visitor may join, and leave, any of the eleven ride
+lines and records its day in the park’s datasets. Each line feeds its ride
+servers. We draw one line here. The other ten work the same way.</p>
+<pre  class="mermaid">
+        ---
+config:
+  layout: elk
+---
+flowchart LR
+  subgraph g0[&quot;park: Park&quot;]
+    n0[/&quot;arrival_gap · exponential&quot;/]
+    n1[&quot;d_park · Dataset&quot;]
+    n2[&quot;d_riding · Dataset&quot;]
+    n3[&quot;d_waiting · Dataset&quot;]
+    n4[&quot;d_walking · Dataset&quot;]
+    n5[&quot;d_rides · Dataset&quot;]
+    n6([&quot;arrivals&quot;])
+  end
+  subgraph g1[&quot;park.ride_queues[0]: RideQueue&quot;]
+    n7[&quot;line · PriorityStore[Visitor]&quot;]
+    n8[/&quot;duration · pert&quot;/]
+    n9([&quot;server&quot;])
+  end
+  subgraph g12[&quot;Visitor (spawned)&quot;]
+    n10[[&quot;new Visitor&quot;]]
+    n11([&quot;visit&quot;])
+  end
+  n0 --&gt;|next| n6
+  n6 --&gt;|spawn| n10
+  n7 --&gt;|get| n9
+  n8 --&gt;|next| n9
+  n11 --&gt;|enqueue| n7
+  n11 --&gt;|cancel| n7
+  n11 --&gt;|record| n1
+  n11 --&gt;|record| n2
+  n11 --&gt;|record| n3
+  n11 --&gt;|record| n4
+  n11 --&gt;|record| n5
+    </pre><section id="a-visitor-is-a-model-too">
+<h2>A visitor is a model too<a class="headerlink" href="#a-visitor-is-a-model-too" title="Link to this heading"></a></h2>
+<p>There is exactly one concept for “a thing with data and behavior” in PyCimba,
+and that is <a class="reference internal" href="../reference/modeling.html#cimba.Model" title="cimba.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a>. A visitor is declared the same way
+as the park:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Visitor</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">park</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Park&quot;</span><span class="p">]</span>
+    <span class="n">patience</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">priority</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">entry_park</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">process_pointer</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">entry_queue</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">riding</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">waiting</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">walking</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">rides</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<p>What makes it <em>dynamic</em> is how it is created. The park’s arrival process
+spawns one per arriving guest:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">arrival_gap</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">closing</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">priority</span> <span class="o">=</span> <span class="mi">5</span> <span class="k">if</span> <span class="n">cb</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">bernoulli</span><span class="p">(</span><span class="n">PERCENT_GOLDCARDS</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">Visitor</span><span class="p">,</span> <span class="n">park</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>
+                 <span class="n">priority</span><span class="o">=</span><span class="n">priority</span><span class="p">,</span>
+                 <span class="n">patience</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">triangular</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span>
+                 <span class="n">entry_park</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">suspend</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.spawn(Visitor,</span> <span class="pre">field=value,</span> <span class="pre">...)</span></code> allocates a new <code class="docutils literal notranslate"><span class="pre">Visitor</span></code> for this
+trial, sets its fields from the keyword arguments, runs its <code class="docutils literal notranslate"><span class="pre">on_start</span></code>
+hooks, and schedules its processes to start at the current time. It returns a
+handle to the new model, so you can put it in a store or set more fields.</p>
+<p>The keyword arguments must cover every field without a default. Here that’s
+the <code class="docutils literal notranslate"><span class="pre">park</span></code> reference and the <code class="docutils literal notranslate"><span class="pre">patience</span></code>, <code class="docutils literal notranslate"><span class="pre">priority</span></code> and <code class="docutils literal notranslate"><span class="pre">entry_park</span></code>
+fields. Fields with a class default, like <code class="docutils literal notranslate"><span class="pre">rides</span> <span class="pre">=</span> <span class="pre">0</span></code>, take it.</p>
+<div class="note admonition">
+<p class="admonition-title">What a dynamic model may contain</p>
+<p>Spawned models hold values and behavior: plain, <code class="docutils literal notranslate"><span class="pre">Param</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Output</span></code> and <code class="docutils literal notranslate"><span class="pre">Ref</span></code> fields, inputs, processes and hooks. They
+can’t own entities or child models. Put shared queues and resources on a
+static model and give the spawned model a <code class="docutils literal notranslate"><span class="pre">Ref</span></code> to it, as <code class="docutils literal notranslate"><span class="pre">Visitor</span></code>
+does with <code class="docutils literal notranslate"><span class="pre">park</span></code>.</p>
+<p>To give a spawned model an input, pass one of the spawner’s inputs:
+<code class="docutils literal notranslate"><span class="pre">cb.spawn(Order,</span> <span class="pre">lead_time=self.lead_time)</span></code>. The new model gets its own
+cursor and its own random stream, derived deterministically from the trial
+seed and the spawn order.</p>
+</div>
+<p>When the visitor reaches the exit, it records its statistics and releases
+itself:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">d_park</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">entry_park</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">d_riding</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">riding</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">d_waiting</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">waiting</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">d_walking</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">walking</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">d_rides</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rides</span><span class="p">))</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">release</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.release(model)</span></code> stops the model’s processes. When a process releases its
+own model, as here, that process ends at the call. Memory is reclaimed when
+the trial ends.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>At the end of the cooldown the window stops every process, including
+those of spawned models, so a spawned process that loops forever can’t
+keep a trial alive. With <code class="docutils literal notranslate"><span class="pre">Window.until_idle()</span></code> there is no such stop:
+make sure spawned processes finish or block.</p>
+</div>
+</section>
+<section id="lines-you-can-leave-priority-stores">
+<h2>Lines you can leave: priority stores<a class="headerlink" href="#lines-you-can-leave-priority-stores" title="Link to this heading"></a></h2>
+<p>Each ride line is a <a class="reference internal" href="../reference/modeling.html#cimba.PriorityStore" title="cimba.PriorityStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">PriorityStore</span></code></a> of visitors:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">RideQueue</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">attraction</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">line</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">PriorityStore</span><span class="p">[</span><span class="n">Visitor</span><span class="p">]</span>
+    <span class="n">duration</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">pert</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attraction</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attraction</span> <span class="o">=</span> <span class="n">attraction</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">pert</span><span class="p">(</span>
+            <span class="n">low</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">MIN_DUR</span><span class="p">[</span><span class="n">attraction</span><span class="p">]),</span>
+            <span class="n">mode</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">MODE_DUR</span><span class="p">[</span><span class="n">attraction</span><span class="p">]),</span>
+            <span class="n">high</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">MAX_DUR</span><span class="p">[</span><span class="n">attraction</span><span class="p">]),</span>
+        <span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">server</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">visitor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+            <span class="n">visitor</span><span class="o">.</span><span class="n">waiting</span> <span class="o">+=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">visitor</span><span class="o">.</span><span class="n">entry_queue</span>
+            <span class="n">visitor_process</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">visitor</span><span class="o">.</span><span class="n">process_pointer</span><span class="p">)</span>
+            <span class="n">visitor_process</span><span class="o">.</span><span class="n">timers_clear</span><span class="p">()</span>
+            <span class="n">duration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
+            <span class="n">visitor</span><span class="o">.</span><span class="n">riding</span> <span class="o">+=</span> <span class="n">duration</span>
+            <span class="n">visitor_process</span><span class="o">.</span><span class="n">resume</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.PriorityStore[Visitor]</span></code> is typed: it holds <code class="docutils literal notranslate"><span class="pre">Visitor</span></code> handles, and
+putting anything else in it is a <em>compile-time</em> error. <code class="docutils literal notranslate"><span class="pre">get()</span></code> returns the
+highest-priority item that has waited longest, blocking while the store is
+empty. So in the ride server, <code class="docutils literal notranslate"><span class="pre">visitor</span></code> is a full view of the visitor model,
+and the server can update its <code class="docutils literal notranslate"><span class="pre">waiting</span></code> and <code class="docutils literal notranslate"><span class="pre">riding</span></code> fields directly.</p>
+<p>Joining a line with <code class="docutils literal notranslate"><span class="pre">put(item,</span> <span class="pre">priority)</span></code> is fire-and-forget. A visitor who
+may <em>leave</em> the line needs a ticket, so model-valued priority stores offer
+three more calls:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ticket</span> <span class="pre">=</span> <span class="pre">line.enqueue(item,</span> <span class="pre">priority)</span></code> joins and returns a ticket;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">line.position(ticket)</span></code> gives the item’s place in line, counting from 1,
+or 0 if it is no longer there;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">line.cancel(ticket)</span></code> leaves the line. It returns <code class="docutils literal notranslate"><span class="pre">False</span></code> if the item
+was already taken.</p></li>
+</ul>
+</section>
+<section id="waiting-with-timers">
+<h2>Waiting with timers<a class="headerlink" href="#waiting-with-timers" title="Link to this heading"></a></h2>
+<p>Here is the clever part of the visitor. It waits for three things at once: a ride, a
+reason to change lines and the end of its patience. Whichever comes first
+decides what it does. After joining a line, it sets two alarms on its own process and
+goes to sleep:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>        <span class="n">chosen</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">shortest_line</span><span class="p">(</span><span class="n">at</span><span class="p">)</span>
+        <span class="n">shortest</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">ride_queues</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">length</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">shortest</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">*</span> <span class="n">BALKING_THRESHOLD</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">n_balks</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">continue</span>
+
+        <span class="n">line</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">ride_queues</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">line</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">entry_queue</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="n">ticket</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">priority</span><span class="p">)</span>
+        <span class="n">me</span><span class="o">.</span><span class="n">timer_set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">*</span> <span class="n">JOCKEYING_THRESHOLD</span><span class="p">,</span> <span class="n">TIMER_JOCKEYING</span><span class="p">)</span>
+        <span class="n">me</span><span class="o">.</span><span class="n">timer_set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">*</span> <span class="n">RENEGING_THRESHOLD</span><span class="p">,</span> <span class="n">TIMER_RENEGING</span><span class="p">)</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">signal</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">suspend</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">signal</span> <span class="o">==</span> <span class="n">TIMER_JOCKEYING</span><span class="p">:</span>
+                <span class="n">replacement</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">shortest_line</span><span class="p">(</span><span class="n">at</span><span class="p">)</span>
+                <span class="n">replacement_length</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">ride_queues</span><span class="p">[</span><span class="n">replacement</span><span class="p">]</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">length</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">replacement</span> <span class="o">!=</span> <span class="n">chosen</span> <span class="ow">and</span> <span class="p">(</span>
+                    <span class="n">replacement_length</span> <span class="o">&lt;</span> <span class="n">line</span><span class="o">.</span><span class="n">position</span><span class="p">(</span><span class="n">ticket</span><span class="p">)</span>
+                <span class="p">):</span>
+                    <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">cancel</span><span class="p">(</span><span class="n">ticket</span><span class="p">):</span>
+                        <span class="n">chosen</span> <span class="o">=</span> <span class="n">replacement</span>
+                        <span class="n">line</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">ride_queues</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">line</span>
+                        <span class="n">ticket</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">enqueue</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">priority</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">n_jockeys</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">elif</span> <span class="n">signal</span> <span class="o">==</span> <span class="n">TIMER_RENEGING</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">cancel</span><span class="p">(</span><span class="n">ticket</span><span class="p">):</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">park</span><span class="o">.</span><span class="n">n_reneges</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">me</span><span class="o">.</span><span class="n">timers_clear</span><span class="p">()</span>
+                <span class="k">break</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">rides</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">break</span>
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/patience.svg"><img alt="A visitor sleeps in a line. A ride, an alarm to look for a shorter line and an alarm to give up can each wake it." src="../_images/patience.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The visitor sets both alarms and falls asleep. Only the first thing that happens
+counts.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><code class="docutils literal notranslate"><span class="pre">me.timer_set(delay,</span> <span class="pre">signal)</span></code> arranges for the process to be woken with
+<code class="docutils literal notranslate"><span class="pre">signal</span></code> after <code class="docutils literal notranslate"><span class="pre">delay</span></code> time units, unless something wakes it first.
+<code class="docutils literal notranslate"><span class="pre">cb.suspend()</span></code> blocks until <em>something</em> does: a timer, an interrupt or a
+<code class="docutils literal notranslate"><span class="pre">resume</span></code>. It returns the signal, so the visitor knows why it woke:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TIMER_JOCKEYING</span></code> (17): look for a shorter line, and switch if it is
+shorter than our position in this one;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TIMER_RENEGING</span></code> (42): give up, leave the line, clear the remaining
+timers and walk on;</p></li>
+<li><p>anything else: the ride server resumed us after the ride.</p></li>
+</ul>
+<p>On the other side, the ride server boards the visitor, cancels the visitor’s
+pending alarms and resumes it when the ride is over:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">visitor_process</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">visitor</span><span class="o">.</span><span class="n">process_pointer</span><span class="p">)</span>
+<span class="n">visitor_process</span><span class="o">.</span><span class="n">timers_clear</span><span class="p">()</span>
+<span class="o">...</span>
+<span class="n">visitor_process</span><span class="o">.</span><span class="n">resume</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This pattern of <em>enqueue, arm timers, suspend, and let whoever finishes first
+decide</em> is how you model patience, timeouts and service-level deadlines in
+PyCimba.</p>
+</section>
+<section id="sharing-logic-with-a-function">
+<h2>Sharing logic with a function<a class="headerlink" href="#sharing-logic-with-a-function" title="Link to this heading"></a></h2>
+<p>The visitor needs the shortest line serving an attraction twice: once to
+join a line and again, when the jockeying timer fires, to look for a better
+one. That search belongs to the park, so it’s written once, as a
+<code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> on <code class="docutils literal notranslate"><span class="pre">Park</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">shortest_line</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attraction</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Index of the shortest line serving ``attraction``.&quot;&quot;&quot;</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">shortest</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ride_queues</span><span class="p">)):</span>
+        <span class="n">ride</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ride_queues</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">ride</span><span class="o">.</span><span class="n">attraction</span> <span class="o">==</span> <span class="n">attraction</span><span class="p">:</span>
+            <span class="n">length</span> <span class="o">=</span> <span class="n">ride</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">length</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">length</span> <span class="o">&lt;</span> <span class="n">shortest</span><span class="p">:</span>
+                <span class="n">chosen</span> <span class="o">=</span> <span class="n">index</span>
+                <span class="n">shortest</span> <span class="o">=</span> <span class="n">length</span>
+    <span class="k">return</span> <span class="n">chosen</span>
+</pre></div>
+</div>
+<p>The visitor calls it through its reference, <code class="docutils literal notranslate"><span class="pre">self.park.shortest_line(at)</span></code>,
+exactly as you would call a method in Python. A <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> is compiled
+with its class and can be called from processes, hooks, events, predicates
+and other functions. It can even block. Its parameters and return value are
+annotated (<code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code> or a model class). As you’ll see in
+<a class="reference internal" href="../guides/policies.html"><span class="doc">Compare policies with polymorphic functions</span></a>, that is also what lets a subclass override it.</p>
+</section>
+<section id="several-servers-per-line">
+<h2>Several servers per line<a class="headerlink" href="#several-servers-per-line" title="Link to this heading"></a></h2>
+<p>Some attractions run two or three ride vehicles off the same line. A process
+can run in several <strong>copies</strong>, each an independent coroutine over the same
+model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">RideQueueTwo</span><span class="p">(</span><span class="n">RideQueue</span><span class="p">):</span>
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">copies</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">server</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">visitor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+            <span class="n">visitor</span><span class="o">.</span><span class="n">waiting</span> <span class="o">+=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">visitor</span><span class="o">.</span><span class="n">entry_queue</span>
+            <span class="n">visitor_process</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">visitor</span><span class="o">.</span><span class="n">process_pointer</span><span class="p">)</span>
+            <span class="n">visitor_process</span><span class="o">.</span><span class="n">timers_clear</span><span class="p">()</span>
+            <span class="n">duration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
+            <span class="n">visitor</span><span class="o">.</span><span class="n">riding</span> <span class="o">+=</span> <span class="n">duration</span>
+            <span class="n">visitor_process</span><span class="o">.</span><span class="n">resume</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&#64;cb.process(copies=2)</span></code> starts two server processes for every
+<code class="docutils literal notranslate"><span class="pre">RideQueueTwo</span></code>. Because <code class="docutils literal notranslate"><span class="pre">RideQueueTwo</span></code> subclasses <code class="docutils literal notranslate"><span class="pre">RideQueue</span></code>, it
+inherits all the fields and only overrides the process declaration. The park
+builds a <em>heterogeneous</em> list, with some lines of each class:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">closing</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">PARK_OPEN</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">closing</span> <span class="o">=</span> <span class="n">closing</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">ride_queues</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">RideQueue</span> <span class="k">if</span> <span class="n">SERVERS_PER_Q</span><span class="p">[</span><span class="n">attraction</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span>
+         <span class="n">RideQueueTwo</span> <span class="k">if</span> <span class="n">SERVERS_PER_Q</span><span class="p">[</span><span class="n">attraction</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span>
+         <span class="n">RideQueueThree</span><span class="p">)(</span><span class="n">attraction</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">attraction</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">NUM_ATTRACTIONS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">NUM_QUEUES</span><span class="p">[</span><span class="n">attraction</span><span class="p">]))</span>
+    <span class="p">]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ride_queues:</span> <span class="pre">list[RideQueue]</span></code> accepts any subclass. In compiled code,
+<code class="docutils literal notranslate"><span class="pre">self.park.ride_queues[index]</span></code> is seen through the base class, so the
+visitor can read <code class="docutils literal notranslate"><span class="pre">attraction</span></code> and <code class="docutils literal notranslate"><span class="pre">line</span></code> on every item regardless of its
+subclass. Each class is compiled once, however many instances there are.</p>
+</section>
+<section id="a-park-that-closes">
+<h2>A park that closes<a class="headerlink" href="#a-park-that-closes" title="Link to this heading"></a></h2>
+<p>The park stops admitting visitors at closing time, but people already inside
+should finish their day. That’s what the <strong>cooldown</strong> is for:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">park</span> <span class="o">=</span> <span class="n">Park</span><span class="p">()</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+        <span class="n">park</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="n">PARK_OPEN</span><span class="p">,</span> <span class="n">cooldown</span><span class="o">=</span><span class="mf">2_000.0</span><span class="p">),</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">20260613</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Arrivals stop at <code class="docutils literal notranslate"><span class="pre">PARK_OPEN</span></code>. For the next 2,000 minutes of cooldown the
+remaining visitors ride, walk and leave. Datasets keep collecting during the
+cooldown, so every visitor’s time in the park is recorded. Time-weighted
+statistics, such as a resource’s utilization, stop at the end of
+<code class="docutils literal notranslate"><span class="pre">duration</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_3_1.py
+<span class="go">Cimba engine 3.0.0; 9 attractions, 11 queues, 14 ride servers</span>
+<span class="go">20 trials in 1.88 s</span>
+<span class="go">n_visitors: 476.350</span>
+<span class="go">avg_rides: 2.493</span>
+<span class="go">avg_time_in_park: 58.854</span>
+<span class="go">avg_riding: 16.821</span>
+<span class="go">avg_waiting: 4.737</span>
+<span class="go">avg_walking: 33.450</span>
+<span class="go">n_balks: 0.000</span>
+<span class="go">n_jockeys: 0.000</span>
+<span class="go">n_reneges: 195.500</span>
+</pre></div>
+</div>
+<p>About 476 visitors a day, each riding two or three attractions and spending
+most of their hour walking. The last three lines count events for the whole park.
+Nobody balks or jockeys at these patience settings, but reneging is common: 195.5
+times a day, or about four times for every ten visitors. That’s a hint that some ride lines move
+slowly relative to visitors’ patience. Try raising <code class="docutils literal notranslate"><span class="pre">ARRIVAL_RATE</span></code> or
+lowering <code class="docutils literal notranslate"><span class="pre">RENEGING_THRESHOLD</span></code> and watch the behaviors change.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Sleep until something happens. Then ask why you woke up.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Static model</p></td>
+<td><p>Built before the trial and there until the end, like a ride.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dynamic model</p></td>
+<td><p>Created during the trial and removed again, like a visitor.</p></td>
+</tr>
+<tr class="row-even"><td><p>Timer</p></td>
+<td><p>An alarm clock on a process. It wakes the process after a given time,
+unless something else does first.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Suspend and resume</p></td>
+<td><p>A process goes to sleep until another process wakes it.</p></td>
+</tr>
+<tr class="row-even"><td><p>Balking, jockeying, reneging</p></td>
+<td><p>Not joining a line, changing to another line, and giving up while
+waiting.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cooldown</p></td>
+<td><p>Extra time after the measured period, so that visitors who are still
+inside can finish.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.spawn(ModelClass,</span> <span class="pre">field=value,</span> <span class="pre">...)</span></code> creates a model during a trial;
+<code class="docutils literal notranslate"><span class="pre">cb.release(model)</span></code> removes it. Spawned models hold values, refs, inputs
+and behavior, but no entities or children.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PriorityStore[M]</span></code> holds typed model handles; <code class="docutils literal notranslate"><span class="pre">enqueue</span></code>, <code class="docutils literal notranslate"><span class="pre">position</span></code>
+and <code class="docutils literal notranslate"><span class="pre">cancel</span></code> let items leave a line.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timer_set</span></code>, <code class="docutils literal notranslate"><span class="pre">suspend</span></code>, <code class="docutils literal notranslate"><span class="pre">resume</span></code> and <code class="docutils literal notranslate"><span class="pre">timers_clear</span></code> express
+patience and deadlines.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> shares logic between processes; it’s called like a method.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&#64;cb.process(copies=n)</span></code> runs several identical processes; subclasses can
+override processes; <code class="docutils literal notranslate"><span class="pre">list[Base]</span></code> holds mixed subclasses.</p></li>
+<li><p>The cooldown lets in-flight work finish after the measurement window.</p></li>
+</ul>
+<p>In <a class="reference internal" href="harbor.html"><span class="doc">4. Combine models and wait for conditions</span></a> we assemble a model from several cooperating sub-models and
+learn to wait on arbitrary conditions.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="cheese.html" class="btn btn-neutral float-left" title="2. Share resources and interrupt processes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="harbor.html" class="btn btn-neutral float-right" title="4. Combine models and wait for conditions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

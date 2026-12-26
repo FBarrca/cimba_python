@@ -1,0 +1,417 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12. Think in sequential decisions &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="13. See why plans based on averages fail" href="averages.html" />
+    <link rel="prev" title="Sequential decision analytics" href="sequential_decision_analytics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">12. Think in sequential decisions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#you-have-already-made-one">You have already made one</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#a-plan-or-a-policy">A plan or a policy?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-do-you-find-a-good-policy">How do you find a good policy?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#four-ways-to-decide">Four ways to decide</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-we-need-a-harder-example">Why we need a harder example</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">12. Think in sequential decisions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/sequential_decisions.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="think-in-sequential-decisions">
+<h1>12. Think in sequential decisions<a class="headerlink" href="#think-in-sequential-decisions" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> What makes some decisions different from others, and what do we
+look for when we want to make them well?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>recognize a sequential decision</p></li>
+<li><p>explain why the best plan can lose to a simple rule</p></li>
+<li><p>name the four ways to make such a decision</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a>, for the warehouse. You can follow the ideas without
+the code.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/c58cad45072a6fe14f8602dd7ea61660/plans.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">plans.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>Some decisions you make once: where to build a factory, which van to buy. Most decisions at
+work aren’t like that. You order stock on Monday, and again next Monday. You choose the
+next job for a machine, and an hour later you choose again.</p>
+<p>There is a pattern in them. <strong>You decide, something happens that you didn’t know, and then
+you decide again, from wherever that left you.</strong> These are <em>sequential decisions</em>. This
+section of the book is about making them well.</p>
+<section id="you-have-already-made-one">
+<h2>You have already made one<a class="headerlink" href="#you-have-already-made-one" title="Link to this heading"></a></h2>
+<p>In <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a> a warehouse starts the month with 100 cases. A truck comes every
+Thursday. On Monday or Tuesday evening the warehouse may pay €60 to bring one pallet of 30
+cases forward. Customers order about 32 cases a day, but some days it’s 18 and some days
+it’s 45.</p>
+<p>Here is the first week of one simulated month:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 16.0%" />
+<col style="width: 18.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Evening</p></th>
+<th class="head"><p>Orders</p></th>
+<th class="head"><p>Cases left</p></th>
+<th class="head"><p>What do we do?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Monday</p></td>
+<td><p>32</p></td>
+<td><p>68</p></td>
+<td><p>Plenty left. Wait.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tuesday</p></td>
+<td><p>41</p></td>
+<td><p>27</p></td>
+<td><p>One more day until the truck, and demand is about 32. Bring the pallet forward.</p></td>
+</tr>
+<tr class="row-even"><td><p>Wednesday</p></td>
+<td><p>34</p></td>
+<td><p>23</p></td>
+<td><p>The pallet came this morning. Without it, we would have lost seven cases of sales.</p></td>
+</tr>
+</tbody>
+</table>
+<p>On Monday nobody could know that Tuesday would bring 41 orders. In another month Tuesday
+brings 15, and the pallet can stay where it is. <strong>The right choice depends on what has
+happened so far.</strong></p>
+<p>And each choice has a consequence for later. A pallet that comes early isn’t on Thursday’s
+truck. Sales that are lost on Wednesday don’t come back.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/decision_loop.svg"><img alt="A circle of four steps. Look at the state, decide, learn something new, and the system changes. Then it starts again." src="../_images/decision_loop.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Every sequential decision goes round this loop. The costs add up along the way, so
+we judge the whole journey and not one step.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Think back to <a class="reference internal" href="rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a>. Accepting a repair ties up the technician
+and changes the risk for the next customer. Ask yourself, <em>does my choice
+today change what I can do tomorrow?</em></p>
+</section>
+<section id="a-plan-or-a-policy">
+<h2>A plan or a policy?<a class="headerlink" href="#a-plan-or-a-policy" title="Link to this heading"></a></h2>
+<p>Suppose your manager asks for a plan: <em>for the next four weeks, on which days do we bring
+a pallet forward?</em> Each week we can choose Monday, Tuesday or not at all. That makes 3 × 3
+× 3 × 3 = 81 possible plans.</p>
+<p>81 is few enough to try them all. The script <a class="reference download internal" download="" href="../_downloads/2f6293ba79dfe33a99c0753c1dafc857/plan_or_policy.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/plan_or_policy.py</span></code></a> runs each plan through the same 10,000 months. It then
+does the same with a rule of one line: <em>bring the pallet forward if fewer than 40 cases are
+left.</em></p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.plan_or_policy
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                                  Expedited  Stockout     Cost
+No expediting (- - - -)                0.00     51.8%   981.92
+Best plan (- - - Tue)                  1.00     49.6%   922.63
+Policy (stock below 40)                1.61     27.1%   852.58
+Policy minus best plan  -70.04 euros (95% CI [-73.13, -66.96])
+</pre></div>
+</div>
+<p>(Chapter 7 ran the rule on 100,000 months, so its cost there differs by a few euros.)</p>
+<p>Compare the best plan with the policy. We checked <em>every possible plan</em> and took the best one. The rule still
+costs <strong>€70 a month less</strong> and runs out of stock in 27% of the months instead of 50%.</p>
+<p>The plan isn’t badly made. No fixed plan does better on these months, because a plan has to choose before it
+knows anything. The rule waits and looks. This picture shows what it did in eight of the
+months:</p>
+<figure class="forecast-plot align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/plan_or_policy.svg"><img alt="Eight months of four weeks. The best plan expedites on Tuesday of week 4 in every month. The policy expedites in different weeks in each month, and in some months not at all." src="../_images/plan_or_policy.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Each row is a month. The plan does the same in all of them. The policy pays for a
+pallet only when the stock is low.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>In three months out of ten the rule never pays for a pallet. In two out of ten it pays every
+single week. It is one rule, but it makes different decisions, because the months are
+different.</p>
+<p>A rule like this is called a <strong>policy</strong>: it turns what you know now into a decision.</p>
+<blockquote>
+<div><p><em>A plan says what to do on Tuesday. A policy says how to decide on Tuesday.</em></p>
+</div></blockquote>
+<p>That changes what we search for. Not the best decision, but the best <strong>way of deciding</strong>.
+This is what <strong>sequential decision analytics</strong> is about.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Plans are still useful. Suppliers and drivers need to know what is coming. But if you
+make a new plan every Monday from the latest stock, then <em>that habit</em> is your
+policy, and you can test it like any other.</p>
+</div>
+</section>
+<section id="how-do-you-find-a-good-policy">
+<h2>How do you find a good policy?<a class="headerlink" href="#how-do-you-find-a-good-policy" title="Link to this heading"></a></h2>
+<p>You can’t judge a policy by one decision, or by one month. A good policy can have a bad
+month, and a bad one can be lucky. You need to know how it does over many months that could
+happen.</p>
+<p>That is why this section needs the first one:</p>
+<ol class="arabic simple">
+<li><p><strong>Copy the system</strong> in a simulation: what you know, what you can do, what may happen.</p></li>
+<li><p><strong>Write down a policy</strong>, any policy.</p></li>
+<li><p><strong>Run it</strong> through thousands of possible futures and add up what it costs.</p></li>
+<li><p><strong>Try a better one</strong> on the same futures, and compare.</p></li>
+</ol>
+<p>Forecasts and optimizers have a place here too, but it is a different place than you may
+expect. A forecast doesn’t decide anything. It is one of the things that a policy may
+look at. An optimizer can be <em>part</em> of a policy, or it can search for the policy’s best
+settings. The policy comes first, and these tools serve it.</p>
+</section>
+<section id="four-ways-to-decide">
+<h2>Four ways to decide<a class="headerlink" href="#four-ways-to-decide" title="Link to this heading"></a></h2>
+<p>How could you decide on Tuesday evening? Warren Powell, who developed this framework, sorted
+the possible answers into four groups. Every policy that you will ever meet is one of these,
+or a mix of them.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 44.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Way to decide</p></th>
+<th class="head"><p>In the warehouse</p></th>
+<th class="head"><p>Where you learn it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Follow a rule</strong></p></td>
+<td><p>“Fewer than 40 cases? Bring the pallet forward.”</p></td>
+<td><p><a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a>, <a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Optimize, with a safety margin</strong></p></td>
+<td><p>Calculate the cheapest choice as if you knew the demand, but count on more orders
+than the forecast says.</p></td>
+<td><p><a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Look ahead</strong></p></td>
+<td><p>Imagine many possible Wednesdays for each choice. Take the choice that costs
+least on average.</p></td>
+<td><p><a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Learn what a situation is worth</strong></p></td>
+<td><p>Learn from experience what it costs to go into Wednesday with 27 cases. Pick the
+choice that leads to the better situation.</p></td>
+<td><p><a class="reference internal" href="learned_value.html"><span class="doc">19. Train a neural network to decide</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>The first two are simple decisions with numbers that you tune. The last two think about the
+consequences: one calculates them on the spot, the other remembers them.</p>
+<p>None of the four is always best. A rule is easy to explain and hard to beat when life is
+simple. Looking ahead pays when one choice gets in the way of another. So we try them in
+order, from simple to clever, and each has to prove that it is worth the extra effort.</p>
+<p>The Powell names for the four are <em>policy function approximation</em> (PFA), <em>cost function
+approximation</em> (CFA), <em>direct lookahead</em> (DLA) and <em>value function approximation</em> (VFA). You
+will see these names in books and papers. The ideas matter more than the names.</p>
+</section>
+<section id="why-we-need-a-harder-example">
+<h2>Why we need a harder example<a class="headerlink" href="#why-we-need-a-harder-example" title="Link to this heading"></a></h2>
+<p>For the warehouse, “fewer than 40 cases” is nearly all there is to say. Real operations are
+rarely that kind. Products share a machine. Making one means not making another. A
+delay on Monday causes a shortage on Friday, of something else.</p>
+<p>So in the next chapter we move to a plant with five drinks and one bottling line. There
+we follow a plan that is perfect on paper, and watch it fail.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Don’t look for the best decision. Look for the best way of deciding.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sequential decision</p></td>
+<td><p>A decision that comes back again and again, where each choice changes what you can
+do next.</p></td>
+</tr>
+<tr class="row-odd"><td><p>State</p></td>
+<td><p>Everything you know now that matters for the decision, such as the stock and the day
+of the week.</p></td>
+</tr>
+<tr class="row-even"><td><p>Plan</p></td>
+<td><p>A list of decisions that you make in advance.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Policy</p></td>
+<td><p>A rule that turns what you know now into a decision.</p></td>
+</tr>
+<tr class="row-even"><td><p>Sequential decision analytics</p></td>
+<td><p>Finding a good policy by describing the problem, trying policies on many possible
+futures, and comparing them.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A decision is sequential when today’s choice changes what you can do tomorrow.</p></li>
+<li><p>A plan chooses before it knows. A policy looks first. That is why a simple policy
+can beat the best of all plans.</p></li>
+<li><p>So search for the best way of deciding, not for the best decision.</p></li>
+<li><p>Judge a policy over many possible futures. One good month proves nothing.</p></li>
+<li><p>There are four ways to decide: follow a rule, optimize with a margin, look ahead, or
+learn what a situation is worth. Start with the simple ones.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a> introduces the bottling plant, and shows how badly a good plan can fail when
+nobody looks at the stock.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="sequential_decision_analytics.html" class="btn btn-neutral float-left" title="Sequential decision analytics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="averages.html" class="btn btn-neutral float-right" title="13. See why plans based on averages fail" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

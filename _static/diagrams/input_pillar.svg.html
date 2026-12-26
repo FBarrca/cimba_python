@@ -1,0 +1,100 @@
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 565" role="img" aria-labelledby="t-pillar d-pillar">
+<title id="t-pillar">The input-modeling pillar</title><desc id="d-pillar">Native draws and prepared rows feed a model directly. Workers evaluate fitted models locally on the features a running trial supplies.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="band-label" x="15" y="24">Native draws and prepared rows</text>
+<a href="../reference/inputs.html#distributions-inputs-dist" aria-label="inputs.dist.*"><title>inputs.dist.*</title>
+<rect class="box pillar-soft" x="15" y="40" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="68.0" text-anchor="middle">inputs.dist.*</text>
+<text class="sub" x="140.0" y="84.0" text-anchor="middle">C draws each value during the trial</text>
+<text class="sub" x="140.0" y="98.0" text-anchor="middle">on the input&#x27;s own stream</text>
+</a>
+<a href="../reference/inputs.html#recorded-data" aria-label="inputs.trace(data)"><title>inputs.trace(data)</title>
+<rect class="box pillar-soft" x="15" y="175" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="203.0" text-anchor="middle">inputs.trace(data)</text>
+<text class="sub" x="140.0" y="219.0" text-anchor="middle">Trials replay the recorded values</text>
+<text class="sub" x="140.0" y="233.0" text-anchor="middle">from one read-only array</text>
+</a>
+<a href="../reference/inputs.html#external-scenarios" aria-label="inputs.generated"><title>inputs.generated</title>
+<rect class="box pillar-soft" x="15" y="310" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="338.0" text-anchor="middle">inputs.generated</text>
+<text class="sub" x="140.0" y="354.0" text-anchor="middle">Python generates one or more</text>
+<text class="sub" x="140.0" y="368.0" text-anchor="middle">columns per replication seed</text>
+</a>
+<a href="inputs.html#where-values-come-from" aria-label="row buffers"><title>row buffers</title>
+<rect class="box " x="305" y="135" width="190" height="266" rx="6" ry="6"/>
+<text class="title" x="400.0" y="202.0" text-anchor="middle">row buffers</text>
+<text class="sub" x="400.0" y="218.0" text-anchor="middle">read-only memory</text>
+<text class="sub" x="400.0" y="232.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="246.0" text-anchor="middle">generated rows keyed by</text>
+<text class="sub" x="400.0" y="260.0" text-anchor="middle">source, stream, seed</text>
+<text class="sub" x="400.0" y="274.0" text-anchor="middle">and length</text>
+<text class="sub" x="400.0" y="288.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="302.0" text-anchor="middle">shared across trials</text>
+<text class="sub" x="400.0" y="316.0" text-anchor="middle">with matching keys</text>
+<text class="sub" x="400.0" y="330.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="344.0" text-anchor="middle">extend doubles the length</text>
+</a>
+<a href="native.html#arch-native-inputs" aria-label="inputs.c"><title>inputs.c</title>
+<rect class="box pillar" x="540" y="110" width="190" height="210" rx="6" ry="6"/>
+<text class="title pillar-text" x="635.0" y="156.0" text-anchor="middle">inputs.c</text>
+<text class="sub pillar-text" x="635.0" y="172.0" text-anchor="middle">one InputSlot per input field</text>
+<text class="sub pillar-text" x="635.0" y="186.0" text-anchor="middle">in the trial record</text>
+<text class="sub pillar-text" x="635.0" y="200.0" text-anchor="middle"></text>
+<text class="sub pillar-text" x="635.0" y="214.0" text-anchor="middle">kind · policy · parameters</text>
+<text class="sub pillar-text" x="635.0" y="228.0" text-anchor="middle">stream state · data · cursor</text>
+<text class="sub pillar-text" x="635.0" y="242.0" text-anchor="middle">series step · origin · history</text>
+<text class="sub pillar-text" x="635.0" y="256.0" text-anchor="middle"></text>
+<text class="sub pillar-text" x="635.0" y="270.0" text-anchor="middle">own random stream</text>
+<text class="sub pillar-text" x="635.0" y="284.0" text-anchor="middle">exhaustion policy</text>
+</a>
+<a href="../concepts/inputs.html#declaring-inputs" aria-label="model code"><title>model code</title>
+<rect class="box " x="770" y="150" width="118" height="130" rx="6" ry="6"/>
+<text class="title" x="829.0" y="191.0" text-anchor="middle">model code</text>
+<text class="sub" x="829.0" y="207.0" text-anchor="middle">x.next()</text>
+<text class="sub" x="829.0" y="221.0" text-anchor="middle">x.fill(a)</text>
+<text class="sub" x="829.0" y="235.0" text-anchor="middle">d.now()  d.at(t)</text>
+<text class="sub" x="829.0" y="249.0" text-anchor="middle">work[case_id]</text>
+</a>
+<path class="edge pillar" d="M 265 78.0 L 538 150" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="420" y="82" text-anchor="middle">parameters</text>
+<path class="edge pillar" d="M 265 213.0 L 303 213.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 265 348.0 L 303 348.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 495 250 L 538 250" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="517.5" y="242" text-anchor="middle">data*</text>
+<path class="edge " d="M 730 215 L 768 215" marker-end="url(#arrow)"/>
+<text class="edge-label" x="750.0" y="205" text-anchor="middle">1 C call</text>
+<a href="inputs.html#exhaustion-and-extension" aria-label="on exhaustion"><title>on exhaustion</title>
+<rect class="box " x="540" y="345" width="190" height="56" rx="6" ry="6"/>
+<text class="title plain" x="635.0" y="370.0" text-anchor="middle">on exhaustion</text>
+<text class="sub" x="635.0" y="386.0" text-anchor="middle">fail · wrap · end_trial · extend</text>
+</a>
+<path class="edge dashed" d="M 635.0 320 L 635.0 343" marker-end="url(#arrow)"/>
+<text class="band-label" x="15" y="437">Predictions during a trial</text>
+<a href="../reference/inputs.html#predictions-during-a-trial" aria-label="inputs.sklearn"><title>inputs.sklearn</title>
+<rect class="box pillar-soft" x="15" y="453" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="481.0" text-anchor="middle">inputs.sklearn</text>
+<text class="sub" x="140.0" y="497.0" text-anchor="middle">scikit-learn or LightGBM</text>
+<text class="sub" x="140.0" y="511.0" text-anchor="middle">one value or a vector</text>
+</a>
+<a href="inputs.html#native-predictions" aria-label="onnx.c · predictions.c"><title>onnx.c · predictions.c</title>
+<rect class="box pillar" x="305" y="453" width="361" height="76" rx="6" ry="6"/>
+<text class="title pillar-text" x="485.5" y="481.0" text-anchor="middle">onnx.c · predictions.c</text>
+<text class="sub pillar-text" x="485.5" y="497.0" text-anchor="middle">ONNX Runtime C API</text>
+<text class="sub pillar-text" x="485.5" y="511.0" text-anchor="middle">one feature row on the worker</text>
+</a>
+<a href="../concepts/predictions.html#asking-for-a-prediction" aria-label="model code"><title>model code</title>
+<rect class="box " x="706" y="453" width="182" height="76" rx="6" ry="6"/>
+<text class="title" x="797.0" y="474.0" text-anchor="middle">model code</text>
+<text class="sub" x="797.0" y="490.0" text-anchor="middle">x.predict(t)</text>
+<text class="sub" x="797.0" y="504.0" text-anchor="middle">x.predict_into(a, t)</text>
+<text class="sub" x="797.0" y="518.0" text-anchor="middle">x.predict_proba(a, t)</text>
+</a>
+<path class="edge " d="M 305 479 L 267 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 265 503 L 303 503" marker-end="url(#arrow-pillar)"/>
+<path class="edge " d="M 706 479 L 668 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 666 503 L 704 503" marker-end="url(#arrow-pillar)"/>
+<text class="band-note" x="888" y="555" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>
+</svg></div>

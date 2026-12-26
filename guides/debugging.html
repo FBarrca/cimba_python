@@ -1,0 +1,269 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debug a failed trial &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Bring a forecast or simulator" href="custom_sources.html" />
+    <link rel="prev" title="Capture and plot histories" href="captures.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Debug a failed trial</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#see-what-failed">See what failed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reproduce-one-trial">Reproduce one trial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#watch-it-with-logging">Watch it with logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#typical-causes">Typical causes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Debug a failed trial</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/debugging.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="debug-a-failed-trial">
+<h1>Debug a failed trial<a class="headerlink" href="#debug-a-failed-trial" title="Link to this heading"></a></h1>
+<p><strong>Goal:</strong> find out why trials failed and reproduce one in isolation.</p>
+<section id="see-what-failed">
+<h2>See what failed<a class="headerlink" href="#see-what-failed" title="Link to this heading"></a></h2>
+<p>By default the experiment records failures and continues. Each failure
+identifies the original trial and gives its seed and reason.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">failures</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">failures</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">failure</span> <span class="ow">in</span> <span class="n">failures</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">failure</span><span class="o">.</span><span class="n">point</span><span class="p">,</span> <span class="n">failure</span><span class="o">.</span><span class="n">replication</span><span class="p">,</span> <span class="n">failure</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="n">failure</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Reasons name the input or operation involved, using the canonical path of
+the model instance. Outputs of failed trials are <code class="docutils literal notranslate"><span class="pre">nan</span></code> and are skipped by
+<a class="reference internal" href="../reference/experiments.html#cimba.Samples.summary" title="cimba.Samples.summary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summary()</span></code></a> and <a class="reference internal" href="../reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compare()</span></code></a>.</p>
+<p>To stop at the first failed batch, ask for an exception. Its <code class="docutils literal notranslate"><span class="pre">failure</span></code>
+attribute holds the first failed trial in that batch.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cimba.experiments</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrialsFailed</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">TrialsFailed</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">failure</span><span class="p">)</span>
+    <span class="k">raise</span>
+</pre></div>
+</div>
+</section>
+<section id="reproduce-one-trial">
+<h2>Reproduce one trial<a class="headerlink" href="#reproduce-one-trial" title="Link to this heading"></a></h2>
+<p>Keep the experiment and its inputs unchanged while investigating. Pass
+one failure record to <code class="docutils literal notranslate"><span class="pre">only</span></code> or select a trial by its zero-based point
+and replication. The default is one worker.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">failures</span><span class="p">:</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">failures</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">again</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">only</span><span class="p">(</span><span class="n">trials</span><span class="o">=</span><span class="p">[</span><span class="n">first</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">again</span><span class="o">.</span><span class="n">failure_reasons</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">again</span><span class="o">.</span><span class="n">to_table</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>For example, <code class="docutils literal notranslate"><span class="pre">experiment.only(trials=[(1,</span> <span class="pre">2)])</span></code> selects replication 2
+at point 1. Its result has shape <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">1)</span></code>. The table still reports
+point 1 and replication 2. To rerun all failures, pass the whole nonempty
+list to <code class="docutils literal notranslate"><span class="pre">experiment.only(trials=failures)</span></code>.</p>
+</section>
+<section id="watch-it-with-logging">
+<h2>Watch it with logging<a class="headerlink" href="#watch-it-with-logging" title="Link to this heading"></a></h2>
+<p>Add <code class="docutils literal notranslate"><span class="pre">cb.log</span></code> calls to the processes involved (they cost nothing while
+disabled), enable them, and rerun the single trial:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">TRACE</span> <span class="o">=</span> <span class="mi">1</span>
+
+<span class="c1"># in the model:</span>
+<span class="c1">#     cb.log(TRACE, &quot;next gap&quot;, gap)</span>
+
+<span class="n">cb</span><span class="o">.</span><span class="n">set_engine_log_level</span><span class="p">(</span><span class="n">TRACE</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">failures</span><span class="p">:</span>
+        <span class="n">experiment</span><span class="o">.</span><span class="n">only</span><span class="p">(</span><span class="n">trials</span><span class="o">=</span><span class="p">[</span><span class="n">failures</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">set_engine_log_level</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each line shows the trial index, simulated time, process name, your message
+and value.</p>
+</section>
+<section id="typical-causes">
+<h2>Typical causes<a class="headerlink" href="#typical-causes" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Symptom</p></th>
+<th class="head"><p>Likely cause and fix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">…</span> <span class="pre">exhausted</span> <span class="pre">after</span> <span class="pre">N</span> <span class="pre">values</span></code></p></td>
+<td><p>A trace shorter than the run needs. Use <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;wrap&quot;</span></code>,
+a longer recording, a shorter window, or a resampling source.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">…</span> <span class="pre">requested</span> <span class="pre">length</span> <span class="pre">N</span> <span class="pre">exceeds</span> <span class="pre">maximum</span> <span class="pre">M</span></code></p></td>
+<td><p>Check for a loop or an excessive look-ahead. For a legitimate longer
+run increase <code class="docutils literal notranslate"><span class="pre">max_length</span></code> on the source.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">…</span> <span class="pre">source</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">prefix-stable</span></code></p></td>
+<td><p>A longer generation changed earlier values. Use a fixed length or
+generate in time order using only the supplied RNG.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">…</span> <span class="pre">generator</span> <span class="pre">returned</span> <span class="pre">invalid</span> <span class="pre">rows</span></code></p></td>
+<td><p>Check the axes, numeric dtype and finiteness of the generated array.
+See <a class="reference internal" href="custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> when creating the experiment</p></td>
+<td><p>A missing parameter, source, field value or reference, a reference
+to a model outside the tree, or a model used twice. The message names
+the path.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ModelCompileError</span></code> from <code class="docutils literal notranslate"><span class="pre">run()</span></code></p></td>
+<td><p>Unsupported code in a compiled method, or a call to a method that
+isn’t a <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>. See <a class="reference internal" href="../concepts/compiled_code.html"><span class="doc">Writing compiled code</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>The run never finishes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Window.until_idle()</span></code> on a model that always has future events
+(including a spawned process that loops forever). Use a finite
+duration.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Outputs are all <code class="docutils literal notranslate"><span class="pre">nan</span></code></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hook didn’t set them, or every trial failed.</p></td>
+</tr>
+</tbody>
+</table>
+<p>If the Python process itself crashes (a segmentation fault), run with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-X</span> <span class="pre">faulthandler</span></code> to see where, and please report it with the model.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="captures.html" class="btn btn-neutral float-left" title="Capture and plot histories" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="custom_sources.html" class="btn btn-neutral float-right" title="Bring a forecast or simulator" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

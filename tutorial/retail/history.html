@@ -1,0 +1,426 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. What did customers really want? &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="2. Would another buying rule have worked?" href="replay.html" />
+    <link rel="prev" title="From sales records to better orders" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">From sales records to better orders</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">1. What did customers really want?</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#rebuild-the-shelf-before-estimating-demand">Rebuild the shelf before estimating demand</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#inspect-the-delayed-shipment">Inspect the delayed shipment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-a-sellout-tells-us">What a sellout tells us</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="replay.html">2. Would another buying rule have worked?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="decision.html">3. How much should we trust the answer?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#run-the-capstone">Run the capstone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#where-to-start">Where to start</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="index.html">From sales records to better orders</a></li>
+      <li class="breadcrumb-item active">1. What did customers really want?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/tutorial/retail/history.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="what-did-customers-really-want">
+<h1>1. What did customers really want?<a class="headerlink" href="#what-did-customers-really-want" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> If the shop sold everything, how much could it have sold?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>reproduce stock movements from three recorded inputs</p></li>
+<li><p>spot the weeks when sales give only a lower bound on requests</p></li>
+<li><p>estimate demand without discarding the busiest weeks</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="../inventory.html"><span class="doc">6. Drive a model with real data</span></a> and <a class="reference internal" href="../forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>.</p>
+</div>
+<p>Week 3 ends with 16 units sold. Week 4 ends with zero. Before you
+decide whether demand collapsed, read the first five rows of the
+<a class="reference download internal" download="" href="../../_downloads/d3e0977af2419604159d44eab3b660bf/retail.csv"><code class="xref download docutils literal notranslate"><span class="pre">ledger</span></code></a>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>week,received,stock,due,cases,lead,sold,left
+1,0,60,0,0,1,11,49
+2,0,49,0,0,2,33,16
+3,0,16,0,5,2,16,0
+4,0,0,50,0,1,0,0
+5,50,50,0,0,1,17,33
+</pre></div>
+</div>
+<p>The shop opened week 3 with 16 units. The buyer ordered five cases
+of ten. The shipment took two weeks. In week 4 those 50 units were
+still due. They arrived in week 5.</p>
+<p>In week 3 customers asked for <strong>at least 16</strong> units. In week 4 any
+number of requests would have produced zero sales. That zero tells
+us something about the delivery and nothing about demand.</p>
+<p>Follow section 1 in <a class="reference download internal" download="" href="../../_downloads/6e8e3fa057e239e50b068c12044720a5/retail.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">retail.ipynb</span></code></a>
+or run this chapter of <a class="reference download internal" download="" href="../../_downloads/14ccd76775a1d08e89e7c8e68907cf2c/retail.py"><code class="xref download docutils literal notranslate"><span class="pre">retail.py</span></code></a>
+from the repository root.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>--extra<span class="w"> </span>stats<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.retail<span class="w"> </span><span class="nb">history</span>
+</pre></div>
+</div>
+<section id="rebuild-the-shelf-before-estimating-demand">
+<h2>Rebuild the shelf before estimating demand<a class="headerlink" href="#rebuild-the-shelf-before-estimating-demand" title="Link to this heading"></a></h2>
+<p>We need to know how much stock was available when customers arrived.
+A delivery booked one week early can turn a sellout into what looks
+like a quiet week. Let’s see whether the orders, sales and transit
+times reproduce the stock columns.</p>
+<p>Every Monday the shop receives shipments, then the buyer decides how
+many cases to order. The buyer knows the units on hand and the units
+already due next Monday. Customers come next. Those who can’t buy
+immediately leave. Only the order is in cases. All stock and sales
+columns are in units.</p>
+<p>For now the buyer simply reads the next entry from the order book.
+Later we’ll swap in a buyer that decides for itself.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Buyer</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cases</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stock</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">due</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">RecordedOrders</span><span class="p">(</span><span class="n">Buyer</span><span class="p">):</span>
+    <span class="n">orders</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cases</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">stock</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">due</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">orders</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+
+
+</pre></div>
+</div>
+<p>Both buyers will use this shop. Notice where <code class="docutils literal notranslate"><span class="pre">rule.cases</span></code> appears
+relative to <code class="docutils literal notranslate"><span class="pre">wanted.next()</span></code> and <code class="docutils literal notranslate"><span class="pre">late.next()</span></code>. Could a buyer using
+that interface see the coming week’s requests?</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Shop</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">rule</span><span class="p">:</span> <span class="n">Buyer</span>
+    <span class="n">weeks</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">52</span>
+    <span class="n">opening</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">INITIAL_STOCK</span>
+    <span class="n">pending</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">wanted</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">late</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span>
+    <span class="n">received</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">stock</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">due</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">left</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">orders</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">sales</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span><span class="p">()</span>
+    <span class="n">cost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">fill</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">empty</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">stock</span><span class="p">,</span> <span class="n">due</span><span class="p">,</span> <span class="n">received</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opening</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pending</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="n">total</span><span class="p">,</span> <span class="n">missed</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">weeks</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">received</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">received</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">stock</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">due</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">due</span><span class="p">)</span>
+            <span class="n">cases</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">cases</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span> <span class="n">due</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">orders</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">cases</span><span class="p">)</span>
+            <span class="c1"># Consume both inputs every week, even when the buyer orders nothing.</span>
+            <span class="n">demand</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">wanted</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="n">late</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">late</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="n">stock</span><span class="p">,</span> <span class="n">due</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">lost</span><span class="p">,</span> <span class="n">charge</span> <span class="o">=</span> <span class="n">advance</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span> <span class="n">due</span><span class="p">,</span> <span class="n">cases</span><span class="p">,</span> <span class="n">demand</span><span class="p">,</span> <span class="n">late</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sales</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">demand</span> <span class="o">-</span> <span class="n">lost</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">left</span><span class="p">)</span>
+            <span class="n">received</span> <span class="o">=</span> <span class="n">stock</span> <span class="o">-</span> <span class="n">left</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">+=</span> <span class="n">charge</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">empty</span> <span class="o">+=</span> <span class="n">left</span> <span class="o">==</span> <span class="mi">0</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">demand</span>
+            <span class="n">missed</span> <span class="o">+=</span> <span class="n">lost</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fill</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">missed</span> <span class="o">/</span> <span class="n">total</span> <span class="k">if</span> <span class="n">total</span> <span class="k">else</span> <span class="mf">1.0</span>
+</pre></div>
+</div>
+<p>The shared <code class="docutils literal notranslate"><span class="pre">advance</span></code> function sells from available stock and works
+out what will arrive by the next review. We record today’s opening
+stock before that call and the units left after sales. A call to
+<code class="docutils literal notranslate"><span class="pre">cb.hold(1.0)</span></code> takes us to the next Monday.</p>
+<p>What should we feed into <code class="docutils literal notranslate"><span class="pre">wanted</span></code>? For this check we can use
+sales. If there was stock left, sales equal requests. If the shelf
+was empty, any larger request would still have left it empty.
+That makes sales sufficient to reproduce physical stock movements.
+We can’t yet use the resulting lost-sale costs or fill rates.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">replay_orders</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="n">shop</span> <span class="o">=</span> <span class="n">Shop</span><span class="p">()</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">weeks</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">rule</span> <span class="o">=</span> <span class="n">RecordedOrders</span><span class="p">()</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">orders</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">&quot;cases&quot;</span><span class="p">])</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">wanted</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">&quot;sold&quot;</span><span class="p">])</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">late</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">&quot;lead&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="n">shop</span><span class="o">.</span><span class="n">received</span><span class="p">,</span> <span class="n">shop</span><span class="o">.</span><span class="n">stock</span><span class="p">,</span> <span class="n">shop</span><span class="o">.</span><span class="n">due</span><span class="p">,</span> <span class="n">shop</span><span class="o">.</span><span class="n">left</span><span class="p">):</span>
+        <span class="n">field</span><span class="o">.</span><span class="n">capture</span><span class="p">()</span>
+    <span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">shop</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)[</span><span class="n">shop</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="inspect-the-delayed-shipment">
+<h2>Inspect the delayed shipment<a class="headerlink" href="#inspect-the-delayed-shipment" title="Link to this heading"></a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">cb.Dataset</span></code> records several observations in a single run.
+<code class="docutils literal notranslate"><span class="pre">capture()</span></code> keeps them. For the first configuration and first trial,
+<code class="docutils literal notranslate"><span class="pre">.trial(0,</span> <span class="pre">0)[1]</span></code> gives the recorded values in order.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">first_deliveries</span><span class="p">(</span><span class="n">train</span><span class="p">):</span>
+    <span class="n">trace</span> <span class="o">=</span> <span class="n">replay_orders</span><span class="p">(</span><span class="n">train</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Monday stock:&quot;</span><span class="p">,</span> <span class="n">trace</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Pending:     &quot;</span><span class="p">,</span> <span class="n">trace</span><span class="o">.</span><span class="n">due</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Received:    &quot;</span><span class="p">,</span> <span class="n">trace</span><span class="o">.</span><span class="n">received</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Monday stock: [60, 49, 16, 0, 50]
+Pending:      [0, 0, 0, 50, 0]
+Received:     [0, 0, 0, 0, 50]
+</pre></div>
+</div>
+<p>The fourth and fifth entries show the same shipment a week apart.
+Counting it as available in week 4 would let the shop sell goods
+it hadn’t received. The script checks receipts, opening stock,
+pending units and closing stock against all 156 rows.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">history</span><span class="p">():</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">genfromtxt</span><span class="p">(</span><span class="n">LEDGER</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">)</span>
+    <span class="n">audit</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">[:</span><span class="n">TRAIN</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="n">TRAIN</span><span class="p">:]</span>
+</pre></div>
+</div>
+<p>The split comes after the accounting check. The first 104 weeks
+will guide our decisions. The last 52 are the year we want to explain.</p>
+<p><strong>Try it.</strong> In <code class="docutils literal notranslate"><span class="pre">first_deliveries</span></code>, copy the first five rows and
+change the third row’s <code class="docutils literal notranslate"><span class="pre">lead</span></code> to 1. Pass the copy to <code class="docutils literal notranslate"><span class="pre">replay_orders</span></code>.
+When do the 50 units arrive now? Pass the same copy to <code class="docutils literal notranslate"><span class="pre">audit</span></code>.
+It should report the first disagreement in week 4.</p>
+</section>
+<section id="what-a-sellout-tells-us">
+<h2>What a sellout tells us<a class="headerlink" href="#what-a-sellout-tells-us" title="Link to this heading"></a></h2>
+<p>Imagine three weeks with sales of 2, 4 and 6. If we had eight units
+each week, we saw every request. Our estimate of the mean is four.
+What if we add a week with an empty shelf? What if the third week
+started with only six units?</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">small_histories</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All requests observed:     &quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">fit_mean</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">]),</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Add a week with no stock:  &quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">fit_mean</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Sell out in the third week:&quot;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">fit_mean</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">]),</span> <span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>All requests observed:      4.0
+Add a week with no stock:   4.0
+Sell out in the third week: 4.78
+</pre></div>
+</div>
+<p>The extra week changes nothing. Selling the last unit in the third
+week changes the estimate, even though we sold the same six units.
+We now know only that requests reached six. This is <strong>right censoring</strong>.</p>
+<div class="admonition-under-the-hood admonition">
+<p class="admonition-title">Under the hood</p>
+<p>Suppose weekly requests are independent negative binomial counts.
+We fix the shape at four, as if we knew it from similar products.
+The mean is the number we want to fit. A proposed mean gets credit
+for the probability of exactly 33 in week 2, at least 16 in week 3
+and at least zero in week 4. The last probability is always one.</p>
+<p>SciPy’s <code class="docutils literal notranslate"><span class="pre">sf(15)</span></code> includes 16 because it gives the probability of a
+value strictly above 15. We add log probabilities and minimize the
+negative sum. Searching on a log scale keeps the mean positive.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">fit_mean</span><span class="p">(</span><span class="n">sold</span><span class="p">,</span> <span class="n">stock</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit the mean of a negative binomial with fixed dispersion.&quot;&quot;&quot;</span>
+    <span class="n">sold</span><span class="p">,</span> <span class="n">stock</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">sold</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">stock</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sold</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">stock</span><span class="o">.</span><span class="n">shape</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">((</span><span class="n">sold</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">sold</span> <span class="o">&gt;</span> <span class="n">stock</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;sales must lie between zero and available stock&quot;</span><span class="p">)</span>
+    <span class="n">exact</span> <span class="o">=</span> <span class="n">sold</span> <span class="o">&lt;</span> <span class="n">stock</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exact</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">sold</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;need uncensored weeks and positive sales to fit demand&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="n">mean</span><span class="p">):</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">SHAPE</span> <span class="o">/</span> <span class="p">(</span><span class="n">SHAPE</span> <span class="o">+</span> <span class="n">mean</span><span class="p">)</span>
+        <span class="n">observed</span> <span class="o">=</span> <span class="n">nbinom</span><span class="o">.</span><span class="n">logpmf</span><span class="p">(</span><span class="n">sold</span><span class="p">[</span><span class="n">exact</span><span class="p">],</span> <span class="n">SHAPE</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+        <span class="n">capped</span> <span class="o">=</span> <span class="n">nbinom</span><span class="o">.</span><span class="n">logsf</span><span class="p">(</span><span class="n">stock</span><span class="p">[</span><span class="o">~</span><span class="n">exact</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">SHAPE</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+        <span class="k">return</span> <span class="o">-</span><span class="n">observed</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="n">capped</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+    <span class="c1"># Searching on the log scale keeps the fitted mean positive.</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">minimize_scalar</span><span class="p">(</span><span class="k">lambda</span> <span class="n">log_mean</span><span class="p">:</span> <span class="n">loss</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_mean</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;demand fit failed&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Here is the result on the shop’s first two years.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Checked 156 weeks, reserved 52 for replay
+Sold out in 34 of 104 training weeks
+Mean sales 16.49, fitted weekly demand 21.29
+</pre></div>
+</div>
+<p>The gap of 4.80 units is an estimate. A promotion that both raises
+demand and changes the buyer’s orders could make one distribution
+for all weeks misleading. In that case include the promotion calendar
+in the fit. Here the synthetic shop has no promotions.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>An empty shelf can explain a zero in the sales column. Reconstruct
+what the shop had available before fitting what customers wanted.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Trace</p></td>
+<td><p>A fixed sequence of values consumed by a process.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Right censoring</p></td>
+<td><p>You know a count reached a limit. You cannot see how far it went beyond it.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Feed recorded orders, sales and delays to one PyCimba shop.</p></li>
+<li><p>Check each stock movement against the ledger with a captured dataset.</p></li>
+<li><p>Use the probability of reaching the stock limit when the shop sells out.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>In <a class="reference internal" href="replay.html"><span class="doc">2. Would another buying rule have worked?</span></a>, another buyer brings more stock into the shop.
+Can we still put sales into <code class="docutils literal notranslate"><span class="pre">wanted</span></code> if we want to judge that buyer?</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="From sales records to better orders" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="replay.html" class="btn btn-neutral float-right" title="2. Would another buying rule have worked?" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

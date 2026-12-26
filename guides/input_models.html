@@ -1,0 +1,480 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose and check an input model &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Compare scenarios fairly" href="comparing.html" />
+    <link rel="prev" title="Drive a model with recorded data" href="recorded_data.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Choose and check an input model</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#fit-a-distribution-for-dist">Fit a distribution for <code class="docutils literal notranslate"><span class="pre">dist</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#replay-with-trace-or-resample-with-generated">Replay with <code class="docutils literal notranslate"><span class="pre">trace</span></code> or resample with <code class="docutils literal notranslate"><span class="pre">generated</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#choosing-block-lengths">Choosing block lengths</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#forecast-new-paths">Forecast new paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#custom-resampling">Custom resampling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-input-paths-externally">Check input paths externally</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-predictions-from-sklearn">Check predictions from <code class="docutils literal notranslate"><span class="pre">sklearn</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#let-the-study-decide">Let the study decide</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Choose and check an input model</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/input_models.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="choose-and-check-an-input-model">
+<h1>Choose and check an input model<a class="headerlink" href="#choose-and-check-an-input-model" title="Link to this heading"></a></h1>
+<p>Start with the decision your simulation will support. Would it change
+if arrivals clustered together, two sites had a busy day at once, or
+a late departure made a trip slower? Check the property that matters
+before comparing policies.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>What to check</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../concepts/inputs.html#input-dist"><span class="std std-ref">dist</span></a></p></td>
+<td><p>Does the fitted distribution give plausible typical and extreme values?</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../concepts/inputs.html#input-trace"><span class="std std-ref">trace</span></a></p></td>
+<td><p>Are the observations in the right order, units and time window?</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../concepts/inputs.html#input-generated"><span class="std std-ref">generated</span></a></p></td>
+<td><p>Does a new path preserve the timing and dependence you need?</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../concepts/inputs.html#input-sklearn"><span class="std std-ref">sklearn</span></a></p></td>
+<td><p>Are all features available at prediction time, in training order?</p></td>
+</tr>
+</tbody>
+</table>
+<p>Use <a class="reference internal" href="../concepts/inputs.html"><span class="doc">Inputs and sources</span></a> for a first example of each source.
+Replay and resampling use the core package. The fitting and statistical
+checks use SciPy and statsmodels. For older input helpers, see the
+<a class="reference internal" href="../migration.html"><span class="doc">migration guide</span></a>.</p>
+<section id="fit-a-distribution-for-dist">
+<span id="fit-once-and-sample-in-c"></span><h2>Fit a distribution for <code class="docutils literal notranslate"><span class="pre">dist</span></code><a class="headerlink" href="#fit-a-distribution-for-dist" title="Link to this heading"></a></h2>
+<p>For positive service times, fix the gamma location at zero and estimate
+shape and scale with SciPy. Pass those parameters to PyCimba. Each worker
+draws service times on the input’s own stream.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">inputs</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">gamma_service</span><span class="p">(</span><span class="n">history</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">gamma</span>
+
+    <span class="n">shape</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">scale</span> <span class="o">=</span> <span class="n">gamma</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">floc</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;service&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">service_times</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">2.7</span><span class="p">,</span> <span class="mf">2.4</span><span class="p">,</span> <span class="mf">3.9</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">]</span>
+<span class="n">service</span> <span class="o">=</span> <span class="n">gamma_service</span><span class="p">(</span><span class="n">service_times</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">service</span><span class="o">.</span><span class="n">describe</span><span class="p">()[</span><span class="s2">&quot;parameters&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Check the units and parameterization. For example, <code class="docutils literal notranslate"><span class="pre">inputs.dist.exponential</span></code>
+takes a mean and <code class="docutils literal notranslate"><span class="pre">inputs.dist.lognormal</span></code> takes the mean and standard
+deviation of the underlying normal. See the
+<a class="reference internal" href="../reference/inputs.html#input-distributions"><span class="std std-ref">distribution catalogue</span></a>.</p>
+</section>
+<section id="replay-with-trace-or-resample-with-generated">
+<span id="bootstrap-recipes"></span><span id="external-bootstrap-recipes"></span><h2>Replay with <code class="docutils literal notranslate"><span class="pre">trace</span></code> or resample with <code class="docutils literal notranslate"><span class="pre">generated</span></code><a class="headerlink" href="#replay-with-trace-or-resample-with-generated" title="Link to this heading"></a></h2>
+<p>A fixed trace makes a useful baseline. Replaying a known week should
+reproduce its total. To vary demand between replications, decide which
+properties of the history to preserve. Keep the observations fixed
+while the study runs.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">inputs</span>
+</pre></div>
+</div>
+<p><strong>Independent draws</strong> reproduce empirical frequencies in expectation
+and discard time order. Inspect one resampled week before binding the source.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">history</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">14</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">17</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">demand</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+<span class="n">source</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;demand&quot;</span><span class="p">)</span>
+<span class="n">observed</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">generate</span><span class="p">([</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace_rng</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;demand&quot;</span><span class="p">)],</span> <span class="mi">7</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">observed</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Stationary bootstrap</strong> keeps stretches of consecutive days. Draw a
+random starting day and a geometric block length, wrapping at the end of
+the history. Check the choice of mean block length on held-out data.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">stationary</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">mean_block</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sample circular blocks of observations, keeping each row intact.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">mean_block</span><span class="p">)</span> <span class="ow">or</span> <span class="n">mean_block</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;need observations and a finite mean block length &gt;= 1&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">)</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">))</span>
+            <span class="n">count</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">i</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">geometric</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">mean_block</span><span class="p">))</span>
+            <span class="n">indices</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">count</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">count</span><span class="p">))</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="n">count</span>
+        <span class="k">return</span> <span class="n">history</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">draw</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">blocks</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">stationary</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">mean_block</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>Joint bootstrap</strong> keeps observations from the same day together.
+Align dates before building the matrix. Use the same sampler on whole
+rows, then bind the columns from one call.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">south_history</span> <span class="o">=</span> <span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">11</span><span class="p">]</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">history</span><span class="p">,</span> <span class="n">south_history</span><span class="p">))</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">stationary</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">mean_block</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+                         <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;north&quot;</span><span class="p">,</span> <span class="s2">&quot;south&quot;</span><span class="p">),</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;regions&quot;</span><span class="p">)</span>
+<span class="n">north</span><span class="p">,</span> <span class="n">south</span> <span class="o">=</span> <span class="n">paths</span><span class="p">[</span><span class="s2">&quot;north&quot;</span><span class="p">],</span> <span class="n">paths</span><span class="p">[</span><span class="s2">&quot;south&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="../tutorial/inventory.html"><span class="doc">inventory tutorial</span></a> runs a network
+with several sites. To make sites independent, use separate generators
+with distinct streams.</p>
+<p>For a sequence or an unbounded series, choose an initial length. The
+sampler above preserves the prefix when asked for a longer path from
+the same random stream. This lets you opt into extension.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="n">arrivals</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">stationary</span><span class="p">(</span><span class="n">gaps</span><span class="p">,</span> <span class="n">mean_block</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+                            <span class="n">prefix_stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;extend&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Pass a dataset version and sampling parameters in <code class="docutils literal notranslate"><span class="pre">metadata</span></code> for
+provenance. Set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to keep generated rows independently of the
+source data. See <a class="reference internal" href="custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> for batching and replay.</p>
+<section id="choosing-block-lengths">
+<h3>Choosing block lengths<a class="headerlink" href="#choosing-block-lengths" title="Link to this heading"></a></h3>
+<p>Block bootstraps keep the dependence <em>within</em> a block and break it between
+blocks. Longer blocks keep more structure but give less variety. A common
+starting point is a mean block of about <em>n</em><sup>1/3</sup> for <em>n</em> observations
+(22 for 10,000 days). Then check that the sample autocorrelation matches
+at the lags that matter to your model.</p>
+</section>
+</section>
+<section id="forecast-new-paths">
+<h2>Forecast new paths<a class="headerlink" href="#forecast-new-paths" title="Link to this heading"></a></h2>
+<p>In <a class="reference internal" href="../tutorial/forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a> we test three replenishment rules
+against the same sampled orders. The <a class="reference internal" href="../tutorial/inventory.html"><span class="doc">inventory network</span></a>
+keeps demand at different sites together by sampling entire rows.</p>
+<p>The examples below use statsmodels. The first repeats the last seasonal
+cycle, holds the trend level fixed, and resamples centered residuals. The
+second conditions an AR(1) forecast on the last observation and resamples
+innovations one step at a time. Both fit once before the simulation.
+Continue with the imports above.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Forecast</span><span class="p">:</span>
+    <span class="n">baseline</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">residuals</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">length</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the requested horizon exceeds the forecast&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">[:</span><span class="n">length</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">residuals</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">seasonal</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">period</span><span class="p">,</span> <span class="n">horizon</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.seasonal</span><span class="w"> </span><span class="kn">import</span> <span class="n">STL</span>
+
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">STL</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="n">period</span><span class="p">,</span> <span class="n">robust</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+    <span class="c1"># Hold the last trend level and repeat the final seasonal cycle.</span>
+    <span class="n">baseline</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">trend</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">seasonal</span><span class="p">[</span><span class="o">-</span><span class="n">period</span><span class="p">:],</span> <span class="n">horizon</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Forecast</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">resid</span> <span class="o">-</span> <span class="n">fit</span><span class="o">.</span><span class="n">resid</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Autoregression</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Forecast an AR(1) from the last observation with resampled innovations.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">history</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.ar_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoReg</span>
+
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">AutoReg</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">lags</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">trend</span><span class="o">=</span><span class="s2">&quot;c&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">intercept</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">phi</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">params</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">noise</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">resid</span> <span class="o">-</span> <span class="n">fit</span><span class="o">.</span><span class="n">resid</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">length</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">error</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">noise</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">)):</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">intercept</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">phi</span> <span class="o">*</span> <span class="n">previous</span> <span class="o">+</span> <span class="n">error</span>
+            <span class="n">draws</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">previous</span>
+        <span class="k">return</span> <span class="n">draws</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">days</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">70</span><span class="p">)</span>
+<span class="n">noise</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">days</span><span class="p">))</span>
+<span class="n">training</span> <span class="o">=</span> <span class="mi">15</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">days</span> <span class="o">/</span> <span class="mi">7</span><span class="p">)</span> <span class="o">+</span> <span class="n">noise</span>
+<span class="n">seasonal_source</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">seasonal</span><span class="p">(</span><span class="n">training</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">7</span><span class="p">))</span>
+<span class="n">ar_source</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">Autoregression</span><span class="p">(</span><span class="n">training</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">(</span><span class="n">seasonal_source</span><span class="p">,</span> <span class="n">ar_source</span><span class="p">):</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">([</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace_rng</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s2">&quot;demand&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">)],</span> <span class="mi">7</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">paths</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Choose the forecast origin, trend, season and any constraints on the output for
+your data. Evaluate on held-out observations at the relevant horizon.</p>
+</section>
+<section id="custom-resampling">
+<h2>Custom resampling<a class="headerlink" href="#custom-resampling" title="Link to this heading"></a></h2>
+<p>The same tutorial includes application-level replacements for the removed
+fixed-block, circular, wild and intermittent helpers. Each object implements
+<code class="docutils literal notranslate"><span class="pre">generate(rng,</span> <span class="pre">length)</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Blocks</span><span class="p">:</span>
+    <span class="n">history</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">block</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">circular</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;invalid block length&quot;</span><span class="p">)</span>
+        <span class="n">limit</span> <span class="o">=</span> <span class="n">n</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">circular</span> <span class="k">else</span> <span class="n">n</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">starts</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">length</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="p">)</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="p">(</span><span class="n">starts</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[:</span><span class="n">length</span><span class="p">]</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="n">indices</span> <span class="o">%</span> <span class="n">n</span><span class="p">]</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Wild</span><span class="p">:</span>
+    <span class="n">baseline</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">residuals</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="c1"># Keep each residual at its original time and randomize its sign.</span>
+        <span class="n">signs</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">[:</span><span class="n">length</span><span class="p">]</span> <span class="o">+</span> <span class="n">signs</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">residuals</span><span class="p">[:</span><span class="n">length</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Intermittent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Resample positive demand sizes using a two-state occurrence model.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">history</span><span class="p">):</span>
+        <span class="n">occurs</span> <span class="o">=</span> <span class="n">history</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="n">occurs</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">size</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">history</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;provide nonnegative demand with at least one sale&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">occurs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probability</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+            <span class="n">following</span> <span class="o">=</span> <span class="n">occurs</span><span class="p">[</span><span class="mi">1</span><span class="p">:][</span><span class="n">occurs</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">state</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">probability</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">following</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">following</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="n">sold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span>
+        <span class="n">demand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">length</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">length</span><span class="p">):</span>
+            <span class="n">sold</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">probability</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">sold</span><span class="p">)]</span>
+            <span class="k">if</span> <span class="n">sold</span><span class="p">:</span>
+                <span class="n">demand</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">demand</span>
+
+
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">moving</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">Blocks</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">28</span><span class="p">)</span>
+<span class="n">circular</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">Blocks</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">circular</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">28</span><span class="p">)</span>
+<span class="n">fitted</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">history</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="n">wild</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">Wild</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">history</span> <span class="o">-</span> <span class="n">fitted</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">))</span>
+<span class="n">intermittent</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">Intermittent</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">28</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The wild example keeps residuals at their original positions. Use it for
+in-sample perturbations. The occurrence model assumes nonnegative data and
+begins from the last observed state. These choices affect the generated paths.</p>
+</section>
+<section id="check-input-paths-externally">
+<h2>Check input paths externally<a class="headerlink" href="#check-input-paths-externally" title="Link to this heading"></a></h2>
+<p>Validate the properties that affect the decision. For example, compare
+typical demand and unusually high demand against held-out observations.
+Run the generator yourself with a separate random stream or inspect the
+inputs from an experiment. A recorded prefix gives you the values through
+the last position used by that trial.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">observed</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mf">.95</span><span class="p">,</span> <span class="mf">.99</span><span class="p">]))</span>
+</pre></div>
+</div>
+<p>For time series, inspect individual paths so that a replication boundary
+does not create an artificial transition. If your application uses
+statsmodels, it can compare autocorrelations and partial autocorrelations
+directly. Choose lags supported by the path length.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.stattools</span><span class="w"> </span><span class="kn">import</span> <span class="n">acf</span><span class="p">,</span> <span class="n">pacf</span>
+
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">observed</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">20</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">acf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">nlags</span><span class="o">=</span><span class="mi">10</span><span class="p">),</span> <span class="n">pacf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">nlags</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>For an empirical distribution comparison, SciPy’s
+<code class="docutils literal notranslate"><span class="pre">scipy.stats.ks_2samp(history,</span> <span class="pre">observed).statistic</span></code> measures the maximum
+distance between the two empirical distribution functions. Serial dependence
+or overlapping observations can invalidate the usual independent-sample
+p-value. Evaluate forecasts against data held out at the correct horizon.</p>
+<p>For related series, keep the same replication and case IDs when examining
+co-movement. Count shared inputs once. For the two series above, compare
+<code class="docutils literal notranslate"><span class="pre">np.corrcoef(panel.T)[0,</span> <span class="pre">1]</span></code> with the correlation after resampling rows.</p>
+</section>
+<section id="check-predictions-from-sklearn">
+<h2>Check predictions from <code class="docutils literal notranslate"><span class="pre">sklearn</span></code><a class="headerlink" href="#check-predictions-from-sklearn" title="Link to this heading"></a></h2>
+<p>When a prediction depends on the state reached during the trial, use
+<code class="docutils literal notranslate"><span class="pre">inputs.sklearn(fitted,</span> <span class="pre">record=True)</span></code>. Inspect the feature rows with
+<code class="docutils literal notranslate"><span class="pre">record.requests(point,</span> <span class="pre">replication)</span></code> and give those rows to the same
+fitted estimator. Compare results near decision thresholds, where a small
+rounding difference can change a policy’s action.</p>
+<p>See <a class="reference internal" href="custom_sources.html#input-prediction-check"><span class="std std-ref">the conversion check</span></a> for a worked
+regression example and <a class="reference internal" href="../tutorial/rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a> for class probabilities.</p>
+</section>
+<section id="let-the-study-decide">
+<h2>Let the study decide<a class="headerlink" href="#let-the-study-decide" title="Link to this heading"></a></h2>
+<p>When two input models are both plausible, run both and see whether the
+answer changes. See <a class="reference internal" href="comparing.html"><span class="doc">Compare scenarios fairly</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="recorded_data.html" class="btn btn-neutral float-left" title="Drive a model with recorded data" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="comparing.html" class="btn btn-neutral float-right" title="Compare scenarios fairly" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

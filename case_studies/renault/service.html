@@ -1,0 +1,270 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How much service can the depot promise? &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Starting with containers in circulation" href="opening.html" />
+    <link rel="prev" title="Selecting a policy and checking its cost" href="evidence.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Returning reusable packaging at Renault</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="transition.html">From daily decisions to a discrete-event model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Designing a reusable dispatch policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Selecting a policy and checking its cost</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">How much service can the depot promise?</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#bound-the-opportunity-first">Bound the opportunity first</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#give-urgent-needs-priority">Give urgent needs priority</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#separate-better-decisions-from-the-price-of-service">Separate better decisions from the price of service</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="opening.html">Starting with containers in circulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#choosing-a-regional-network">Choosing a regional network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#what-the-extract-preserves">What the extract preserves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#differences-from-the-reference-implementation">Differences from the reference implementation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Returning reusable packaging at Renault</a></li>
+      <li class="breadcrumb-item active">How much service can the depot promise?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/renault/service.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="how-much-service-can-the-depot-promise">
+<h1>How much service can the depot promise?<a class="headerlink" href="#how-much-service-can-the-depot-promise" title="Link to this heading"></a></h1>
+<p>The first four policies fill about three quarters of requests from reusable
+stock. Two effects matter. The depot cannot release enough containers early
+in the calendar, and the original rules sometimes prefer to pay €16 for a
+substitute rather than send a truck costing hundreds of euros. A buffer
+can also send scarce stock to a later need while another supplier runs out
+tomorrow. Fill here measures reusable packaging, so a substitution counts
+as a miss even though it covers the production requirement.</p>
+<section id="bound-the-opportunity-first">
+<h2>Bound the opportunity first<a class="headerlink" href="#bound-the-opportunity-first" title="Link to this heading"></a></h2>
+<p>All sites open with the published <code class="docutils literal notranslate"><span class="pre">initial_inventory</span></code>, which is zero.
+On each morning compare cumulative requirements with the region’s
+cumulative releases <strong>through yesterday</strong>. Even with perfect information,
+instant pooling among suppliers and free freight, the largest positive
+difference is a lower bound on total substitutes.</p>
+<p>On 31 May, the fifth morning, cumulative planned requirements are
+83 + 59 + 0 + 0 + 141 = 283 units. Only the 116 units of the first
+release could have arrived. That day’s share of 161 is too late. The peak
+deficit of 167 limits reusable fill to 1 − 167 / 1,286 = <strong>87.01%</strong> on the
+issued plan. The first morning’s 83 misses are already included in the 167.</p>
+<p>The simulator calculates the same bound separately for each synthetic
+path. Across 512 new paths the mean ceiling is <strong>87.32%</strong> (95% interval
+87.21–87.44%). This is an optimistic bound, not a forecast of achievable
+service. A mean much above 85% would require reconsidering the inputs, for
+example by securing opening stock or earlier releases.</p>
+</section>
+<section id="give-urgent-needs-priority">
+<h2>Give urgent needs priority<a class="headerlink" href="#give-urgent-needs-priority" title="Link to this heading"></a></h2>
+<p>We use <strong>80% mean reusable fill</strong> as an illustrative requirement. No
+service commitment is supplied in the data. The expanded search adds
+a priority rule to the 21 single-forecast settings in <a class="reference internal" href="evidence.html"><span class="doc">Selecting a policy and checking its cost</span></a>.
+The sampled lookahead is not in this menu.</p>
+<ol class="arabic simple">
+<li><p>Form targets from the original plan using 1, 3, 5 or 10 days of cover
+and a buffer of 0, 1, 3, 6 or 12 average days. Keep tonight’s stock cap.</p></li>
+<li><p>Reserve available depot units for outstanding planned needs in due-date
+order, breaking same-day ties by supplier array order (nearest first).
+Allocate any remainder toward buffers. Reservations bound the quantities
+proposed to the route builder. Unsent units stay at the depot.</p></li>
+<li><p>Add a priority premium of €50, €150 or €400 per unit that protects
+tomorrow’s uncovered plan to the route gain. This changes which trucks
+are worth dispatching. Only the original charges enter simulated cost.</p></li>
+</ol>
+<p>The premium shapes the decisions. The <strong>constraint</strong> separately determines
+whether a policy qualifies. For a finite menu, evaluate every candidate
+with the same PyCimba optimization study and choose the least expensive
+feasible result. Return no recommendation if none qualifies.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.renault.service</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span><span class="p">,</span> <span class="n">select</span><span class="p">,</span> <span class="n">validate</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="n">optimize</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="mf">0.80</span><span class="p">)</span>
+<span class="n">winner</span> <span class="o">=</span> <span class="n">select</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">winner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">designs</span><span class="p">,</span> <span class="n">results</span> <span class="o">=</span> <span class="n">validate</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">winner</span><span class="p">,</span> <span class="n">results</span><span class="o">.</span><span class="n">fill</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">2</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Inside <a class="reference download internal" download="" href="../../_downloads/918f928ac3ee439dc2025c1147897abf/service.py"><code class="xref download docutils literal notranslate"><span class="pre">service.py</span></code></a>,
+the study uses the per-trajectory fraction directly.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span>
+    <span class="n">m</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">8123</span><span class="p">,</span>
+    <span class="n">replications</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+    <span class="n">constraints</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;fill&quot;</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Constraint</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">fill</span><span class="p">,</span> <span class="n">lower</span><span class="o">=</span><span class="mf">0.80</span><span class="p">)},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>36 of 81 designs qualified on the 64 common tuning paths. The selected
+rule uses 10 days of cover, one buffer day and a €150 priority premium.
+No design qualified at 85%. The highest tuning mean was 83.88%, about
+3.4 points below the ceiling.</p>
+</section>
+<section id="separate-better-decisions-from-the-price-of-service">
+<h2>Separate better decisions from the price of service<a class="headerlink" href="#separate-better-decisions-from-the-price-of-service" title="Link to this heading"></a></h2>
+<p>Freeze the old combined rule, the cheapest design in the expanded menu
+ignoring feasibility, and the cheapest feasible design. Re-evaluate on
+512 matched paths with seed 93217 at the regional share. These are fresh
+paths, so the first row differs slightly from the earlier experiment.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Policy</p></th>
+<th class="head"><p>Mean cost</p></th>
+<th class="head"><p>Mean fill</p></th>
+<th class="head"><p>95% interval for mean fill</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Original combined</p></td>
+<td><p>€26,960</p></td>
+<td><p>73.86%</p></td>
+<td><p>73.72–74.00%</p></td>
+</tr>
+<tr class="row-odd"><td><p>New rule, €50 priority</p></td>
+<td><p>€22,986</p></td>
+<td><p>78.67%</p></td>
+<td><p>78.55–78.80%</p></td>
+</tr>
+<tr class="row-even"><td><p>New rule, €150 priority</p></td>
+<td><p>€27,017</p></td>
+<td><p>82.41%</p></td>
+<td><p>82.29–82.53%</p></td>
+</tr>
+</tbody>
+</table>
+<p>The new rule improves on the original in both respects: at a €50 premium
+it is €3,974 cheaper and fills 4.8 points more. Both new designs use the
+same cover and buffer. Enforcing the floor raises mean cost by <strong>€4,031</strong>
+per 21 days (paired 95% interval €3,857–€4,205) compared with the expanded
+cost minimum. The higher premium increases freight by €4,719 and saves
+€748 in substitutes. Mean substituted units fall from 326.6 under the
+original policy to 219.8 under the constrained rule, including 79.7
+unavoidable on the first morning. The constrained rule costs about the same
+as the original combined policy and fills 8.5 points more.</p>
+<p><strong>488 of 512 paths (95.3%)</strong> reached 80% fill individually. This
+constraint applies to the mean of path fill fractions. A promise to meet
+the threshold in a given fraction of periods needs a different measure,
+such as the mean of a per-path success indicator. Neither measure ensures
+service at each supplier.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--extra</span> <span class="pre">optimize</span> <span class="pre">--extra</span> <span class="pre">stats</span> <span class="pre">python</span> <span class="pre">-m</span> <span class="pre">tutorial.renault.service</span></code>
+or use section 7 of the <a class="reference download internal" download="" href="../../_downloads/13d3226b10dc29e827c83bd8caa6f049/renault.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">notebook</span></code></a>.</p>
+<p>The ceiling above depends on empty opening stocks. Next, <a class="reference internal" href="opening.html"><span class="doc">Starting with containers in circulation</span></a>
+reconstructs the previous evening and tests a higher service requirement.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="evidence.html" class="btn btn-neutral float-left" title="Selecting a policy and checking its cost" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="opening.html" class="btn btn-neutral float-right" title="Starting with containers in circulation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

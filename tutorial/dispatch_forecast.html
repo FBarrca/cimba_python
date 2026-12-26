@@ -1,0 +1,473 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Predict from the simulation state &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="9. Update a forecast as new data arrive" href="rolling_forecast.html" />
+    <link rel="prev" title="7. Simulate with a demand forecast" href="forecasting.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mm1.html">1. Build and run your first model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="park.html">3. Model customers who queue, wait and leave</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="assembly.html">5. Find a bottleneck</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inventory.html">6. Drive a model with real data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecasting.html">7. Simulate with a demand forecast</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">8. Predict from the simulation state</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-four-trips">The four trips</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-estimate-the-duration-of-a-trip">Step 1. Estimate the duration of a trip</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-let-the-vans-come-back">Step 2. Let the vans come back</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-give-each-trip-its-own-error">Step 3. Give each trip its own error</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-run-10-000-mornings">Step 4. Run 10,000 mornings</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">11. Find the best settings with cb.Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">8. Predict from the simulation state</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/dispatch_forecast.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="predict-from-the-simulation-state">
+<span id="tut-10"></span><h1>8. Predict from the simulation state<a class="headerlink" href="#predict-from-the-simulation-state" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Which van should take the longer trip?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>predict from a departure time that only the simulation knows</p></li>
+<li><p>give each trip its own luck, whichever van takes it</p></li>
+<li><p>compare a fixed assignment with two rules that wait for the first van back</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a>, for sampling forecast errors.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/8e9193ad92915a97abc1c10c5889db1b/live_forecasts.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">live_forecasts.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>Two vans leave at 07:00. When they come back there are two more trips waiting.
+South is due first. North is more than twice as far. Which one would you give
+to the first van back?</p>
+<p>The dispatcher expects van A back at 07:36 and van B at 07:39. She puts the
+North paperwork in van A’s tray. At 07:34 van B pulls in. Should she swap the
+paperwork?</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/tut_10_dispatch.svg"><img alt="B returns at 07:34 and A at 07:41. Giving North to B brings it back at 08:33 instead of 08:42. Both vans now meet their deadlines." src="../_images/tut_10_dispatch.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The same morning twice. Swapping the paperwork saves a €40 late charge.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Here the duration of a trip depends on when it starts. To learn when North
+starts, we have to let both vans drive and see which one gets the job.</p>
+<p>The script is <a class="reference download internal" download="" href="../_downloads/8caaca47523bdb4a35c659934c5fd9ae/dispatch_forecast.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/dispatch_forecast.py</span></code></a>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.dispatch_forecast
+</pre></div>
+</div>
+<section id="the-four-trips">
+<h2>The four trips<a class="headerlink" href="#the-four-trips" title="Link to this heading"></a></h2>
+<p>We measure time in minutes from 07:00. The number of stops on each trip is
+drawn uniformly from its range. Each van leaves again as soon as it returns.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Trip</p></th>
+<th class="head"><p>Round trip</p></th>
+<th class="head"><p>Stops</p></th>
+<th class="head"><p>Return by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Van A’s first trip</p></td>
+<td><p>8 km</p></td>
+<td><p>8 to 12</p></td>
+<td><p>No deadline</p></td>
+</tr>
+<tr class="row-odd"><td><p>Van B’s first trip</p></td>
+<td><p>10 km</p></td>
+<td><p>7 to 11</p></td>
+<td><p>No deadline</p></td>
+</tr>
+<tr class="row-even"><td><p>North</p></td>
+<td><p>18 km</p></td>
+<td><p>8 to 16</p></td>
+<td><p>08:40 (100 minutes)</p></td>
+</tr>
+<tr class="row-odd"><td><p>South</p></td>
+<td><p>8 km</p></td>
+<td><p>6 to 12</p></td>
+<td><p>08:25 (85 minutes)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Each van costs €0.50 per minute until it finishes. Each late return costs
+another €40. We try three rules.</p>
+<ul class="simple">
+<li><p><strong>Fixed.</strong> At 07:00 give North to the van that we expect back first.
+If the predictions are equal, give it to A.</p></li>
+<li><p><strong>Earliest deadline.</strong> Give South to the first van back.</p></li>
+<li><p><strong>Longest trip.</strong> Give North to the first van back.</p></li>
+</ul>
+</section>
+<section id="step-1-estimate-the-duration-of-a-trip">
+<h2>Step 1. Estimate the duration of a trip<a class="headerlink" href="#step-1-estimate-the-duration-of-a-trip" title="Link to this heading"></a></h2>
+<p>Each row describes a completed trip. The first three columns give distance,
+number of stops and departure time. The last column gives the minutes it took.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntEnum</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+
+<span class="c1"># Example trips. Round-trip km, stops, minutes after 07:00, duration in minutes.</span>
+<span class="n">TRIPS</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="p">[</span><span class="mi">8</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">27</span><span class="p">],</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">52</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span>  <span class="mi">8</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">50</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">55</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">43</span><span class="p">],</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">63</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">49</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">40</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">8</span><span class="p">,</span>  <span class="mi">8</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">53</span><span class="p">],</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">67</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">42</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">63</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">46</span><span class="p">],</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span>  <span class="mi">8</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">45</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="mi">50</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">72</span><span class="p">],</span>
+    <span class="p">[</span><span class="mi">8</span><span class="p">,</span>  <span class="mi">9</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">36</span><span class="p">],</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="mi">75</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span>  <span class="mi">9</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span> <span class="mi">42</span><span class="p">],</span>
+<span class="p">])</span>
+
+
+<span class="n">FEATURES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;km&quot;</span><span class="p">,</span> <span class="s2">&quot;stops&quot;</span><span class="p">,</span> <span class="s2">&quot;departure&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="n">trips</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+    <span class="k">return</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">trips</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">],</span> <span class="n">trips</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">residuals</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">trips</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">trips</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">fitted</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">trips</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">])</span>
+
+
+</pre></div>
+</div>
+<p>With these data, leaving ten minutes later adds about three minutes to the
+predicted duration, holding distance and stops fixed. So seven minutes spent
+waiting for van A can cost North more than seven minutes.</p>
+<p>We add a sampled <strong>residual</strong> to each prediction. To keep the example small
+we use the errors on these 20 trips. For a study, set aside trips to measure
+the errors on trips the model has never seen. We assume a slow trip doesn’t make
+another slow. If both vans meet the same traffic jam, that assumption needs
+checking.</p>
+</section>
+<section id="step-2-let-the-vans-come-back">
+<h2>Step 2. Let the vans come back<a class="headerlink" href="#step-2-let-the-vans-come-back" title="Link to this heading"></a></h2>
+<p>The two processes share one flag, <code class="docutils literal notranslate"><span class="pre">returned</span></code>. The first one back finds it
+false and sets it to true before leaving again. The other van takes the
+remaining trip. If they return together, both trips leave at the same time
+and it doesn’t matter which van takes which.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Rule</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+    <span class="n">FIXED</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">EARLIEST_DEADLINE</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">LONGEST_TRIP</span> <span class="o">=</span> <span class="mi">2</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Dispatch</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">stops_a</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">dice</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;a&quot;</span><span class="p">)</span>
+    <span class="n">stops_b</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">dice</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;b&quot;</span><span class="p">)</span>
+    <span class="n">north</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">dice</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;north&quot;</span><span class="p">)</span>
+    <span class="n">south</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">dice</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;south&quot;</span><span class="p">)</span>
+    <span class="n">error</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">IndexedInput</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">IndexedInput</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># A, B, North, South</span>
+    <span class="n">duration</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">rule</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="n">Rule</span><span class="p">]</span> <span class="o">=</span> <span class="n">Rule</span><span class="o">.</span><span class="n">FIXED</span>
+
+    <span class="n">expected_a</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">expected_b</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">returned</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">north_late</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">south_late</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">cost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_start</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expected_a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stops_a</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expected_b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stops_b</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">van_a</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expected_a</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">error</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next_trip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expected_a</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected_b</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">van_b</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expected_b</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">error</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next_trip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">expected_b</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">expected_a</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">next_trip</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">planned_north</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">first_back</span> <span class="o">=</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">returned</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">returned</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rule</span> <span class="o">==</span> <span class="n">Rule</span><span class="o">.</span><span class="n">FIXED</span><span class="p">:</span>
+            <span class="n">go_north</span> <span class="o">=</span> <span class="n">planned_north</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">rule</span> <span class="o">==</span> <span class="n">Rule</span><span class="o">.</span><span class="n">EARLIEST_DEADLINE</span><span class="p">:</span>
+            <span class="n">go_north</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">first_back</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">go_north</span> <span class="o">=</span> <span class="n">first_back</span>
+
+        <span class="k">if</span> <span class="n">go_north</span><span class="p">:</span>
+            <span class="n">minutes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">north</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">minutes</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">error</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">north_late</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">100</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">minutes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">south</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">())</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">minutes</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">error</span><span class="p">[</span><span class="mi">3</span><span class="p">]))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">south_late</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">85</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">+=</span> <span class="mf">0.50</span> <span class="o">*</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>  <span class="c1"># Each van has been out since 07:00.</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">penalties</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">+=</span> <span class="mi">40</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">north_late</span> <span class="o">+</span> <span class="mi">40</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">south_late</span>
+
+
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">plan</span></code> makes the two predictions at 07:00. Only these estimates go into
+the fixed assignment. The processes add the errors when they drive.</p>
+<p>Look at the call for North. <code class="docutils literal notranslate"><span class="pre">predict(18,</span> <span class="pre">self.north.next(),</span> <span class="pre">cb.now())</span></code>
+passes the three <strong>features</strong> in training order. The clock gives the third
+one. The prediction itself takes no simulation time. The call to <code class="docutils literal notranslate"><span class="pre">cb.hold</span></code>
+advances the van by the predicted minutes plus its error, rounded to the
+nearest minute.</p>
+</section>
+<section id="step-3-give-each-trip-its-own-error">
+<h2>Step 3. Give each trip its own error<a class="headerlink" href="#step-3-give-each-trip-its-own-error" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">trips</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">dispatch</span> <span class="o">=</span> <span class="n">Dispatch</span><span class="p">()</span>
+    <span class="n">dispatch</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;features&quot;</span><span class="p">:</span> <span class="n">FEATURES</span><span class="p">},</span> <span class="n">record</span><span class="o">=</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">dispatch</span><span class="o">.</span><span class="n">rule</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="o">*</span><span class="n">Rule</span><span class="p">)</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="n">residuals</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">trips</span><span class="p">)</span>
+    <span class="n">dispatch</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="k">lambda</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">errors</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">),</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;trip-error&quot;</span><span class="p">)</span>
+    <span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">dispatch</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)[</span><span class="n">dispatch</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>If North has a difficult morning, it should have a difficult morning under
+all three rules. That’s what <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> buys us. North gets
+<code class="docutils literal notranslate"><span class="pre">self.error[2]</span></code> even if it leaves last. A call to <code class="docutils literal notranslate"><span class="pre">next()</span></code> would give
+the third error to whichever trip leaves third.</p>
+<div class="under-the-hood admonition">
+<p class="admonition-title">Under the hood</p>
+<p>PyCimba checks the number of features in each request. Keeping their names
+in <code class="docutils literal notranslate"><span class="pre">metadata</span></code> helps us check the order. The worker uses float32 numbers,
+so a prediction can differ slightly from the fitted model’s. See
+<a class="reference internal" href="../guides/custom_sources.html#input-prediction-check"><span class="std std-ref">the conversion check</span></a>.</p>
+</div>
+<p>Here’s the morning in the picture. Turn on recording and read the last
+two requests of replication 7.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.dispatch_forecast</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rule</span><span class="p">,</span> <span class="n">TRIPS</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">simulate</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">days</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">TRIPS</span><span class="p">),</span> <span class="n">TRIPS</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Rule</span><span class="o">.</span><span class="n">FIXED</span><span class="p">,</span> <span class="n">Rule</span><span class="o">.</span><span class="n">LONGEST_TRIP</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">calls</span> <span class="o">=</span> <span class="n">days</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">([</span><span class="n">call</span><span class="o">.</span><span class="n">features</span> <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">[</span><span class="mi">2</span><span class="p">:]],</span> <span class="n">days</span><span class="o">.</span><span class="n">cost</span><span class="p">[</span><span class="n">rule</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
+<span class="go">[(8, 6, 34.0), (18, 10, 41.0)] 129.0</span>
+<span class="go">[(18, 10, 34.0), (8, 6, 41.0)] 89.0</span>
+</pre></div>
+</div>
+<p>The ten stops at North stay the same. Leaving at 07:34 instead of 07:41
+brings North back at 08:33 instead of 08:42. South still makes it by 08:25.</p>
+</section>
+<section id="step-4-run-10-000-mornings">
+<h2>Step 4. Run 10,000 mornings<a class="headerlink" href="#step-4-run-10-000-mornings" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">days</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">TRIPS</span><span class="p">),</span> <span class="n">TRIPS</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Rule                North late   South late   Cost/day&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">Rule</span><span class="p">:</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">,</span> <span class="s2">&quot; &quot;</span><span class="p">)</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;18</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">days</span><span class="o">.</span><span class="n">north_late</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="n">rule</span><span class="p">]</span><span class="si">:</span><span class="s2">11.1%</span><span class="si">}</span><span class="s2">&quot;</span>
+              <span class="sa">f</span><span class="s2">&quot; </span><span class="si">{</span><span class="n">days</span><span class="o">.</span><span class="n">south_late</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="n">rule</span><span class="p">]</span><span class="si">:</span><span class="s2">12.1%</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">days</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="n">rule</span><span class="p">]</span><span class="si">:</span><span class="s2">10.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">saving</span> <span class="o">=</span> <span class="n">days</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="n">Rule</span><span class="o">.</span><span class="n">LONGEST_TRIP</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">Rule</span><span class="o">.</span><span class="n">FIXED</span><span class="p">)</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">saving</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Saving over fixed  </span><span class="si">{</span><span class="n">saving</span><span class="o">.</span><span class="n">difference</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> euros (95% CI [</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">])&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Rule                North late   South late   Cost/day
+Fixed                    31.2%        23.7%     111.05
+Earliest deadline        58.2%         5.8%     114.68
+Longest trip             26.2%        27.1%     110.38
+Saving over fixed  0.67 euros (95% CI [0.48, 0.87])
+</pre></div>
+</div>
+<p><strong>Giving North the first van back costs least on average.</strong> The saving over
+the fixed plan is only €0.67 a morning. On many mornings the expected van
+comes back first anyway.</p>
+<p>Look at South before recommending the change. The earliest deadline rule
+cuts South’s late returns to 5.8%, but leaves North late more than half
+the time. If the two customers pay different penalties, try those prices
+before you choose.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>The time a van comes back becomes an input to its next prediction.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Feature</p></td>
+<td><p>A number the model uses to predict, such as a departure time.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Residual</p></td>
+<td><p>The duration we observed minus the duration the model predicted.</p></td>
+</tr>
+<tr class="row-even"><td><p>Indexed input</p></td>
+<td><p>A draw that belongs to a particular thing, here a trip, whichever
+order we ask for it in.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">cb.now()</span></code> when the time of an event is one of the model’s features.</p></li>
+<li><p>Use an indexed input to compare different assignments on the same trips.</p></li>
+<li><p>Check which customer bears the cost of a saving.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>The vans looked at the clock. In <a class="reference internal" href="rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a> we look back at the
+latest orders in the warehouse and use them to predict tomorrow’s demand.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="forecasting.html" class="btn btn-neutral float-left" title="7. Simulate with a demand forecast" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="rolling_forecast.html" class="btn btn-neutral float-right" title="9. Update a forecast as new data arrive" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

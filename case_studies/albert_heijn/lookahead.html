@@ -1,0 +1,270 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build policies for planning and dispatch &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Plan the shipment mix across the whole week" href="mixed.html" />
+    <link rel="prev" title="Choose direct and shared shipments" href="shipments.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Albert Heijn | From store appointments to dispatch</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="decisions.html">Find the decisions before choosing a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="simulation.html">Model the transition with discrete events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evidence.html">Separate the weekly plan from daily dispatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reconstruction.html">What can we recover about 207 stores?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="forecast.html">Forecast the load between visits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shipments.html">Choose direct and shared shipments</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Build policies for planning and dispatch</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#look-ahead-through-the-weekly-boundary">Look ahead through the weekly boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#choose-the-groups">Choose the groups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#price-the-extra-trips-directly">Price the extra trips directly</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="mixed.html">Plan the shipment mix across the whole week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fleet.html">Assign trucks and balance depot loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dispatch.html">Decide whether to use standby</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluate the policies on paired weeks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="contracts.html">Choose capacity and dispatch together</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calibration.html">Calibrate the network before comparing policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scale.html">Test the policies on 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="joint.html">Can we beat solution E?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-i-find-and-frame-the-decisions">Part I. Find and frame the decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-ii-design-the-repeating-week">Part II. Design the repeating week</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iii-operate-the-plan-and-price-flexibility">Part III. Operate the plan and price flexibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#part-iv-test-all-207-stores">Part IV. Test all 207 stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#evidence-and-code">Evidence and code</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Albert Heijn | From store appointments to dispatch</a></li>
+      <li class="breadcrumb-item active">Build policies for planning and dispatch</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/case_studies/albert_heijn/lookahead.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="build-policies-for-planning-and-dispatch">
+<h1>Build policies for planning and dispatch<a class="headerlink" href="#build-policies-for-planning-and-dispatch" title="Link to this heading"></a></h1>
+<p>A useful benchmark gives the optimizer only half the decision. Fix all
+visits at the start of each trading day, then find the cheapest feasible
+grouping. This <strong>fixed-time policy</strong> measures what routing alone can do.
+Now give the planner control over the visit times too.</p>
+<section id="look-ahead-through-the-weekly-boundary">
+<h2>Look ahead through the weekly boundary<a class="headerlink" href="#look-ahead-through-the-weekly-boundary" title="Link to this heading"></a></h2>
+<p>For each group, draw an arc from slot t to slot t + d if the truck can
+cover the next d slots and d is at most three. Charge one round trip
+for that arc. A path from a slot to the same slot one week later
+describes a repeating timetable. A cheap last trip that leaves a gap
+before next week’s first delivery is infeasible.</p>
+<p>Gaur and Fisher’s Figure 3 gives a seven-period example. The path
+1 → 3 → 6 → 8 delivers at 1, 3 and 6. The last delivery covers periods
+6 and 0. Another path, 0 → 2 → 4 → 7, also covers exactly seven periods.
+The first test in the <a class="reference download internal" download="" href="../../_downloads/927864c72540fe3681dd07164cdcf532/test_albert_heijn.py"><code class="xref download docutils literal notranslate"><span class="pre">test</span> <span class="pre">suite</span></code></a>
+uses the six illustrated arcs and checks both paths with unit trip costs.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">cycle</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">gap</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Shortest repeating path. cost[t, d-1] prices a visit covering d periods.&quot;&quot;&quot;</span>
+    <span class="n">periods</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">cost</span><span class="p">)</span>
+    <span class="n">best</span><span class="p">:</span> <span class="n">Schedule</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">&quot;inf&quot;</span><span class="p">),</span> <span class="p">())</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">gap</span><span class="p">):</span>
+        <span class="n">paths</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Schedule</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="p">())}</span>
+        <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">periods</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">paths</span><span class="p">[</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">paths</span><span class="p">[</span><span class="n">t</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">cost</span><span class="p">[</span><span class="n">t</span> <span class="o">%</span> <span class="n">periods</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span>
+                 <span class="n">paths</span><span class="p">[</span><span class="n">t</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">((</span><span class="n">t</span> <span class="o">%</span> <span class="n">periods</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">t</span><span class="p">),))</span>
+                <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">gap</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">paths</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">periods</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">best</span>
+</pre></div>
+</div>
+<p>For each possible first slot, store the cheapest path to each later
+endpoint. Extend it only from the preceding three slots. Trying starts
+0, 1 and 2 suffices because the visit gap cannot exceed three. In the
+twelve-slot exercise, a trip starting at 10 with duration three covers
+10, 11 and 0. Modulo indexing handles this boundary in both planning
+and replay.</p>
+</section>
+<section id="choose-the-groups">
+<h2>Choose the groups<a class="headerlink" href="#choose-the-groups" title="Link to this heading"></a></h2>
+<p>There are 26 partitions of five stores into singles and pairs. Find
+the cheapest cycle for each candidate group, then sum those costs
+within each partition. Choose the cheapest feasible partition. This
+works because groups do not compete for loading bays or trucks in our
+model. It is an exact search for the restricted <strong>planned</strong> cost.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">scenarios</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Choose one repeating timetable for each disjoint group of stores.&quot;&quot;&quot;</span>
+    <span class="n">choices</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">group</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">stats</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">required</span> <span class="o">=</span> <span class="n">values</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">buffer</span> <span class="o">*</span> <span class="n">values</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">cost</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">required</span> <span class="o">&lt;=</span> <span class="n">CAPACITY</span><span class="p">,</span> <span class="n">distance</span><span class="p">(</span><span class="n">group</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">scenarios</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndindex</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
+                <span class="n">load</span> <span class="o">=</span> <span class="n">volumes</span><span class="p">(</span><span class="n">scenarios</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="n">extra</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">load</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">CAPACITY</span><span class="p">)</span>
+                <span class="n">cost</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">]</span> <span class="o">*=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">PREMIUM</span> <span class="o">*</span> <span class="n">extra</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">fixed</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">PERIODS</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+            <span class="n">choices</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cost</span><span class="p">[::</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">path</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">choices</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="n">cycle</span><span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">GAP</span><span class="p">)</span>
+    <span class="n">price</span><span class="p">,</span> <span class="n">groups</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="nb">sum</span><span class="p">(</span><span class="n">choices</span><span class="p">[</span><span class="n">g</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">p</span><span class="p">),</span> <span class="n">p</span><span class="p">)</span>
+                        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">partitions</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">DAILY</span><span class="p">))))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;No feasible weekly timetable&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">choices</span><span class="p">[</span><span class="n">g</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The <strong>joint policy</strong> uses mean loads. The <strong>buffered policy</strong> modifies
+the capacity constraint by reserving <code class="docutils literal notranslate"><span class="pre">z</span></code> standard deviations. This
+is a parametric cost function approximation (CFA). It changes the
+optimizer’s feasible set to account for a cost omitted from the planned
+distance objective. Simulation selects the parameter.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.albert_heijn</span><span class="w"> </span><span class="kn">import</span> <span class="n">forecasts</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">weeks</span>
+
+<span class="n">stats</span> <span class="o">=</span> <span class="n">forecasts</span><span class="p">(</span><span class="n">weeks</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">52</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">):</span>
+    <span class="n">routes</span> <span class="o">=</span> <span class="n">plan</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">routes</span> <span class="k">if</span> <span class="mi">2</span> <span class="ow">in</span> <span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p>At zero, store 2 receives four visits starting at 1, 4, 7 and 10.
+At half a standard deviation it receives five at 0, 2, 5, 8 and 10.
+The fixed-time plan pairs stores 0 and 3. Both flexible schedules
+serve them separately.</p>
+</section>
+<section id="price-the-extra-trips-directly">
+<h2>Price the extra trips directly<a class="headerlink" href="#price-the-extra-trips-directly" title="Link to this heading"></a></h2>
+<p>The buffer treats two intervals with similar means and deviations alike.
+A spill on a distant route costs more than a spill near the depot.
+A <strong>scenario policy</strong> puts that cost into the shortest path calculation.
+For each candidate arc, count how many extra trucks each training order
+would require. Multiply the mean count by 1.5 times the tour length and
+add the regular trip cost. Keep the same mean-load feasibility check as
+the joint policy.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">training</span> <span class="o">=</span> <span class="n">weeks</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">52</span><span class="p">)</span>
+<span class="n">scenario</span> <span class="o">=</span> <span class="n">plan</span><span class="p">(</span><span class="n">forecasts</span><span class="p">(</span><span class="n">training</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">scenarios</span><span class="o">=</span><span class="n">training</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This minimizes mean training cost over the allowed partitions and
+cycles when every extra trip is hired. Linearity of expectation lets
+us sum arc costs even when loads are correlated. The calculation
+would no longer be exact with one shared standby allowance, because
+using it on one route affects another. Test that decision separately.</p>
+<p>Next, <a class="reference internal" href="mixed.html"><span class="doc">Plan the shipment mix across the whole week</span></a> relaxes the one-truck limit and tests the value of
+choosing the shipment mix at every visit.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="shipments.html" class="btn btn-neutral float-left" title="Choose direct and shared shipments" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="mixed.html" class="btn btn-neutral float-right" title="Plan the shipment mix across the whole week" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

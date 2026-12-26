@@ -1,0 +1,450 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. How much should we trust the answer? &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="PyCimba explained" href="../../concepts/index.html" />
+    <link rel="prev" title="2. Would another buying rule have worked?" href="replay.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">From sales records to better orders</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="history.html">1. What did customers really want?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="replay.html">2. Would another buying rule have worked?</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">3. How much should we trust the answer?</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#open-the-answer-key">Open the answer key</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#try-the-method-on-100-more-histories">Try the method on 100 more histories</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#is-a-more-precise-order-worth-finding">Is a more precise order worth finding?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#would-another-search-pick-the-same-rule">Would another search pick the same rule?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-would-you-tell-the-buyer">What would you tell the buyer?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#run-the-capstone">Run the capstone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#where-to-start">Where to start</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="index.html">From sales records to better orders</a></li>
+      <li class="breadcrumb-item active">3. How much should we trust the answer?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/tutorial/retail/decision.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="how-much-should-we-trust-the-answer">
+<h1>3. How much should we trust the answer?<a class="headerlink" href="#how-much-should-we-trust-the-answer" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Do we know enough to change the way the shop orders?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>test a replay against requests that the sales ledger hid</p></li>
+<li><p>distinguish uncertainty about last year from uncertainty about a mean</p></li>
+<li><p>check whether a small gain from optimization survives a change in demand</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="replay.html"><span class="doc">2. Would another buying rule have worked?</span></a> and <a class="reference internal" href="../optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a>.</p>
+</div>
+<p>Two replays gave opposite advice. With sales as demand, the earlier
+orders cost €1,090 extra. When we filled in missing requests, those
+orders saved an estimated €243. Both replays matched the old buyer’s
+sales.</p>
+<p>Follow section 3 in <a class="reference download internal" download="" href="../../_downloads/6e8e3fa057e239e50b068c12044720a5/retail.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">retail.ipynb</span></code></a>
+or run this chapter of <a class="reference download internal" download="" href="../../_downloads/14ccd76775a1d08e89e7c8e68907cf2c/retail.py"><code class="xref download docutils literal notranslate"><span class="pre">retail.py</span></code></a>
+from the repository root. Because we made this shop ourselves, we can
+look up what customers asked for even when they left empty-handed.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>--extra<span class="w"> </span>optimize<span class="w"> </span>--extra<span class="w"> </span>stats<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.retail<span class="w"> </span>decision
+</pre></div>
+</div>
+<section id="open-the-answer-key">
+<h2>Open the answer key<a class="headerlink" href="#open-the-answer-key" title="Link to this heading"></a></h2>
+<p>First verify that we have the original synthetic ledger. Then give
+both buyers the actual requests using <code class="docutils literal notranslate"><span class="pre">cb.inputs.trace</span></code>. This changes
+one input to the same experiment we ran in <a class="reference internal" href="replay.html"><span class="doc">2. Would another buying rule have worked?</span></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">check_year</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="n">rules</span><span class="p">):</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">truth</span> <span class="o">=</span> <span class="n">synthetic</span><span class="p">()</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">observed</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">observed</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span><span class="p">])):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the answer key applies only to the supplied synthetic ledger&quot;</span><span class="p">)</span>
+    <span class="n">requests</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">truth</span><span class="p">[</span><span class="n">TRAIN</span><span class="p">:])</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">requests</span><span class="p">,</span> <span class="n">capture</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">108</span><span class="p">,</span> <span class="mi">113</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">week</span> <span class="o">-</span> <span class="n">TRAIN</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">sold</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">known</span><span class="o">.</span><span class="n">sales</span><span class="o">.</span><span class="n">trial</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="n">t</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rules</span><span class="p">))]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Week </span><span class="si">{</span><span class="n">week</span><span class="si">}</span><span class="s2">: wanted </span><span class="si">{</span><span class="n">truth</span><span class="p">[</span><span class="n">TRAIN</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="p">]</span><span class="si">}</span><span class="s2">, sold </span><span class="si">{</span><span class="n">sold</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Revealed saving for </span><span class="si">{</span><span class="n">rules</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">euros</span><span class="p">(</span><span class="n">saving</span><span class="p">(</span><span class="n">known</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">known</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Week 108: wanted 53, sold [46, 36]
+Week 113: wanted 31, sold [3, 31]
+Revealed saving for (50, 100): €274
+</pre></div>
+</div>
+<p>The old buyer lost ten <strong>fewer</strong> sales in week 108 and 28 <strong>more</strong>
+in week 113. Our first reconstruction drew 27 requests in week 113.
+There were actually 31. For the whole year our estimate missed the
+saving by €31. Did we just get lucky?</p>
+</section>
+<section id="try-the-method-on-100-more-histories">
+<h2>Try the method on 100 more histories<a class="headerlink" href="#try-the-method-on-100-more-histories" title="Link to this heading"></a></h2>
+<p>Keep the same two buyers, 30 / 60 and 50 / 100. Make 100 new three-year
+ledgers with the old buyer. For each one, fit demand again using its
+first 104 weeks. Replay its last 52 weeks three ways.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">score_history</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">draws</span><span class="p">):</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">requests</span> <span class="o">=</span> <span class="n">synthetic</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">ledger</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rec</span><span class="o">.</span><span class="n">fromarrays</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">FIELDS</span><span class="p">)</span>
+    <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ledger</span><span class="p">[:</span><span class="n">TRAIN</span><span class="p">],</span> <span class="n">ledger</span><span class="p">[</span><span class="n">TRAIN</span><span class="p">:]</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">fit_mean</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="s2">&quot;sold&quot;</span><span class="p">],</span> <span class="n">train</span><span class="p">[</span><span class="s2">&quot;stock&quot;</span><span class="p">])</span>
+
+    <span class="n">capped</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="s2">&quot;sold&quot;</span><span class="p">]))</span>
+    <span class="n">filled</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">completions</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">mean</span><span class="p">),</span> <span class="n">draws</span><span class="o">=</span><span class="n">draws</span><span class="p">)</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">requests</span><span class="p">[</span><span class="n">TRAIN</span><span class="p">:]))</span>
+    <span class="k">return</span> <span class="n">saving</span><span class="p">(</span><span class="n">capped</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">saving</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">saving</span><span class="p">(</span><span class="n">known</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The first estimate uses sales, the second averages over 128 possible
+reconstructions, and the last uses the hidden requests. Only the last
+one tells us what the two buyers really would have spent in that year.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">repeat_replays</span><span class="p">(</span><span class="n">rules</span><span class="p">,</span> <span class="n">histories</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">draws</span><span class="o">=</span><span class="mi">128</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Keep the two buyers fixed. Refit demand on the first two years of each ledger.&quot;&quot;&quot;</span>
+    <span class="n">seeds</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">2027</span> <span class="o">+</span> <span class="n">histories</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">score_history</span><span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">draws</span><span class="p">)</span> <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">seeds</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Before looking at the results, choose a test. Would you count how
+often the replay picked the cheaper rule? Or would you ask how far
+off its euro estimate was? Here’s what happens when we do both.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">report_replays</span><span class="p">(</span><span class="n">scores</span><span class="p">):</span>
+    <span class="n">capped</span><span class="p">,</span> <span class="n">filled</span><span class="p">,</span> <span class="n">truth</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">T</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Proposed rule won </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">truth</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span><span class="si">}</span><span class="s2"> test years&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;Sales&quot;</span><span class="p">,</span> <span class="n">capped</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;Reconstructed&quot;</span><span class="p">,</span> <span class="n">filled</span><span class="p">)]:</span>
+        <span class="n">correct</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">estimate</span><span class="p">)</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">estimate</span> <span class="o">-</span> <span class="n">truth</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: right sign </span><span class="si">{</span><span class="n">correct</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span><span class="si">}</span><span class="s2">, &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;mean absolute error </span><span class="si">{</span><span class="n">euros</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Reconstruction identified&quot;</span><span class="p">,</span> <span class="nb">sum</span><span class="p">((</span><span class="n">truth</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">filled</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)),</span>
+          <span class="s2">&quot;of&quot;</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">truth</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">&quot;years the current rule won&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Proposed rule won 87/100 test years
+Sales: right sign 13/100, mean absolute error €1,670
+Reconstructed: right sign 89/100, mean absolute error €238
+Reconstruction identified 4 of 13 years the current rule won
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../../_images/retail_validation.svg"><img alt="Each of 100 test years has two estimated savings. Sales alone always predict a loss. Reconstruction follows the true savings more closely but misses nine of the thirteen losses." src="../../_images/retail_validation.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Each year has two dots at the same horizontal position. A dot
+on the dashed line estimates the saving exactly. Above the line
+the replay is too optimistic. Left of zero the old rule won.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><strong>Would 89 out of 100 impress you?</strong> Always backing 50 / 100 would
+have scored 87. The reconstruction was much better at estimating euros
+than the sales replay, yet it missed nine of the thirteen years in
+which the old rule won. Telling the buyer which particular years
+would go badly is still hard.</p>
+<p>There is another reason to be cautious. The synthetic shop uses the
+same family of demand distributions we used for fitting, with the
+same shape. We gave the estimator a favorable test. Before trusting
+it in a real shop, start recording requests that couldn’t be filled.</p>
+</section>
+<section id="is-a-more-precise-order-worth-finding">
+<h2>Is a more precise order worth finding?<a class="headerlink" href="#is-a-more-precise-order-worth-finding" title="Link to this heading"></a></h2>
+<p>The buyer now asks a different question. What should we do <strong>next</strong>
+year? We can order at 50 and aim for 100. Could the shop do better
+by choosing numbers between the grid points?</p>
+<p>In <a class="reference internal" href="../optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a> you learned to turn a parameter into a
+decision. Here <code class="docutils literal notranslate"><span class="pre">optimize</span></code> does that for the trigger and the gap
+above it. Keeping the gap
+positive ensures every proposed target exceeds the trigger.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">optimize</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">years</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">evaluations</span><span class="o">=</span><span class="mi">180</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">49</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Search integer trigger and gap values, starting with the grid winner.&quot;&quot;&quot;</span>
+    <span class="n">shop</span> <span class="o">=</span> <span class="n">Shop</span><span class="p">()</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">wanted</span><span class="p">,</span> <span class="n">shop</span><span class="o">.</span><span class="n">late</span> <span class="o">=</span> <span class="n">sources</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">rule</span> <span class="o">=</span> <span class="n">Rule</span><span class="p">(</span><span class="o">*</span><span class="n">start</span><span class="p">)</span>
+    <span class="n">trigger</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">shop</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">trigger</span><span class="p">,</span> <span class="n">shop</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">gap</span> <span class="o">=</span> <span class="n">trigger</span><span class="p">,</span> <span class="n">gap</span>
+
+    <span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span><span class="n">shop</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">results</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">shop</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="p">,</span>
+                            <span class="n">replications</span><span class="o">=</span><span class="n">years</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">initial</span> <span class="o">=</span> <span class="p">{</span><span class="n">trigger</span><span class="p">:</span> <span class="n">start</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">gap</span><span class="p">:</span> <span class="n">start</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span><span class="p">[</span><span class="mi">0</span><span class="p">]}</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">evaluations</span><span class="o">=</span><span class="n">evaluations</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="n">validation</span><span class="p">,</span>
+                     <span class="n">initial</span><span class="o">=</span><span class="p">[</span><span class="n">initial</span><span class="p">],</span> <span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+    <span class="n">best</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+    <span class="n">rule</span> <span class="o">=</span> <span class="n">shop</span><span class="o">.</span><span class="n">rule</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">trigger</span><span class="p">,</span> <span class="n">rule</span><span class="o">.</span><span class="n">trigger</span> <span class="o">+</span> <span class="n">rule</span><span class="o">.</span><span class="n">gap</span><span class="p">),</span> <span class="n">best</span>
+</pre></div>
+</div>
+<p>With the supplied seeds the search picked 45 / 95. Freeze that pair
+and the two earlier rules. Add the cheapest grid rule that filled at
+least 98% of requests on average during selection, 70 / 120.</p>
+<p>This time draw 4,096 <strong>new years</strong> per demand model. Start each
+year with 60 units and no open orders. In each year the four buyers
+face the same requests and delays. PyCimba’s <code class="docutils literal notranslate"><span class="pre">compare</span></code> takes row
+<code class="docutils literal notranslate"><span class="pre">b</span></code> minus row <code class="docutils literal notranslate"><span class="pre">a</span></code> within each year. Positive savings in the second
+comparison favor the optimizer.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">paired_savings</span><span class="p">(</span><span class="n">fresh</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Row b minus row a in each shared year.&quot;&quot;&quot;</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="n">fresh</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">b</span><span class="p">)</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">euros</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;(95% CI </span><span class="si">{</span><span class="n">euros</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">euros</span><span class="p">(</span><span class="n">hi</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compare_models</span><span class="p">(</span><span class="n">rules</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">years</span><span class="o">=</span><span class="mi">4096</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">assumed</span> <span class="ow">in</span> <span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">TRUE_MEAN</span><span class="p">):</span>
+        <span class="n">fresh</span> <span class="o">=</span> <span class="n">new_years</span><span class="p">(</span><span class="n">rules</span><span class="p">,</span> <span class="n">assumed</span><span class="p">,</span> <span class="n">years</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">268</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Weekly mean </span><span class="si">{</span><span class="n">assumed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">years</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> new years&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  Current minus grid:&quot;</span><span class="p">,</span> <span class="n">paired_savings</span><span class="p">(</span><span class="n">fresh</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  Grid minus search: &quot;</span><span class="p">,</span> <span class="n">paired_savings</span><span class="p">(</span><span class="n">fresh</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  Mean fill:&quot;</span><span class="p">,</span> <span class="s2">&quot;  &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fill</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">fill</span> <span class="ow">in</span> <span class="n">fresh</span><span class="o">.</span><span class="n">fill</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rules</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;  Service minus grid:&quot;</span><span class="p">,</span> <span class="n">paired_savings</span><span class="p">(</span><span class="n">fresh</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>First use our fitted mean. Then change just the mean to the value
+used to generate the synthetic shop, 20. The buyers stay fixed.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Fill columns: [(30, 60), (50, 100), (45, 95), (70, 120)]
+Weekly mean 21.29, 4,096 new years
+  Current minus grid: €663.06 (95% CI €649.68 to €676.44)
+  Grid minus search:  -€2.63 (95% CI -€10.31 to €5.04)
+  Mean fill: 77.45%  93.56%  91.45%  98.32%
+  Service minus grid: €497.10 (95% CI €487.51 to €506.70)
+Weekly mean 20.00, 4,096 new years
+  Current minus grid: €423.07 (95% CI €410.20 to €435.94)
+  Grid minus search:  €43.65 (95% CI €36.78 to €50.53)
+  Mean fill: 79.88%  94.88%  93.04%  98.88%
+  Service minus grid: €622.80 (95% CI €614.06 to €631.55)
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Order earlier?</strong> The grid rule saves hundreds of euros under
+either mean. It also fills more requests than the current rule.</p></li>
+<li><p><strong>Fine-tune the order?</strong> At 21.29, the interval for the extra
+saving includes zero. At 20, the search rule saves €43.65 a year
+over the grid rule but its fill falls from 94.88% to 93.04%.</p></li>
+<li><p><strong>Promise 98% service?</strong> Under the synthetic shop’s mean, the
+service rule costs €622.80 more per year than the grid rule.
+The reported fill is the average of each year’s fraction sold.
+Individual years can still fall short.</p></li>
+</ul>
+<p>The narrow intervals tell us how precisely we estimated a mean
+<strong>given the demand model and the selected rules</strong>. They leave out
+how wrong that model could be. The €240 change in estimated savings
+for the grid rule came from changing the mean by just 1.29 units.</p>
+</section>
+<section id="would-another-search-pick-the-same-rule">
+<h2>Would another search pick the same rule?<a class="headerlink" href="#would-another-search-pick-the-same-rule" title="Link to this heading"></a></h2>
+<p>Try the search again with two other seeds. Keep the demand fit and
+search budget fixed. Compare each result with the grid rule on the
+same independent set of years.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>--extra<span class="w"> </span>optimize<span class="w"> </span>--extra<span class="w"> </span>stats<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.retail<span class="w"> </span>decision<span class="w"> </span>--searches
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">repeat_search</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="p">(</span><span class="mi">49</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">51</span><span class="p">)):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Repeat the search, then compare the results on the same independent years.&quot;&quot;&quot;</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="p">[</span><span class="n">optimize</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">seeds</span><span class="p">]</span>
+    <span class="n">fresh</span> <span class="o">=</span> <span class="n">new_years</span><span class="p">([</span><span class="n">grid</span><span class="p">,</span> <span class="o">*</span><span class="n">chosen</span><span class="p">],</span> <span class="n">mean</span><span class="p">,</span> <span class="mi">4096</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">268</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">seed</span><span class="p">,</span> <span class="n">rule</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">seeds</span><span class="p">,</span> <span class="n">chosen</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Seed </span><span class="si">{</span><span class="n">seed</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">rule</span><span class="si">}</span><span class="s2">: grid minus search </span><span class="si">{</span><span class="n">paired_savings</span><span class="p">(</span><span class="n">fresh</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Seed 49, (45, 95): grid minus search -€2.63 (95% CI -€10.31 to €5.04)
+Seed 50, (48, 93): grid minus search €9.97 (95% CI €2.69 to €17.24)
+Seed 51, (48, 96): grid minus search €9.00 (95% CI €2.13 to €15.87)
+</pre></div>
+</div>
+<p>The search itself can change the answer by a few euros. If we pick
+the best of these three using this table, these years have become
+selection data. We’d need fresh years to estimate that winner fairly.</p>
+</section>
+<section id="what-would-you-tell-the-buyer">
+<h2>What would you tell the buyer?<a class="headerlink" href="#what-would-you-tell-the-buyer" title="Link to this heading"></a></h2>
+<p>I’d pilot 50 / 100 if there is no binding service contract. It
+improves cost and fill under both demand models. Before arguing
+about 45 or 50, I’d spend the next month recording unmet requests
+and checking the €9 penalty with the buyer. That evidence could
+change the decision.</p>
+<p><strong>Try it.</strong> Run the last notebook cell or add <code class="docutils literal notranslate"><span class="pre">--hindsight</span></code> to
+the command. On a smaller set of 64 fresh years, how often does 70 / 120 actually reach 98% fill?
+It reaches the target in 47. The script also reports regret, the gap
+to a planner who knew every future request and delivery delay.
+<a class="reference internal" href="../../guides/inventory_benchmark.html"><span class="doc">Compare four inventory policies in one store</span></a> explains the hindsight solver.
+That planner’s advantage is an upper bound on what we could save.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>A precise simulation can still give a fragile recommendation.
+Change the demand assumption and repeat the search before deciding
+how much precision is worth paying for.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Source of uncertainty</p></th>
+<th class="head"><p>What we varied</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Missing requests</p></td>
+<td><p>Possible completions of one observed year.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Future demand</p></td>
+<td><p>New years under each assumed mean.</p></td>
+</tr>
+<tr class="row-even"><td><p>Demand model</p></td>
+<td><p>The mean used to generate those years.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Search</p></td>
+<td><p>The optimizer’s seed with the same fit and budget.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Check a reconstruction against a simple baseline and inspect its failures.</p></li>
+<li><p>Use paired differences to compare fixed buyers on the same future years.</p></li>
+<li><p>Separate a change that survives both demand models from a small gain that depends on one.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>Use <a class="reference internal" href="../proving.html"><span class="doc">22. Prove a policy and keep it working</span></a> to design the pilot. If the €9 penalty is in
+doubt, <a class="reference internal" href="../../guides/inventory_frontier.html"><span class="doc">How much stock buys 98% service?</span></a> shows how to retune
+the buyer at different prices and measure the cost of service.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="replay.html" class="btn btn-neutral float-left" title="2. Would another buying rule have worked?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../concepts/index.html" class="btn btn-neutral float-right" title="PyCimba explained" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

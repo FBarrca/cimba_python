@@ -1,0 +1,210 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorial &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Run the notebooks" href="notebooks.html" />
+    <link rel="prev" title="Installation" href="../installation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Tutorial</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Tutorial</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="tutorial">
+<span id="id1"></span><h1>Tutorial<a class="headerlink" href="#tutorial" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<p>This is a textbook in 22 short chapters. It starts with a single queue and ends with
+a policy that you could defend in front of your colleagues. You need some Python. You don’t
+need to know simulation, statistics or optimization.</p>
+<p><strong>Try it in Jupyter.</strong> <a class="reference internal" href="notebooks.html"><span class="doc">Open the notebooks</span></a> to change the models,
+run experiments and check your predictions. Start with a queue whose waiting
+times you can work out by hand.</p>
+<p class="page-part rubric">Why simulate?</p>
+<p>Think of a decision you make at work every week: how much to order, what to produce
+next, when to send the van. You choose, then demand surprises you, and next week you
+choose again with whatever is left.</p>
+<p>A spreadsheet handles this badly. It works with averages, and the trouble comes from
+the days that aren’t average. Trying things out on real customers is slow and
+expensive. A <strong>simulation</strong> is the third way. You build a small copy of the system on
+your computer, let thousands of different months happen to it, and see how each way of
+deciding turns out.</p>
+<p>That takes two skills, so the book has two sections.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 18.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Section</p></th>
+<th class="head"><p>Chapters</p></th>
+<th class="head"><p>After it you can</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="cimba_concepts.html"><span class="doc">Cimba concepts</span></a></p></td>
+<td><p>1 to 11</p></td>
+<td><p>build a copy of a system, feed it with data and forecasts, and find good
+settings for it</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="sequential_decision_analytics.html"><span class="doc">Sequential decision analytics</span></a></p></td>
+<td><p>12 to 22</p></td>
+<td><p>find, test and defend a good way to make decisions that return again and again</p></td>
+</tr>
+</tbody>
+</table>
+<p>For an optional three-chapter capstone, try <a class="reference internal" href="retail/index.html"><span class="doc">From sales records to better orders</span></a>.
+Rebuild a shop’s stock from its sales ledger, test a different buyer and check
+the answer against requests hidden by stockouts.</p>
+<p class="page-part rubric">How a chapter works</p>
+<p>Every chapter answers <strong>one question</strong> about one small business. The box at the top
+gives the question, what you will learn, and the chapters it builds on. At the end you
+find the one idea to keep, the words to remember, a summary and what comes next.</p>
+<p>Boxes called <em>Under the hood</em> have technical details. Skip them the first time.</p>
+<p>The chapter box links to a worked notebook. Several chapters share the same
+experiment. Start at the top of the notebook so the later cells have the data
+they need.</p>
+<p>To run the chapter scripts in a terminal, start at the repository root.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/tut_1_1.py
+</pre></div>
+</div>
+<p>The results on the pages come from these scripts. The businesses are made up, but the
+effects are real ones that you will meet in your own work.</p>
+<p class="page-part rubric">Where to start</p>
+<ul class="simple">
+<li><p><strong>You are new to PyCimba.</strong> Read chapters 1 to 6 in order. They build on each other.</p></li>
+<li><p><strong>You know another simulation library.</strong> Read <a class="reference internal" href="mm1.html"><span class="doc">1. Build and run your first model</span></a>, look through chapters 2 to
+6, and start properly with <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a>.</p></li>
+<li><p><strong>You want to make better decisions.</strong> Read <a class="reference internal" href="mm1.html"><span class="doc">1. Build and run your first model</span></a>, <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a> and
+<a class="reference internal" href="optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a>. Then go to <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a>.</p></li>
+<li><p><strong>You have one hour.</strong> Read <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a> and <a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a>. They show
+what this is all for, and you can skip the code.</p></li>
+</ul>
+<p>If you forget what a word means, look in the <a class="reference internal" href="../concepts/glossary.html"><span class="doc">glossary</span></a>.</p>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="notebooks.html" class="btn btn-neutral float-right" title="Run the notebooks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

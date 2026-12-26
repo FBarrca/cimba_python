@@ -1,0 +1,551 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>11. Find the best settings with cb.Optimization &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Sequential decision analytics" href="sequential_decision_analytics.html" />
+    <link rel="prev" title="10. Decide with predicted probabilities" href="rush_orders.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mm1.html">1. Build and run your first model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="park.html">3. Model customers who queue, wait and leave</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="assembly.html">5. Find a bottleneck</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inventory.html">6. Drive a model with real data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecasting.html">7. Simulate with a demand forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dispatch_forecast.html">8. Predict from the simulation state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">11. Find the best settings with cb.Optimization</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#start-with-one-setting">Start with one setting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-store">The store</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-say-what-may-change">Step 1: say what may change</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-say-what-better-means">Step 2: say what “better” means</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-run-the-search">Step 3: run the search</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-read-the-answer">Step 4: read the answer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-5-was-minmax-the-right-policy">Step 5: was MinMax the right policy?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-6-an-integer-decision">Step 6: an integer decision</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">11. Find the best settings with cb.Optimization</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/optimization.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="find-the-best-settings-with-cb-optimization">
+<span id="tut-7"></span><h1>11. Find the best settings with cb.Optimization<a class="headerlink" href="#find-the-best-settings-with-cb-optimization" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> We picked every setting by hand so far. Can the computer find better ones?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>mark the settings that may change and say what “better” means</p></li>
+<li><p>search hundreds of settings in parallel</p></li>
+<li><p>report a result that isn’t flattered by luck</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a>, for the warehouse.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/6b6301e559522ca3b3b7edce1a7c0783/optimization.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">optimization.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>The warehouse in <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a> brings a pallet forward when its stock falls below a
+threshold. We tried 0, 40 and 60, and 40 was the cheapest. But why those three? They were
+guesses. Maybe 30 is better, or 47.</p>
+<p>With one setting you could try them all. With two or more, the number of combinations
+explodes. <code class="docutils literal notranslate"><span class="pre">cb.Optimization</span></code> searches for you.</p>
+<section id="start-with-one-setting">
+<h2>Start with one setting<a class="headerlink" href="#start-with-one-setting" title="Link to this heading"></a></h2>
+<p>For the warehouse we change one line. Where the sweep had three values, a <strong>decision</strong> has a
+range:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tune_threshold</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Let the optimizer choose the threshold instead of trying three by hand.&quot;&quot;&quot;</span>
+    <span class="n">warehouse</span> <span class="o">=</span> <span class="n">Warehouse</span><span class="p">()</span>
+    <span class="n">warehouse</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">DemandForecast</span><span class="p">(</span><span class="n">HISTORY</span><span class="p">))</span>
+    <span class="n">warehouse</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportAttributeAccessIssue]</span>
+    <span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span><span class="n">warehouse</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">results</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">warehouse</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="p">,</span>
+                            <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">7</span> <span class="o">*</span> <span class="n">WEEKS</span><span class="p">),</span>
+                            <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">validation</span><span class="o">=</span><span class="n">validation</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">best</span><span class="p">[</span><span class="n">warehouse</span><span class="o">.</span><span class="n">threshold</span><span class="p">],</span> <span class="n">best</span><span class="o">.</span><span class="n">estimate</span>
+</pre></div>
+</div>
+<p>You need two things: a setting that may change, here <code class="docutils literal notranslate"><span class="pre">cb.decision(0,</span> <span class="pre">100)</span></code>, and a number to
+make as small as possible, here the monthly cost. The search does the rest in about ten
+seconds.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.forecasting</span><span class="w"> </span><span class="kn">import</span> <span class="n">tune_threshold</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">threshold</span><span class="p">,</span> <span class="n">cost</span> <span class="o">=</span> <span class="n">tune_threshold</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">threshold</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="go">30 839.89</span>
+</pre></div>
+</div>
+<p>The best threshold is <strong>30 cases</strong>, not 40. It saves about €17 a month.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/tuning_threshold.svg"><img alt="Monthly cost against the threshold. It falls from 984 euros at 0 to 839 at 30 and rises again to 952 at 100. The three values tried by hand, 0, 40 and 60, are marked." src="../_images/tuning_threshold.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">What every threshold costs, on 100,000 months. We had tried three of them by hand.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The curve explains the answer. With a low threshold we lose sales, and with a high one we pay
+for pallets that we didn’t need. It is also flat at the bottom: anything from 25 to 35 is
+within €5 of the best. That is good news, because it means that a small error in the threshold hardly matters.</p>
+<p>The rest of this chapter shows how the search works and how to read its report. We use a store
+with <em>two</em> settings that depend on each other, so you couldn’t find them one at a time.</p>
+<p>The script is <code class="docutils literal notranslate"><span class="pre">tutorial/policy_optimization.py</span></code> and runs in a few seconds:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.policy_optimization
+</pre></div>
+</div>
+</section>
+<section id="the-store">
+<h2>The store<a class="headerlink" href="#the-store" title="Link to this heading"></a></h2>
+<p>The model comes from <code class="docutils literal notranslate"><span class="pre">tutorial/policy_comparison.py</span></code>. Each day the store
+sells what it can from stock; demand it can’t meet is lost. Then it asks its
+<strong>policy</strong> how much to order. The policy is a model of its own, so we can replace it
+without touching the store (see <a class="reference internal" href="../guides/policies.html"><span class="doc">Compare policies with polymorphic functions</span></a>). Orders arrive after a
+random lead time of two to five days. Three outputs describe a year of trading: <code class="docutils literal notranslate"><span class="pre">mean_stock</span></code>,
+<code class="docutils literal notranslate"><span class="pre">orders_per_week</span></code> and <code class="docutils literal notranslate"><span class="pre">fill_rate</span></code>, the share of demand served.</p>
+<p>The policy we will tune waits until the inventory position (stock on hand
+plus stock on order) falls to <code class="docutils literal notranslate"><span class="pre">minimum</span></code>, then orders back up to
+<code class="docutils literal notranslate"><span class="pre">maximum</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MinMax</span><span class="p">(</span><span class="n">Policy</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;When the position falls to the minimum, order up to the maximum.&quot;&quot;&quot;</span>
+
+    <span class="n">minimum</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">40.0</span>
+    <span class="n">maximum</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">120.0</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">order_quantity</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">on_hand</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">position</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">position</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">minimum</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">maximum</span> <span class="o">-</span> <span class="n">position</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+</pre></div>
+</div>
+</section>
+<section id="step-1-say-what-may-change">
+<h2>Step 1: say what may change<a class="headerlink" href="#step-1-say-what-may-change" title="Link to this heading"></a></h2>
+<p>As before, a <strong>decision</strong> replaces a parameter’s value with a range of allowed values:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tunable_min_max</span><span class="p">():</span>
+    <span class="n">policy</span> <span class="o">=</span> <span class="n">MinMax</span><span class="p">()</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">minimum</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">maximum</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">policy</span>
+</pre></div>
+</div>
+<p>The search may choose any <code class="docutils literal notranslate"><span class="pre">minimum</span></code> from 0 to 100 and any <code class="docutils literal notranslate"><span class="pre">maximum</span></code> from
+40 to 250, bounds included. <code class="docutils literal notranslate"><span class="pre">step=1.0</span></code> keeps both on whole units. The
+field’s annotation decides the kind of value: these are <code class="docutils literal notranslate"><span class="pre">Param[float]</span></code>
+fields, so they stay floats; a <code class="docutils literal notranslate"><span class="pre">Param[int]</span></code> field would get integers.</p>
+<p>Nothing else about the model changes. <code class="docutils literal notranslate"><span class="pre">MinMax</span></code> is still an ordinary model
+class, and its compiled code is the same.</p>
+</section>
+<section id="step-2-say-what-better-means">
+<h2>Step 2: say what “better” means<a class="headerlink" href="#step-2-say-what-better-means" title="Link to this heading"></a></h2>
+<p>More stock protects sales but costs money to hold. Ordering more often keeps
+stock low but each order costs something. The <strong>objective</strong> turns that
+trade-off into one number per trial:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">store_cost</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">store</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Cost of one trial: average stock, plus ordering, plus lost sales.&quot;&quot;&quot;</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">store</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">outputs</span><span class="o">.</span><span class="n">mean_stock</span>
+            <span class="o">+</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="n">outputs</span><span class="o">.</span><span class="n">orders_per_week</span>
+            <span class="o">+</span> <span class="mf">400.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">outputs</span><span class="o">.</span><span class="n">fill_rate</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Each unit of average stock costs 1, each weekly order costs 20, and losing
+all demand would cost 400. For example, a year with an average stock of 50, one order
+a week and 97% of demand served costs 50 + 20 + 400 × 0.03 = 82. In a real study
+these weights come from your business.</p>
+<p>The objective decides what “best” means. If lost sales were cheaper here, the search
+would choose less stock. So agree on these weights before you look at the answer.</p>
+<p>The function receives the results of many candidates at once.
+<code class="docutils literal notranslate"><span class="pre">outputs.mean_stock</span></code> is shaped <code class="docutils literal notranslate"><span class="pre">(candidates,</span> <span class="pre">replications)</span></code>, and the
+arithmetic keeps that shape, so the function returns a cost <strong>for every
+trial</strong>. Don’t average it yourself: PyCimba needs the individual trials to
+compute confidence intervals and compare candidates fairly.</p>
+</section>
+<section id="step-3-run-the-search">
+<h2>Step 3: run the search<a class="headerlink" href="#step-3-run-the-search" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tune</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">evaluations</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">store</span> <span class="o">=</span> <span class="n">Store</span><span class="p">()</span>
+    <span class="n">store</span><span class="o">.</span><span class="n">policy</span> <span class="o">=</span> <span class="n">policy</span>
+    <span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span>
+        <span class="n">store</span><span class="p">,</span>
+        <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">results</span><span class="p">:</span> <span class="n">store_cost</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">store</span><span class="p">),</span>
+        <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">evaluations</span><span class="o">=</span><span class="n">evaluations</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="n">validation</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.Optimization</span></code> takes the model and the objective, plus the same run
+settings as an experiment. Every candidate runs 32 replications of a year of
+trading, after a 30-day warmup.</p>
+<p>All candidates use the <strong>same 32 seeds</strong>. Replication 5 of one candidate sees
+exactly the demand and lead times that replication 5 of any other candidate
+sees. Differences in cost are then caused by the policy settings, not by
+luck, which makes the comparison sharp.</p>
+<p><code class="docutils literal notranslate"><span class="pre">run()</span></code> searches with <strong>differential evolution</strong>. It keeps a population of
+candidates (30 here, 15 per decision) and improves it generation by
+generation, combining good candidates into new ones. Each generation is
+handed to PyCimba’s native runner as one batch: 30 candidates × 32
+replications = 960 trials, spread over every core. <code class="docutils literal notranslate"><span class="pre">evaluations=300</span></code> caps
+how many distinct candidates are simulated.</p>
+</section>
+<section id="step-4-read-the-answer">
+<h2>Step 4: read the answer<a class="headerlink" href="#step-4-read-the-answer" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">policy</span> <span class="o">=</span> <span class="n">tunable_min_max</span><span class="p">()</span>
+<span class="n">best</span> <span class="o">=</span> <span class="n">tune</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
+
+<span class="n">best</span><span class="p">[</span><span class="n">policy</span><span class="o">.</span><span class="n">minimum</span><span class="p">],</span> <span class="n">best</span><span class="p">[</span><span class="n">policy</span><span class="o">.</span><span class="n">maximum</span><span class="p">]</span>   <span class="c1"># (60.0, 118.0)</span>
+<span class="n">best</span><span class="o">.</span><span class="n">estimate</span>                                 <span class="c1"># cost and its confidence interval</span>
+</pre></div>
+</div>
+<p>You read the answer through the decision objects you assigned. Here is what
+<code class="docutils literal notranslate"><span class="pre">main()</span></code> prints for this study:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MinMax: minimum=60, maximum=118, cost 88.07 (95% CI 87.18 to 88.95)
+  searched 254 candidates in 8 generations
+  finalists (minimum, maximum, cost, difference from the choice):
+      65  120   87.07  +0.38 (-0.54 to +1.29)
+      66  121   87.36  +0.67 (-0.23 to +1.57)
+      60  129   87.00  +0.31 (-0.79 to +1.40)
+      64  119   86.74  +0.05 (-0.85 to +0.95)
+      60  118   86.69  chosen
+</pre></div>
+</div>
+<p>The search stopped on its own after 8 generations, when the population had
+converged. Three things happened after it stopped:</p>
+<ol class="arabic simple">
+<li><p><strong>Finalists.</strong> The five best candidates were run again, on 128 fresh
+replications they all share, and the cheapest was chosen.</p></li>
+<li><p><strong>Comparison.</strong> Every other finalist was compared with the choice, trial
+by trial. All five intervals contain zero: on these trials, the five
+settings are statistically tied. Any of them is a good answer, and
+that is worth knowing before arguing about 60 versus 66.</p></li>
+<li><p><strong>Estimate.</strong> The chosen settings were run once more, on another 128 fresh
+replications. That gives the cost you can quote: <strong>88.07</strong>, with a 95%
+confidence interval from 87.18 to 88.95.</p></li>
+</ol>
+<p>Why not just report 86.69, the choice’s cost among the finalists? Because
+picking the lowest of several noisy numbers favors the ones that were lucky.
+It’s like praising the student who scored highest on one exam: part of it was luck,
+and the next exam will probably go a bit worse. The estimate comes from trials that
+played no part in the choice, so it isn’t flattered by that luck. Here it’s about 1.4 higher.</p>
+<p>To use the answer, write it back into the model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">best</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+<span class="n">policy</span><span class="o">.</span><span class="n">minimum</span><span class="p">,</span> <span class="n">policy</span><span class="o">.</span><span class="n">maximum</span>               <span class="c1"># (60.0, 118.0): plain values again</span>
+</pre></div>
+</div>
+<p>The policy is now an ordinary configured model, ready for any experiment.</p>
+</section>
+<section id="step-5-was-minmax-the-right-policy">
+<h2>Step 5: was MinMax the right policy?<a class="headerlink" href="#step-5-was-minmax-the-right-policy" title="Link to this heading"></a></h2>
+<p>The search tuned one policy. To choose <em>between</em> policies, tune each one,
+then compare the tuned versions on fresh trials. <code class="docutils literal notranslate"><span class="pre">OrderUpTo</span></code> orders every
+day, back up to a single <code class="docutils literal notranslate"><span class="pre">level</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tunable_order_up_to</span><span class="p">():</span>
+    <span class="n">policy</span> <span class="o">=</span> <span class="n">OrderUpTo</span><span class="p">()</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">level</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">40.0</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">policy</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tune_policies</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">evaluations</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Tune both policies, apply the answers, and compare them on fresh trials.&quot;&quot;&quot;</span>
+    <span class="n">policies</span> <span class="o">=</span> <span class="p">(</span><span class="n">tunable_min_max</span><span class="p">(),</span> <span class="n">tunable_order_up_to</span><span class="p">())</span>
+    <span class="n">optima</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">policy</span> <span class="ow">in</span> <span class="n">policies</span><span class="p">:</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">tune</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">evaluations</span><span class="o">=</span><span class="n">evaluations</span><span class="p">,</span>
+                    <span class="n">validation</span><span class="o">=</span><span class="n">validation</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+        <span class="n">best</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+        <span class="n">optima</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">best</span><span class="p">)</span>
+    <span class="n">store</span><span class="p">,</span> <span class="n">results</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">policies</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="n">validation</span> <span class="ow">or</span> <span class="mi">128</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">store</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">optima</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>After <code class="docutils literal notranslate"><span class="pre">apply()</span></code>, both policies hold their chosen values. <code class="docutils literal notranslate"><span class="pre">compare</span></code> puts
+them in a model sweep and runs a plain experiment with a new seed:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">policies</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">store</span> <span class="o">=</span> <span class="n">Store</span><span class="p">()</span>
+    <span class="n">store</span><span class="o">.</span><span class="n">policy</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="o">*</span><span class="n">policies</span><span class="p">)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">,</span>
+                            <span class="n">seed</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">store</span><span class="p">,</span> <span class="n">results</span>
+</pre></div>
+</div>
+<p>The objective combines several outputs into a NumPy matrix. Wrap it in
+<code class="docutils literal notranslate"><span class="pre">Samples</span></code> after the run to use the same paired statistics as the optimizer.
+During the search, return the whole matrix so the optimizer can match
+replications, exclude failures and compute each estimate.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">store</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">optima</span> <span class="o">=</span> <span class="n">tune_policies</span><span class="p">()</span>
+<span class="n">costs</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">(</span><span class="n">store_cost</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">store</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">costs</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="n">difference</span> <span class="o">=</span> <span class="n">costs</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">difference</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="n">difference</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">.95</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Tuned policies on fresh trials:
+  MinMax     cost 87.52
+  OrderUpTo  cost 185.87
+  OrderUpTo - MinMax: +98.36 (95% CI +97.65 to +99.06)
+</pre></div>
+</div>
+<p>Even at its best level, <code class="docutils literal notranslate"><span class="pre">OrderUpTo</span></code> places an order every day, and seven
+orders a week cost 140 on their own. Tuned <code class="docutils literal notranslate"><span class="pre">MinMax</span></code> is far cheaper, and the
+paired interval leaves no doubt. Tuning first and comparing second is the
+fair way to judge policies: an untuned policy can lose just because of bad
+settings.</p>
+</section>
+<section id="step-6-an-integer-decision">
+<h2>Step 6: an integer decision<a class="headerlink" href="#step-6-an-integer-decision" title="Link to this heading"></a></h2>
+<p>Decisions work the same way for whole numbers. A call centre pays 20 per
+agent and 400 per unit of average waiting time. How many agents should it
+employ?</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">CallCentre</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">staff</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">gaps</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">handling</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">agents</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span>                        <span class="c1"># one token per free agent</span>
+    <span class="n">waits</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span>
+    <span class="n">cost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_start</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">open</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">agents</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">staff</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calls</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gaps</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">Caller</span><span class="p">,</span> <span class="n">centre</span><span class="o">=</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">=</span> <span class="mf">20.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">staff</span> <span class="o">+</span> <span class="mf">400.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">waits</span><span class="o">.</span><span class="n">sample_mean</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The agents are tokens in a <code class="docutils literal notranslate"><span class="pre">Container</span></code>: a call takes one while it is being
+handled and puts it back afterwards (see <code class="docutils literal notranslate"><span class="pre">Caller</span></code> in the script). The start
+hook adds <code class="docutils literal notranslate"><span class="pre">staff</span></code> tokens, so the number of agents is an ordinary
+<code class="docutils literal notranslate"><span class="pre">Param[int]</span></code> and can be a decision. The cost is computed inside the model,
+as an output, so the objective just returns it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tune_staff</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">validation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">centre</span> <span class="o">=</span> <span class="n">CallCentre</span><span class="p">()</span>
+    <span class="n">centre</span><span class="o">.</span><span class="n">staff</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span>
+        <span class="n">centre</span><span class="p">,</span>
+        <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">results</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="p">,</span>
+        <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">500.0</span><span class="p">),</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">validation</span><span class="o">=</span><span class="n">validation</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">best</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Call centre: 7 agents, cost 157.85 (95% CI 156.82 to 158.88)
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">staff</span></code> is a <code class="docutils literal notranslate"><span class="pre">Param[int]</span></code>, so the search only proposes whole numbers of
+agents. Six agents leave callers waiting too long; eight cost more in wages
+than they save.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Search as hard as you like, but judge the winner on trials that it has never
+seen.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Decision</p></td>
+<td><p>A setting that the search may change, with the values it may take.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Candidate</p></td>
+<td><p>One choice for every decision, such as a minimum of 60 and a maximum of
+118.</p></td>
+</tr>
+<tr class="row-even"><td><p>Objective</p></td>
+<td><p>The number that says how good a trial was. Here it is a cost, so lower
+is better.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Search</p></td>
+<td><p>Try many candidates, keep the good ones and combine them into new ones.</p></td>
+</tr>
+<tr class="row-even"><td><p>Fresh trials</p></td>
+<td><p>Simulations that the search never used. They show how good the winner
+really is.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.decision(low,</span> <span class="pre">high)</span></code> makes a <code class="docutils literal notranslate"><span class="pre">Param</span></code> searchable. The field’s type
+decides whether values are real, integer or boolean.</p></li>
+<li><p>The objective returns a value <strong>per trial</strong>, built from outputs with
+ordinary arithmetic.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.Optimization(...).run()</span></code> searches with differential evolution. Every
+candidate shares the same seeds, and each generation runs as one parallel
+batch.</p></li>
+<li><p>The reported <code class="docutils literal notranslate"><span class="pre">best.estimate</span></code> comes from fresh trials, so it is honest.
+<code class="docutils literal notranslate"><span class="pre">best.finalists</span></code> tells you which alternatives are statistically tied.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">best.apply()</span></code> writes the answer back. Tune each policy, then compare the
+tuned policies on fresh trials.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>This is the end of the first section. You can build a copy of a system, feed it with data and
+forecasts, and find the best settings for it.</p>
+<p>Did you notice Step 5? <code class="docutils literal notranslate"><span class="pre">MinMax</span></code> with its best settings costs half as much as <code class="docutils literal notranslate"><span class="pre">OrderUpTo</span></code>
+with its best settings. <strong>Which rule you tune matters more than how well you tune it.</strong> So
+where do good rules come from? That is what the second section is about. It starts with
+<a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a>.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../guides/optimizing.html"><span class="doc">Find the best parameters</span></a> covers the practical choices: replications,
+budgets, using every core, failed trials and reproducing a candidate.</p></li>
+<li><p><a class="reference internal" href="../concepts/optimization.html"><span class="doc">Optimization</span></a> explains why the search and the estimate
+use different seeds.</p></li>
+<li><p><a class="reference internal" href="../reference/optimize.html"><span class="doc">Optimization API</span></a> lists every option and report field.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="rush_orders.html" class="btn btn-neutral float-left" title="10. Decide with predicted probabilities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="sequential_decision_analytics.html" class="btn btn-neutral float-right" title="Sequential decision analytics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

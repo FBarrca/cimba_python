@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="446"
+     viewBox="0 0 640 446" role="img" aria-labelledby="title desc">
+<title id="title">Daily orders and six sample paths for the next four weeks</title>
+<desc id="desc">Day zero is the last observed day. The dashed line shows the point forecast. The 90% prediction interval widens from 21–43 cases to 15–48. Paths 0 and 3 are highlighted. Four more paths appear in grey.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Cases per day</text>
+<rect x="270" y="15" width="30" height="18" fill="#ccdef6"/>
+<text x="312" y="24" dy=".34em" text-anchor="start" fill="#506276" class="">90% prediction interval</text>
+<polygon points="198.0,221.4 208.0,131.8 218.0,125.4 228.0,125.4 238.0,125.4 248.0,125.4 258.0,119.0 268.0,119.0 278.0,119.0 288.0,119.0 298.0,119.0 308.0,112.6 318.0,112.6 328.0,112.6 338.0,112.6 348.0,112.6 358.0,112.6 368.0,106.2 378.0,106.2 388.0,106.2 398.0,106.2 408.0,106.2 418.0,99.8 428.0,99.8 438.0,99.8 448.0,99.8 458.0,99.8 468.0,99.8 478.0,99.8 478.0,311.0 468.0,311.0 458.0,304.6 448.0,304.6 438.0,304.6 428.0,304.6 418.0,304.6 408.0,298.2 398.0,298.2 388.0,298.2 378.0,298.2 368.0,298.2 358.0,298.2 348.0,291.8 338.0,291.8 328.0,291.8 318.0,291.8 308.0,291.8 298.0,285.4 288.0,285.4 278.0,285.4 268.0,285.4 258.0,285.4 248.0,279.0 238.0,279.0 228.0,279.0 218.0,279.0 208.0,272.6 198.0,221.4" fill="#ccdef6" opacity="1"/>
+<line x1="58" y1="343" x2="478" y2="343" stroke="#dce3e9" stroke-width="1"/>
+<text x="42" y="343" dy=".34em" text-anchor="end" fill="#506276" class="">10</text>
+<line x1="58" y1="279" x2="478" y2="279" stroke="#dce3e9" stroke-width="1"/>
+<text x="42" y="279" dy=".34em" text-anchor="end" fill="#506276" class="">20</text>
+<line x1="58" y1="215" x2="478" y2="215" stroke="#dce3e9" stroke-width="1"/>
+<text x="42" y="215" dy=".34em" text-anchor="end" fill="#506276" class="">30</text>
+<line x1="58" y1="151" x2="478" y2="151" stroke="#dce3e9" stroke-width="1"/>
+<text x="42" y="151" dy=".34em" text-anchor="end" fill="#506276" class="">40</text>
+<line x1="58" y1="87" x2="478" y2="87" stroke="#dce3e9" stroke-width="1"/>
+<text x="42" y="87" dy=".34em" text-anchor="end" fill="#506276" class="">50</text>
+<polyline points="198.0,221.4 208.0,195.8 218.0,189.4 228.0,215.0 238.0,247.0 248.0,247.0 258.0,208.6 268.0,176.6 278.0,125.4 288.0,215.0 298.0,240.6 308.0,208.6 318.0,144.6 328.0,208.6 338.0,189.4 348.0,163.8 358.0,253.4 368.0,131.8 378.0,253.4 388.0,195.8 398.0,215.0 408.0,125.4 418.0,183.0 428.0,279.0 438.0,253.4 448.0,259.8 458.0,208.6 468.0,247.0 478.0,227.8" fill="none" stroke="#939aa2" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="198.0,221.4 208.0,285.4 218.0,202.2 228.0,183.0 238.0,227.8 248.0,195.8 258.0,163.8 268.0,202.2 278.0,138.2 288.0,195.8 298.0,106.2 308.0,176.6 318.0,163.8 328.0,176.6 338.0,215.0 348.0,208.6 358.0,183.0 368.0,227.8 378.0,240.6 388.0,247.0 398.0,253.4 408.0,259.8 418.0,234.2 428.0,227.8 438.0,311.0 448.0,247.0 458.0,183.0 468.0,259.8 478.0,157.4" fill="none" stroke="#939aa2" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="198.0,221.4 208.0,298.2 218.0,266.2 228.0,247.0 238.0,189.4 248.0,240.6 258.0,227.8 268.0,291.8 278.0,163.8 288.0,202.2 298.0,151.0 308.0,208.6 318.0,227.8 328.0,157.4 338.0,266.2 348.0,208.6 358.0,227.8 368.0,183.0 378.0,253.4 388.0,144.6 398.0,202.2 408.0,208.6 418.0,266.2 428.0,221.4 438.0,208.6 448.0,298.2 458.0,227.8 468.0,279.0 478.0,163.8" fill="none" stroke="#939aa2" stroke-width="1.5" stroke-linejoin="round"/>
+<polyline points="198.0,221.4 208.0,208.6 218.0,208.6 228.0,183.0 238.0,131.8 248.0,112.6 258.0,99.8 268.0,138.2 278.0,131.8 288.0,215.0 298.0,163.8 308.0,144.6 318.0,221.4 328.0,208.6 338.0,176.6 348.0,208.6 358.0,183.0 368.0,157.4 378.0,131.8 388.0,170.2 398.0,170.2 408.0,202.2 418.0,176.6 428.0,112.6 438.0,131.8 448.0,163.8 458.0,138.2 468.0,202.2 478.0,131.8" fill="none" stroke="#939aa2" stroke-width="1.5" stroke-linejoin="round"/>
+<line x1="198" y1="67.8" x2="198" y2="349.4" stroke="#506276" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline points="58.0,183.0 68.0,144.6 78.0,227.8 88.0,176.6 98.0,259.8 108.0,202.2 118.0,119.0 128.0,227.8 138.0,227.8 148.0,138.2 158.0,272.6 168.0,195.8 178.0,208.6 188.0,170.2 198.0,221.4" fill="none" stroke="#18283d" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="128" y="67.8" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Observed</text>
+<text x="338" y="67.8" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Forecast</text>
+<line x1="198" y1="202.2" x2="478" y2="202.2" stroke="#18283d" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="198.0,221.4 208.0,202.2 218.0,215.0 228.0,291.8 238.0,285.4 248.0,234.2 258.0,266.2 268.0,240.6 278.0,183.0 288.0,234.2 298.0,151.0 308.0,247.0 318.0,253.4 328.0,227.8 338.0,240.6 348.0,317.4 358.0,285.4 368.0,176.6 378.0,240.6 388.0,285.4 398.0,285.4 408.0,240.6 418.0,221.4 428.0,215.0 438.0,253.4 448.0,234.2 458.0,279.0 468.0,234.2 478.0,259.8" fill="none" stroke="#174c94" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="478" cy="259.8" r="5" fill="#174c94" stroke="white" stroke-width="1.8"/>
+<text x="500" y="259.8" dy=".34em" text-anchor="start" fill="#174c94" class="name">Path 0</text>
+<polyline points="198.0,221.4 208.0,202.2 218.0,144.6 228.0,189.4 238.0,253.4 248.0,170.2 258.0,138.2 268.0,215.0 278.0,227.8 288.0,202.2 298.0,144.6 308.0,106.2 318.0,112.6 328.0,221.4 338.0,240.6 348.0,234.2 358.0,195.8 368.0,183.0 378.0,163.8 388.0,125.4 398.0,157.4 408.0,157.4 418.0,163.8 428.0,106.2 438.0,144.6 448.0,183.0 458.0,189.4 468.0,99.8 478.0,106.2" fill="none" stroke="#bd4717" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="478" cy="106.2" r="5" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="500" y="106.2" dy=".34em" text-anchor="start" fill="#bd4717" class="name">Path 3</text>
+<circle cx="198" cy="221.4" r="5" fill="#18283d" stroke="white" stroke-width="1.8"/>
+<text x="58" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">−14</text>
+<text x="128" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">−7</text>
+<text x="198" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">0</text>
+<text x="268" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">7</text>
+<text x="338" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">14</text>
+<text x="408" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">21</text>
+<text x="478" y="378" dy=".34em" text-anchor="middle" fill="#506276" class="">28</text>
+<text x="268" y="420" dy=".34em" text-anchor="middle" fill="#18283d" class="">Days from forecast date</text>
+</svg>

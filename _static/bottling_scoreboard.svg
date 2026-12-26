@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="338"
+     viewBox="0 0 640 338" role="img" aria-labelledby="title desc">
+<title id="title">Weekly cost of every policy in the book</title>
+<desc id="desc">The plan tuned on averages costs most. Tuning it and then replacing it by a rule save far more than all the later steps together.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Cost per week on the same 500 quarters (euros)</text>
+<text x="8" y="62" dy=".34em" text-anchor="start" fill="#18283d" class="">Plan tuned on averages</text>
+<rect x="196" y="51" width="382.6" height="22" rx="3" fill="#bd4717"/>
+<text x="586.556" y="62" dy=".34em" text-anchor="start" fill="#18283d" class="name">23,046</text>
+<text x="8" y="98" dy=".34em" text-anchor="start" fill="#18283d" class="">Plan tuned on real weeks</text>
+<rect x="196" y="87" width="241.0" height="22" rx="3" fill="#bd4717"/>
+<text x="445.005" y="98" dy=".34em" text-anchor="start" fill="#18283d" class="name">14,518</text>
+<text x="8" y="134" dy=".34em" text-anchor="start" fill="#18283d" class="">Rule</text>
+<rect x="196" y="123" width="205.2" height="22" rx="3" fill="#2a78d6"/>
+<text x="409.178" y="134" dy=".34em" text-anchor="start" fill="#18283d" class="name">12,360</text>
+<text x="8" y="170" dy=".34em" text-anchor="start" fill="#18283d" class="">Rule and forecast</text>
+<rect x="196" y="159" width="202.3" height="22" rx="3" fill="#2a78d6"/>
+<text x="406.287" y="170" dy=".34em" text-anchor="start" fill="#18283d" class="name">12,186</text>
+<text x="8" y="206" dy=".34em" text-anchor="start" fill="#18283d" class="">Plan with safety stock</text>
+<rect x="196" y="195" width="200.8" height="22" rx="3" fill="#2a78d6"/>
+<text x="404.793" y="206" dy=".34em" text-anchor="start" fill="#18283d" class="name">12,096</text>
+<text x="8" y="242" dy=".34em" text-anchor="start" fill="#18283d" class="">Plan, 100 futures</text>
+<rect x="196" y="231" width="188.7" height="22" rx="3" fill="#2a78d6"/>
+<text x="392.747" y="242" dy=".34em" text-anchor="start" fill="#18283d" class="name">11,370</text>
+<text x="8" y="278" dy=".34em" text-anchor="start" fill="#18283d" class="">Learned</text>
+<rect x="196" y="267" width="182.4" height="22" rx="3" fill="#2a78d6"/>
+<text x="386.363" y="278" dy=".34em" text-anchor="start" fill="#18283d" class="name">10,986</text>
+<rect x="196" y="310" width="14" height="14" rx="3" fill="#bd4717"/>
+<text x="216" y="317" dy=".34em" text-anchor="start" fill="#506276" class="">Fixed order</text>
+<rect x="336" y="310" width="14" height="14" rx="3" fill="#2a78d6"/>
+<text x="356" y="317" dy=".34em" text-anchor="start" fill="#506276" class="">Looks before it decides</text>
+</svg>

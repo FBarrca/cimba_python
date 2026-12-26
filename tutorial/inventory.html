@@ -1,0 +1,1022 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. Drive a model with real data &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="7. Simulate with a demand forecast" href="forecasting.html" />
+    <link rel="prev" title="5. Find a bottleneck" href="assembly.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mm1.html">1. Build and run your first model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="park.html">3. Model customers who queue, wait and leave</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="assembly.html">5. Find a bottleneck</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">6. Drive a model with real data</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-network">The network</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#two-kinds-of-input">Two kinds of input</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#base-classes-and-specializations">Base classes and specializations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-look-at-the-data">Step 1: look at the data</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-build-and-check-the-demand-model">Step 2: build and check the demand model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-bind-the-sources-and-run">Step 3: bind the sources and run</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-ask-the-inputs-what-they-did">Step 4: ask the inputs what they did</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-5-compare-input-models-head-to-head">Step 5: compare input models head to head</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="forecasting.html">7. Simulate with a demand forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dispatch_forecast.html">8. Predict from the simulation state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">11. Find the best settings with cb.Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">6. Drive a model with real data</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/inventory.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="drive-a-model-with-real-data">
+<span id="tut-6"></span><h1>6. Drive a model with real data<a class="headerlink" href="#drive-a-model-with-real-data" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> How do we replace invented randomness with our own data?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>drive a model with daily values and with sequences</p></li>
+<li><p>check generated data before you trust them</p></li>
+<li><p>measure whether the choice of input model changes the answer</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="mm1.html"><span class="doc">1. Build and run your first model</span></a> and <a class="reference internal" href="harbor.html"><span class="doc">4. Combine models and wait for conditions</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/a70b50a8b081b80b2cf901345ed927cc/flow.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">flow.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>Every model so far invented its randomness: an exponential here, a PERT
+there. Real studies start from <strong>data</strong>, such as a few years of daily sales
+or a log of delivery delays. The hard questions are about that data. Does a
+distribution fit it? Should we replay history or resample it? Does it matter
+that the sites’ demands move together?</p>
+<p>PyCimba treats these as first-class questions. This chapter builds a
+supply chain with several levels, or <em>echelons</em>, driven by recorded demand and <strong>lead
+times</strong> (the days between placing an order and receiving it). It
+<strong>checks</strong> the input model before trusting it, and then <strong>compares input
+models head to head</strong> in one experiment. The model code never changes along
+the way.</p>
+<p>The full script is <code class="docutils literal notranslate"><span class="pre">tutorial/multi_echelon_inventory.py</span></code>; the data is in
+<code class="docutils literal notranslate"><span class="pre">tutorial/data/multi_echelon_inventory/</span></code>.</p>
+<section id="the-network">
+<h2>The network<a class="headerlink" href="#the-network" title="Link to this heading"></a></h2>
+<p>Six facilities form a tree. An external <strong>source</strong> (node 0) has unlimited
+stock. A <strong>distribution centre</strong> (node 1) orders from it and supplies two
+downstream sites. One of them, node 3, is a regional warehouse that in turn
+supplies nodes 4 and 5:</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/supply_network.svg"><img alt="Goods flow from the source to a distribution centre, then to a store and a warehouse, and from the warehouse to two more stores. The last two stores meet 31% and 26% of their demand." src="../_images/supply_network.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The network. The percentages are a result from later in this chapter: something
+goes wrong at the end of the chain.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Every stocking node (1–5) faces daily customer demand (node 3’s is zero: it
+only serves other nodes) and follows a <em>base-stock</em> policy. It watches its <strong>inventory
+position</strong>, the stock on hand plus the stock already on order. When that falls to the
+<strong>reorder point</strong>, it orders enough from its upstream node to get back to a fixed level,
+the <strong>base stock</strong>. Shipments take a base lead time plus a random
+number of extra days.</p>
+</section>
+<section id="two-kinds-of-input">
+<h2>Two kinds of input<a class="headerlink" href="#two-kinds-of-input" title="Link to this heading"></a></h2>
+<p>The model consumes two very different kinds of real-world variability:</p>
+<ul class="simple">
+<li><p><strong>Daily demand</strong> is <em>indexed by time</em>. There is one value per day per
+facility, and “today’s demand” means the value for today’s date, however
+often or rarely the model asks.</p></li>
+<li><p><strong>Extra lead-time days</strong> form a <em>sequence</em>. Each shipment takes the next
+value, whenever it happens.</p></li>
+</ul>
+<p>PyCimba has a field type for each:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 38.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Declaration</p></th>
+<th class="head"><p>Read with</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.Input[T]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.next()</span></code></p></td>
+<td><p>A sequence. Each call consumes the next value.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cb.Series[T]</span> <span class="pre">=</span> <span class="pre">cb.Series(step=...,</span> <span class="pre">origin=...)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.now()</span></code>, <code class="docutils literal notranslate"><span class="pre">.at(t)</span></code></p></td>
+<td><p>Time-indexed buckets. The value at time <em>t</em> belongs to bucket
+<code class="docutils literal notranslate"><span class="pre">floor((t</span> <span class="pre">-</span> <span class="pre">origin)</span> <span class="pre">/</span> <span class="pre">step)</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A <code class="docutils literal notranslate"><span class="pre">Series</span></code> never “skips” a value because the model read it twice, or
+“loses” one because the model didn’t read it on a given day. The bucket
+depends only on the time.</p>
+</section>
+<section id="base-classes-and-specializations">
+<h2>Base classes and specializations<a class="headerlink" href="#base-classes-and-specializations" title="Link to this heading"></a></h2>
+<p>All facilities share fields, so they share a base class:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Facility</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">network</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;MultiEchelonInventory&quot;</span><span class="p">]</span>
+    <span class="n">node</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">upstream</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Facility&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">base_stock</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">reorder_point</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">initial_inventory</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">base_lead_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">on_hand</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">inventory_position</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">backorder</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">total_demand</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">total_shipped</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">total_late_sales</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">on_hand_total</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">on_hand_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">avg_on_hand</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">service_level</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">orders</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Store</span><span class="p">[</span><span class="n">Order</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The source and the stocking facilities are subclasses. A subclass inherits
+every field and may add its own. Only stocking facilities have demand, so
+only they declare the <code class="docutils literal notranslate"><span class="pre">Series</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">StockingFacility</span><span class="p">(</span><span class="n">Facility</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Inventory-holding node with a daily series and replenishment.&quot;&quot;&quot;</span>
+
+    <span class="n">demand</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_start</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">initial_inventory</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inventory_position</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">initial_inventory</span>
+
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.Series(step=1.0,</span> <span class="pre">origin=1.0)</span></code> makes buckets one day wide, starting at
+time 1. The customer-service process holds for a day and then reads
+<code class="docutils literal notranslate"><span class="pre">self.demand.now()</span></code>: on day 1 bucket 0, on day 2 bucket 1, and so on.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">serve_customer</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">on_hand_total</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">on_hand_samples</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">demand</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">total_demand</span> <span class="o">+=</span> <span class="n">demand</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">network</span><span class="o">.</span><span class="n">backorder</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="n">shipped</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">demand</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">backorder</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span> <span class="o">-=</span> <span class="n">shipped</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">inventory_position</span> <span class="o">-=</span> <span class="n">shipped</span>
+            <span class="n">remaining</span> <span class="o">=</span> <span class="n">demand</span> <span class="o">-</span> <span class="n">shipped</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">backorder</span> <span class="o">+=</span> <span class="n">remaining</span>
+            <span class="k">if</span> <span class="n">remaining</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">total_late_sales</span> <span class="o">+=</span> <span class="n">remaining</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">shipped</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">total_shipped</span> <span class="o">+=</span> <span class="n">shipped</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span> <span class="o">-=</span> <span class="n">shipped</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">inventory_position</span> <span class="o">-=</span> <span class="n">shipped</span>
+</pre></div>
+</div>
+<p>Here is the model as <a class="reference internal" href="../reference/analysis.html#cimba.diagrams.process_graph" title="cimba.diagrams.process_graph"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.diagrams.process_graph()</span></code></a> sees it,
+before any data is bound (hence <code class="docutils literal notranslate"><span class="pre">demand</span> <span class="pre">·</span> <span class="pre">no</span> <span class="pre">source</span></code>). Each stocking
+facility’s <code class="docutils literal notranslate"><span class="pre">place_order</span></code> spawns an <code class="docutils literal notranslate"><span class="pre">Order</span></code> and puts it into its
+upstream’s <code class="docutils literal notranslate"><span class="pre">orders</span></code> store. <code class="docutils literal notranslate"><span class="pre">fulfill_orders</span></code> gets orders and spawns
+<code class="docutils literal notranslate"><span class="pre">Shipment</span></code> models, which read the lead-time input and hand themselves back
+to the network. We draw facilities 0 to 2. Facilities 3 to 5 look like 1 and 2:</p>
+<pre  class="mermaid">
+        ---
+config:
+  layout: elk
+---
+flowchart TD
+  subgraph g0[&quot;multiecheloninventory: MultiEchelonInventory&quot;]
+    n0[/&quot;lead_time_delay · trace&quot;/]
+    n1[&quot;completed_shipments · Store[Shipment]&quot;]
+    n2([&quot;reclaim_shipments&quot;])
+  end
+  subgraph g1[&quot;multiecheloninventory.facilities[0]: SourceFacility&quot;]
+    n3[&quot;orders · Store[Order]&quot;]
+    n4([&quot;fulfill_orders&quot;])
+  end
+  subgraph g2[&quot;multiecheloninventory.facilities[1]: StockingFacility&quot;]
+    n5[&quot;orders · Store[Order]&quot;]
+    n6[/&quot;demand · no source&quot;/]
+    n7([&quot;place_order&quot;])
+    n8([&quot;fulfill_orders&quot;])
+    n9([&quot;serve_customer&quot;])
+  end
+  subgraph g3[&quot;multiecheloninventory.facilities[2]: StockingFacility&quot;]
+    n10[&quot;orders · Store[Order]&quot;]
+    n11[/&quot;demand · no source&quot;/]
+    n12([&quot;place_order&quot;])
+    n13([&quot;fulfill_orders&quot;])
+    n14([&quot;serve_customer&quot;])
+  end
+  subgraph g7[&quot;Shipment (spawned)&quot;]
+    n15[[&quot;new Shipment&quot;]]
+    n16([&quot;deliver&quot;])
+  end
+  subgraph g8[&quot;Order (spawned)&quot;]
+    n17[[&quot;new Order&quot;]]
+  end
+  n1 --&gt;|get| n2
+  n3 --&gt;|get| n4
+  n4 --&gt;|spawn| n15
+  n7 --&gt;|spawn| n17
+  n7 --&gt;|put| n3
+  n5 --&gt;|get| n8
+  n8 --&gt;|spawn| n15
+  n6 --&gt;|now| n9
+  n12 --&gt;|spawn| n17
+  n12 --&gt;|put| n5
+  n10 --&gt;|get| n13
+  n13 --&gt;|spawn| n15
+  n11 --&gt;|now| n14
+  n0 --&gt;|next| n16
+  n16 --&gt;|put| n1
+    </pre><p>Look at what this code does <strong>not</strong> contain: no array, no day counter, no
+check for the end of the data. It asks for today’s demand and gets it.</p>
+<p>The network keeps its facilities in a heterogeneous list,
+<code class="docutils literal notranslate"><span class="pre">facilities:</span> <span class="pre">list[Facility]</span></code>, and the global lead-time input lives on the
+root model because every shipment uses it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MultiEchelonInventory</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">backorder</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">lead_time_delay</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">([</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;wrap&quot;</span><span class="p">)</span>
+    <span class="n">completed_shipments</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Store</span><span class="p">[</span><span class="n">Shipment</span><span class="p">]</span>
+    <span class="n">facilities</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Facility</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The class default, <code class="docutils literal notranslate"><span class="pre">inputs.trace([0.0],</span> <span class="pre">on_exhausted=&quot;wrap&quot;)</span></code>, means “no
+extra days” until we bind real data. It gives the model a sensible behavior
+out of the box.</p>
+</section>
+<section id="step-1-look-at-the-data">
+<h2>Step 1: look at the data<a class="headerlink" href="#step-1-look-at-the-data" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">demand</span><span class="p">,</span> <span class="n">lead_time_delay</span> <span class="o">=</span> <span class="n">load_data</span><span class="p">()</span>
+<span class="n">demand</span><span class="o">.</span><span class="n">shape</span>            <span class="c1"># (10000, 5): 10,000 days × stocking nodes 1..5</span>
+<span class="n">lead_time_delay</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span>    <span class="c1"># [1. 0. 1. 2. 1. 2. 1. 1. 2. 0.]</span>
+</pre></div>
+</div>
+<p>Two observations shape our input model:</p>
+<ul class="simple">
+<li><p>The extra lead-time days are small <strong>integers</strong> (0 to 6). A continuous
+distribution would be a poor description. The simplest faithful model is to
+resample the observed values with <code class="docutils literal notranslate"><span class="pre">rng.choice(lead_time_delay,</span> <span class="pre">size=n)</span></code>.
+For continuous data, <a class="reference internal" href="../guides/input_models.html"><span class="doc">Choose and check an input model</span></a> shows how to estimate
+distribution parameters externally.</p></li>
+<li><p>Demand is a <strong>panel</strong>: five series over the same days. If a heat wave lifts
+sales everywhere, resampling each site independently would break that
+link. A <strong>joint</strong> resample keeps it: it picks the same calendar blocks for
+every site.</p></li>
+</ul>
+</section>
+<section id="step-2-build-and-check-the-demand-model">
+<h2>Step 2: build and check the demand model<a class="headerlink" href="#step-2-build-and-check-the-demand-model" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.multi_echelon_inventory</span><span class="w"> </span><span class="kn">import</span> <span class="n">stationary</span>
+
+<span class="n">nodes</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">NUM_NODES</span><span class="p">)</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="p">{</span><span class="n">node</span><span class="p">:</span> <span class="n">demand</span><span class="p">[:,</span> <span class="n">node</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">}</span>
+<span class="n">mean_block</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">demand</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">))</span>       <span class="c1"># 22 days</span>
+
+<span class="n">draw</span> <span class="o">=</span> <span class="n">stationary</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">mean_block</span><span class="p">)</span>
+<span class="n">joint</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">draw</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">nodes</span><span class="p">)),</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;facility-demand&quot;</span><span class="p">,</span>
+                         <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;mean_block&quot;</span><span class="p">:</span> <span class="n">mean_block</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="../guides/input_models.html#bootstrap-recipes"><span class="std std-ref">stationary sampler</span></a> resamples the whole panel. It
+builds new histories from random runs of consecutive days, with an average
+run of 22 days, and uses the same runs for every member. Indexing it,
+<code class="docutils literal notranslate"><span class="pre">joint[&quot;2&quot;]</span></code>, gives the source for node 2.</p>
+<p>Before using the generated demand, check that it looks like the real thing. We do
+this outside PyCimba, with one call for all sites. Two questions matter most: are the
+busy days as busy as in the history, and do the sites still move together?</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">draws</span> <span class="o">=</span> <span class="n">draw</span><span class="p">(</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span> <span class="s2">&quot;facility-demand&quot;</span><span class="p">),</span> <span class="mi">4096</span><span class="p">)</span>
+<span class="n">active</span> <span class="o">=</span> <span class="n">demand</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">draws</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">values</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mf">.95</span><span class="p">]))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">values</span><span class="p">[:,</span> <span class="n">active</span><span class="p">],</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Node 1 has a median of 35.00 in the history and 34.85 in this draw.
+The respective 95th percentiles are 148.48 and 150.48. So a typical day and a very
+busy day are both about right. The correlation between nodes 4 and 5 is close to zero
+in both samples. Node 3 has constant
+zero demand, so its correlation is undefined and we exclude it here.
+Check several seeds and inspect time dependence as well. See
+<a class="reference internal" href="../guides/input_models.html"><span class="doc">Choose and check an input model</span></a>.</p>
+</section>
+<section id="step-3-bind-the-sources-and-run">
+<h2>Step 3: bind the sources and run<a class="headerlink" href="#step-3-bind-the-sources-and-run" title="Link to this heading"></a></h2>
+<p>Binding is plain assignment to the model objects:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">bind_history</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="n">demand</span><span class="p">,</span> <span class="n">lead_time_delay</span><span class="p">):</span>
+    <span class="n">mean_block</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">demand</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">NUM_NODES</span><span class="p">))</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">stationary</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">mean_block</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">,</span>
+                             <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;facility-demand&quot;</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;mean_block&quot;</span><span class="p">:</span> <span class="n">mean_block</span><span class="p">})</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">NUM_NODES</span><span class="p">):</span>
+        <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">[</span><span class="n">node</span><span class="p">]</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">joint</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">delay</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">lead_time_delay</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+    <span class="n">network</span><span class="o">.</span><span class="n">lead_time_delay</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span>
+        <span class="n">delay</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">prefix_stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;extend&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">network</span> <span class="o">=</span> <span class="n">MultiEchelonInventory</span><span class="p">()</span>
+    <span class="n">bind_history</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="o">*</span><span class="n">load_data</span><span class="p">())</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+        <span class="n">network</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="n">WARMUP</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">DURATION</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">123</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">failed</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> inventory trials failed&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Average on-hand by node:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">([</span>
+        <span class="n">result</span><span class="p">[</span><span class="n">facility</span><span class="p">]</span><span class="o">.</span><span class="n">avg_on_hand</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">facility</span> <span class="ow">in</span> <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Service level by node:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">([</span>
+        <span class="n">result</span><span class="p">[</span><span class="n">facility</span><span class="p">]</span><span class="o">.</span><span class="n">service_level</span><span class="o">.</span><span class="n">mean</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">facility</span> <span class="ow">in</span> <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="k">return</span> <span class="mi">0</span>
+
+
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tutorial/multi_echelon_inventory.py
+<span class="go">Average on-hand by node: [   0.    1755.096  321.631  363.721   56.403   84.804]</span>
+<span class="go">Service level by node: [1.     1.     0.9995 0.     0.3082 0.2617]</span>
+</pre></div>
+</div>
+<p>The <strong>service level</strong> is the share of customer demand that a node could meet from
+stock. (Node 3’s is 0 only because it has no customers of its own.) Nodes 1 and 2
+meet nearly everything. Nodes 4 and 5, at the end of the chain, meet less than a
+third. Both depend on one warehouse, so when it runs low they suffer together. Remember
+that for Step 5.</p>
+</section>
+<section id="step-4-ask-the-inputs-what-they-did">
+<h2>Step 4: ask the inputs what they did<a class="headerlink" href="#step-4-ask-the-inputs-what-they-did" title="Link to this heading"></a></h2>
+<p>Every input reports its provenance and consumption:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">store</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">store</span><span class="p">]</span><span class="o">.</span><span class="n">demand</span>
+
+<span class="n">record</span><span class="o">.</span><span class="n">source</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># {&#39;method&#39;: &#39;generated&#39;, &#39;column&#39;: &#39;2&#39;, &#39;tag&#39;: &#39;facility-demand&#39;,</span>
+<span class="c1">#  &#39;metadata&#39;: {&#39;mean_block&#39;: 22}, ...}</span>
+
+<span class="n">record</span><span class="o">.</span><span class="n">consumed</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:</span><span class="mi">5</span><span class="p">]</span>     <span class="c1"># [359 359 359 359 359]  days read per trial</span>
+<span class="n">record</span><span class="o">.</span><span class="n">extended</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>      <span class="c1"># 0: no trial ran out</span>
+<span class="n">record</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[:</span><span class="mi">5</span><span class="p">]</span>      <span class="c1"># the exact demand trial (0, 0) saw</span>
+
+<span class="n">result</span><span class="p">[</span><span class="n">network</span><span class="p">]</span><span class="o">.</span><span class="n">lead_time_delay</span><span class="o">.</span><span class="n">consumed</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:</span><span class="mi">5</span><span class="p">]</span>   <span class="c1"># [40 49 41 40 41] shipments</span>
+</pre></div>
+</div>
+<p>The source description includes the generator name, tag and metadata.
+Version your data explicitly. By default, <code class="docutils literal notranslate"><span class="pre">prefix(point,</span> <span class="pre">replication)</span></code>
+regenerates values using the same stream and length. Keep the history
+unchanged or use <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to retain the actual rows.</p>
+<section id="how-much-data-is-enough">
+<h3>How much data is enough?<a class="headerlink" href="#how-much-data-is-enough" title="Link to this heading"></a></h3>
+<p>We never said how many days of demand to generate. For a <code class="docutils literal notranslate"><span class="pre">Series</span></code>, PyCimba
+computes the number of buckets the window needs,
+<code class="docutils literal notranslate"><span class="pre">ceil((warmup</span> <span class="pre">+</span> <span class="pre">duration</span> <span class="pre">+</span> <span class="pre">cooldown</span> <span class="pre">−</span> <span class="pre">origin)</span> <span class="pre">/</span> <span class="pre">step)</span></code>, and generates at
+least that many rows per replication. For sequence inputs like the lead
+time, we explicitly request 1,024 values. If a trial reads
+past the end, PyCimba <strong>extends</strong> the path up to <code class="docutils literal notranslate"><span class="pre">max_length</span></code>. The row is
+regenerated at double the length and the trial rerun. Our delay sampler is <em>prefix-stable</em>: the longer row starts
+with exactly the same values. So an extended trial gives exactly the result
+it would have given with enough data from the start.
+<code class="docutils literal notranslate"><span class="pre">results.meta.extensions</span></code> counts how often this happened.</p>
+</section>
+</section>
+<section id="step-5-compare-input-models-head-to-head">
+<h2>Step 5: compare input models head to head<a class="headerlink" href="#step-5-compare-input-models-head-to-head" title="Link to this heading"></a></h2>
+<p>Does keeping the sites’ days aligned actually matter for the answer? Put the
+two input models side by side in one experiment. Each facility’s demand
+becomes a two-valued sweep: joint member or independent stationary
+bootstrap. These five sweeps must move <strong>together</strong>. We want “all joint” versus
+“all independent”, not 2⁵ mixtures. That’s what <code class="docutils literal notranslate"><span class="pre">cb.sweeps</span></code> (plural) is
+for:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">network</span> <span class="o">=</span> <span class="n">MultiEchelonInventory</span><span class="p">()</span>
+<span class="n">bind_history</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="n">demand</span><span class="p">,</span> <span class="n">lead_time_delay</span><span class="p">)</span>
+<span class="n">independent</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">stationary</span><span class="p">(</span><span class="n">panel</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">mean_block</span><span class="p">))</span>
+               <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">}</span>
+<span class="n">axes</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweeps</span><span class="p">(</span><span class="o">*</span><span class="p">[[</span><span class="n">joint</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)],</span> <span class="n">independent</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">])</span>   <span class="c1"># linked</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">axis</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+                       <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">360.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">123</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="c1"># Student&#39;s t intervals use the optional pycimba[stats] extra.</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+    <span class="n">store</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">store</span><span class="p">]</span><span class="o">.</span><span class="n">service_level</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">.95</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">change</span><span class="o">.</span><span class="n">count</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">lower</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">upper</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1 50 +0.0005 [-0.0001, +0.0011]
+2 50 -0.0007 [-0.0018, +0.0004]
+4 50 -0.0467 [-0.0891, -0.0044]
+5 50 -0.0376 [-0.0738, -0.0015]
+</pre></div>
+</div>
+<p>For the DC and node 2 the choice makes no detectable difference. For nodes 4
+and 5, which share the regional warehouse, resampling each site
+independently <strong>lowers the estimated service level by about 4 percentage
+points</strong>, and the paired intervals exclude zero. The input model is a
+modeling decision with consequences, and now you can measure them.</p>
+<p>Two details make this comparison sharp:</p>
+<ul class="simple">
+<li><p>Both design points run with the same replication seeds, and the lead-time
+input has its own stream, identified by its place in the model. Every
+shipment delay is therefore identical across the two points. Only the
+demand model differs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compare</span></code> pairs replication <em>r</em> of point 0 with replication <em>r</em> of point
+1, which removes most of the run-to-run noise.</p></li>
+</ul>
+<p>The same pattern compares any input models: a fitted AR model
+(<code class="docutils literal notranslate"><span class="pre">inputs.generated(Autoregression(history))</span></code> in <a class="reference internal" href="../guides/input_models.html"><span class="doc">Choose and check an input model</span></a>) against a block bootstrap, a trace
+against a resample, or a fitted distribution against the data it was fitted
+to.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>How you describe the randomness is a decision too. Measure what it does to your
+answer.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Echelon</p></td>
+<td><p>A level in a supply chain, such as the distribution centre or the
+stores.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Inventory position</p></td>
+<td><p>Stock on hand plus stock already on order. With 20 on the shelf and 50
+on the way, it is 70.</p></td>
+</tr>
+<tr class="row-even"><td><p>Reorder point</p></td>
+<td><p>Order when the inventory position falls to this level.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Base stock</p></td>
+<td><p>The level that an order brings the stock back to.</p></td>
+</tr>
+<tr class="row-even"><td><p>Lead time</p></td>
+<td><p>The time between placing an order and receiving it.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bootstrap</p></td>
+<td><p>Make new, realistic histories by drawing from the recorded one. A
+<strong>block</strong> bootstrap draws runs of days, so a busy day is still followed
+by the day that really came after it.</p></td>
+</tr>
+<tr class="row-even"><td><p>Joint</p></td>
+<td><p>Drawn together. If one store has the numbers of 3 May, so do the others.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Input[T]</span></code> is a sequence (<code class="docutils literal notranslate"><span class="pre">next()</span></code>); <code class="docutils literal notranslate"><span class="pre">Series[T]</span></code> is time-indexed
+(<code class="docutils literal notranslate"><span class="pre">now()</span></code>, <code class="docutils literal notranslate"><span class="pre">at(t)</span></code>). Model code never manages cursors, lengths or the end
+of the data.</p></li>
+<li><p>The input workflow is <strong>look → choose → check → bind → run → inspect →
+compare</strong>.</p></li>
+<li><p>Return whole rows from one function and bind named columns with
+<code class="docutils literal notranslate"><span class="pre">inputs.generated</span></code> to keep sites aligned. Check each site’s distribution and the
+correlations between sites before you use them.</p></li>
+<li><p>Results carry provenance (<code class="docutils literal notranslate"><span class="pre">source</span></code>), consumption (<code class="docutils literal notranslate"><span class="pre">consumed</span></code>,
+<code class="docutils literal notranslate"><span class="pre">extended</span></code>) and replay (<code class="docutils literal notranslate"><span class="pre">rows</span></code>) for every input.</p></li>
+<li><p>Linked sweeps (<code class="docutils literal notranslate"><span class="pre">cb.sweeps</span></code>) compare input models head to head under
+common random numbers.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>You can now build a model and drive it with what happened in the past. But the decisions you
+want to make are about next month. In <a class="reference internal" href="forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a> the past becomes a forecast, and
+the forecast becomes many months that could happen.</p>
+<p>For more on what you have seen so far:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../concepts/index.html"><span class="doc">PyCimba explained</span></a> explains each idea more precisely, including edge
+cases the tutorial glossed over.</p></li>
+<li><p><a class="reference internal" href="../guides/index.html"><span class="doc">How-to guides</span></a> has focused recipes for recurring jobs.</p></li>
+<li><p><a class="reference internal" href="../architecture/index.html"><span class="doc">Architecture</span></a> shows how the pieces fit together inside.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="assembly.html" class="btn btn-neutral float-left" title="5. Find a bottleneck" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="forecasting.html" class="btn btn-neutral float-right" title="7. Simulate with a demand forecast" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,557 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inputs and sources &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Predictions during a trial" href="predictions.html" />
+    <link rel="prev" title="Entities" href="entities.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Inputs and sources</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#choosing-a-source">Choosing a source</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#draw-from-a-distribution-with-dist">Draw from a distribution with <code class="docutils literal notranslate"><span class="pre">dist</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#replay-fixed-values-with-trace">Replay fixed values with <code class="docutils literal notranslate"><span class="pre">trace</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#prepare-a-path-with-generated">Prepare a path with <code class="docutils literal notranslate"><span class="pre">generated</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#predict-at-departure-with-sklearn">Predict at departure with <code class="docutils literal notranslate"><span class="pre">sklearn</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#declaring-inputs">Declaring inputs</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#time-and-case-lookups">Time and case lookups</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#binding-a-source">Binding a source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inspect-and-replay-a-trial">Inspect and replay a trial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-trials-use-sources">How trials use sources</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#random-streams-and-common-random-numbers">Random streams and common random numbers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#when-a-path-runs-out">When a path runs out</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-rows-are-generated">Where rows are generated</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#spawned-models-and-inputs">Spawned models and inputs</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Inputs and sources</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/inputs.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="inputs-and-sources">
+<h1>Inputs and sources<a class="headerlink" href="#inputs-and-sources" title="Link to this heading"></a></h1>
+<p>An <strong>input</strong> is a field your process reads. A <strong>source</strong> supplies its values.
+For example, a van needs the duration of each trip. You can draw a duration,
+replay a trip log, generate a day of trips, or predict the duration when the
+van leaves.</p>
+<section id="choosing-a-source">
+<span id="why-inputs-are-separate"></span><h2>Choosing a source<a class="headerlink" href="#choosing-a-source" title="Link to this heading"></a></h2>
+<table class="input-choices input-names docutils align-default">
+<colgroup>
+<col style="width: 38.0%" />
+<col style="width: 62.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>Use it when</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#input-dist"><span class="std std-ref">cb.inputs.dist</span></a></p></td>
+<td><p>You want to draw from a known distribution.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#input-trace"><span class="std std-ref">cb.inputs.trace</span></a></p></td>
+<td><p>Each replication should replay the same observations.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#input-generated"><span class="std std-ref">cb.inputs.generated</span></a></p></td>
+<td><p>You want a new path per replication, prepared in Python.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#input-sklearn"><span class="std std-ref">cb.inputs.sklearn</span></a></p></td>
+<td><p>A fitted model needs the current state of the trial.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The first three sources work with sequences, time series and case IDs.
+You can swap them without changing the process. A prediction uses
+<code class="docutils literal notranslate"><span class="pre">cb.Input</span></code> and a call that supplies the current features.
+See <a class="reference internal" href="#declaring-inputs">Declaring inputs</a> for the field types or the
+<a class="reference internal" href="../reference/inputs.html"><span class="doc">source reference</span></a> for all options.</p>
+<section id="draw-from-a-distribution-with-dist">
+<span id="input-dist"></span><h3>Draw from a distribution with <code class="docutils literal notranslate"><span class="pre">dist</span></code><a class="headerlink" href="#draw-from-a-distribution-with-dist" title="Link to this heading"></a></h3>
+<p>A van makes two trips in succession. How many minutes pass before it gets
+back? Start with a gamma distribution with a mean of 15 minutes per trip
+(<code class="docutils literal notranslate"><span class="pre">shape</span> <span class="pre">×</span> <span class="pre">scale</span></code>). Run the first three examples in order with the core
+PyCimba installation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Van</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">duration</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">finish</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">deliver</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">finish</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+
+<span class="n">van</span> <span class="o">=</span> <span class="n">Van</span><span class="p">()</span>
+<span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">draws</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">van</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">van</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Each <code class="docutils literal notranslate"><span class="pre">next()</span></code> draws one value during the trial. The distribution never
+runs out. <code class="docutils literal notranslate"><span class="pre">finish[0]</span></code> holds the four finish times at the first design
+point. See the <a class="reference internal" href="../reference/inputs.html#input-distributions"><span class="std std-ref">distribution catalogue</span></a> for
+other families and their parameters.</p>
+</section>
+<section id="replay-fixed-values-with-trace">
+<span id="input-trace"></span><h3>Replay fixed values with <code class="docutils literal notranslate"><span class="pre">trace</span></code><a class="headerlink" href="#replay-fixed-values-with-trace" title="Link to this heading"></a></h3>
+<p>Suppose yesterday’s trips took 12 and 18 minutes. Give
+<a class="reference internal" href="#input-dist"><span class="std std-ref">the van</span></a> those two observations. Every replication
+starts at the first value, so each van finishes at minute 30.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">minutes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">18</span><span class="p">]</span>
+<span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">minutes</span><span class="p">)</span>
+<span class="n">fixed</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">van</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">van</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fixed</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># [30. 30. 30. 30.]</span>
+</pre></div>
+</div>
+<p>A trace also works for a fixed schedule or a forecast shared by all
+replications. A third draw would fail the trial by default.
+See <a class="reference internal" href="../guides/recorded_data.html"><span class="doc">Drive a model with recorded data</span></a> for other ways to handle the end of a log.</p>
+</section>
+<section id="prepare-a-path-with-generated">
+<span id="input-generated"></span><h3>Prepare a path with <code class="docutils literal notranslate"><span class="pre">generated</span></code><a class="headerlink" href="#prepare-a-path-with-generated" title="Link to this heading"></a></h3>
+<p>To explore different days, sample <a class="reference internal" href="#input-trace"><span class="std std-ref">the two trip times</span></a> with
+replacement. The van can now finish at minute 24, 30 or 36. Its process
+still calls <code class="docutils literal notranslate"><span class="pre">self.duration.next()</span></code> twice.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">trips</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">minutes</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+
+<span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">sampled</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">van</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">van</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sampled</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sampled</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># Both trips in the first replication</span>
+</pre></div>
+</div>
+<p>Pass the function itself. PyCimba supplies a seeded NumPy random generator
+and the number of values to return. Your function runs in Python before
+the trial. Use <code class="docutils literal notranslate"><span class="pre">rng</span></code> for all random draws and keep the data fixed so
+PyCimba can reproduce the path.</p>
+<ul class="simple">
+<li><p>For a sequence, pass <code class="docutils literal notranslate"><span class="pre">length=</span></code>. Here each replication needs two trips.</p></li>
+<li><p>For a <code class="docutils literal notranslate"><span class="pre">Series</span></code> with a finite window or an <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> with a known
+size, PyCimba can infer the length. An unbounded series needs <code class="docutils literal notranslate"><span class="pre">length=</span></code>.</p></li>
+<li><p>For related values such as trip duration and fuel use, generate both
+columns together. See <a class="reference internal" href="../guides/custom_sources.html#generated-columns"><span class="std std-ref">related columns and batches</span></a>.</p></li>
+</ul>
+</section>
+<section id="predict-at-departure-with-sklearn">
+<span id="input-sklearn"></span><h3>Predict at departure with <code class="docutils literal notranslate"><span class="pre">sklearn</span></code><a class="headerlink" href="#predict-at-departure-with-sklearn" title="Link to this heading"></a></h3>
+<p>Now assume traffic builds up during the day. The second departure time
+depends on how long the first trip took. Call <code class="docutils literal notranslate"><span class="pre">predict(cb.now())</span></code> at
+each departure so the fitted model gets the time reached in that trial.</p>
+<p>Install <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code> to run this example on its own.
+The training rows pair departure minutes 0, 12 and 24 with trip durations
+of 12, 18 and 24 minutes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TimedVan</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">duration</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">finish</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">deliver</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">trip</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">finish</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+
+<span class="n">fitted</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">([[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">12</span><span class="p">],</span> <span class="p">[</span><span class="mi">24</span><span class="p">]],</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">24</span><span class="p">])</span>
+<span class="n">timed</span> <span class="o">=</span> <span class="n">TimedVan</span><span class="p">()</span>
+<span class="n">timed</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">timed</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">timed</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">request</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">request</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0.0 12.0
+12.0 18.0
+30.0
+</pre></div>
+</div>
+<p>The first trip takes 12 minutes. That sets the next departure at minute
+12, when the model predicts 18 minutes. If a policy delays departure, the
+prediction uses the new time.</p>
+<p>Use the same <code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn(fitted)</span></code> call for scikit-learn and
+LightGBM, including pipelines and native LightGBM boosters. Install
+<code class="docutils literal notranslate"><span class="pre">lightgbm</span></code> separately for those models.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">predict(*features)</span></code> returns one value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predict_into(array,</span> <span class="pre">*features)</span></code> writes the targets of one prediction.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predict_proba(array,</span> <span class="pre">*features)</span></code> writes one probability per class.
+Use <code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span></code> and <code class="docutils literal notranslate"><span class="pre">cb.Array[float]</span></code>.</p></li>
+</ul>
+<p>Pass features in training order. See <a class="reference internal" href="predictions.html"><span class="doc">Predictions during a trial</span></a> for array sizes,
+preprocessing, precision and classification examples.</p>
+</section>
+</section>
+<section id="declaring-inputs">
+<span id="input-fields"></span><h2>Declaring inputs<a class="headerlink" href="#declaring-inputs" title="Link to this heading"></a></h2>
+<p>The <strong>source</strong> determines the values. The <strong>field</strong> determines which
+value a process gets. Choose the field by what identifies an observation.
+<code class="docutils literal notranslate"><span class="pre">T</span></code> is <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 41.0%" />
+<col style="width: 59.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>How a process selects a value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.Input[T]</span></code></p></td>
+<td><p>By draw order with <code class="docutils literal notranslate"><span class="pre">x.next()</span></code> or <code class="docutils literal notranslate"><span class="pre">x.fill(array)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cb.Series[T]</span></code></p></td>
+<td><p>By time with <code class="docutils literal notranslate"><span class="pre">x.now()</span></code> or <code class="docutils literal notranslate"><span class="pre">x.at(t)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cb.IndexedInput[T]</span></code></p></td>
+<td><p>By case ID with <code class="docutils literal notranslate"><span class="pre">x[case_id]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cb.Input[T]</span></code></p></td>
+<td><p>By current features with <code class="docutils literal notranslate"><span class="pre">x.predict(t)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">fill(array)</span></code> takes <code class="docutils literal notranslate"><span class="pre">len(array)</span></code> successive draws.
+<code class="docutils literal notranslate"><span class="pre">predict_into(array,</span> <span class="pre">*features)</span></code> fills the array from one feature row.
+<code class="docutils literal notranslate"><span class="pre">remaining()</span></code> counts unused sequence values and returns <code class="docutils literal notranslate"><span class="pre">-1</span></code> for a
+distribution or predictor. An unbound <code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span> <span class="pre">|</span> <span class="pre">None</span></code> has zero
+values left and a draw fails the trial.</p>
+<section id="time-and-case-lookups">
+<h3>Time and case lookups<a class="headerlink" href="#time-and-case-lookups" title="Link to this heading"></a></h3>
+<p>A <strong>series</strong> keeps a value with a time interval. An <strong>indexed input</strong>
+keeps it with a case even if a policy changes the service order. Declare
+the step or size on the class and bind the sources on the instance.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Orders</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">demand</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">work</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">IndexedInput</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">IndexedInput</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">day_one</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">first_job</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_start</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inspect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">day_one</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">first_job</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">work</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+
+<span class="n">orders</span> <span class="o">=</span> <span class="n">Orders</span><span class="p">()</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">([</span><span class="mi">24</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">28</span><span class="p">])</span>
+<span class="n">orders</span><span class="o">.</span><span class="n">work</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">orders</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">day_one</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">values</span><span class="o">.</span><span class="n">first_job</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># 21.0 8.0</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>In a process, <code class="docutils literal notranslate"><span class="pre">self.demand.at(1.5)</span></code> reads 21. The bucket index is
+<code class="docutils literal notranslate"><span class="pre">floor((t</span> <span class="pre">-</span> <span class="pre">origin)</span> <span class="pre">/</span> <span class="pre">step)</span></code>. A read before <code class="docutils literal notranslate"><span class="pre">origin</span></code> fails.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.work[2]</span></code> reads 8 even if case 2 runs first. Map external IDs to
+integers from 0 through <code class="docutils literal notranslate"><span class="pre">size</span> <span class="pre">-</span> <span class="pre">1</span></code>. Negative indices and slicing are
+unsupported.</p></li>
+</ul>
+<p>Repeated reads of the same bucket or case return the same value.
+Distribution sources draw and cache positions up to the highest one read.</p>
+<p>By default, the whole series is accessible, which suits a timetable.
+For observations released at midday, declare
+<code class="docutils literal notranslate"><span class="pre">cb.Series(step=1,</span> <span class="pre">available_after=0.5)</span></code>. Day 0 becomes readable at time
+0.5 and day 1 at 1.5. An early read fails the trial. PyCimba allows for
+clock roundoff, so with <code class="docutils literal notranslate"><span class="pre">step=0.1</span></code> and <code class="docutils literal notranslate"><span class="pre">available_after=0.1</span></code> the value at
+0.2 is available at 0.3. See <a class="reference internal" href="../reference/modeling.html#cimba.Series" title="cimba.Series"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Series</span></code></a> for the timing rules.</p>
+</section>
+</section>
+<section id="binding-a-source">
+<h2>Binding a source<a class="headerlink" href="#binding-a-source" title="Link to this heading"></a></h2>
+<p>A source on the class supplies a default. Assign a source on the instance
+to override it. To compare sources, bind a sweep. Using <code class="docutils literal notranslate"><span class="pre">Van</span></code>, <code class="docutils literal notranslate"><span class="pre">minutes</span></code>
+and <code class="docutils literal notranslate"><span class="pre">trips</span></code> from the first three examples, this runs four replications
+at each of three design points with one compiled class.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">van</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">minutes</span><span class="p">),</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">van</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">van</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">source</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">duration</span><span class="o">.</span><span class="n">source</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">source</span><span class="p">[</span><span class="s2">&quot;method&quot;</span><span class="p">],</span> <span class="n">comparison</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="n">point</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>dist.gamma [42.4 27.3 19.1 33.1]
+trace [30. 30. 30. 30.]
+generated [36. 24. 24. 30.]
+</pre></div>
+</div>
+<p>You can also sweep a distribution parameter. Set <code class="docutils literal notranslate"><span class="pre">means</span> <span class="pre">=</span> <span class="pre">cb.sweep(1.0,</span> <span class="pre">1.5)</span></code>
+and pass <code class="docutils literal notranslate"><span class="pre">mean=means</span></code> to <code class="docutils literal notranslate"><span class="pre">cb.inputs.dist.exponential</span></code>, or derive it from
+another sweep with <code class="docutils literal notranslate"><span class="pre">axis.map(f)</span></code>.</p>
+</section>
+<section id="inspect-and-replay-a-trial">
+<span id="after-the-run-provenance-consumption-replay"></span><h2>Inspect and replay a trial<a class="headerlink" href="#inspect-and-replay-a-trial" title="Link to this heading"></a></h2>
+<p>The third point uses generated trips. Inspect the first replication,
+then give a fresh van exactly those trips.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">record</span> <span class="o">=</span> <span class="n">comparison</span><span class="o">.</span><span class="n">duration</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">source</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="s2">&quot;method&quot;</span><span class="p">])</span>  <span class="c1"># generated</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">consumed</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>       <span class="c1"># 2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>         <span class="c1"># [18. 18.]</span>
+
+<span class="n">rerun</span> <span class="o">=</span> <span class="n">Van</span><span class="p">()</span>
+<span class="n">rerun</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">realization</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">replay</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">rerun</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">99</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">rerun</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">replay</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">comparison</span><span class="o">.</span><span class="n">finish</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Each <a class="reference internal" href="../reference/experiments.html#cimba.results.InputRecord" title="cimba.results.InputRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.results.InputRecord</span></code></a> describes its source per design
+point. <code class="docutils literal notranslate"><span class="pre">prefix(point,</span> <span class="pre">replication)</span></code> returns the raw values through the
+furthest position read. Reading cases 5, 0, 5 consumes a prefix of six.
+A wrap repeats values as needed. For a trace, <code class="docutils literal notranslate"><span class="pre">rows()</span></code> returns the full
+reference array, even if the trial used only part of it.</p>
+<ul class="simple">
+<li><p>For <code class="docutils literal notranslate"><span class="pre">dist</span></code>, PyCimba reconstructs draws from the trial seed and stream.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">trace</span></code>, PyCimba keeps a copy of the input data.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">generated</span></code>, PyCimba normally calls the generator again with the
+original seed, stream and length. Set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to retain the rows.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">sklearn</span></code>, set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to inspect <code class="docutils literal notranslate"><span class="pre">requests()</span></code>, recover the
+flattened outputs with <code class="docutils literal notranslate"><span class="pre">prefix()</span></code> or replay a prediction. A replay checks
+each request, including its features and simulation time. Keep the
+estimator bound when comparing policies that can change the requests.</p></li>
+</ul>
+<p>A realization freezes one input. An extra draw beyond the prefix fails.
+To reproduce an entire trial, preserve its other inputs, settings and seed
+as well. See <a class="reference internal" href="../guides/debugging.html"><span class="doc">Debug a failed trial</span></a>.</p>
+</section>
+<section id="how-trials-use-sources">
+<h2>How trials use sources<a class="headerlink" href="#how-trials-use-sources" title="Link to this heading"></a></h2>
+<section id="random-streams-and-common-random-numbers">
+<h3>Random streams and common random numbers<a class="headerlink" href="#random-streams-and-common-random-numbers" title="Link to this heading"></a></h3>
+<p>For <code class="docutils literal notranslate"><span class="pre">dist</span></code> and <code class="docutils literal notranslate"><span class="pre">generated</span></code>, PyCimba derives a stream from the replication
+seed and the field’s path, such as <code class="docutils literal notranslate"><span class="pre">network.facilities[2].demand</span></code>.
+Drawing more service times leaves the arrival stream unchanged.</p>
+<ul class="simple">
+<li><p>With the default common seeding, the same source and stream see the
+same seed for replication <em>r</em> at every design point. This lets you
+compare policies on the same inputs. See <a class="reference internal" href="experiments.html"><span class="doc">Experiments</span></a>.</p></li>
+<li><p>Set a stable <code class="docutils literal notranslate"><span class="pre">tag</span></code> to preserve draws across field renames. Use distinct
+tags for independent streams. To model dependence between series, use
+<code class="docutils literal notranslate"><span class="pre">generated(...,</span> <span class="pre">columns=(&quot;north&quot;,</span> <span class="pre">&quot;south&quot;))</span></code> and sample them jointly.</p></li>
+<li><p>For a fitted predictor, model uncertainty with a separate residual input.
+An indexed residual stays with a job when the order changes. For internal
+randomness such as routing coin flips, <a class="reference internal" href="../reference/analysis.html#module-cimba.random" title="cimba.random"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cimba.random</span></code></a> draws from the
+trial’s default stream.</p></li>
+</ul>
+</section>
+<section id="when-a-path-runs-out">
+<span id="when-a-finite-source-runs-out"></span><h3>When a path runs out<a class="headerlink" href="#when-a-path-runs-out" title="Link to this heading"></a></h3>
+<p>A trace or generated path has a finite length. Set <code class="docutils literal notranslate"><span class="pre">on_exhausted</span></code> on
+the source to choose what happens at the next read.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Policy</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> (default)</p></td>
+<td><p>Fail the trial and report which input ran out.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;wrap&quot;</span></code></p></td>
+<td><p>Start at the first value again. Use this for a repeating cycle.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;end_trial&quot;</span></code></p></td>
+<td><p>End the trial successfully and run the <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;extend&quot;</span></code></p></td>
+<td><p>For a prefix-stable generator, grow the path and retry the trial.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For a finite <code class="docutils literal notranslate"><span class="pre">Series</span></code> window, PyCimba rejects a <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> trace that is
+too short when creating the experiment. A realized prefix can be shorter
+because the original trial may have read only part of the window.</p>
+<section id="transparent-extension">
+<h4>Transparent extension<a class="headerlink" href="#transparent-extension" title="Link to this heading"></a></h4>
+<p>A generator is <strong>prefix-stable</strong> if asking for more values with the same
+random stream preserves every earlier value. To enable extension, set
+both <code class="docutils literal notranslate"><span class="pre">prefix_stable=True</span></code> and <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;extend&quot;</span></code> on <code class="docutils literal notranslate"><span class="pre">generated</span></code>.
+See <a class="reference internal" href="../guides/custom_sources.html#generated-extension"><span class="std std-ref">how to test this property</span></a>.</p>
+<p>PyCimba grows the path to twice its length or the required position,
+whichever is larger, up to <code class="docutils literal notranslate"><span class="pre">max_length</span></code>. It checks the entire old prefix
+and retries the affected trial with the original seed. The default ceiling
+is the larger of the initial length and <a class="reference internal" href="../reference/inputs.html#cimba.inputs.DEFAULT_MAX_LENGTH" title="cimba.inputs.DEFAULT_MAX_LENGTH"><code class="xref py py-data docutils literal notranslate"><span class="pre">cimba.inputs.DEFAULT_MAX_LENGTH</span></code></a>
+(1,048,576 positions per column). A request over the limit fails.
+<code class="docutils literal notranslate"><span class="pre">record.extended</span></code> counts extensions per trial and <code class="docutils literal notranslate"><span class="pre">results.meta.extensions</span></code>
+counts them across the run.</p>
+</section>
+</section>
+<section id="where-rows-are-generated">
+<h3>Where rows are generated<a class="headerlink" href="#where-rows-are-generated" title="Link to this heading"></a></h3>
+<p>Python prepares generated paths before native workers run. Trials can
+share a read-only row when the source object, stream, seed and requested
+length match. A finite series window includes warm-up and cool-down.
+PyCimba can split replications into chunks to fit <code class="docutils literal notranslate"><span class="pre">run(input_memory=...)</span></code>
+(default 1 GiB). A reproducible generator gives the same values either way.</p>
+</section>
+<section id="spawned-models-and-inputs">
+<h3>Spawned models and inputs<a class="headerlink" href="#spawned-models-and-inputs" title="Link to this heading"></a></h3>
+<p>A spawned model can take an existing input from its owner, for example
+<code class="docutils literal notranslate"><span class="pre">cb.spawn(Order,</span> <span class="pre">lead_time=self.lead_time)</span></code>. It gets its own cursor and
+uses its declared time step, origin or index bound. A distribution gets
+a separate stream based on the trial seed and spawn order. A trace or
+generated path starts again at the first value. A predictor uses the same
+fitted model, with the copy identified by <code class="docutils literal notranslate"><span class="pre">spawn</span></code> in the owner’s record.
+To share job identity and account for reads on the owner, pass a <code class="docutils literal notranslate"><span class="pre">cb.Ref</span></code>
+and look up <code class="docutils literal notranslate"><span class="pre">work[case_id]</span></code> on the owner.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="entities.html" class="btn btn-neutral float-left" title="Entities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="predictions.html" class="btn btn-neutral float-right" title="Predictions during a trial" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

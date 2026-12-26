@@ -1,0 +1,299 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writing compiled code &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Glossary" href="glossary.html" />
+    <link rel="prev" title="Solving problems during a trial" href="solvers.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Writing compiled code</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-self-is">What <code class="docutils literal notranslate"><span class="pre">self</span></code> is</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-you-can-use">What you can use</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-you-can-t-use">What you can’t use</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#keep-variable-types-stable">Keep variable types stable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#when-compilation-fails">When compilation fails</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#calling-verbs-outside-a-trial">Calling verbs outside a trial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compilation-cost">Compilation cost</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Case studies</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/renault/index.html">Returning reusable packaging at Renault</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../case_studies/albert_heijn/index.html">Albert Heijn | From store appointments to dispatch</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Writing compiled code</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/compiled_code.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="writing-compiled-code">
+<h1>Writing compiled code<a class="headerlink" href="#writing-compiled-code" title="Link to this heading"></a></h1>
+<p>Methods decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cb.process</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_start</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&#64;cb.predicate</span></code> and <code class="docutils literal notranslate"><span class="pre">&#64;cb.event</span></code> are compiled to machine code with
+<a class="reference external" href="https://numba.readthedocs.io/">Numba</a> in <em>nopython</em> mode. That’s what makes
+trials fast and lets them run in parallel without the GIL. It also means
+their bodies use a subset of Python. This page lists what works, what
+doesn’t, and the idioms that make the difference painless.</p>
+<section id="what-self-is">
+<h2>What <code class="docutils literal notranslate"><span class="pre">self</span></code> is<a class="headerlink" href="#what-self-is" title="Link to this heading"></a></h2>
+<p>Inside a compiled method, <code class="docutils literal notranslate"><span class="pre">self</span></code> is a <strong>typed view</strong> of one trial’s record
+for that model instance, not the Python object. Through it you can:</p>
+<ul class="simple">
+<li><p>read and write plain, <code class="docutils literal notranslate"><span class="pre">Param</span></code> and <code class="docutils literal notranslate"><span class="pre">Output</span></code> fields
+(<code class="docutils literal notranslate"><span class="pre">self.on_hand</span> <span class="pre">-=</span> <span class="pre">shipped</span></code>, <code class="docutils literal notranslate"><span class="pre">self.served</span> <span class="pre">+=</span> <span class="pre">1</span></code>);</p></li>
+<li><p>call entity methods (<code class="docutils literal notranslate"><span class="pre">self.queue.get(1)</span></code>);</p></li>
+<li><p>read inputs (<code class="docutils literal notranslate"><span class="pre">self.demand.now()</span></code>);</p></li>
+<li><p>follow children, references and lists
+(<code class="docutils literal notranslate"><span class="pre">self.network.facilities[i].on_hand</span></code>), and point a reference at
+another model (<code class="docutils literal notranslate"><span class="pre">link.next</span> <span class="pre">=</span> <span class="pre">head</span></code>);</p></li>
+<li><p>loop over a list (<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">facility</span> <span class="pre">in</span> <span class="pre">self.network.facilities</span></code>);</p></li>
+<li><p>index, assign and loop over array fields (<code class="docutils literal notranslate"><span class="pre">case.joins[slot]</span> <span class="pre">+=</span> <span class="pre">1</span></code>);</p></li>
+<li><p>pass predicates and events (<code class="docutils literal notranslate"><span class="pre">wait_until(self.is_ready)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cb.schedule(self.fire,</span> <span class="pre">2.0)</span></code>).</p></li>
+</ul>
+<p>Host-only attributes (unannotated ones like <code class="docutils literal notranslate"><span class="pre">self.name</span></code>) and undecorated
+methods of the class are <strong>not</strong> visible; <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> methods are.</p>
+</section>
+<section id="what-you-can-use">
+<h2>What you can use<a class="headerlink" href="#what-you-can-use" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Numbers and booleans, arithmetic, <code class="docutils literal notranslate"><span class="pre">math</span></code> functions, <code class="docutils literal notranslate"><span class="pre">min</span></code>/<code class="docutils literal notranslate"><span class="pre">max</span></code>/
+<code class="docutils literal notranslate"><span class="pre">abs</span></code>, <code class="docutils literal notranslate"><span class="pre">int()</span></code>/<code class="docutils literal notranslate"><span class="pre">float()</span></code>/<code class="docutils literal notranslate"><span class="pre">bool()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">if</span></code>/<code class="docutils literal notranslate"><span class="pre">elif</span></code>/<code class="docutils literal notranslate"><span class="pre">else</span></code>, <code class="docutils literal notranslate"><span class="pre">while</span></code>, <code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">i</span> <span class="pre">in</span> <span class="pre">range(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">break</span></code>,
+<code class="docutils literal notranslate"><span class="pre">continue</span></code>, local variables and tuples.</p></li>
+<li><p>Most of NumPy’s scalar and array math (<code class="docutils literal notranslate"><span class="pre">np.sin</span></code>, <code class="docutils literal notranslate"><span class="pre">np.sqrt</span></code>,
+<code class="docutils literal notranslate"><span class="pre">np.int64</span></code>, small local arrays).</p></li>
+<li><p><strong>Module-level constants</strong>: numbers, tuples and NumPy arrays defined at
+the top of your module (<code class="docutils literal notranslate"><span class="pre">TRANSITION_PROBS[at,</span> <span class="pre">j]</span></code>). They are frozen into
+the compiled code when the class is first compiled.</p></li>
+<li><p><strong>IntEnum members</strong>: members of an <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code> (<code class="docutils literal notranslate"><span class="pre">NodeKind.TASK</span></code>),
+also frozen at compile time. They compare with members and with integers
+(<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>), work in <code class="docutils literal notranslate"><span class="pre">if</span></code>/<code class="docutils literal notranslate"><span class="pre">elif</span></code> chains and <code class="docutils literal notranslate"><span class="pre">match</span></code>
+statements, take part in
+arithmetic, convert with <code class="docutils literal notranslate"><span class="pre">int()</span></code>, <code class="docutils literal notranslate"><span class="pre">float()</span></code> and <code class="docutils literal notranslate"><span class="pre">bool()</span></code>, index NumPy
+arrays and model lists, and can be passed wherever an <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code>
+is expected (<code class="docutils literal notranslate"><span class="pre">self.log.record(kind)</span></code>). Fields and <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>
+parameters can be typed with the enum: see <a class="reference internal" href="models.html"><span class="doc">Models and fields</span></a>. Members of a
+plain <code class="docutils literal notranslate"><span class="pre">enum.Enum</span></code> only support <code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code> and <code class="docutils literal notranslate"><span class="pre">.value</span></code>; converting
+one to a number is a compile error that says to use <code class="docutils literal notranslate"><span class="pre">IntEnum</span></code>.</p></li>
+<li><p>The PyCimba verbs (<code class="docutils literal notranslate"><span class="pre">cb.hold</span></code>, <code class="docutils literal notranslate"><span class="pre">cb.now</span></code>, <code class="docutils literal notranslate"><span class="pre">cb.spawn</span></code>, …),
+<a class="reference internal" href="../reference/analysis.html#module-cimba.random" title="cimba.random"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cimba.random</span></code></a>, entity methods and input reads.</p></li>
+<li><p><strong>Model functions</strong>: methods decorated with <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>, called
+like methods (<code class="docutils literal notranslate"><span class="pre">self.reorder(level)</span></code>, <code class="docutils literal notranslate"><span class="pre">self.policy.quantity(x)</span></code>). They
+are compiled with their class, can be overridden by subclasses (the
+model’s actual class decides which one runs), and can block. Parameters and
+the return value must be annotated:</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Facility</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">base_stock</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">100.0</span>
+    <span class="n">on_hand</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reorder_quantity</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_stock</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_hand</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">replenish</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">quantity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reorder_quantity</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Plain helper functions</strong> compiled with <code class="docutils literal notranslate"><span class="pre">numba.njit</span></code> at module level,
+for logic that doesn’t belong to a model (they may take a model view as an
+argument).</p></li>
+</ul>
+<p>Functions and helpers may call blocking verbs too. Processes are stackful, so
+a <code class="docutils literal notranslate"><span class="pre">cb.hold</span></code> inside one suspends the calling process. Hooks and events are not
+processes and cannot wait: there, a verb that would wait (<code class="docutils literal notranslate"><span class="pre">cb.hold</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">get</span></code> from an empty store, a <code class="docutils literal notranslate"><span class="pre">wait_until</span></code> whose predicate is false) fails
+the trial with a reason such as <code class="docutils literal notranslate"><span class="pre">&quot;plant.line:</span> <span class="pre">get()</span> <span class="pre">would</span> <span class="pre">wait</span> <span class="pre">for</span> <span class="pre">an</span> <span class="pre">item</span>
+<span class="pre">outside</span> <span class="pre">a</span> <span class="pre">process&quot;</span></code>. Verbs that complete at once, like a <code class="docutils literal notranslate"><span class="pre">put</span></code> with room,
+work anywhere.</p>
+</section>
+<section id="what-you-can-t-use">
+<h2>What you can’t use<a class="headerlink" href="#what-you-can-t-use" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Arbitrary Python objects, dicts of objects, classes, <code class="docutils literal notranslate"><span class="pre">try</span></code>/<code class="docutils literal notranslate"><span class="pre">except</span></code>,
+generators, f-strings or string building. <code class="docutils literal notranslate"><span class="pre">cb.log</span></code> messages must be
+string literals.</p></li>
+<li><p>Undecorated methods of your model (<code class="docutils literal notranslate"><span class="pre">self.helper()</span></code>). Decorate them with
+<code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>; the compile error tells you so.</p></li>
+<li><p>Host-side libraries (pandas, SciPy, your database client).</p></li>
+<li><p>Changing a global after the first run and expecting the model to see it.
+Globals are compiled in; pass changing values as <code class="docutils literal notranslate"><span class="pre">Param</span></code> fields.</p></li>
+</ul>
+</section>
+<section id="keep-variable-types-stable">
+<h2>Keep variable types stable<a class="headerlink" href="#keep-variable-types-stable" title="Link to this heading"></a></h2>
+<p>Numba infers one type per local variable. If a variable holds an <code class="docutils literal notranslate"><span class="pre">int</span></code> in
+one branch and a <code class="docutils literal notranslate"><span class="pre">float</span></code> in another, or a Python <code class="docutils literal notranslate"><span class="pre">int</span></code> and later a NumPy
+<code class="docutils literal notranslate"><span class="pre">int64</span></code>, compilation can fail with a unification error. Initialize
+variables with the type they’ll keep:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">chosen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>         <span class="c1"># later assigned from np.int64(index)</span>
+<span class="n">shortest</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+<span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>                  <span class="c1"># not 0, if you&#39;ll add floats to it</span>
+</pre></div>
+</div>
+</section>
+<section id="when-compilation-fails">
+<h2>When compilation fails<a class="headerlink" href="#when-compilation-fails" title="Link to this heading"></a></h2>
+<p>A compile error is raised from <code class="docutils literal notranslate"><span class="pre">run()</span></code> as <code class="docutils literal notranslate"><span class="pre">ModelCompileError</span></code>, naming the
+file, line, class and method:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>cimba.compiler.classes.ModelCompileError: models.py:42: Box.fill: &#39;helper&#39;
+</pre></div>
+</div>
+<p>The underlying Numba message follows. Common causes are calling a method
+that isn’t a <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>, passing the wrong number or type of arguments
+to one, using an unsupported Python feature, and type unification. Fix the method and run again. Nothing is cached for a class that
+failed to compile.</p>
+</section>
+<section id="calling-verbs-outside-a-trial">
+<h2>Calling verbs outside a trial<a class="headerlink" href="#calling-verbs-outside-a-trial" title="Link to this heading"></a></h2>
+<p>Verbs, entity methods and input reads only mean something inside a trial.
+Called from ordinary Python, they raise <code class="docutils literal notranslate"><span class="pre">NotInCompiledCode</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> for <a class="reference internal" href="../reference/analysis.html#module-cimba.random" title="cimba.random"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cimba.random</span></code></a>) with an explanation. For random
+numbers on the host, before or after a run, use
+<code class="docutils literal notranslate"><span class="pre">numpy.random.default_rng(seed)</span></code>.</p>
+</section>
+<section id="compilation-cost">
+<h2>Compilation cost<a class="headerlink" href="#compilation-cost" title="Link to this heading"></a></h2>
+<p>The first run that needs a class compiles it. Compilation time depends on
+the number and complexity of its methods. The cache key is the class
+alone. Rewiring the tree, resizing a list, changing parameters, sweeping or
+binding a different input source all reuse the same compiled class.</p>
+<p><code class="docutils literal notranslate"><span class="pre">results.meta.compile</span></code> reports the number of classes compiled in this
+run and the time spent preparing the selected trees. <code class="docutils literal notranslate"><span class="pre">cb.cache_info()</span></code>
+describes the process-wide cache. <code class="docutils literal notranslate"><span class="pre">cb.clear_cache()</span></code> clears that lookup
+table. Experiments that already hold compiled code can keep using it.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="solvers.html" class="btn btn-neutral float-left" title="Solving problems during a trial" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="glossary.html" class="btn btn-neutral float-right" title="Glossary" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
