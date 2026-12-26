@@ -77,7 +77,7 @@ def test_output_starts_each_trial_at_its_default():
 def test_unset_workers_use_every_core_after_an_explicit_count():
     library = load()
     library.cimba_threads_num.restype = ctypes.c_uint32
-    every_core = library.cimba_threads_use(0)
+    every_core = library.cimba_threads_set(0)
     experiment = Experiment(_Queue(), replications=every_core, window=Window(duration=10), seed=5)
     experiment.run(workers=1)
     assert library.cimba_threads_num() == 1

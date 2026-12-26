@@ -13,6 +13,7 @@
 #include "models.h"
 #include "nbshim.h"
 #include "observers.h"
+#include "turn.h"
 
 typedef struct trial_resources {
     cpy_trial_header *header;
@@ -255,6 +256,7 @@ static void run_trial(void *block)
         .models = {.header = header, .processes = worker->processes, .signalled_at = -INFINITY},
     };
     active_trial = trial;
+    cpy_turns_reset();
     header->status = CPY_TRIAL_RUNNING;
     header->failure.error[0] = '\0';
     cimba_trial_cleanup_set(abandoned_trial, trial);
@@ -288,6 +290,6 @@ size_t cpy_trial_header_sizeof(void) { return sizeof(cpy_trial_header); }
 
 uint64_t cpy_run(void *blocks, uint64_t count, size_t block_size, uint32_t workers)
 {
-    cimba_threads_use(workers);
+    cimba_threads_set(workers);
     return cimba_run(blocks, count, block_size, run_trial);
 }

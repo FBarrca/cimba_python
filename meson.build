@@ -184,6 +184,7 @@ cimba_native_lib = shared_library(
     'src/cimba/native/retirement.c',
     'src/cimba/native/spawn.c',
     'src/cimba/native/trial.c',
+    'src/cimba/native/turn.c',
     'src/cimba/native/verbs.c',
     include_directories: [inc_api, inc_int, 'src/cimba/native'],
     c_args: native_c_args,

@@ -6,7 +6,7 @@ from enum import IntEnum
 
 import numpy as np
 
-ABI_VERSION = 11
+ABI_VERSION = 12
 POINTER = np.uintp
 
 INPUT_DISTRIBUTION = 1

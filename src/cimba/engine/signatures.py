@@ -20,7 +20,7 @@ SIGNATURES = MappingProxyType({
     **PROBES,
     # Host execution
     "cimba_version": (string,),
-    "cimba_threads_use": (u32, u32),
+    "cimba_threads_set": (u32, u32),
     "cpy_logger_flags_on": (None, u32),
     "cpy_logger_flags_off": (None, u32),
     "cpy_run": (u64, ptr, u64, size, u32),
