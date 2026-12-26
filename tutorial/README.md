@@ -36,7 +36,7 @@ the full experiments.
 | 20–22 | [pilot.ipynb](pilot.ipynb) | Would you put this policy in charge? |
 | Inventory guides | [inventory.ipynb](inventory.ipynb) | What price would you pay for better service? |
 | Retail capstone | [retail.ipynb](retail.ipynb) | From sales records to better orders |
-| Logistics capstone | [deliveries.ipynb](deliveries.ipynb) | Truck positioning in urban retail distribution |
+| Logistics capstone | [deliveries.ipynb](deliveries.ipynb) | Preventing afternoon stockouts in retail distribution |
 
 ## Optional capstone · From sales records to better orders
 
@@ -63,10 +63,10 @@ the [inventory benchmark](../docs/guides/inventory_benchmark.rst).
 
 ## Optional capstone · Retail logistics
 
-Twelve trucks restock 64 convenience stores. Should an idle truck leave before a store
-calls? The [chapter](../docs/tutorial/deliveries.rst) works out one truck's
-decision by hand, adds a buffer to the forecast, and compares it with a
-lookahead that uses odds.
+The [case study](../docs/tutorial/deliveries.rst) tests which products
+to check before the afternoon rush using [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K).
+Run [stockouts.sql](stockouts.sql) in DuckDB alongside the two Parquet files.
+A separate simulation compares earlier orders with adding a thirteenth truck.
 
 Open [deliveries.ipynb](deliveries.ipynb) to follow along, or run
 `uv run --extra highs python -m tutorial.deliveries`. The model, the lookahead
@@ -77,7 +77,7 @@ run one experiment.
 |---|---|
 | `tune` | How far should a truck look ahead, and with how much buffer? |
 | `compare` | Does the tuned buffer hold up on new weeks, and do odds beat it? |
-| `slack` | What does a euro of driving, stock or trucks bring back? |
+| `slack` | What is the break-even price of another truck under each replenishment policy? |
 
 ## Cimba concepts
 

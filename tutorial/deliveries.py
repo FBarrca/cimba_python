@@ -136,6 +136,7 @@ class Deliveries(cb.Model):
     km: cb.Output[float]  # per day
     cases: cb.Output[float]  # mean stock of all stores together
     wait_cost: cb.Output[float]  # daily open-order penalties
+    lost_cases: cb.Output[float]  # unmet demand per day
     loss_cost: cb.Output[float]  # daily cost of unfilled demand
     cost: cb.Output[float]  # euros per day
 
@@ -243,6 +244,7 @@ class Deliveries(cb.Model):
         self.km = self.blocks / DAYS
         self.cases = self.shelf / (DAYS * DAY)
         self.wait_cost = self.waiting * PER_WAIT / DAYS
+        self.lost_cases = self.lost / DAYS
         self.loss_cost = self.lost * PER_LOST / DAYS
         self.cost = (self.km * PER_KM + self.cases * PER_CASE + self.fleet * PER_TRUCK
                      + self.wait_cost + self.loss_cost)
@@ -320,22 +322,22 @@ def compare(weeks=100, seed=2):
     return results
 
 
-def slack(weeks=50, seed=3):
-    """What does a euro of extra slack bring back?"""
-    rows = {"Mean forecast": FORECAST, "Forecast + buffer": BUFFERED, "Odds": ODDS,
-            "Call at 5 cases": dict(FORECAST, trigger=5),
-            "13 trucks": dict(FORECAST, fleet=FLEET + 1)}
-    results = run(list(rows.values()), weeks, seed)
-    report(rows, results)
-    fleet = np.array([row.get("fleet", FLEET) for row in rows.values()])
-    spent = PER_TRUCK * fleet + PER_KM * results.km.mean() + PER_CASE * results.cases.mean()
-    print("\nExtra spending on driving, stock and trucks, and what it saves on service")
-    for i, name in enumerate(rows):
-        if i:
-            extra = spent[i] - spent[0]
-            back = extra + results.cost.mean()[0] - results.cost.mean()[i]
-            rate = f"€{back / extra:.2f} per euro" if extra > 0 else "spends less and saves"
-            print(f"{name:18} spend {extra:+5.0f}   save {back:+5.0f}   {rate}")
+def slack(weeks=50, seed=4):
+    """Compare reorder points and dispatch rules with and without a relief truck."""
+    plans = [(trigger, name, policy) for trigger in (3, 5)
+             for name, policy in [("On order", WAIT), ("Buffered", BUFFERED)]]
+    rows = [dict(policy, trigger=trigger, fleet=fleet)
+            for trigger, _, policy in plans for fleet in (FLEET, FLEET + 1)]
+    results = run(rows, weeks, seed)
+    print("Trigger  Dispatch   Trucks  Lost/day  Fill    Wait   Cost/day  Truck value ± SE")
+    for i, row in enumerate(rows):
+        value = ""
+        if i % 2:
+            change = results.cost.compare(a=i, b=i-1)
+            value = f"{PER_TRUCK + change.difference:8.2f} ± {change.standard_error:.2f}"
+        print(f"{row['trigger']:>4}     {plans[i//2][1]:10} {row['fleet']:4}"
+              f"{results.lost_cases.mean()[i]:10.1f} {results.fill.mean()[i]:7.2%}"
+              f"{results.wait.mean()[i]:6.1f} {results.cost.mean()[i]:9.2f} {value}")
     return results
 
 

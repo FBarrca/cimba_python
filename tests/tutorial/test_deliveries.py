@@ -130,3 +130,16 @@ def test_the_report_names_every_row(capsys):
     lines = capsys.readouterr().out.splitlines()
     assert [line.split()[0] for line in lines[1:]] == ["Wait", "Look"]
     assert "±" not in lines[1] and "±" in lines[2]
+
+
+def test_capacity_comparison_pairs_each_policy_with_one_extra_truck(capsys):
+    results = d.slack(weeks=2)
+    assert results.cost.values.shape == (8, 2)
+    np.testing.assert_allclose(results.loss_cost.values, results.lost_cases.values * d.PER_LOST)
+    operating = (results.wait_cost.values + results.loss_cost.values
+                 + d.PER_KM * results.km.values + d.PER_CASE * results.cases.values)
+    fixed = (results.cost.values - operating).mean(axis=1)
+    np.testing.assert_allclose(fixed, [12 * d.PER_TRUCK, 13 * d.PER_TRUCK] * 4)
+    output = capsys.readouterr().out
+    for value in (operating[::2] - operating[1::2]).mean(axis=1):
+        assert f"{value:.2f} ±" in output

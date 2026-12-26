@@ -83,4 +83,4 @@ More inventory decisions
    * - Retail capstone
      - :download:`From sales records to better orders <../../tutorial/retail.ipynb>`
    * - Logistics capstone
-     - :download:`Truck positioning in urban retail distribution <../../tutorial/deliveries.ipynb>`
+     - :download:`Preventing afternoon stockouts in retail distribution <../../tutorial/deliveries.ipynb>`
