@@ -15,7 +15,7 @@ NEAR, FAR = (int(np.flatnonzero(d.BLOCKS == block)[0]) for block in (67, 74))
 
 
 class Choice(d.Deliveries):
-    """The chapter's example: 16:00, an idle truck in block 66 and two stores that may call."""
+    """The chapter's example: 16:10, an idle truck in block 66 and two stores that may call."""
 
     end: cb.Output[int]
     near: cb.Output[float]
@@ -29,7 +29,7 @@ class Choice(d.Deliveries):
             self.stock[s] = 60
         self.stock[NEAR] = 6
         self.stock[FAR] = 5
-        self.dispatch(96)
+        self.dispatch(98)
         self.end = self.place[0]
         self.near = self.worth(NEAR, 1) if self.chance[NEAR] > 0 else 0.0
         self.far = self.worth(FAR, 3)
@@ -57,11 +57,22 @@ def settings(net, **values):
     return net
 
 
+def test_store_addresses_and_map_routes():
+    assert len(set(d.BLOCKS)) == d.STORES == 64
+    assert min(d.BLOCKS) >= 0 and max(d.BLOCKS) < d.SIDE**2
+    assert d.DEPOT not in d.BLOCKS
+    assert 67 in d.BLOCKS and 74 in d.BLOCKS
+    net = d.Deliveries()
+    assert net.distance(66, 67) == 1
+    assert net.distance(66, 74) == 3
+    assert [net.toward(b, 74) for b in (66, 76, 75)] == [76, 75, 74]
+
+
 def test_the_worked_example_matches_a_count_of_past_days():
     def by_hand(gap, store, km):
         """Score each past day on its own and take the average."""
         scores = []
-        for day in d.PAST[:-1, 96:102, store].cumsum(axis=1):
+        for day in d.PAST[:-1, 98:104, store].cumsum(axis=1):
             late = np.flatnonzero(day >= gap)
             scores.append(0.5 * (20 - km - late[0] - 1) if late.size else -0.85 * km)
         return np.mean(scores)
@@ -75,8 +86,8 @@ def test_the_worked_example_sends_the_truck_where_the_chapter_says():
     rows = (dict(ahead=0), {}, dict(buffer=0.5), dict(buffer=3.0), dict(odds=True))
     results = [one(settings(Choice(), **row)) for row in rows]
     assert [r.end.values.item() for r in results] == [66, 76, 76, 67, 76]  # 76 leads to 74
-    assert [round(r.near.values.item(), 2) for r in results[1:]] == [0, 6.5, 9, 3.38]
-    assert [round(r.far.values.item(), 2) for r in results[1:]] == [6.5, 7, 8, 5.73]
+    assert [round(r.near.values.item(), 2) for r in results[1:]] == [0, 6.5, 9, 2.92]
+    assert [round(r.far.values.item(), 2) for r in results[1:]] == [6.5, 7, 8, 6.15]
 
 
 def test_the_history_runs_on_past_closing_time():
@@ -91,7 +102,7 @@ def test_only_a_lookahead_drives_early_and_the_bill_covers_it():
     assert (results.early_km.values[1:] > 0).all()
     assert (results.km.values > results.early_km.values).all()
     assert (results.fill.values > 0.9).all() and (results.fill.values <= 1).all()
-    fixed = 10 * d.PER_TRUCK + d.PER_KM * results.km.values + d.PER_CASE * results.cases.values
+    fixed = d.FLEET * d.PER_TRUCK + d.PER_KM * results.km.values + d.PER_CASE * results.cases.values
     assert (results.cost.values > fixed).all()
 
 

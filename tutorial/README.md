@@ -63,7 +63,7 @@ the [inventory benchmark](../docs/guides/inventory_benchmark.rst).
 
 ## Optional capstone · Retail logistics
 
-Ten trucks restock fifty stores. Should an idle truck leave before a store
+Twelve trucks restock 64 convenience stores. Should an idle truck leave before a store
 calls? The [chapter](../docs/tutorial/deliveries.rst) works out one truck's
 decision by hand, adds a buffer to the forecast, and compares it with a
 lookahead that uses odds.
