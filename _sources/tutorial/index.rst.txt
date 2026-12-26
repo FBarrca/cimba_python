@@ -56,8 +56,8 @@ For an optional three-chapter capstone, try :doc:`retail/index`.
 Rebuild a shop's stock from its sales ledger, test a different buyer and check
 the answer against requests hidden by stockouts.
 
-The logistics capstone, :doc:`deliveries`, estimates how much a distributor
-saves by anticipating orders and how much a forecast buffer adds.
+The logistics capstone, :doc:`deliveries`, tests two ways to flag shortages
+in retail records. A separate simulation values earlier orders and extra capacity.
 
 .. rubric:: How a chapter works
    :class: page-part

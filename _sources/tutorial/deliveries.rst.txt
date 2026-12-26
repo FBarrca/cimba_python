@@ -1,65 +1,172 @@
-Truck positioning in urban retail distribution
-==============================================
+Preventing afternoon stockouts in retail distribution
+=====================================================
 
-A chilled drinks distributor supplies 64 convenience stores from one depot.
-Its 12 drivers receive their next assignment when a store orders. Between
-orders, a driver with stock on board waits at the last delivery address.
+At 14:00 a fulfillment manager has time to investigate five products before
+the afternoon rush. Which five should the manager check? The products
+with the highest morning sales are an obvious starting point. But a
+fast seller with ample stock may be less exposed than a slower seller
+that regularly runs out before the next delivery.
 
-That practice leaves the fleet exposed to a predictable shift in demand.
+The first part of this case tests that choice against hourly records
+from Dingdong's **FreshRetailNet-50K** dataset. These records describe
+online grocery sales and warehouse availability. The term *store*
+denotes a fulfillment location in the published data. The second asks what a
+distributor could do with advance warning. Would earlier orders protect
+more sales than an additional truck?
+
+The distinction matters for interpreting the evidence. The public data
+record when products were unavailable. They contain neither delivery
+logs nor the quantities customers would have bought during a stockout.
+We can count how many flagged products appear on a review list. Estimating the
+effect of a new dispatch policy requires a separate model.
+
+Selecting products for review
+------------------------------
+
+The published data cover 50,000 store–product pairs at 898 stores in
+18 Chinese cities. We used the 90 days from 28 March through 25 June 2024 to
+estimate risk, then held the estimates fixed for the seven days from
+26 June through 2 July. The 14:00 decision time and five-check limit
+are study assumptions. They do not describe Dingdong's procedures.
+
+An item qualified for review if the store recorded no stockout for
+that item in the 13:00–14:00 interval. Each rule selected up to five
+eligible products per store per day. The **sales rule** ranked products
+by units sold from 06:00 to 14:00, using the normalized quantities in
+the dataset. The **risk rule** ranked them by the fraction of eligible
+historical days with at least one stockout flag from 14:00 to 18:00.
+Product ID broke ties. Neither rule used the afternoon's sales or
+availability to make its selection.
+
+On 26 June at store 0, product 740 ranked 47th by morning sales and
+second by stockout risk. Its first afternoon stockout flag appeared
+at 17:00. Product 70 led morning sales but had no flag until 19:00.
+Product 600, the highest-risk item, had no flag during the four-hour
+window. The choice of review horizon therefore changes what counts as
+a useful alert.
+
+.. csv-table:: Observed stockouts among products selected for review
+   :header: "Selection rule", "Checks", "Stockout by 18:00", "Share of checks", "First afternoon flag 15:00–18:00"
+   :widths: 24 16 21 18 21
+   :class: input-choices
+
+   Morning sales,31375,6749,21.5%,5519
+   Historical risk,31375,9003,28.7%,7749
+
+The final column counts checks with no flag from 14:00 to 15:00 and
+at least one flag in the following three hours. It excludes shortages
+that may have developed before staff could act.
+
+The risk rule identified 2,254 more affected store–product days at
+the same workload, or one additional affected product per 14 checks. It identified more on each of the seven test days.
+Of that difference, 2,230 came from items that remained unflagged in
+the first hour. This provides a reason to test a 14:00 review with
+store staff. It also sets a limit on its reach. There were 47,287
+affected observations among 295,731 eligible store–product days.
+The five-item risk list captured only 19.0% of them.
+
+The advantage depends on how far ahead the manager needs to plan.
+When we shortened both the historical and evaluation windows to
+14:00–16:00, the risk rule identified 2,732 affected observations
+against 2,583 for sales, a difference of just 149. Extending both
+windows to 20:00 produced 12,555 against 9,740. A store that can only
+act on imminent shortages should evaluate its own response window
+before adopting the four-hour ranking.
+
+A proposed review would reconcile the recorded balance with a physical
+count, reservations against open orders and the next inbound shipment.
+If inventory is already on site, staff can investigate a picking or
+recording issue. If available stock will run out before the inbound
+shipment, the manager can request earlier replenishment. The public
+records do not reveal which action would have resolved each shortage.
+
+The distribution decision
+-------------------------
+
+Consider a distributor supplying chilled drinks to 64 convenience
+stores. A thirteenth truck and driver would cost €315 per trading day.
+With €12 in contribution per case, the truck would have to recover
+26.25 cases per day if other costs stayed constant. The relevant
+quantity is the number of sales the additional driver could recover,
+rather than the total number lost across the network.
+
+The following simulation uses an illustrative network, demand process
+and costs. It is independent of the Dingdong records. The distributor
+has access to five-minute inventory counts and can change when stores
+order, how dispatchers use those counts and how many drivers work.
+
+
+From the depot to the shelf
+---------------------------
+
+Twelve trucks share one depot. Each carries 60 cases. A store places
+an order for ten cases when its stock falls to three or fewer. Between
+orders, drivers wait at their last delivery address. After six deliveries
+a driver returns to the depot for a ten-minute reload. The depot has
+two loading bays.
+
+The distributor receives store inventory counts every five minutes.
 At 10:00, customers north of the river request about five times as many
-cases as those to the south. By 16:00 the position is reversed. The dispatch manager
-already receives stock counts every five minutes. The decision is whether
-to use those counts to move available trucks before stores order.
-
-This case examines that decision in a simulated distribution network.
-The locations, demand and costs are synthetic. The analysis holds the
-fleet and ordering terms fixed, then tests two changes that would require
-approval beyond the dispatch desk.
-
-Distribution operations
------------------------
-
-The depot loads each truck with 60 cases. A store orders ten cases when
-its stock falls to three or fewer. A truck can therefore complete six
-deliveries before it returns to the depot. Reloading takes ten minutes
-at one of two bays. When both bays are occupied, returning trucks queue.
+cases as customers to the south. By 16:00 that relationship has reversed.
+Where trucks finish the morning round therefore matters for afternoon
+service.
 
 .. figure:: ../static/delivery_map.svg
    :alt: The depot serves 32 stores on either bank. Northern demand peaks at 176 cases per hour at 10:00 and southern demand at 173 at 16:00.
    :width: 100%
 
-   Figure 1. Store locations and mean customer demand by trading hour over
-   60 simulated days. Each street segment represents 1 km. The highlighted
-   routes show the alternatives for one available truck at 16:10.
+   Figure 1. Store locations and mean demand by trading hour over 60
+   simulated days. Each street segment represents 1 km. The orange
+   routes connect an available truck at 66 to stores 67 and 74.
 
-Consider the truck at intersection 66 in Figure 1. Store 67 is one
-kilometer east and has six cases left. Store 74 is three kilometers away
-and has five. Neither has ordered. With five minutes to unload and five
-to seven and a half minutes per kilometer, a delivery from 66 would take
-10–12.5 minutes to reach the shelf at 67 and 20–27.5 minutes at 74.
+How much protection does the reorder point provide?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The two stores have the same reorder point. Yet at 74, three cases may
-have to cover twice as much selling time. Once the shelf empties, further
-demand is lost. Sending the truck toward 74 reduces that exposure at the
-expense of 67. After one block south the truck is two kilometers from
-each store.
+At 16:10, a driver at 66 is one kilometer from store 67 and three from
+store 74. Travel takes five to seven and a half minutes per kilometer.
+With five minutes to unload, the earliest possible replenishment is
+ten minutes away at 67 and twenty minutes away at 74.
 
-For the dispatch manager, the evidence supports a trial of early
-positioning, subject to a check on travel times. The simulated reduction
-in daily cost was €414. Of that amount, €346 came from anticipating
-orders using average demand and €68 from adding a forecast buffer.
+Suppose store 74 orders with exactly three cases remaining. If customers
+request four cases before unloading, the store loses one sale. For an
+order placed with stock :math:`I` and demand :math:`D(L)` during a lead
+time of :math:`L` minutes, the number of cases lost is
+:math:`\max(0,D(L)-I)`.
+
+.. csv-table:: Table 1. Days with demand exceeding available stock at store 74
+   :header: "Time to shelf", "Three cases left", "Five cases left"
+   :widths: 32 34 34
+   :class: input-choices
+
+   20 minutes,9 of 60,1 of 60
+   30 minutes,26 of 60,4 of 60
+
+The table replays the same 60 demand histories from 16:10, imposing a
+fixed delivery time on each. It measures exposure at that hour, not
+the frequency of stockouts among actual orders. Even at the shortest
+feasible lead time, three cases would have been insufficient on nine
+days. At five cases, only one day would have produced a lost sale.
+
+For store 74, ordering earlier could protect sales even with no delay
+in assigning a driver. It leaves out a network effect. When 74 orders earlier,
+it may claim the driver that 67 will need in five minutes. The cost
+comparison must therefore include all 64 stores.
 
 The sequential decision
 -----------------------
 
-In :doc:`sequential decision analytics <framing>` (SDA), a policy specifies
-an action for each state the dispatcher may encounter. The distinction
-between a positioning move and a delivery matters here. An early move
-commits the driver for five minutes. Accepting an order commits the
-driver until unloading is complete, and through reloading if the truck
-is empty.
+The operations director chooses the fleet size and agrees a reorder
+point with the stores. Those decisions remain in force for the week.
+The dispatcher then assigns trucks every five minutes under those
+conditions. A store order commits the truck through unloading. Moving
+toward a prospective order commits it for only one interval.
 
-.. list-table:: Table 1. Specification of the dispatch problem
+The :doc:`sequential decision analytics framework <framing>` (SDA)
+separates the operating conditions from the decisions made as demand
+unfolds. The same dispatch policy can then be evaluated with either
+fleet size and either reorder point.
+
+.. list-table:: Table 2. Specification of the dispatch problem
    :widths: 23 77
    :class: input-choices
 
@@ -98,6 +205,12 @@ the next order.
 
 Mean demand and the forecast buffer
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the initial dispatch comparison the fleet remains at 12 and stores
+order at three cases. Return to the driver at 66. In this example store
+67 has six cases and store 74 has five. Neither has ordered. A move
+south brings the driver one kilometer closer to 74 and one kilometer
+farther from 67.
 
 Let :math:`I_s` denote stock at store :math:`s`, and let
 :math:`\bar D_s(k)` be mean cumulative demand over the next :math:`k`
@@ -151,10 +264,10 @@ and :math:`m=\tau_s`. An idle truck can always stay put for a score of zero.
 
 At 74 the 55 observed order times sum to 171 steps. Substituting
 :math:`d=3`, :math:`p=55/60` and :math:`m=171/55` gives a score of 6.15.
-Table 2 shows how the choice changes when the same truck is available
+Table 3 shows how the choice changes when the same truck is available
 to either store.
 
-.. csv-table:: Table 2. Assignment scores at 16:10 with a 30-minute horizon
+.. csv-table:: Table 3. Assignment scores at 16:10 with a 30-minute horizon
    :header: "Forecast", "Store 67", "Store 74", "First move"
    :widths: 37 18 18 27
    :class: input-choices
@@ -219,10 +332,10 @@ Both the unbuffered mean and empirical policies performed best at
 isolates the effect of changing the forecast rule. It leaves open how
 the three policies would compare if each used its own preferred horizon.
 
-Results
--------
+Dispatch performance with the existing fleet
+--------------------------------------------
 
-.. csv-table:: Table 3. Performance over 100 evaluation weeks
+.. csv-table:: Table 4. Performance over 100 evaluation weeks
    :header: "Policy", "Fill rate", "Wait (min)", "Km/day", "Cost (€/day)"
    :widths: 32 16 17 15 20
    :class: input-choices
@@ -242,7 +355,7 @@ dispatch. Of this saving, €345.57 was already available from positioning
 against the mean forecast. **The incremental value of the half-case
 buffer was €67.96 per day.** It reduced cost in 79 of the 100 weeks.
 
-.. csv-table:: Table 4. Paired savings from the buffered policy, euros per day
+.. csv-table:: Table 5. Paired savings from the buffered policy, euros per day
    :header: "Comparator", "Mean saving", "Standard error", "95% interval"
    :widths: 32 21 21 26
    :class: input-choices
@@ -274,39 +387,67 @@ trips reduces the estimated benefit to €271.31 per day. The incremental
 benefit of buffering falls to €44.44. This calculation holds the
 dispatch decisions fixed.
 
-Inventory and fleet capacity
-----------------------------
+The value of a thirteenth truck
+-------------------------------
 
-The dispatch manager can change positioning rules without changing
-store contracts or fleet size. The operations director has two further
-options. Stores could order when five cases remain, or the distributor
-could hire a thirteenth truck and driver. We evaluated each change
-separately against the unbuffered 45-minute forecast on 50 additional
-weeks.
+We evaluated eight operating plans on the same 50 additional weeks.
+Each pair of rows holds the reorder point and dispatch rule fixed.
+Reactive dispatch waits for orders. Buffered dispatch uses the same
+45-minute horizon and half-case margin throughout. We did not retune
+the rule for each fleet size.
 
-.. csv-table:: Table 5. Changes to the operating policy, 50 additional weeks
-   :header: "Change", "Fill rate", "Wait (min)", "Daily saving ± SE"
-   :widths: 39 15 17 29
+.. csv-table:: Table 6. Fleet requirements under alternative replenishment rules
+   :header: "Reorder at", "Dispatch", "Trucks", "Lost cases/day", "Wait (min)", "Cost (€/day)"
+   :widths: 16 20 13 17 15 19
    :class: input-choices
 
-   No change,98.2%,24.4,—
-   Half-case forecast buffer,98.4%,22.6,€73 ± 14
-   Order at five cases,99.3%,26.3,€146 ± 16
-   Add one truck,99.0%,20.3,−€105 ± 15
+   3 cases,Reactive,12,55.4,32.9,5545
+   3 cases,Reactive,13,43.9,29.4,5651
+   3 cases,Buffered,12,27.2,22.8,5120
+   3 cases,Buffered,13,16.2,18.5,5231
+   5 cases,Reactive,12,19.6,34.5,5200
+   5 cases,Reactive,13,13.6,30.3,5355
+   5 cases,Buffered,12,9.7,24.7,4977
+   5 cases,Buffered,13,4.5,19.8,5148
 
-Earlier orders increased measured waiting time by 1.9 minutes, yet
-reduced the proportion of demand lost from 1.8% to 0.7%. The distinction
-is operationally important. A store that orders earlier can wait longer
-for a truck while continuing to serve customers. The additional truck
-produced the shortest waits, but its operating cost exceeded the value
-of improved service. Earlier ordering merits a separate trial. Its €146
-saving cannot be added to the €68 buffer effect because earlier orders
-also change which trucks remain available for positioning.
+Under current practice, the extra driver recovered 11.5 cases per day,
+worth approximately €138 in contribution. After accounting for changes
+in mileage, inventory and waiting penalties, the maximum economic
+daily rate for the truck was €208.51 (paired standard error €16.49).
+At the quoted rate, daily cost rose by €106.49.
 
-Implications for a field trial
-------------------------------
+Earlier ordering had a larger effect on availability. With 12 trucks
+and reactive dispatch, raising the reorder point from three to five
+reduced unmet demand from 55.4 to 19.6 cases per day. Measured waiting
+time actually rose by 1.6 minutes. Stores could wait longer and still
+serve more customers because they had more stock when the wait began.
 
-Before committing trucks to a pilot, replay both policies with the
+The lowest-cost plan among those tested combined the five-case trigger
+with buffered dispatch and the existing fleet. Under that plan a
+thirteenth truck recovered only 5.2 additional cases per day. Its
+break-even rate fell to €144.05 (standard error €9.37). Both rates
+include the modeled service penalty. They are conditional on the
+operating rules and prices in this case.
+
+Operational recommendation
+--------------------------
+
+Defer the €315 hire in the modeled network. First establish which
+stores can accept a ten-case delivery with five cases still on hand.
+Check shelf and backroom capacity, remaining shelf life and write-offs.
+The model charges for inventory but assumes unlimited storage and no
+spoilage. These omissions favor earlier orders.
+
+For the empirical review list, run a separate store-level test.
+Randomly assign comparable stores to the sales or risk ranking at the
+same five-check limit. Record the count discrepancy, action taken,
+time to restore availability, labor minutes and write-offs for each
+review. Measure the fraction of afternoon hours flagged across **all eligible
+store–product pairs**. Measuring only the items selected for review would
+confound the quality of the ranking with the effect of intervention.
+
+
+For the fleet trial, replay the dispatch policies with the
 same travel-time model. The simulation allows idle trucks to cover
 one kilometer in exactly five minutes. Delivery and depot trips take
 up to 50% longer in traffic. This asymmetry may overstate the benefit
@@ -320,7 +461,7 @@ Fix the estimation procedure in advance and use it across all trial
 groups. Report sensitivity to the imputed volume, since it affects
 both fill rate and lost contribution.
 
-If the travel-time replay supports a pilot, group comparable weeks by
+If the replay supports a pilot, fix the agreed reorder point and group weeks by
 opening inventory, fleet availability and expected demand. Within
 each group of three weeks, randomly assign one week each to reactive
 dispatch, mean demand and buffered mean demand. Assign the entire
@@ -334,13 +475,23 @@ Record daily cost, fill rate and the distance driven before each
 reassignment. The last measure helps identify districts where drivers
 frequently reverse course.
 
-The model omits overnight operations, driver breaks and changes in
+The distribution model omits overnight operations, driver breaks and changes in
 demand patterns between estimation and evaluation. The estimates
 describe the specified network and prices. The field trial would
 establish whether those estimates transfer to an operating fleet.
 
 Reproduction and reading
 ------------------------
+
+The observed results use Dingdong-Inc's
+`FreshRetailNet-50K <https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/tree/c374e85975c82816c495acfa904cc55ab14a47d3/data>`_
+under `CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>`_.
+The review lists and aggregates are our calculations. See the
+`dataset paper <https://arxiv.org/abs/2505.16319>`_ for the data
+collection method. Download both Parquet files into one directory and run
+the :download:`DuckDB query <../../tutorial/stockouts.sql>` there.
+The default end hour is 18. Set it to 16 or 20 to reproduce the
+shorter and longer windows.
 
 The :download:`model <../../tutorial/deliveries.py>` runs the three
 experiments from the repository root. The

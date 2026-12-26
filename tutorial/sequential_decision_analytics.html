@@ -68,7 +68,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
-<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Truck positioning in urban retail distribution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Preventing afternoon stockouts in retail distribution</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
@@ -207,10 +207,9 @@ rolling plans and stochastic lookahead on the same demand and delivery delays.</
 replay last year with a different buyer, but the ledger only tells
 us what the old buyer could sell. Three short chapters work through
 what we can learn from those records and how to test the answer.</p>
-<p><a class="reference internal" href="deliveries.html"><span class="doc">Truck positioning in urban retail distribution</span></a> combines the assignment score of a CFA with a forecast of future
-calls. Follow one truck to see how a buffer changes the decision, then tune the
-policy on simulated weeks. Compare this with the direct lookahead in <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a>,
-which tries each action and simulates what follows.</p>
+<p><a class="reference internal" href="deliveries.html"><span class="doc">Preventing afternoon stockouts in retail distribution</span></a> uses hourly stockout records to decide which products
+merit a check. A separate distribution model tests whether earlier orders
+and a forecast buffer can reduce the need for additional capacity.</p>
 <p class="page-part rubric">Where the ideas come from</p>
 <p>The framework is <a class="reference external" href="https://castle.princeton.edu/sda/">Warren Powell’s</a>. The chapters also
 put the ideas of Adam DeJans Jr. and John Brandon Elam to work. Their six short <a class="reference external" href="https://thedecisionfactory.com/#papers">papers</a> are written for the people who own the

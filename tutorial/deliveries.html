@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Truck positioning in urban retail distribution &mdash; PyCimba 0.13.0 documentation</title>
+  <title>Preventing afternoon stockouts in retail distribution &mdash; PyCimba 0.13.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
@@ -56,8 +56,13 @@
 <li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Truck positioning in urban retail distribution</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#distribution-operations">Distribution operations</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Preventing afternoon stockouts in retail distribution</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#selecting-products-for-review">Selecting products for review</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-distribution-decision">The distribution decision</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#from-the-depot-to-the-shelf">From the depot to the shelf</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#how-much-protection-does-the-reorder-point-provide">How much protection does the reorder point provide?</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#the-sequential-decision">The sequential decision</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dispatch-policies">Dispatch policies</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#mean-demand-and-the-forecast-buffer">Mean demand and the forecast buffer</a></li>
@@ -65,9 +70,9 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#experimental-design">Experimental design</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#results">Results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#inventory-and-fleet-capacity">Inventory and fleet capacity</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#implications-for-a-field-trial">Implications for a field trial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dispatch-performance-with-the-existing-fleet">Dispatch performance with the existing fleet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-value-of-a-thirteenth-truck">The value of a thirteenth truck</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#operational-recommendation">Operational recommendation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#reproduction-and-reading">Reproduction and reading</a></li>
 </ul>
 </li>
@@ -104,7 +109,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
-      <li class="breadcrumb-item active">Truck positioning in urban retail distribution</li>
+      <li class="breadcrumb-item active">Preventing afternoon stockouts in retail distribution</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/tutorial/deliveries.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -114,60 +119,194 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="truck-positioning-in-urban-retail-distribution">
-<h1>Truck positioning in urban retail distribution<a class="headerlink" href="#truck-positioning-in-urban-retail-distribution" title="Link to this heading"></a></h1>
-<p>A chilled drinks distributor supplies 64 convenience stores from one depot.
-Its 12 drivers receive their next assignment when a store orders. Between
-orders, a driver with stock on board waits at the last delivery address.</p>
-<p>That practice leaves the fleet exposed to a predictable shift in demand.
+  <section id="preventing-afternoon-stockouts-in-retail-distribution">
+<h1>Preventing afternoon stockouts in retail distribution<a class="headerlink" href="#preventing-afternoon-stockouts-in-retail-distribution" title="Link to this heading"></a></h1>
+<p>At 14:00 a fulfillment manager has time to investigate five products before
+the afternoon rush. Which five should the manager check? The products
+with the highest morning sales are an obvious starting point. But a
+fast seller with ample stock may be less exposed than a slower seller
+that regularly runs out before the next delivery.</p>
+<p>The first part of this case tests that choice against hourly records
+from Dingdong’s <strong>FreshRetailNet-50K</strong> dataset. These records describe
+online grocery sales and warehouse availability. The term <em>store</em>
+denotes a fulfillment location in the published data. The second asks what a
+distributor could do with advance warning. Would earlier orders protect
+more sales than an additional truck?</p>
+<p>The distinction matters for interpreting the evidence. The public data
+record when products were unavailable. They contain neither delivery
+logs nor the quantities customers would have bought during a stockout.
+We can count how many flagged products appear on a review list. Estimating the
+effect of a new dispatch policy requires a separate model.</p>
+<section id="selecting-products-for-review">
+<h2>Selecting products for review<a class="headerlink" href="#selecting-products-for-review" title="Link to this heading"></a></h2>
+<p>The published data cover 50,000 store–product pairs at 898 stores in
+18 Chinese cities. We used the 90 days from 28 March through 25 June 2024 to
+estimate risk, then held the estimates fixed for the seven days from
+26 June through 2 July. The 14:00 decision time and five-check limit
+are study assumptions. They do not describe Dingdong’s procedures.</p>
+<p>An item qualified for review if the store recorded no stockout for
+that item in the 13:00–14:00 interval. Each rule selected up to five
+eligible products per store per day. The <strong>sales rule</strong> ranked products
+by units sold from 06:00 to 14:00, using the normalized quantities in
+the dataset. The <strong>risk rule</strong> ranked them by the fraction of eligible
+historical days with at least one stockout flag from 14:00 to 18:00.
+Product ID broke ties. Neither rule used the afternoon’s sales or
+availability to make its selection.</p>
+<p>On 26 June at store 0, product 740 ranked 47th by morning sales and
+second by stockout risk. Its first afternoon stockout flag appeared
+at 17:00. Product 70 led morning sales but had no flag until 19:00.
+Product 600, the highest-risk item, had no flag during the four-hour
+window. The choice of review horizon therefore changes what counts as
+a useful alert.</p>
+<table class="input-choices docutils align-default" id="id1">
+<caption><span class="caption-text">Observed stockouts among products selected for review</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 16.0%" />
+<col style="width: 21.0%" />
+<col style="width: 18.0%" />
+<col style="width: 21.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Selection rule</p></th>
+<th class="head"><p>Checks</p></th>
+<th class="head"><p>Stockout by 18:00</p></th>
+<th class="head"><p>Share of checks</p></th>
+<th class="head"><p>First afternoon flag 15:00–18:00</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Morning sales</p></td>
+<td><p>31375</p></td>
+<td><p>6749</p></td>
+<td><p>21.5%</p></td>
+<td><p>5519</p></td>
+</tr>
+<tr class="row-odd"><td><p>Historical risk</p></td>
+<td><p>31375</p></td>
+<td><p>9003</p></td>
+<td><p>28.7%</p></td>
+<td><p>7749</p></td>
+</tr>
+</tbody>
+</table>
+<p>The final column counts checks with no flag from 14:00 to 15:00 and
+at least one flag in the following three hours. It excludes shortages
+that may have developed before staff could act.</p>
+<p>The risk rule identified 2,254 more affected store–product days at
+the same workload, or one additional affected product per 14 checks. It identified more on each of the seven test days.
+Of that difference, 2,230 came from items that remained unflagged in
+the first hour. This provides a reason to test a 14:00 review with
+store staff. It also sets a limit on its reach. There were 47,287
+affected observations among 295,731 eligible store–product days.
+The five-item risk list captured only 19.0% of them.</p>
+<p>The advantage depends on how far ahead the manager needs to plan.
+When we shortened both the historical and evaluation windows to
+14:00–16:00, the risk rule identified 2,732 affected observations
+against 2,583 for sales, a difference of just 149. Extending both
+windows to 20:00 produced 12,555 against 9,740. A store that can only
+act on imminent shortages should evaluate its own response window
+before adopting the four-hour ranking.</p>
+<p>A proposed review would reconcile the recorded balance with a physical
+count, reservations against open orders and the next inbound shipment.
+If inventory is already on site, staff can investigate a picking or
+recording issue. If available stock will run out before the inbound
+shipment, the manager can request earlier replenishment. The public
+records do not reveal which action would have resolved each shortage.</p>
+</section>
+<section id="the-distribution-decision">
+<h2>The distribution decision<a class="headerlink" href="#the-distribution-decision" title="Link to this heading"></a></h2>
+<p>Consider a distributor supplying chilled drinks to 64 convenience
+stores. A thirteenth truck and driver would cost €315 per trading day.
+With €12 in contribution per case, the truck would have to recover
+26.25 cases per day if other costs stayed constant. The relevant
+quantity is the number of sales the additional driver could recover,
+rather than the total number lost across the network.</p>
+<p>The following simulation uses an illustrative network, demand process
+and costs. It is independent of the Dingdong records. The distributor
+has access to five-minute inventory counts and can change when stores
+order, how dispatchers use those counts and how many drivers work.</p>
+</section>
+<section id="from-the-depot-to-the-shelf">
+<h2>From the depot to the shelf<a class="headerlink" href="#from-the-depot-to-the-shelf" title="Link to this heading"></a></h2>
+<p>Twelve trucks share one depot. Each carries 60 cases. A store places
+an order for ten cases when its stock falls to three or fewer. Between
+orders, drivers wait at their last delivery address. After six deliveries
+a driver returns to the depot for a ten-minute reload. The depot has
+two loading bays.</p>
+<p>The distributor receives store inventory counts every five minutes.
 At 10:00, customers north of the river request about five times as many
-cases as those to the south. By 16:00 the position is reversed. The dispatch manager
-already receives stock counts every five minutes. The decision is whether
-to use those counts to move available trucks before stores order.</p>
-<p>This case examines that decision in a simulated distribution network.
-The locations, demand and costs are synthetic. The analysis holds the
-fleet and ordering terms fixed, then tests two changes that would require
-approval beyond the dispatch desk.</p>
-<section id="distribution-operations">
-<h2>Distribution operations<a class="headerlink" href="#distribution-operations" title="Link to this heading"></a></h2>
-<p>The depot loads each truck with 60 cases. A store orders ten cases when
-its stock falls to three or fewer. A truck can therefore complete six
-deliveries before it returns to the depot. Reloading takes ten minutes
-at one of two bays. When both bays are occupied, returning trucks queue.</p>
-<figure class="align-default" id="id1">
+cases as customers to the south. By 16:00 that relationship has reversed.
+Where trucks finish the morning round therefore matters for afternoon
+service.</p>
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../_images/delivery_map.svg"><img alt="The depot serves 32 stores on either bank. Northern demand peaks at 176 cases per hour at 10:00 and southern demand at 173 at 16:00." src="../_images/delivery_map.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Figure 1. Store locations and mean customer demand by trading hour over
-60 simulated days. Each street segment represents 1 km. The highlighted
-routes show the alternatives for one available truck at 16:10.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-text">Figure 1. Store locations and mean demand by trading hour over 60
+simulated days. Each street segment represents 1 km. The orange
+routes connect an available truck at 66 to stores 67 and 74.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>Consider the truck at intersection 66 in Figure 1. Store 67 is one
-kilometer east and has six cases left. Store 74 is three kilometers away
-and has five. Neither has ordered. With five minutes to unload and five
-to seven and a half minutes per kilometer, a delivery from 66 would take
-10–12.5 minutes to reach the shelf at 67 and 20–27.5 minutes at 74.</p>
-<p>The two stores have the same reorder point. Yet at 74, three cases may
-have to cover twice as much selling time. Once the shelf empties, further
-demand is lost. Sending the truck toward 74 reduces that exposure at the
-expense of 67. After one block south the truck is two kilometers from
-each store.</p>
-<p>For the dispatch manager, the evidence supports a trial of early
-positioning, subject to a check on travel times. The simulated reduction
-in daily cost was €414. Of that amount, €346 came from anticipating
-orders using average demand and €68 from adding a forecast buffer.</p>
+<section id="how-much-protection-does-the-reorder-point-provide">
+<h3>How much protection does the reorder point provide?<a class="headerlink" href="#how-much-protection-does-the-reorder-point-provide" title="Link to this heading"></a></h3>
+<p>At 16:10, a driver at 66 is one kilometer from store 67 and three from
+store 74. Travel takes five to seven and a half minutes per kilometer.
+With five minutes to unload, the earliest possible replenishment is
+ten minutes away at 67 and twenty minutes away at 74.</p>
+<p>Suppose store 74 orders with exactly three cases remaining. If customers
+request four cases before unloading, the store loses one sale. For an
+order placed with stock <span class="math notranslate nohighlight">\(I\)</span> and demand <span class="math notranslate nohighlight">\(D(L)\)</span> during a lead
+time of <span class="math notranslate nohighlight">\(L\)</span> minutes, the number of cases lost is
+<span class="math notranslate nohighlight">\(\max(0,D(L)-I)\)</span>.</p>
+<table class="input-choices docutils align-default" id="id3">
+<caption><span class="caption-text">Table 1. Days with demand exceeding available stock at store 74</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 32.0%" />
+<col style="width: 34.0%" />
+<col style="width: 34.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Time to shelf</p></th>
+<th class="head"><p>Three cases left</p></th>
+<th class="head"><p>Five cases left</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>20 minutes</p></td>
+<td><p>9 of 60</p></td>
+<td><p>1 of 60</p></td>
+</tr>
+<tr class="row-odd"><td><p>30 minutes</p></td>
+<td><p>26 of 60</p></td>
+<td><p>4 of 60</p></td>
+</tr>
+</tbody>
+</table>
+<p>The table replays the same 60 demand histories from 16:10, imposing a
+fixed delivery time on each. It measures exposure at that hour, not
+the frequency of stockouts among actual orders. Even at the shortest
+feasible lead time, three cases would have been insufficient on nine
+days. At five cases, only one day would have produced a lost sale.</p>
+<p>For store 74, ordering earlier could protect sales even with no delay
+in assigning a driver. It leaves out a network effect. When 74 orders earlier,
+it may claim the driver that 67 will need in five minutes. The cost
+comparison must therefore include all 64 stores.</p>
+</section>
 </section>
 <section id="the-sequential-decision">
 <h2>The sequential decision<a class="headerlink" href="#the-sequential-decision" title="Link to this heading"></a></h2>
-<p>In <a class="reference internal" href="framing.html"><span class="doc">sequential decision analytics</span></a> (SDA), a policy specifies
-an action for each state the dispatcher may encounter. The distinction
-between a positioning move and a delivery matters here. An early move
-commits the driver for five minutes. Accepting an order commits the
-driver until unloading is complete, and through reloading if the truck
-is empty.</p>
-<table class="input-choices docutils align-default" id="id2">
-<caption><span class="caption-text">Table 1. Specification of the dispatch problem</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<p>The operations director chooses the fleet size and agrees a reorder
+point with the stores. Those decisions remain in force for the week.
+The dispatcher then assigns trucks every five minutes under those
+conditions. A store order commits the truck through unloading. Moving
+toward a prospective order commits it for only one interval.</p>
+<p>The <a class="reference internal" href="framing.html"><span class="doc">sequential decision analytics framework</span></a> (SDA)
+separates the operating conditions from the decisions made as demand
+unfolds. The same dispatch policy can then be evaluated with either
+fleet size and either reorder point.</p>
+<table class="input-choices docutils align-default" id="id4">
+<caption><span class="caption-text">Table 2. Specification of the dispatch problem</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 23.0%" />
 <col style="width: 77.0%" />
@@ -211,6 +350,11 @@ assignment constraints. They differ in how they estimate the time of
 the next order.</p>
 <section id="mean-demand-and-the-forecast-buffer">
 <h3>Mean demand and the forecast buffer<a class="headerlink" href="#mean-demand-and-the-forecast-buffer" title="Link to this heading"></a></h3>
+<p>For the initial dispatch comparison the fleet remains at 12 and stores
+order at three cases. Return to the driver at 66. In this example store
+67 has six cases and store 74 has five. Neither has ordered. A move
+south brings the driver one kilometer closer to 74 and one kilometer
+farther from 67.</p>
 <p>Let <span class="math notranslate nohighlight">\(I_s\)</span> denote stock at store <span class="math notranslate nohighlight">\(s\)</span>, and let
 <span class="math notranslate nohighlight">\(\bar D_s(k)\)</span> be mean cumulative demand over the next <span class="math notranslate nohighlight">\(k\)</span>
 five-minute intervals, measured from the same time of day in the historical
@@ -250,10 +394,10 @@ For the two deterministic forecasts, a predicted order has <span class="math not
 and <span class="math notranslate nohighlight">\(m=\tau_s\)</span>. An idle truck can always stay put for a score of zero.</p>
 <p>At 74 the 55 observed order times sum to 171 steps. Substituting
 <span class="math notranslate nohighlight">\(d=3\)</span>, <span class="math notranslate nohighlight">\(p=55/60\)</span> and <span class="math notranslate nohighlight">\(m=171/55\)</span> gives a score of 6.15.
-Table 2 shows how the choice changes when the same truck is available
+Table 3 shows how the choice changes when the same truck is available
 to either store.</p>
-<table class="input-choices docutils align-default" id="id3">
-<caption><span class="caption-text">Table 2. Assignment scores at 16:10 with a 30-minute horizon</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<table class="input-choices docutils align-default" id="id5">
+<caption><span class="caption-text">Table 3. Assignment scores at 16:10 with a 30-minute horizon</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 37.0%" />
 <col style="width: 18.0%" />
@@ -324,12 +468,12 @@ comparing all four policies on 100 new weeks. Each policy encounters
 the same demand within a week. Traffic draws follow trip order, so
 different assignments can expose drivers to different delays.</p></li>
 </ul>
-<figure class="forecast-plot align-default" id="id4">
+<figure class="forecast-plot align-default" id="id6">
 <a class="reference internal image-reference" href="../_images/delivery_buffers.svg"><img alt="Each horizon yields its highest mean saving at a buffer of half a case." src="../_images/delivery_buffers.svg" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Figure 2. Daily savings relative to reactive dispatch in the 30
-selection weeks. Each point represents a separate policy.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+selection weeks. Each point represents a separate policy.</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Half a case gave the lowest sample cost at each horizon. With that
@@ -342,10 +486,10 @@ little basis for treating 45 minutes as a precise optimum.</p>
 isolates the effect of changing the forecast rule. It leaves open how
 the three policies would compare if each used its own preferred horizon.</p>
 </section>
-<section id="results">
-<h2>Results<a class="headerlink" href="#results" title="Link to this heading"></a></h2>
-<table class="input-choices docutils align-default" id="id5">
-<caption><span class="caption-text">Table 3. Performance over 100 evaluation weeks</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
+<section id="dispatch-performance-with-the-existing-fleet">
+<h2>Dispatch performance with the existing fleet<a class="headerlink" href="#dispatch-performance-with-the-existing-fleet" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default" id="id7">
+<caption><span class="caption-text">Table 4. Performance over 100 evaluation weeks</span><a class="headerlink" href="#id7" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 32.0%" />
 <col style="width: 16.0%" />
@@ -396,8 +540,8 @@ contribute to waiting time but do not enter the delivery count.</p>
 dispatch. Of this saving, €345.57 was already available from positioning
 against the mean forecast. <strong>The incremental value of the half-case
 buffer was €67.96 per day.</strong> It reduced cost in 79 of the 100 weeks.</p>
-<table class="input-choices docutils align-default" id="id6">
-<caption><span class="caption-text">Table 4. Paired savings from the buffered policy, euros per day</span><a class="headerlink" href="#id6" title="Link to this table"></a></caption>
+<table class="input-choices docutils align-default" id="id8">
+<caption><span class="caption-text">Table 5. Paired savings from the buffered policy, euros per day</span><a class="headerlink" href="#id8" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 32.0%" />
 <col style="width: 21.0%" />
@@ -450,64 +594,123 @@ trips reduces the estimated benefit to €271.31 per day. The incremental
 benefit of buffering falls to €44.44. This calculation holds the
 dispatch decisions fixed.</p>
 </section>
-<section id="inventory-and-fleet-capacity">
-<h2>Inventory and fleet capacity<a class="headerlink" href="#inventory-and-fleet-capacity" title="Link to this heading"></a></h2>
-<p>The dispatch manager can change positioning rules without changing
-store contracts or fleet size. The operations director has two further
-options. Stores could order when five cases remain, or the distributor
-could hire a thirteenth truck and driver. We evaluated each change
-separately against the unbuffered 45-minute forecast on 50 additional
-weeks.</p>
-<table class="input-choices docutils align-default" id="id7">
-<caption><span class="caption-text">Table 5. Changes to the operating policy, 50 additional weeks</span><a class="headerlink" href="#id7" title="Link to this table"></a></caption>
+<section id="the-value-of-a-thirteenth-truck">
+<h2>The value of a thirteenth truck<a class="headerlink" href="#the-value-of-a-thirteenth-truck" title="Link to this heading"></a></h2>
+<p>We evaluated eight operating plans on the same 50 additional weeks.
+Each pair of rows holds the reorder point and dispatch rule fixed.
+Reactive dispatch waits for orders. Buffered dispatch uses the same
+45-minute horizon and half-case margin throughout. We did not retune
+the rule for each fleet size.</p>
+<table class="input-choices docutils align-default" id="id9">
+<caption><span class="caption-text">Table 6. Fleet requirements under alternative replenishment rules</span><a class="headerlink" href="#id9" title="Link to this table"></a></caption>
 <colgroup>
-<col style="width: 39.0%" />
-<col style="width: 15.0%" />
+<col style="width: 16.0%" />
+<col style="width: 20.0%" />
+<col style="width: 13.0%" />
 <col style="width: 17.0%" />
-<col style="width: 29.0%" />
+<col style="width: 15.0%" />
+<col style="width: 19.0%" />
 </colgroup>
 <thead>
-<tr class="row-odd"><th class="head"><p>Change</p></th>
-<th class="head"><p>Fill rate</p></th>
+<tr class="row-odd"><th class="head"><p>Reorder at</p></th>
+<th class="head"><p>Dispatch</p></th>
+<th class="head"><p>Trucks</p></th>
+<th class="head"><p>Lost cases/day</p></th>
 <th class="head"><p>Wait (min)</p></th>
-<th class="head"><p>Daily saving ± SE</p></th>
+<th class="head"><p>Cost (€/day)</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>No change</p></td>
-<td><p>98.2%</p></td>
-<td><p>24.4</p></td>
-<td><p>—</p></td>
+<tr class="row-even"><td><p>3 cases</p></td>
+<td><p>Reactive</p></td>
+<td><p>12</p></td>
+<td><p>55.4</p></td>
+<td><p>32.9</p></td>
+<td><p>5545</p></td>
 </tr>
-<tr class="row-odd"><td><p>Half-case forecast buffer</p></td>
-<td><p>98.4%</p></td>
-<td><p>22.6</p></td>
-<td><p>€73 ± 14</p></td>
+<tr class="row-odd"><td><p>3 cases</p></td>
+<td><p>Reactive</p></td>
+<td><p>13</p></td>
+<td><p>43.9</p></td>
+<td><p>29.4</p></td>
+<td><p>5651</p></td>
 </tr>
-<tr class="row-even"><td><p>Order at five cases</p></td>
-<td><p>99.3%</p></td>
-<td><p>26.3</p></td>
-<td><p>€146 ± 16</p></td>
+<tr class="row-even"><td><p>3 cases</p></td>
+<td><p>Buffered</p></td>
+<td><p>12</p></td>
+<td><p>27.2</p></td>
+<td><p>22.8</p></td>
+<td><p>5120</p></td>
 </tr>
-<tr class="row-odd"><td><p>Add one truck</p></td>
-<td><p>99.0%</p></td>
-<td><p>20.3</p></td>
-<td><p>−€105 ± 15</p></td>
+<tr class="row-odd"><td><p>3 cases</p></td>
+<td><p>Buffered</p></td>
+<td><p>13</p></td>
+<td><p>16.2</p></td>
+<td><p>18.5</p></td>
+<td><p>5231</p></td>
+</tr>
+<tr class="row-even"><td><p>5 cases</p></td>
+<td><p>Reactive</p></td>
+<td><p>12</p></td>
+<td><p>19.6</p></td>
+<td><p>34.5</p></td>
+<td><p>5200</p></td>
+</tr>
+<tr class="row-odd"><td><p>5 cases</p></td>
+<td><p>Reactive</p></td>
+<td><p>13</p></td>
+<td><p>13.6</p></td>
+<td><p>30.3</p></td>
+<td><p>5355</p></td>
+</tr>
+<tr class="row-even"><td><p>5 cases</p></td>
+<td><p>Buffered</p></td>
+<td><p>12</p></td>
+<td><p>9.7</p></td>
+<td><p>24.7</p></td>
+<td><p>4977</p></td>
+</tr>
+<tr class="row-odd"><td><p>5 cases</p></td>
+<td><p>Buffered</p></td>
+<td><p>13</p></td>
+<td><p>4.5</p></td>
+<td><p>19.8</p></td>
+<td><p>5148</p></td>
 </tr>
 </tbody>
 </table>
-<p>Earlier orders increased measured waiting time by 1.9 minutes, yet
-reduced the proportion of demand lost from 1.8% to 0.7%. The distinction
-is operationally important. A store that orders earlier can wait longer
-for a truck while continuing to serve customers. The additional truck
-produced the shortest waits, but its operating cost exceeded the value
-of improved service. Earlier ordering merits a separate trial. Its €146
-saving cannot be added to the €68 buffer effect because earlier orders
-also change which trucks remain available for positioning.</p>
+<p>Under current practice, the extra driver recovered 11.5 cases per day,
+worth approximately €138 in contribution. After accounting for changes
+in mileage, inventory and waiting penalties, the maximum economic
+daily rate for the truck was €208.51 (paired standard error €16.49).
+At the quoted rate, daily cost rose by €106.49.</p>
+<p>Earlier ordering had a larger effect on availability. With 12 trucks
+and reactive dispatch, raising the reorder point from three to five
+reduced unmet demand from 55.4 to 19.6 cases per day. Measured waiting
+time actually rose by 1.6 minutes. Stores could wait longer and still
+serve more customers because they had more stock when the wait began.</p>
+<p>The lowest-cost plan among those tested combined the five-case trigger
+with buffered dispatch and the existing fleet. Under that plan a
+thirteenth truck recovered only 5.2 additional cases per day. Its
+break-even rate fell to €144.05 (standard error €9.37). Both rates
+include the modeled service penalty. They are conditional on the
+operating rules and prices in this case.</p>
 </section>
-<section id="implications-for-a-field-trial">
-<h2>Implications for a field trial<a class="headerlink" href="#implications-for-a-field-trial" title="Link to this heading"></a></h2>
-<p>Before committing trucks to a pilot, replay both policies with the
+<section id="operational-recommendation">
+<h2>Operational recommendation<a class="headerlink" href="#operational-recommendation" title="Link to this heading"></a></h2>
+<p>Defer the €315 hire in the modeled network. First establish which
+stores can accept a ten-case delivery with five cases still on hand.
+Check shelf and backroom capacity, remaining shelf life and write-offs.
+The model charges for inventory but assumes unlimited storage and no
+spoilage. These omissions favor earlier orders.</p>
+<p>For the empirical review list, run a separate store-level test.
+Randomly assign comparable stores to the sales or risk ranking at the
+same five-check limit. Record the count discrepancy, action taken,
+time to restore availability, labor minutes and write-offs for each
+review. Measure the fraction of afternoon hours flagged across <strong>all eligible
+store–product pairs</strong>. Measuring only the items selected for review would
+confound the quality of the ranking with the effect of intervention.</p>
+<p>For the fleet trial, replay the dispatch policies with the
 same travel-time model. The simulation allows idle trucks to cover
 one kilometer in exactly five minutes. Delivery and depot trips take
 up to 50% longer in traffic. This asymmetry may overstate the benefit
@@ -519,7 +722,7 @@ times and sales during comparable in-stock periods at the same store.
 Fix the estimation procedure in advance and use it across all trial
 groups. Report sensitivity to the imputed volume, since it affects
 both fill rate and lost contribution.</p>
-<p>If the travel-time replay supports a pilot, group comparable weeks by
+<p>If the replay supports a pilot, fix the agreed reorder point and group weeks by
 opening inventory, fleet availability and expected demand. Within
 each group of three weeks, randomly assign one week each to reactive
 dispatch, mean demand and buffered mean demand. Assign the entire
@@ -531,13 +734,22 @@ changing practice. The comparison with mean demand isolates the buffer.
 Record daily cost, fill rate and the distance driven before each
 reassignment. The last measure helps identify districts where drivers
 frequently reverse course.</p>
-<p>The model omits overnight operations, driver breaks and changes in
+<p>The distribution model omits overnight operations, driver breaks and changes in
 demand patterns between estimation and evaluation. The estimates
 describe the specified network and prices. The field trial would
 establish whether those estimates transfer to an operating fleet.</p>
 </section>
 <section id="reproduction-and-reading">
 <h2>Reproduction and reading<a class="headerlink" href="#reproduction-and-reading" title="Link to this heading"></a></h2>
+<p>The observed results use Dingdong-Inc’s
+<a class="reference external" href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/tree/c374e85975c82816c495acfa904cc55ab14a47d3/data">FreshRetailNet-50K</a>
+under <a class="reference external" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+The review lists and aggregates are our calculations. See the
+<a class="reference external" href="https://arxiv.org/abs/2505.16319">dataset paper</a> for the data
+collection method. Download both Parquet files into one directory and run
+the <a class="reference download internal" download="" href="../_downloads/631ee0461374af0088fb13a1ee146c82/stockouts.sql"><code class="xref download docutils literal notranslate"><span class="pre">DuckDB</span> <span class="pre">query</span></code></a> there.
+The default end hour is 18. Set it to 16 or 20 to reproduce the
+shorter and longer windows.</p>
 <p>The <a class="reference download internal" download="" href="../_downloads/2b752f7c0ab262ab16663804b85f4fb2/deliveries.py"><code class="xref download docutils literal notranslate"><span class="pre">model</span></code></a> runs the three
 experiments from the repository root. The
 <a class="reference download internal" download="" href="../_downloads/d6b9e91028abefee492e39b8f645b61b/deliveries.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">companion</span> <span class="pre">notebook</span></code></a>
