@@ -125,6 +125,7 @@ same objects you configured: ``results[shop].mean_line``.
    :caption: Case studies
 
    case_studies/renault/index
+   case_studies/albert_heijn/index
 
 .. toctree::
    :hidden:

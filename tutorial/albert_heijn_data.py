@@ -1,0 +1,23 @@
+"""Public benchmark inputs and synthetic hourly order histories."""
+
+import numpy as np
+
+from tutorial.albert_heijn_paper import MEANS
+
+# Archetti et al., Instances_lowcost_H6/abs1n5.dat. Depot first.
+XY = np.array([[154, 417], [172, 334], [267, 87], [148, 433], [355, 444], [38, 152]])
+DAILY = np.array([65, 91, 75, 43, 64])
+HOURS = 6  # trading hours per decision period
+PERIODS = 12
+
+
+def weeks(seed, count, volatility=0.20, problem=1):
+    """Shape (weeks, trading hours, stores). One common shock per day."""
+    rng = np.random.default_rng(seed)
+    if problem not in (1, 2, 3):
+        raise ValueError("Choose published problem 1, 2 or 3")
+    weekday = MEANS[problem - 1]
+    hourly = np.array([6, 8, 9, 10, 9, 8, 6, 5, 6, 8, 12, 13]) / 100
+    shock = rng.lognormal(-volatility**2 / 2, volatility, (count, 6, 1, 1))
+    mean = shock * weekday[None, :, None, None] * hourly[None, None, :, None] * DAILY / DAILY.mean()
+    return rng.poisson(mean).reshape(count, PERIODS * HOURS, len(DAILY))
