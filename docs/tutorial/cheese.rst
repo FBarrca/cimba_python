@@ -277,9 +277,9 @@ trial, the mean cheese in use.
    $ uv run python tutorial/tut_2_1.py
    Cimba engine 3.0.0; 5 mice, 2 rats, 20 cheese cubes
    10 trials in 1.69 s
-   mice 371807.8 278260.2 68044.3 14415.4
-   rats 359480.6 183410.5 16131.9 5545.6
-   cat chases: 28527.4
+   mice 374613.6 279415.6 68463.7 14319.7
+   rats 361534.7 184073.6 16216.7 5518.4
+   cat chases: 28444.8
 
 Each row reads *grabbed, stolen, preempted, interrupted*, averaged over ten
 replications of 100,000 time units. The first two count cheese cubes, the last two
