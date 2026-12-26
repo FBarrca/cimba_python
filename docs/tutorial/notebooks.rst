@@ -83,4 +83,4 @@ More inventory decisions
    * - Retail capstone
      - :download:`From sales records to better orders <../../tutorial/retail.ipynb>`
    * - Logistics capstone
-     - :download:`Retail logistics: When should a truck leave? <../../tutorial/deliveries.ipynb>`
+     - :download:`Truck positioning in urban retail distribution <../../tutorial/deliveries.ipynb>`

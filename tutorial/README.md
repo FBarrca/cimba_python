@@ -36,7 +36,7 @@ the full experiments.
 | 20–22 | [pilot.ipynb](pilot.ipynb) | Would you put this policy in charge? |
 | Inventory guides | [inventory.ipynb](inventory.ipynb) | What price would you pay for better service? |
 | Retail capstone | [retail.ipynb](retail.ipynb) | From sales records to better orders |
-| Logistics capstone | [deliveries.ipynb](deliveries.ipynb) | Retail logistics: When should a truck leave? |
+| Logistics capstone | [deliveries.ipynb](deliveries.ipynb) | Truck positioning in urban retail distribution |
 
 ## Optional capstone · From sales records to better orders
 

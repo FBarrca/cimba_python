@@ -135,6 +135,8 @@ class Deliveries(cb.Model):
     early_km: cb.Output[float]  # per day, driven before a call
     km: cb.Output[float]  # per day
     cases: cb.Output[float]  # mean stock of all stores together
+    wait_cost: cb.Output[float]  # daily open-order penalties
+    loss_cost: cb.Output[float]  # daily cost of unfilled demand
     cost: cb.Output[float]  # euros per day
 
     @cb.process
@@ -240,8 +242,10 @@ class Deliveries(cb.Model):
         self.early_km = self.early / DAYS
         self.km = self.blocks / DAYS
         self.cases = self.shelf / (DAYS * DAY)
+        self.wait_cost = self.waiting * PER_WAIT / DAYS
+        self.loss_cost = self.lost * PER_LOST / DAYS
         self.cost = (self.km * PER_KM + self.cases * PER_CASE + self.fleet * PER_TRUCK
-                     + (self.waiting * PER_WAIT + self.lost * PER_LOST) / DAYS)
+                     + self.wait_cost + self.loss_cost)
 
 
 # What we compare. ``tune`` found the horizon and the buffer.
@@ -300,6 +304,19 @@ def compare(weeks=100, seed=2):
             "Forecast + buffer": BUFFERED, "Odds": ODDS}
     results = run(list(rows.values()), weeks, seed)
     report(rows, results)
+    print("\nDaily savings from buffering, paired by week (euros)")
+    for i, name in enumerate(rows):
+        if i != 2:
+            delta = results.cost.values[i] - results.cost.values[2]
+            se = delta.std(ddof=1) / np.sqrt(weeks) if weeks > 1 else np.nan
+            print(f"vs {name:16} {delta.mean():7.2f} ± {se:5.2f}   cheaper in "
+                  f"{(delta > 0).sum()} of {weeks} weeks")
+    print("\nMean forecast cost minus buffered cost (euros/day)")
+    for name, output, rate in [("Lost sales", results.loss_cost, 1),
+                               ("Waiting", results.wait_cost, 1),
+                               ("Driving", results.km, PER_KM),
+                               ("Inventory", results.cases, PER_CASE)]:
+        print(f"{name:16} {rate * (output.mean()[1] - output.mean()[2]):+7.2f}")
     return results
 
 

@@ -103,7 +103,8 @@ def test_only_a_lookahead_drives_early_and_the_bill_covers_it():
     assert (results.km.values > results.early_km.values).all()
     assert (results.fill.values > 0.9).all() and (results.fill.values <= 1).all()
     fixed = d.FLEET * d.PER_TRUCK + d.PER_KM * results.km.values + d.PER_CASE * results.cases.values
-    assert (results.cost.values > fixed).all()
+    np.testing.assert_allclose(results.cost.values,
+                               fixed + results.wait_cost.values + results.loss_cost.values)
 
 
 def test_no_case_appears_or_disappears():
