@@ -93,6 +93,11 @@ replay last year with a different buyer, but the ledger only tells
 us what the old buyer could sell. Three short chapters work through
 what we can learn from those records and how to test the answer.
 
+:doc:`deliveries` combines the assignment score of a CFA with a forecast of future
+calls. Follow one truck to see how a buffer changes the decision, then tune the
+policy on simulated weeks. Compare this with the direct lookahead in :doc:`lookahead`,
+which tries each action and simulates what follows.
+
 .. rubric:: Where the ideas come from
    :class: page-part
 

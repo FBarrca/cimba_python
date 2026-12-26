@@ -36,6 +36,7 @@ the full experiments.
 | 20–22 | [pilot.ipynb](pilot.ipynb) | Would you put this policy in charge? |
 | Inventory guides | [inventory.ipynb](inventory.ipynb) | What price would you pay for better service? |
 | Retail capstone | [retail.ipynb](retail.ipynb) | From sales records to better orders |
+| Deliveries capstone | [deliveries.ipynb](deliveries.ipynb) | Should the truck leave before the store calls? |
 
 ## Optional capstone · From sales records to better orders
 
@@ -59,6 +60,24 @@ Append a chapter name to run just that section.
 On the full run or the last chapter, add `--searches` to vary the
 optimizer seed or `--hindsight` to measure regret on 64 years with
 the [inventory benchmark](../docs/guides/inventory_benchmark.rst).
+
+## Optional capstone · Look ahead with a buffer
+
+Ten trucks restock fifty stores. Should an idle truck leave before a store
+calls? The [chapter](../docs/tutorial/deliveries.rst) works out one truck's
+decision by hand, adds a buffer to the forecast, and compares it with a
+lookahead that uses odds.
+
+Open [deliveries.ipynb](deliveries.ipynb) to follow along, or run
+`uv run --extra highs python -m tutorial.deliveries`. The model, the lookahead
+and the experiments are all in [deliveries.py](deliveries.py). Append a name to
+run one experiment.
+
+| Experiment | Question |
+|---|---|
+| `tune` | How far should a truck look ahead, and with how much buffer? |
+| `compare` | Does the tuned buffer hold up on new weeks, and do odds beat it? |
+| `slack` | What does a euro of driving, stock or trucks bring back? |
 
 ## Cimba concepts
 
