@@ -148,6 +148,7 @@ py.install_sources('src/cimba/results/__init__.py',
                    'src/cimba/results/samples.py', subdir: 'cimba/results')
 py.install_sources('src/cimba/analysis/__init__.py', subdir: 'cimba/analysis')
 py.install_sources('src/cimba/optimize/__init__.py',
+                   'src/cimba/optimize/constraints.py',
                    'src/cimba/optimize/space.py',
                    'src/cimba/optimize/study.py',
                    'src/cimba/optimize/de.py',

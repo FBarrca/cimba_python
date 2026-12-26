@@ -39,6 +39,35 @@ The recipe
 Quote ``best.estimate``, not the search's best mean: the estimate comes from
 fresh trials and isn't flattered by the search's luck.
 
+Constrain average service and stock
+-----------------------------------
+
+Using the same store and cost function, require an average fill rate of
+at least 95% and average stock of at most 100 units. Create this study
+before calling ``apply()`` on the previous answer.
+
+.. code-block:: python
+
+   study = cb.Optimization(
+       store, minimize=cost, replications=32,
+       constraints={
+           "service": cb.Constraint(lambda r: r[store].fill_rate, lower=0.95),
+           "stock": cb.Constraint(lambda r: r[store].mean_stock, upper=100),
+       },
+       window=cb.Window(warmup=30, duration=365), seed=11,
+   )
+   best = study.run(evaluations=500)
+   print(best.status, best.meta.stop_reason)
+   for name, result in best.constraints.items():
+       print(name, result.estimate.mean, result.violation)
+   if best.feasible:
+       best.apply()
+
+A fill rate of 0.94 in one replication and 0.96 in another meets the
+0.95 lower bound on their mean. The final check uses independent trials,
+so a candidate that qualified during search can miss the bound here.
+You can still inspect its decisions, history and violations.
+
 Start from your current settings
 --------------------------------
 

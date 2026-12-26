@@ -60,7 +60,16 @@ value in its domain, on its step lattice. ``initial``, ``evaluate`` and
 Optimization
 ------------
 
-.. class:: Optimization(model, *, minimize=None, maximize=None, replications=32, window=None, seed=0)
+.. class:: Constraint(measure, *, lower=None, upper=None)
+
+   Inclusive bounds on the sample mean of a numerical measure. Supply at
+   least one finite bound. The measure takes the same batch of ``Results``
+   as the objective and returns one number per trial. Return the measurement
+   itself so the optimizer can calculate the size of any violation.
+   Non-finite measurements mark the trial failed for every measure and
+   the objective, keeping their samples paired.
+
+.. class:: Optimization(model, *, minimize=None, maximize=None, constraints=None, replications=32, window=None, seed=0)
 
    A search over the decisions in ``model``. Creating it records and
    validates the tree, parameter values, decisions and sources. Configure
@@ -70,6 +79,8 @@ Optimization
    :param minimize: Objective to minimize. Give exactly one of ``minimize``
       and ``maximize``.
    :param maximize: Objective to maximize. Reported values keep its sign.
+   :param constraints: Optional mapping of nonempty names to ``cb.Constraint``
+      objects. An empty mapping gives an unconstrained study.
    :param replications: Search trials per candidate (≥ 1).
    :param window: The measurement :class:`Window`; default
       ``Window.until_idle()``.
@@ -173,13 +184,57 @@ Differential evolution
    ``workers=1`` and ``polish=False``: each generation is evaluated as one
    native batch.
 
+   With constraints, SciPy uses Lampinen's rules. A feasible trial replaces
+   an infeasible parent. Between feasible candidates the objective decides.
+   Between infeasible candidates the trial must be no worse on every
+   violation. PyCimba computes all measures and the objective in one batch.
+
+   For progress, finalist ranking and selection, feasible candidates come
+   first. Infeasible candidates are ordered by the sum of violations in
+   their original units, then by objective. Scale the measures and bounds
+   together if different units would distort this ranking. Selection
+   recomputes feasibility on fresh trials before choosing a candidate.
+
 Results
 -------
+
+.. class:: ConstraintResult
+
+   Each entry in the read-only ``constraints`` mapping on an evaluation,
+   history row, finalist or optimum has an ``estimate``, the specified
+   ``lower`` and ``upper`` bounds, and a ``violation`` (distance of the
+   mean outside the bounds). ``feasible`` means zero violation. Finalists
+   report selection trials and the optimum reports independent estimation
+   trials. The bounds on ``estimate`` describe a confidence interval and
+   do not enter the feasibility test.
+
+.. class:: OptimizationStatus
+
+   Also available as ``cb.OptimizationStatus``. ``FEASIBLE`` means the
+   final estimation means meet all bounds, including the unconstrained
+   case. If estimation misses a bound, ``VALIDATION_FAILED`` means a
+   feasible candidate was seen in search or selection. Otherwise the
+   status is ``NO_FEASIBLE_SOLUTION``. This describes the candidates
+   evaluated and does not prove that the problem is infeasible.
 
 .. class:: Optimum
 
    The result of :meth:`~cimba.Optimization.run`. ``best[decision]`` returns
    a chosen value; mapped decisions are valid keys.
+
+   .. attribute:: status
+
+      ``OptimizationStatus`` for the returned candidate. The reason
+      the search stopped is recorded separately in ``meta.stop_reason``.
+
+   .. attribute:: feasible
+
+      Whether all bounds hold on the estimation trials. Check this before
+      calling ``apply()``, which also works on an infeasible candidate.
+
+   .. attribute:: constraints
+
+      Mapping of names to ``ConstraintResult`` objects.
 
    .. attribute:: values
 
@@ -191,7 +246,7 @@ Results
 
    .. attribute:: finalists
 
-      Tuple of :class:`Finalist`, ordered by search mean.
+      Tuple of :class:`Finalist`, ordered by search feasibility and objective.
 
    .. attribute:: results
 

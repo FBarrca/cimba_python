@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from math import isfinite
 from types import MappingProxyType
 
@@ -12,6 +12,8 @@ import numpy as np
 from cimba.modeling import Decision
 from cimba.results import Results, RunMeta, SampleSummary
 from cimba.results.intervals import Comparison, summary_interval
+
+from .constraints import OptimizationStatus
 
 
 class OptimizationError(RuntimeError):
@@ -36,12 +38,47 @@ class Estimate:
 
 
 @dataclass(frozen=True)
-class Evaluation:
+class ConstraintResult:
+    estimate: Estimate
+    lower: float | None
+    upper: float | None
+
+    @property
+    def violation(self) -> float:
+        mean = self.estimate.mean
+        if not isfinite(mean):
+            return float('inf')
+        if self.lower is not None and mean < self.lower:
+            return self.lower - mean
+        if self.upper is not None and mean > self.upper:
+            return mean - self.upper
+        return 0.0
+
+    @property
+    def feasible(self) -> bool:
+        return self.violation == 0
+
+
+class _Constrained:
+    constraints: MappingProxyType
+
+    @property
+    def feasible(self):
+        return all(result.feasible for result in self.constraints.values())
+
+
+def _empty_constraints():
+    return MappingProxyType({})
+
+
+@dataclass(frozen=True)
+class Evaluation(_Constrained):
     values: MappingProxyType
     samples: np.ndarray
     failed: np.ndarray
     reasons: tuple[str, ...]
     estimate: Estimate
+    constraints: MappingProxyType = field(default_factory=_empty_constraints)
 
     def __post_init__(self):
         self.samples.flags.writeable = False
@@ -54,7 +91,7 @@ class Evaluation:
 
 
 @dataclass(frozen=True)
-class HistoryRow:
+class HistoryRow(_Constrained):
     generation: int
     values: MappingProxyType
     mean: float
@@ -63,6 +100,7 @@ class HistoryRow:
     failed: int
     reasons: tuple[str, ...]
     cached: bool
+    constraints: MappingProxyType = field(default_factory=_empty_constraints)
 
 
 @dataclass(frozen=True)
@@ -97,12 +135,13 @@ class Table(Sequence):
 
 
 @dataclass(frozen=True)
-class Finalist:
+class Finalist(_Constrained):
     values: MappingProxyType
     search_mean: float
     selection: Estimate
     difference: Comparison
     rejected: bool
+    constraints: MappingProxyType = field(default_factory=_empty_constraints)
 
     @property
     def selection_mean(self):
@@ -121,7 +160,7 @@ class Progress:
 
 
 @dataclass(frozen=True)
-class Optimum:
+class Optimum(_Constrained):
     values: MappingProxyType
     estimate: Estimate
     finalists: tuple[Finalist, ...]
@@ -130,6 +169,8 @@ class Optimum:
     batches: Table
     meta: RunMeta
     bindings: tuple
+    constraints: MappingProxyType = field(default_factory=_empty_constraints)
+    status: OptimizationStatus = OptimizationStatus.FEASIBLE
 
     def __getitem__(self, decision: Decision):
         return self.values[decision]
