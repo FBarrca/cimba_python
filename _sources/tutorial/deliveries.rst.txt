@@ -1,430 +1,361 @@
-Retail logistics: When should a truck leave?
-============================================
+Truck positioning in urban retail distribution
+==============================================
 
-A distributor supplies chilled drinks to 64 convenience stores. Twelve
-trucks share a depot on the north bank. Morning sales peak around the
-offices of North Market at 10:00. By 16:00 the busiest stores are across
-the river, in the residential districts of Old Town and Southbank.
+A chilled drinks distributor supplies 64 convenience stores from one depot.
+Its 12 drivers receive their next assignment when a store orders. Between
+orders, a driver with stock on board waits at the last delivery address.
 
-The dispatcher sees stock levels every five minutes. Should an idle
-driver head toward a store before it places an order?
+That practice leaves the fleet exposed to a predictable shift in demand.
+At 10:00, customers north of the river request about five times as many
+cases as those to the south. By 16:00 the position is reversed. The dispatch manager
+already receives stock counts every five minutes. The decision is whether
+to use those counts to move available trucks before stores order.
 
-How the delivery network works
--------------------------------
+This case examines that decision in a simulated distribution network.
+The locations, demand and costs are synthetic. The analysis holds the
+fleet and ordering terms fixed, then tests two changes that would require
+approval beyond the dispatch desk.
 
-1. **Load at the depot.** Each truck leaves block 44 with 60 cases
-   packed in six lots of ten. Each delivery takes one lot.
-2. **Take a call.** A store requests ten cases when stock falls to three
-   cases or fewer. Customers keep buying while the truck is on the road.
-   Anyone who finds an empty shelf leaves without buying.
-3. **Deliver.** Drivers travel north, south, east or west. Each block is
-   one kilometer and takes five to seven and a half minutes in traffic.
-   Unloading takes five minutes. A driver with stock left can take the
-   next call from that store's location.
-4. **Reload.** An empty truck returns to the depot. Two trucks can load
-   at once. Loading takes ten minutes, and a third truck must wait.
+Distribution operations
+-----------------------
+
+The depot loads each truck with 60 cases. A store orders ten cases when
+its stock falls to three or fewer. A truck can therefore complete six
+deliveries before it returns to the depot. Reloading takes ten minutes
+at one of two bays. When both bays are occupied, returning trucks queue.
 
 .. figure:: ../static/delivery_map.svg
-   :alt: 64 stores and a depot at 44. From 66, drive east to 67 or south to 76 and west two blocks to 74.
+   :alt: The depot serves 32 stores on either bank. Northern demand peaks at 176 cases per hour at 10:00 and southern demand at 173 at 16:00.
    :width: 100%
 
-   Dots mark stores. The two colored routes start at block 66. In this
-   fictional city, the model counts only the main streets, spaced 1 km
-   apart. Each north–south avenue crosses the river.
+   Figure 1. Store locations and mean customer demand by trading hour over
+   60 simulated days. Each street segment represents 1 km. The highlighted
+   routes show the alternatives for one available truck at 16:10.
 
-The problem with waiting for a call
------------------------------------
+Consider the truck at intersection 66 in Figure 1. Store 67 is one
+kilometer east and has six cases left. Store 74 is three kilometers away
+and has five. Neither has ordered. With five minutes to unload and five
+to seven and a half minutes per kilometer, a delivery from 66 would take
+10–12.5 minutes to reach the shelf at 67 and 20–27.5 minutes at 74.
 
-At 16:10 a loaded truck is idle in block 66. Neither of the two stores
-highlighted on the map has called. Which one is at greater risk?
+The two stores have the same reorder point. Yet at 74, three cases may
+have to cover twice as much selling time. Once the shelf empties, further
+demand is lost. Sending the truck toward 74 reduces that exposure at the
+expense of 67. After one block south the truck is two kilometers from
+each store.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 28 24 24 24
+For the dispatch manager, the evidence supports a trial of early
+positioning, subject to a check on travel times. The simulated reduction
+in daily cost was €414. Of that amount, €346 came from anticipating
+orders using average demand and €68 from adding a forecast buffer.
+
+The sequential decision
+-----------------------
+
+In :doc:`sequential decision analytics <framing>` (SDA), a policy specifies
+an action for each state the dispatcher may encounter. The distinction
+between a positioning move and a delivery matters here. An early move
+commits the driver for five minutes. Accepting an order commits the
+driver until unloading is complete, and through reloading if the truck
+is empty.
+
+.. list-table:: Table 1. Specification of the dispatch problem
+   :widths: 23 77
    :class: input-choices
 
-   * - Store
-     - Distance
-     - On the shelf
-     - Calls after selling
-   * - Block 67
-     - 1 km
-     - 6 cases
-     - 3 more cases
-   * - Block 74
-     - 3 km
-     - 5 cases
-     - 2 more cases
+   * - State
+     - Time of day, store inventories, outstanding orders and their ages,
+       assigned deliveries, truck positions, remaining loads and availability.
+   * - Decision
+     - Assign available trucks to open orders, move them one block toward
+       a prospective order, or leave them in place.
+   * - New information
+     - Customer demand at each store and travel times on delivery and return trips.
+   * - Transition
+     - Sales deplete stock. Each delivery transfers ten cases from
+       truck to store. Truck movements change the distances to the next orders.
+   * - Objective
+     - Minimize expected operating cost over five trading days, reported in euros per day.
 
-From 66, a driver can reach 67 and unload in as little as ten minutes. For 74 the same job takes at least twenty minutes. Both
-stores would have at most three cases left when they call. The farther
-store has to make those cases last twice as long in light traffic.
+The cost model charges €315 per truck and driver per day, €0.85 per
+kilometer and €0.12 per case per day on the shelf. A lost sale costs €12 in foregone
+contribution per case. Each open order incurs €0.50 per five minutes. The latter is a service penalty. It values delay
+even when the store has enough stock to continue selling.
 
-Waiting for calls gives us a baseline. Across 100 simulated weeks,
-stores waited **33.3 minutes** on average and **3.6% of demand went unfilled**.
-A lost sale costs €12 per case. Getting a head start might save sales, but
-every kilometer costs €0.85 and a truck heading south could be needed east.
+Dispatch policies
+-----------------
 
-**Can we reduce the total daily cost by moving idle trucks before a call?**
-We'll keep the 12 trucks and the three-case reorder point fixed while we
-test this idea. Demand and costs are illustrative.
+All four policies give open orders priority. The dispatcher solves one
+assignment problem every five minutes using HiGHS. Each available truck
+can serve at most one store and each store can receive at most one truck.
+For open orders the score favors short trips, older requests and lower
+remaining stock.
 
-Frame the problem with sequential decision analytics (SDA)
-----------------------------------------------------------
+The **reactive policy** stops there. The other three policies also
+consider stores that have yet to order. They use the same history and
+assignment constraints. They differ in how they estimate the time of
+the next order.
 
-Every five minutes we face the same choice with different information.
-Use the five parts from :doc:`framing` to describe the problem before
-choosing a dispatch rule.
+Mean demand and the forecast buffer
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* **State.** We know the time, stock, open calls, trucks already on the way, and
-  the positions and loads of available trucks.
-* **Decision.** Commit a truck to a real call, move it one block toward a possible
-  call, or leave it in place.
-* **New information.** Demand arrives and traffic affects delivery times.
-* **Transition.** Suppose we head for 74. At 16:15 we are in block 76, two blocks
-  from 74. We can turn back if 67 calls, but now it is two blocks away instead of one.
-* **Objective.** Minimize expected cost over five trading days. We report it per day.
+Let :math:`I_s` denote stock at store :math:`s`, and let
+:math:`\bar D_s(k)` be mean cumulative demand over the next :math:`k`
+five-minute intervals, measured from the same time of day in the historical
+sample. For horizon :math:`H` and buffer :math:`b`, the predicted order time is
 
-Which dispatch policies should we test?
----------------------------------------
+.. math::
 
-A **policy** tells the dispatcher what to do in each state. Following
-Bit Bros' `The Sequential Decision Toolbelt
-<https://bitbros.consulting/insights/sequential-decision-toolbelt/>`_,
-we'll compare four policies in the same simulated network.
+   \tau_s(b,H) = \min\{k \in \{1,\ldots,H\} :
+   \bar D_s(k) + b \ge I_s - 3\}.
 
-1. **Wait for calls.** Assign trucks to open requests. Leave other drivers
-   where they are. At 16:10 our truck stays in 66.
-2. **Use the mean forecast.** Estimate when each store will reach three
-   cases using average sales for this time of day.
-3. **Add a forecast buffer.** Allow for demand arriving sooner by adding
-   a margin to predicted sales. Tune that margin in simulation.
-4. **Use call probabilities.** Check each historical day separately and
-   weigh the benefit of moving against the risk of a wasted trip.
+If the set is empty, the dispatcher excludes the store. Setting :math:`b=0`
+gives the **mean forecast policy**. A positive :math:`b` gives the
+**buffered policy**. The store still orders at three cases. Only the
+dispatcher's estimate of when to start moving changes.
 
-The last three policies use the same assignment method. They differ in
-how they predict a call. We'll first work through a **30-minute horizon**,
-then test whether a shorter or longer horizon costs less.
+At 16:10, store 67 needs three more sales to order. Mean demand over the
+next 30 minutes is 2.55 cases. The unbuffered policy therefore excludes
+67 even though demand reached three cases on 28 of the 60 historical days.
 
-.. admonition:: Run the case
-   :class: chapter-goals
+There are two ways to include 67. Extending the horizon to 35 minutes
+reveals mean demand of 3.07 cases and predicts an order at 16:45.
+Keeping the 30-minute horizon and adding half a case predicts an order
+at 16:40. The horizon determines which future intervals are considered.
+The buffer can advance an order within those intervals.
 
-   Open :download:`deliveries.ipynb <../../tutorial/deliveries.ipynb>`
-   (:doc:`setup <notebooks>`) or download the
-   :download:`simulation and experiments <../../tutorial/deliveries.py>`.
+.. _use-the-odds:
 
-What is an early trip worth?
+Empirical order probabilities
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The **empirical policy** applies the reorder threshold to each historical
+day separately. At store 67 this gives a probability of 28/60 for an
+order within 30 minutes. At store 74 the corresponding probability is
+55/60. These are separate events. Both stores can order in the same interval.
+
+Let :math:`d` be the number of driving steps to the store, one per
+kilometer in the scoring rule. Let :math:`p` be the
+probability of an order within the horizon and :math:`m` the mean number
+of steps to the order on days when it occurs. The assignment score is
+
+.. math::
+
+   V(d,p,m) = 0.50\,p(20-d-m) - 0.85(1-p)d.
+
+The first term favors short trips and imminent orders. The reference of 20 steps
+exceeds the longest trip on the grid (18 steps) and sets the scale of that
+benefit. The second term charges the full distance if no order arrives.
+For the two deterministic forecasts, a predicted order has :math:`p=1`
+and :math:`m=\tau_s`. An idle truck can always stay put for a score of zero.
+
+At 74 the 55 observed order times sum to 171 steps. Substituting
+:math:`d=3`, :math:`p=55/60` and :math:`m=171/55` gives a score of 6.15.
+Table 2 shows how the choice changes when the same truck is available
+to either store.
+
+.. csv-table:: Table 2. Assignment scores at 16:10 with a 30-minute horizon
+   :header: "Forecast", "Store 67", "Store 74", "First move"
+   :widths: 37 18 18 27
+   :class: input-choices
+
+   Mean demand,Excluded,6.50,South
+   Mean + 0.5 case,6.50,7.00,South
+   Mean + 3 cases,9.00,8.00,East
+   Empirical probability,2.92,6.15,South
+
+The half-case buffer matters if another driver takes 74. In that case
+the truck at 66 moves east instead of waiting. A three-case buffer has
+a different effect. Both stores appear to order in the first interval,
+so distance alone determines the assignment. The truck goes east even
+when 74 remains uncovered.
+
+The score is a :doc:`cost function approximation <wind_battery>` (CFA).
+It values a move using a simplified account of its consequences. For
+example, it charges three kilometers for an unsuccessful trip to 74
+although the dispatcher can redirect the truck after one. A
+:doc:`direct lookahead <lookahead>` would carry each candidate position
+into subsequent dispatch decisions and compare the resulting costs.
+Here only the order forecast extends beyond the current assignment.
+
+Experimental design
+-------------------
+
+The simulation covers five consecutive ten-hour trading days beginning
+at 08:00. Within each hour, the model draws demand from a Poisson
+distribution with a rate that varies by store and hour. A common
+lognormal multiplier makes busy hours affect the entire network.
+Each replication starts with the same store inventories and a fully
+loaded fleet at the depot.
+
+The experiment separates estimation, policy selection and evaluation.
+
+* **Estimation.** A fixed history of 60 trading days supplies the demand
+  paths for all three predictive policies.
+* **Selection.** On 30 simulated weeks, the dispatcher tests five buffers
+  (0, 0.5, 1, 2 and 3 cases) at horizons of 20, 30 and 45 minutes.
+  The selection criterion is mean operating cost under repeated dispatch.
+* **Evaluation.** The selected buffer and horizon are fixed before
+  comparing all four policies on 100 new weeks. Each policy encounters
+  the same demand within a week. Traffic draws follow trip order, so
+  different assignments can expose drivers to different delays.
+
+.. figure:: ../static/delivery_buffers.svg
+   :alt: Each horizon yields its highest mean saving at a buffer of half a case.
+   :width: 100%
+   :figclass: forecast-plot
+
+   Figure 2. Daily savings relative to reactive dispatch in the 30
+   selection weeks. Each point represents a separate policy.
+
+Half a case gave the lowest sample cost at each horizon. With that
+buffer the 45-minute horizon saved €419 per day against reactive dispatch,
+compared with €405 at 30 minutes. We retained 45 minutes for all three
+predictive policies. The small gap between the two best settings gives
+little basis for treating 45 minutes as a precise optimum.
+
+Both the unbuffered mean and empirical policies performed best at
+30 minutes in the selection sample. Holding the horizon at 45 minutes
+isolates the effect of changing the forecast rule. It leaves open how
+the three policies would compare if each used its own preferred horizon.
+
+Results
+-------
+
+.. csv-table:: Table 3. Performance over 100 evaluation weeks
+   :header: "Policy", "Fill rate", "Wait (min)", "Km/day", "Cost (€/day)"
+   :widths: 32 16 17 15 20
+   :class: input-choices
+
+   Reactive,96.4%,33.3,637,5601
+   Mean demand,97.9%,25.1,724,5255
+   Buffered mean,98.1%,23.5,706,5187
+   Empirical probability,98.1%,24.1,707,5200
+
+Fill rate is the fraction of requested cases sold. Waiting time is
+estimated from the total five-minute intervals with open orders divided
+by completed deliveries. Orders still open at the end of the week
+contribute to waiting time but do not enter the delivery count.
+
+The buffered policy reduced daily cost by €413.52 relative to reactive
+dispatch. Of this saving, €345.57 was already available from positioning
+against the mean forecast. **The incremental value of the half-case
+buffer was €67.96 per day.** It reduced cost in 79 of the 100 weeks.
+
+.. csv-table:: Table 4. Paired savings from the buffered policy, euros per day
+   :header: "Comparator", "Mean saving", "Standard error", "95% interval"
+   :widths: 32 21 21 26
+   :class: input-choices
+
+   Reactive,413.52,10.87,391.95 to 435.10
+   Mean demand,67.96,8.80,50.49 to 85.42
+   Empirical probability,12.28,10.74,−9.03 to 33.60
+
+Each observation is the difference in daily cost between two policies
+in the same simulated week. The intervals use a paired Student's
+:math:`t` calculation with 99 degrees of freedom. They measure simulation
+uncertainty conditional on the fixed history and model parameters.
+The comparison with empirical probabilities admits both a small loss
+and a gain from buffering.
+
+The change in mileage helps explain the result. Relative to the mean
+forecast, the buffered policy drove 14 additional kilometers per day
+before orders arrived, but about 32 fewer kilometers on deliveries and
+depot returns. Total mileage fell by 18 km. At the assumed prices,
+the daily savings comprised €29.52 in lost sales, €23.52 in waiting
+penalties and €15.35 in driving, offset by €0.44 in additional inventory
+cost. Components are rounded independently.
+
+The distinction between modeled cost and cash expenditure matters.
+Of the €413.52 reduction relative to reactive dispatch, €142.22 comes
+from the assigned value of waiting. If management values service only
+through lost contribution, removing the waiting charge from the same
+trips reduces the estimated benefit to €271.31 per day. The incremental
+benefit of buffering falls to €44.44. This calculation holds the
+dispatch decisions fixed.
+
+Inventory and fleet capacity
 ----------------------------
 
-An open call costs €0.50 for every five minutes that the store waits. Driving a block takes at least
-five minutes and costs €0.85. Staying put scores zero. For an early trip we use two
-rough estimates.
+The dispatch manager can change positioning rules without changing
+store contracts or fleet size. The operations director has two further
+options. Stores could order when five cases remain, or the distributor
+could hire a thirteenth truck and driver. We evaluated each change
+separately against the unbuffered 45-minute forecast on 50 additional
+weeks.
 
-* **Call within the horizon.** Score €0.50 × (20 − kilometers − steps until the call).
-  We count one step per block and discount later calls because we can reconsider.
-  The 20 is a reference distance beyond the longest trip in the city.
-* **No call within the horizon.** Score −€0.85 per kilometer for a wasted trip.
-
-These scores rank moves. For instance, the score charges the whole distance for a
-wasted trip even though the truck can turn after one block. The simulator charges
-the distance actually driven and counts lost sales too.
-
-.. literalinclude:: ../../tutorial/deliveries.py
-   :pyobject: Deliveries.worth
-   :dedent: 4
-
-For one idle truck, take the highest positive score. With 12 trucks, two
-drivers might pick the same store. We use HiGHS to choose the assignments
-together. Each idle truck gets at most one store and each store gets at most
-one truck. Open calls get 100 extra points so they take priority.
-
-An open call commits the driver to that delivery. An early move commits
-the driver for just five minutes. We assume an idle truck can cover one
-block in that time. Only deliveries and depot returns face traffic delays.
-
-Which kind of policy is this?
------------------------------
-
-This is a **cost function approximation (CFA)** like :doc:`wind_battery`. The
-optimizer chooses the current assignment using a score that stands in for its future
-consequences. The forecast looks ahead to the next call. The optimizer makes
-no assignments for 16:15 or later.
-
-A **direct lookahead** like :doc:`lookahead` would try staying, moving to 67 and
-moving to 76. For each choice it would carry the resulting truck position into
-future dispatches and compare the accumulated costs. You can use a buffer in
-either design. What distinguishes them is what happens to each candidate action
-inside the policy.
-
-**Try one step of direct lookahead by hand.** Suppose exactly one store will
-call at 16:15, each equally likely. Ignore traffic and count only kilometers
-through the delivery. From 66, waiting costs (1 + 3) / 2 = 2 km on average.
-Moving to 76 costs 1 + (2 + 2) / 2 = 3 km. Moving to 67 costs
-1 + (0 + 4) / 2 = 3 km. Waiting wins because it keeps both options open.
-What changes if you also charge for the time the caller waits?
-
-Now drop the equal-probability assumption. What does the sales history
-say about these two stores?
-
-Predict calls from average demand
----------------------------------
-
-When will a store call? The simplest lookahead takes the average of 60 past days and treats it as
-certain. On the average day, the store in block 74 sells two more cases in 20 minutes. That is
-four steps, so the trip is worth 0.50 × (20 − 3 − 4) = €6.50.
-
-The store in block 67 sells 2.55 cases in the next half hour. That is just short of three, so a truck
-that looks 30 minutes ahead gives it no value at all. Yet it would have called on 28 of the 60 past
-days.
-
-The problem is the cutoff. For this decision, 2.55 expected sales have
-the same effect as zero. If another truck is already covering 74, our truck stays in 66
-even though 67 needed it on roughly half the days.
-
-Add a buffer
-------------
-
-Try a margin of half a case. At block 67 the forecast stays at 2.55 cases,
-but the dispatcher now compares 2.55 + 0.5 = 3.05 with the three cases needed
-to trigger a call. That puts 67 on the list.
-
-To predict *when* the call will come, check each five-minute step up to
-the **horizon** *H*. Add the **buffer** *b* once to the cumulative sales
-forecast at each check.
-
-.. math::
-
-   \text{forecast sales by that step} + b \;\ge\;
-   \text{stock now} - \text{reorder point}.
-
-The first step that satisfies the inequality gives the predicted call time.
-The store still calls at three cases. Changing *b* affects where the driver
-goes while waiting for that call. It leaves actual stock and demand alone.
-
-.. literalinclude:: ../../tutorial/deliveries.py
-   :pyobject: Deliveries.steps_to_call
-   :dedent: 4
-
-With half a case of buffer, block 67 reaches three cases after six steps and is worth €6.50. The truck
-still goes to block 74, now worth €7.00. But if block 74 were taken care of, it would no longer stand
-still.
-
-What would three cases of buffer do? Think about it before you look at the table.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 34 22 22 22
+.. csv-table:: Table 5. Changes to the operating policy, 50 additional weeks
+   :header: "Change", "Fill rate", "Wait (min)", "Daily saving ± SE"
+   :widths: 39 15 17 29
    :class: input-choices
 
-   * - Lookahead, 30 minutes
-     - Block 67
-     - Block 74
-     - The truck goes to
-   * - Average day
-     - skipped
-     - €6.50
-     - 74
-   * - Half a case of buffer
-     - €6.50
-     - €7.00
-     - 74
-   * - Three cases of buffer
-     - €9.00
-     - €8.00
-     - 67
-   * - Odds
-     - €2.92
-     - €6.15
-     - 74
+   No change,98.2%,24.4,—
+   Half-case forecast buffer,98.4%,22.6,€73 ± 14
+   Order at five cases,99.3%,26.3,€146 ± 16
+   Add one truck,99.0%,20.3,−€105 ± 15
 
-With three cases of buffer, both stores seem about to call in the next five minutes. Then only the
-distance counts, and the truck goes to the store that is less likely to need it. The buffer has erased the timing difference.
+Earlier orders increased measured waiting time by 1.9 minutes, yet
+reduced the proportion of demand lost from 1.8% to 0.7%. The distinction
+is operationally important. A store that orders earlier can wait longer
+for a truck while continuing to serve customers. The additional truck
+produced the shortest waits, but its operating cost exceeded the value
+of improved service. Earlier ordering merits a separate trial. Its €146
+saving cannot be added to the €68 buffer effect because earlier orders
+also change which trucks remain available for positioning.
 
-Use the odds
-------------
+Implications for a field trial
+------------------------------
 
-At 74 a call would have come within half an hour on 55 of 60 days.
+Before committing trucks to a pilot, replay both policies with the
+same travel-time model. The simulation allows idle trucks to cover
+one kilometer in exactly five minutes. Delivery and depot trips take
+up to 50% longer in traffic. This asymmetry may overstate the benefit
+of early movement. The replay should use observed travel times by
+district and hour for all trips.
 
-* **55 calls.** The times to call add up to 171 five-minute steps. The
-  average among calls is 171/55 steps, or about 15.5 minutes. The average
-  score on these days is €0.50 × (20 − 3 − 171/55), about €6.95.
-* **Five days without a call.** The driver risks wasting three kilometers,
-  scored at −€0.85 × 3 = −€2.55 each time.
+Sales records omit customers who leave empty-handed. Before assigning
+policies, estimate :doc:`unmet demand <retail/history>` using stockout
+times and sales during comparable in-stock periods at the same store.
+Fix the estimation procedure in advance and use it across all trial
+groups. Report sensitivity to the imputed volume, since it affects
+both fill rate and lost contribution.
 
-Weight the two outcomes by how often they occurred.
+If the travel-time replay supports a pilot, group comparable weeks by
+opening inventory, fleet availability and expected demand. Within
+each group of three weeks, randomly assign one week each to reactive
+dispatch, mean demand and buffered mean demand. Assign the entire
+fleet to one policy at a time. Randomizing drivers individually would
+allow one group's positioning decisions to change the orders available
+to the other.
 
-.. math::
+The comparison with reactive dispatch measures the total benefit of
+changing practice. The comparison with mean demand isolates the buffer.
+Record daily cost, fill rate and the distance driven before each
+reassignment. The last measure helps identify districts where drivers
+frequently reverse course.
 
-   \frac{55}{60} \times 6.9455 - \frac{5}{60} \times 2.55 \approx 6.15
+The model omits overnight operations, driver breaks and changes in
+demand patterns between estimation and evaluation. The estimates
+describe the specified network and prices. The field trial would
+establish whether those estimates transfer to an operating fleet.
 
-Here **odds** is the code's label for an empirical probability. For block 67 the probability is
-28/60. The mean path predicts no call despite those 28 days.
-Testing each day first keeps them in the score.
+Reproduction and reading
+------------------------
 
-We can test both rules with the same code. The last row of the demand
-table holds the average day. For the buffered rule, read that row and add
-the margin. For the probability rule, read the 60 individual days with
-zero margin and count how often each store calls within the horizon.
-
-.. literalinclude:: ../../tutorial/deliveries.py
-   :pyobject: Deliveries.look_ahead
-   :dedent: 4
-
-Tune the buffer
----------------
-
-There are two optimization problems here. **Inside** each decision, choose truck
-moves with the highest total score for fixed *H* and *b*. **Outside** the policy,
-choose *H* and *b* with the lowest average simulated bill. A bigger buffer can
-raise both trip scores and still send the truck the wrong way.
-
-We follow the tuning method in Bit Bros'
-`Cost Functions Are Policy Knobs
-<https://bitbros.consulting/insights/cost-functions-are-policy-knobs/>`_.
-Run each candidate through the same 30 simulated weeks. Each week includes
-five trading days of demand, traffic and deliveries. After six deliveries
-a truck returns to the depot and may have to wait for one of two loading bays.
-
-The weekly bill includes €0.85 per kilometer, €0.50 per five minutes of
-waiting per open call, €12 per lost case, €0.12 per case on the shelf per
-day and €315 per truck and driver per day. Divide by five to compare daily
-costs. Keep the waiting policy as the baseline throughout the experiment.
+The :download:`model <../../tutorial/deliveries.py>` runs the three
+experiments from the repository root. The
+:download:`companion notebook <../../tutorial/deliveries.ipynb>`
+uses smaller samples for interactive work (:doc:`setup <notebooks>`).
 
 .. code-block:: console
 
    $ uv run --extra highs python -m tutorial.deliveries tune
-
-.. code-block:: text
-
-   Saving in €/day against waiting for calls
-   Look ahead    buffer 0.0   buffer 0.5   buffer 1.0   buffer 2.0   buffer 3.0   odds
-   20 minutes    +327 ± 18    +375 ± 22    +330 ± 24    +170 ± 23    +105 ± 21    +379 ± 23
-   30 minutes    +382 ± 23    +405 ± 20    +314 ± 20    +181 ± 21     +99 ± 21    +407 ± 23
-   45 minutes    +349 ± 21    +419 ± 20    +312 ± 22    +166 ± 18    +113 ± 18    +402 ± 24
-
-.. figure:: ../static/delivery_buffers.svg
-   :alt: Saving by buffer size for three horizons. All three lines peak at half a case and lose most
-         of the saving at three cases.
-   :width: 100%
-   :figclass: forecast-plot
-
-   Each line holds the horizon fixed. Read along it to see the effect
-   of changing only the buffer.
-
-**Why tune both?** At block 67, average cumulative sales reach 2.55 cases
-at step six and 3.07 at step seven. Extending the horizon from 30 to 45
-minutes admits a call at step seven. Adding half a case instead admits
-it at step six. A buffer can also bring forward a call already in view.
-
-Half a case gave the lowest average cost at all three horizons. At 45
-minutes it added €70 a day to the saving from the mean forecast. Raising
-the buffer to three cases cut the saving from €419 to €113. Too many
-stores looked equally urgent, just as 67 and 74 did at 16:10.
-
-Test it on new weeks
---------------------
-
-The 30- and 45-minute results are close. We take the best observed
-combination, 45 minutes and half a case, and freeze it before testing
-on 100 fresh weeks. All three predictive rules get the same 45 minutes.
-
-.. code-block:: console
-
    $ uv run --extra highs python -m tutorial.deliveries compare
-
-Fill measures the share of requested cases sold. Early kilometers count
-travel before a call and are included in total kilometers. The last column
-averages daily cost over each policy's 10 most expensive weeks.
-
-.. code-block:: text
-
-                       Fill  Wait min  Early km    Km  Cost €/day   Saving ± SE  Bad weeks €/day
-   Wait for calls     96.4%      33.3         0   637       5,601                          5,992
-   Mean forecast      97.9%      25.1       251   724       5,255     +346 ± 10            5,640
-   Forecast + buffer  98.1%      23.5       265   706       5,187     +414 ± 11            5,561
-   Odds               98.1%      24.1       256   707       5,200     +401 ± 12            5,586
-
-Using the mean forecast saves €346 a day against waiting. To isolate the
-buffer's contribution, subtract costs **within each week**, then average
-those paired differences. Each ± in the table gives one standard error
-against waiting. For the other comparisons, use the corresponding pair.
-
-.. code-block:: python
-
-   from tutorial import deliveries as d
-
-   results = d.compare()
-   for other in (1, 3):  # mean forecast, then empirical probabilities
-       saving = results.cost.compare(a=2, b=other)
-       print(saving.difference, saving.standard_error)
-
-The buffer saves **€67.96 ± €8.80** per day against the mean forecast.
-Against empirical probabilities the estimate is **€12.28 ± €10.74**. These
-weeks give us little reason to prefer either on cost. They do not establish
-that the policies are equivalent.
-
-The buffered rule uses one adjustable number. The probability rule avoids
-choosing that number, but still needs a horizon and a scoring rule. Both use the
-same 60 historical days. Even the probability rule estimates calls store by store.
-It never simulates two stores competing for the same truck at 16:15.
-
-Should stores order earlier or should we add a truck?
------------------------------------------------------
-
-The operations manager can also change when stores call or hire another
-driver and truck. Earlier orders give drivers more time before shelves
-empty. Another truck lets them handle more calls at once.
-
-Run each change separately against the plain 45-minute forecast on the
-same 50 new weeks. Use the first row of this table as the baseline because
-these weeks have different demand from the previous experiment.
-
-.. code-block:: console
-
    $ uv run --extra highs python -m tutorial.deliveries slack
 
-.. code-block:: text
-
-                       Fill  Wait min  Early km    Km  Cost €/day   Saving ± SE  Bad weeks €/day
-   Mean forecast      98.2%      24.4       259   717       5,174                          5,490
-   Forecast + buffer  98.4%      22.6       275   696       5,100      +73 ± 14            5,383
-   Odds               98.3%      23.4       263   700       5,118      +55 ± 11            5,412
-   Call at 5 cases    99.3%      26.3       236   738       5,027     +146 ± 16            5,236
-   13 trucks          99.0%      20.3       321   712       5,279     -105 ± 15            5,495
-
-   Extra spending on driving, stock and trucks, and what it saves on service
-   Forecast + buffer  spend   -17   save   +56   spends less and saves
-   Odds               spend   -15   save   +41   spends less and saves
-   Call at 5 cases    spend   +32   save  +178   €5.57 per euro
-   13 trucks          spend  +312   save  +207   €0.66 per euro
-
-What should the dispatcher do?
-------------------------------
-
-**With the current fleet and ordering rule**, use the 45-minute forecast
-with half a case of buffer. In the 100-week test, that cut average waiting
-from 33.3 to 23.5 minutes and saved €414 per day against waiting for calls.
-The buffered trucks drove 69 extra kilometers a day. That cost about €59,
-already included in the bill. The reduction in lost sales and waiting
-more than paid for the extra driving.
-
-**If stores can change when they order**, test the five-case trigger next.
-It saved €146 per day against the plain forecast even though the average
-wait rose from 24.4 to 26.3 minutes. Stores had more stock left while they waited, so fewer
-customers left empty-handed. The thirteenth truck delivered the shortest waits
-but raised daily cost by about €105.
-
-What would change in a real trial?
-----------------------------------
-
-The simulated history records every request, even when shelves are empty.
-A sales register misses those customers. Use :doc:`retail/history` to
-estimate lost demand before fitting a rule to store records.
-
-The model skips nights and driver breaks. Demand follows the same pattern
-in the historical and test weeks. Before a pilot, replay actual travel
-times and shift schedules, especially on the river crossings.
-
-**Try it.** Increase ``PER_LOST`` from €12 to €30 and rerun ``tune``.
-Does the best buffer change? Restore the original price, raise ``PER_KM``
-to €4 and repeat.
+The distinction between the decision problem and the policy follows
+Bit Bros' `The Sequential Decision Toolbelt
+<https://bitbros.consulting/insights/sequential-decision-toolbelt/>`_.
+For the use of simulation to select policy parameters, see
+`Cost Functions Are Policy Knobs
+<https://bitbros.consulting/insights/cost-functions-are-policy-knobs/>`_.

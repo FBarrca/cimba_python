@@ -9,85 +9,63 @@ from tutorial import deliveries
 
 
 def city():
-    """Street plan of the fictional service area. One grid interval is 1 km."""
+    """Pair the service area with the demand history available to dispatch."""
     def xy(block):
         row, col = divmod(block, deliveries.SIDE)
-        return 80 + 100 * col, 82 + 100 * row
+        return 38 + 49 * col, 96 + 49 * row
 
-    def text(x, y, words, size, color=INK, anchor="middle"):
-        return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" fill="{color}" '
-                f'font-size="{size}" font-weight="bold">{words}</text>')
-
-    # Neighborhood streets and building footprints are cartographic context.
-    svg = ['''<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1130"
- viewBox="0 0 1060 1130" role="img" aria-labelledby="title desc">
-<title id="title">Southbank delivery routes at 16:10</title>
-<desc id="desc">The depot is north of the river. From 66 the driver can go
-east to 67, or south to 76 and then west to 74.</desc>
-<style>text {font-family: "DejaVu Sans",sans-serif}</style>
-<defs>
-<pattern id="housing" width="50" height="50" patternUnits="userSpaceOnUse" x="30" y="32">
- <rect width="50" height="50" fill="#ece9e1"/>
- <path d="M0 50V0H50 M25 0V50" stroke="white" stroke-width="4" fill="none"/>
- <path fill="#d9d5cb" d="M5 5h16v13h-5v-6H5z M29 5h15v9H29z M5 23h14v8H5z
- M30 19h12v10H30z M5 36h16v10H5z M30 34h15v12h-6v-6h-9z"/>
-</pattern>
-<pattern id="yards" width="100" height="100" patternUnits="userSpaceOnUse" x="80" y="82">
- <rect width="100" height="100" fill="#dedfe2"/>
- <path fill="#c6cad1" d="M11 12h48v24H11z M11 44h48v12H11z M11 65h33v24H11z M69 12h20v73H69z"/>
- <path stroke="white" stroke-width="3" fill="none" d="M0 40h64v60 M64 40h36"/>
-</pattern>
-<pattern id="trees" width="37" height="34" patternUnits="userSpaceOnUse">
- <rect width="37" height="34" fill="#c8dfbf"/>
- <circle cx="7" cy="11" r="5" fill="#b7d5ae"/><circle cx="25" cy="24" r="7" fill="#bcd9b4"/>
-</pattern>
-</defs>
-<rect width="1060" height="1060" fill="url(#housing)"/>
-<path fill="url(#yards)" d="M280 382H580V512H280z M780 0h280v182H780z M0 882h180v178H0z"/>
-<path fill="url(#trees)" d="M0 0H280Q260 76 189 112T80 282H0z M780 782h100V682h100v200H780z
- M380 182h100v100H380z M180 682h100v100H180z M580 982h480v78H580z"/>
-<path d="M0 194Q76 175 122 90T259 0M804 878L966 712M0 999Q165 947 243 889T528 839
- T849 947T1060 943" fill="none" stroke="#fff" stroke-width="6"/>
-<path d="M-10 515C140 565 196 496 335 535S554 515 691 538S930 492 1080 538"
- fill="none" stroke="#b5d8bb" stroke-width="71"/>
-<path d="M-10 515C140 565 196 496 335 535S554 515 691 538S930 492 1080 538"
- fill="none" stroke="#86c8dd" stroke-width="48"/>''']
+    north = deliveries.BLOCKS < 50
+    # Mean hourly totals over the same 60 days used to predict orders.
+    hourly = deliveries.PAST[:-1].reshape(60, 10, 12, -1).sum(axis=2).mean(axis=0)
+    svg = ['''<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="640"
+ viewBox="0 0 1060 640" role="img" aria-labelledby="title desc">
+<title id="title">Service area and intraday demand</title>
+<desc id="desc">The depot is north of the river. Demand peaks in the north
+in the morning and south in the afternoon. The truck at 66 can reach store
+67 in one block or store 74 in three.</desc>
+<style>text {font-family:DejaVu Sans,sans-serif;font-size:20px}
+.heading {font-size:23px;font-weight:bold}.name {font-weight:bold}</style>
+<rect width="1060" height="640" fill="white"/>
+<rect x="14" y="72" width="490" height="490" fill="#eeefec"/>
+<path d="M14 72H160Q120 129 75 140T14 225Z M357 440h48v-49h49v98h-97Z
+ M210 145h49v49h-49Z M163 513h49v49h-49Z" fill="#d2e0d1"/>
+<path d="M14 311Q90 326 171 314T335 321T504 316" stroke="#afd1e2" fill="none"
+ stroke-width="23"/>''']
+    svg += [label(14, 30, "A   Distribution network", style="heading"),
+            label(570, 30, "B   Hourly demand", style="heading")]
     for i in range(deliveries.SIDE):
         x, y = xy(11 * i)
-        for path, main in [(f"M{x} 0V1060", i in (2, 5, 8)),
-                           (f"M0 {y}H1060", i in (2, 6, 9))]:
-            width = 15 if main else 9
-            color = "#ffe6ad" if main else "white"
-            svg += [f'<path d="{path}" stroke="#c4bfb5" stroke-width="{width+3}"/>',
-                    f'<path d="{path}" stroke="{color}" '
-                    f'stroke-width="{width}"/>']
-    svg.append('<g stroke="#fff" stroke-width="5" paint-order="stroke" letter-spacing="3">')
-    for x, y, name in [(199, 239, "WEST END"), (569, 142, "NORTH MARKET"),
-                       (869, 344, "EASTGATE"), (223, 642, "OLD TOWN"),
-                       (531, 943, "SOUTHBANK")]:
-        svg.append(text(x, y, name, 23, "#546370"))
-    svg.append('</g>')
-    for route, color in [([66, 67], BLUE), ([66, 76, 75, 74], TEAL)]:
-        path = "M" + " L".join(f"{x} {y}" for x, y in map(xy, route))
-        for stroke, width in [("white", 23), (color, 14)]:
-            svg.append(f'<path d="{path}" stroke="{stroke}" stroke-width="{width}" '
-                       'stroke-linejoin="round" fill="none"/>')
-        x, y = xy(route[-1])
-        svg.extend([dot(x, y, color, 29), text(x, y+9, route[-1], 26, "white")])
-    for block in deliveries.BLOCKS:
-        if block not in (67, 74):
-            svg.append(dot(*xy(block), "#435466", 10))
-    for block, name, color in [(deliveries.DEPOT, "Depot 44", INK), (66, "Truck 66", ORANGE)]:
+        for width, color in [(7, "#d4d7d4"), (5, "white")]:
+            svg += [line(x, 72, x, 562, color, width), line(14, y, 504, y, color, width)]
+    for route in ([66, 67], [66, 76, 75, 74]):
+        svg += [line(*xy(a), *xy(b), ORANGE, 6) for a, b in zip(route, route[1:])]
+    svg += [dot(*xy(b), INK, 6) for b in deliveries.BLOCKS]
+    x, y = xy(deliveries.DEPOT)
+    svg += [rect(x-9, y-9, 18, 18, INK), dot(*xy(66), ORANGE, 10)]
+    svg.append('<g stroke="white" stroke-width="5" paint-order="stroke">')
+    for block, name, dx, dy, color in [(44, "Depot", 0, -23, INK), (66, "66", 0, -24, ORANGE),
+                                      (67, "67", 24, 0, INK), (74, "74", 0, 24, INK)]:
         x, y = xy(block)
-        svg.extend([dot(x, y, color, 16), rect(x-75, y-77, 150, 49, color),
-                    text(x, y-44, name, 25, "white"),
-                    f'<path d="M{x-13} {y-29}h26l-13 18z" fill="{color}"/>'])
-    svg.extend([rect(700, 758, 49, 41, "white"), text(724, 788, "76", 24, TEAL),
-                rect(0, 1060, 1060, 70, "white"), dot(27, 1095, "#435466", 11),
-                text(49, 1104, "Store", 25, anchor="start"),
-                line(168, 1095, 219, 1095, BLUE, 12), text(349, 1104, "East to 67 · 1 km", 24),
-                line(495, 1095, 546, 1095, TEAL, 12), text(695, 1104, "Via 76 to 74 · 3 km", 24),
-                text(970, 1104, "N ↑", 26), "</svg>"])
+        svg.append(label(x+dx, y+dy, name, color, "middle", "name"))
+    svg += [label(112, 169, "North bank", BLUE, "middle", "name"),
+            label(112, 463, "South bank", TEAL, "middle", "name")]
+    svg += ['</g>', dot(24, 604, INK, 6), label(41, 604, "Store"),
+            dot(134, 604, ORANGE, 10), label(152, 604, "Idle truck"),
+            line(336, 604, 434, 604, INK, 3), label(446, 604, "2 km")]
+    svg.append(label(570, 88, "Cases requested per hour", MUTED))
+    for value in range(0, 201, 50):
+        y = 520 - 1.9 * value
+        svg += [line(628, y, 1040, y), label(615, y, value, MUTED, "end")]
+    for i in range(0, 10, 2):
+        svg.append(label(638+43*i, 550, f"{8+i:02}:00", MUTED, "middle"))
+    for j, (mask, color, bank) in enumerate([(north, BLUE, "North"), (~north, TEAL, "South")]):
+        values = hourly[:, mask].sum(axis=1)
+        pts = [(638+43*i, 520-1.9*v) for i, v in enumerate(values)]
+        svg += [line(*a, *b, color, 4, "9 6" if j else "") for a, b in zip(pts, pts[1:])]
+        svg += [dot(x, y, color, 6) for x, y in pts]
+        x, y = pts[values.argmax()]
+        svg.append(label(x, y-25, f"{bank}  {values.max():.0f}", color, "middle", "name"))
+    svg += [label(828, 604, "Start of trading hour", MUTED, "middle"), "</svg>"]
     (OUT / "delivery_map.svg").write_text("\n".join(svg), encoding="utf-8")
 
 
