@@ -84,5 +84,3 @@ More inventory decisions
      - :download:`From sales records to better orders <../../tutorial/retail.ipynb>`
    * - Logistics capstone
      - :download:`Preventing afternoon stockouts in retail distribution <../../tutorial/deliveries.ipynb>`
-   * - Automotive logistics
-     - :download:`Renault returnable packaging <../../tutorial/renault.ipynb>`

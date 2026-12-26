@@ -37,7 +37,6 @@ the full experiments.
 | Inventory guides | [inventory.ipynb](inventory.ipynb) | What price would you pay for better service? |
 | Retail capstone | [retail.ipynb](retail.ipynb) | From sales records to better orders |
 | Logistics capstone | [deliveries.ipynb](deliveries.ipynb) | Preventing afternoon stockouts in retail distribution |
-| Automotive logistics | [renault.ipynb](renault.ipynb) | [Which replenishment policy should the depot use?](../docs/case_studies/renault/index.rst) |
 
 ## Optional capstone · From sales records to better orders
 
