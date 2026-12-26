@@ -1,0 +1,478 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packages and dependencies &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="From classes to trials" href="pipeline.html" />
+    <link rel="prev" title="Architecture" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Architecture</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#the-system-in-layers">The system in layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-experiments-combine-code-and-data">How experiments combine code and data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-sources-feed-an-input">How sources feed an input</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#reading-order">Reading order</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Packages and dependencies</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#public-and-internal">Public and internal</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-the-facade"><code class="docutils literal notranslate"><span class="pre">cimba</span></code>: the facade</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-modeling-the-modeling-language"><code class="docutils literal notranslate"><span class="pre">cimba.modeling</span></code>: the modeling language</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-inputs-the-input-modeling-catalogue"><code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code>: the input-modeling catalogue</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-solvers-problems-solved-during-a-trial"><code class="docutils literal notranslate"><span class="pre">cimba.solvers</span></code>: problems solved during a trial</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-schema-the-logical-model"><code class="docutils literal notranslate"><span class="pre">cimba.schema</span></code>: the logical model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-layout-the-physical-plan"><code class="docutils literal notranslate"><span class="pre">cimba.layout</span></code>: the physical plan</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-compiler-per-class-native-code"><code class="docutils literal notranslate"><span class="pre">cimba.compiler</span></code>: per-class native code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-engine-the-native-boundary-python-side"><code class="docutils literal notranslate"><span class="pre">cimba.engine</span></code>: the native boundary (Python side)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-experiments-design-binding-running"><code class="docutils literal notranslate"><span class="pre">cimba.experiments</span></code>: design, binding, running</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-optimize-simulation-optimization"><code class="docutils literal notranslate"><span class="pre">cimba.optimize</span></code>: simulation optimization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-results-immutable-outcomes"><code class="docutils literal notranslate"><span class="pre">cimba.results</span></code>: immutable outcomes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-random-model-internal-draws"><code class="docutils literal notranslate"><span class="pre">cimba.random</span></code>: model-internal draws</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba-diagrams-structure-diagrams"><code class="docutils literal notranslate"><span class="pre">cimba.diagrams</span></code>: structure diagrams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-dependency-graph">The dependency graph</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="pipeline.html">From classes to trials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html">The input-modeling pillar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="native.html">The native runtime</a></li>
+<li class="toctree-l3"><a class="reference internal" href="principles.html">Principles and decisions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Architecture</a></li>
+      <li class="breadcrumb-item active">Packages and dependencies</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/packages.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="packages-and-dependencies">
+<h1>Packages and dependencies<a class="headerlink" href="#packages-and-dependencies" title="Link to this heading"></a></h1>
+<p>PyCimba is one library in one process. Its packages are named after
+their responsibility, and each has a narrow job. This page describes each one
+and the dependency rules between them.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#public-and-internal" id="id1">Public and internal</a></p></li>
+<li><p><a class="reference internal" href="#cimba-the-facade" id="id2"><code class="docutils literal notranslate"><span class="pre">cimba</span></code>: the facade</a></p></li>
+<li><p><a class="reference internal" href="#cimba-modeling-the-modeling-language" id="id3"><code class="docutils literal notranslate"><span class="pre">cimba.modeling</span></code>: the modeling language</a></p></li>
+<li><p><a class="reference internal" href="#cimba-inputs-the-input-modeling-catalogue" id="id4"><code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code>: the input-modeling catalogue</a></p></li>
+<li><p><a class="reference internal" href="#cimba-solvers-problems-solved-during-a-trial" id="id5"><code class="docutils literal notranslate"><span class="pre">cimba.solvers</span></code>: problems solved during a trial</a></p></li>
+<li><p><a class="reference internal" href="#cimba-schema-the-logical-model" id="id6"><code class="docutils literal notranslate"><span class="pre">cimba.schema</span></code>: the logical model</a></p></li>
+<li><p><a class="reference internal" href="#cimba-layout-the-physical-plan" id="id7"><code class="docutils literal notranslate"><span class="pre">cimba.layout</span></code>: the physical plan</a></p></li>
+<li><p><a class="reference internal" href="#cimba-compiler-per-class-native-code" id="id8"><code class="docutils literal notranslate"><span class="pre">cimba.compiler</span></code>: per-class native code</a></p></li>
+<li><p><a class="reference internal" href="#cimba-engine-the-native-boundary-python-side" id="id9"><code class="docutils literal notranslate"><span class="pre">cimba.engine</span></code>: the native boundary (Python side)</a></p></li>
+<li><p><a class="reference internal" href="#cimba-experiments-design-binding-running" id="id10"><code class="docutils literal notranslate"><span class="pre">cimba.experiments</span></code>: design, binding, running</a></p></li>
+<li><p><a class="reference internal" href="#cimba-optimize-simulation-optimization" id="id11"><code class="docutils literal notranslate"><span class="pre">cimba.optimize</span></code>: simulation optimization</a></p></li>
+<li><p><a class="reference internal" href="#cimba-results-immutable-outcomes" id="id12"><code class="docutils literal notranslate"><span class="pre">cimba.results</span></code>: immutable outcomes</a></p></li>
+<li><p><a class="reference internal" href="#cimba-random-model-internal-draws" id="id13"><code class="docutils literal notranslate"><span class="pre">cimba.random</span></code>: model-internal draws</a></p></li>
+<li><p><a class="reference internal" href="#cimba-diagrams-structure-diagrams" id="id14"><code class="docutils literal notranslate"><span class="pre">cimba.diagrams</span></code>: structure diagrams</a></p></li>
+<li><p><a class="reference internal" href="#the-dependency-graph" id="id15">The dependency graph</a></p></li>
+</ul>
+</nav>
+<section id="public-and-internal">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Public and internal</a><a class="headerlink" href="#public-and-internal" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Public (stable)</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">cimba</span></code> (the facade), <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cimba.solvers</span></code>, <code class="docutils literal notranslate"><span class="pre">cimba.optimize</span></code>, <code class="docutils literal notranslate"><span class="pre">cimba.random</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cimba.diagrams</span></code>.</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Internal</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cimba.modeling</span></code>, <code class="docutils literal notranslate"><span class="pre">cimba.schema</span></code>, <code class="docutils literal notranslate"><span class="pre">cimba.layout</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cimba.compiler</span></code>, <code class="docutils literal notranslate"><span class="pre">cimba.engine</span></code>, <code class="docutils literal notranslate"><span class="pre">cimba.experiments</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cimba.results</span></code>. Their names say what they do; their contents may
+change between releases.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Native</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">libcimba_py</span></code> links the Cimba C engine and the sources under
+<code class="docutils literal notranslate"><span class="pre">cimba/native</span></code> into one shared library with no Python linkage.</p></td>
+</tr>
+</tbody>
+</table>
+<p>There are no underscore-prefixed modules: the test suite rejects them. Every
+module lives in a package whose name states its role.</p>
+</section>
+<section id="cimba-the-facade">
+<span id="arch-pkg-cimba"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba</span></code>: the facade</a><a class="headerlink" href="#cimba-the-facade" title="Link to this heading"></a></h2>
+<p>Re-exports the modeling vocabulary (<code class="docutils literal notranslate"><span class="pre">Model</span></code>, field types, entities,
+decorators, verbs), <code class="docutils literal notranslate"><span class="pre">Experiment</span></code>/<code class="docutils literal notranslate"><span class="pre">Window</span></code>, <code class="docutils literal notranslate"><span class="pre">Results</span></code>/<code class="docutils literal notranslate"><span class="pre">Samples</span></code>/
+<code class="docutils literal notranslate"><span class="pre">Signal</span></code> and the <code class="docutils literal notranslate"><span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">random</span></code> subpackages. <code class="docutils literal notranslate"><span class="pre">Experiment</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Window</span></code> load on first access, keeping Numba out of standalone sample
+statistics. The facade also provides four host utilities <code class="docutils literal notranslate"><span class="pre">engine_version</span></code>,
+<code class="docutils literal notranslate"><span class="pre">set_engine_log_level</span></code>, <code class="docutils literal notranslate"><span class="pre">cache_info</span></code> and <code class="docutils literal notranslate"><span class="pre">clear_cache</span></code>.</p>
+</section>
+<section id="cimba-modeling-the-modeling-language">
+<span id="arch-pkg-modeling"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.modeling</span></code>: the modeling language</a><a class="headerlink" href="#cimba-modeling-the-modeling-language" title="Link to this heading"></a></h2>
+<p>What users write <em>with</em>: the <code class="docutils literal notranslate"><span class="pre">Model</span></code> base class, the field markers
+(<code class="docutils literal notranslate"><span class="pre">Param</span></code>, <code class="docutils literal notranslate"><span class="pre">Output</span></code>, <code class="docutils literal notranslate"><span class="pre">Ref</span></code>, <code class="docutils literal notranslate"><span class="pre">Input</span></code>, <code class="docutils literal notranslate"><span class="pre">Series</span></code>, <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code>), the entity
+classes, the decorators and the verb stubs. On the host these are
+declarations and configuration only. Entity objects carry configuration
+(<code class="docutils literal notranslate"><span class="pre">capacity</span></code>, <code class="docutils literal notranslate"><span class="pre">captured</span></code>), decorators tag methods with a role, and verb
+stubs raise <code class="docutils literal notranslate"><span class="pre">NotInCompiledCode</span></code>. <code class="docutils literal notranslate"><span class="pre">Model.__setattr__</span></code> validates
+assignments at the line where they happen, and <code class="docutils literal notranslate"><span class="pre">Sweep</span></code> values live here.
+<code class="docutils literal notranslate"><span class="pre">declarations.py</span></code> resolves inherited annotations for assignment and schema
+construction. It caches successful resolutions. A forward reference can
+therefore resolve after its target class is defined.</p>
+<p>It imports no JIT and no native code. Its meaning inside a trial is given by
+the compiler.</p>
+</section>
+<section id="cimba-inputs-the-input-modeling-catalogue">
+<span id="arch-pkg-inputs"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code>: the input-modeling catalogue</a><a class="headerlink" href="#cimba-inputs-the-input-modeling-catalogue" title="Link to this heading"></a></h2>
+<p>This package describes where the inputs to a simulation come from.</p>
+<ul class="simple">
+<li><p>Source types include <code class="docutils literal notranslate"><span class="pre">DistributionSource</span></code>, <code class="docutils literal notranslate"><span class="pre">TraceSource</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GeneratedRows</span></code>, <code class="docutils literal notranslate"><span class="pre">ScenarioSource</span></code>, <code class="docutils literal notranslate"><span class="pre">PredictionSource</span></code> and
+<code class="docutils literal notranslate"><span class="pre">PredictionTrace</span></code>. The source protocols are <code class="docutils literal notranslate"><span class="pre">Source</span></code> and <code class="docutils literal notranslate"><span class="pre">RowSource</span></code>.</p></li>
+<li><p>The four primary sources are <code class="docutils literal notranslate"><span class="pre">dist.*</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code>, <code class="docutils literal notranslate"><span class="pre">generated</span></code> and <code class="docutils literal notranslate"><span class="pre">sklearn</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trace_rng</span></code> derives stable streams and <code class="docutils literal notranslate"><span class="pre">row_source</span></code> defines custom
+sources.</p></li>
+<li><p>Every source provides a versioned <code class="docutils literal notranslate"><span class="pre">describe()</span></code>. Recorded data and
+converted models have SHA-256 fingerprints.</p></li>
+</ul>
+<p>Built-in sources subclass their supported field types so assignments
+type-check. The package uses NumPy and has no JIT or native code.
+<code class="docutils literal notranslate"><span class="pre">predictions.py</span></code> delegates loading the optional ONNX Runtime C library
+to <code class="docutils literal notranslate"><span class="pre">engine.onnx</span></code> when binding a fitted estimator.
+The compiler never imports <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code>,
+so compiled code is independent of the bound sources.</p>
+</section>
+<section id="cimba-solvers-problems-solved-during-a-trial">
+<span id="arch-pkg-solvers"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.solvers</span></code>: problems solved during a trial</a><a class="headerlink" href="#cimba-solvers-problems-solved-during-a-trial" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">highs</span></code> turns a Pyomo model into the decorator of a solver method.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pyomo.py</span></code> reads the model. It expresses every cost, bound and matrix
+entry as an affine function of the mutable parameters and rejects what
+isn’t linear. It is imported only when <code class="docutils literal notranslate"><span class="pre">highs</span></code> is called.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">problem.py</span></code> holds the result in a form that doesn’t depend on Pyomo,
+builds the arrays for the native code and maps names and indices to
+positions.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">engine.highs</span></code> loads the optional HiGHS library and owns the native problem.</p>
+</section>
+<section id="cimba-schema-the-logical-model">
+<span id="arch-pkg-schema"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.schema</span></code>: the logical model</a><a class="headerlink" href="#cimba-schema-the-logical-model" title="Link to this heading"></a></h2>
+<p>Two frozen descriptions, built from Python objects by reflection:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">ClassSchema.of(cls)</span></code></dt><dd><p>Per class, and cached: every field with its kind, value type, default,
+series step and origin, indexed size and optionality, plus processes (with copies and
+priority), hooks, predicates, events and functions (with their annotated
+signatures), gathered through the class hierarchy. <code class="docutils literal notranslate"><span class="pre">slots</span></code> fixes the
+dispatch-table order so subclasses stay compatible with their bases.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">Assembly.of(root)</span></code></dt><dd><p>Per experiment: a snapshot of the configured tree. It holds every static
+instance with its canonical label, schema and resolved field values
+(entities materialized, lists frozen), plus an object → instance index.
+This is where configuration errors are found and reported as
+<code class="docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> with the instance path.</p>
+</dd>
+</dl>
+</section>
+<section id="cimba-layout-the-physical-plan">
+<span id="arch-pkg-layout"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.layout</span></code>: the physical plan</a><a class="headerlink" href="#cimba-layout-the-physical-plan" title="Link to this heading"></a></h2>
+<p>Turns logical descriptions into memory:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">RecordLayout.of(schema)</span></code></dt><dd><p>The C-compatible record (a NumPy structured dtype) for one class. It
+starts with a pointer to the class’s dispatch table, then holds one member
+per field: scalars, a fixed-size <code class="docutils literal notranslate"><span class="pre">InputSlot</span></code> per input, an entity handle,
+a pointer per child or reference, and a pointer plus length per list or
+array.
+Distinct classes get distinct record types, even when their fields
+coincide.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">TrialImageLayout.of(assembly)</span></code></dt><dd><p>Where every instance’s record sits inside one trial’s memory block, after
+the trial header, where static arrays keep their elements after the
+records, the parameters and variables of each solver, and the total block size.</p>
+</dd>
+</dl>
+</section>
+<section id="cimba-compiler-per-class-native-code">
+<span id="arch-pkg-compiler"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.compiler</span></code>: per-class native code</a><a class="headerlink" href="#cimba-compiler-per-class-native-code" title="Link to this heading"></a></h2>
+<p>Compiles each model <strong>class</strong> once and never looks at instances or sources.</p>
+<ul class="simple">
+<li><p><strong>Views</strong> (<code class="docutils literal notranslate"><span class="pre">views.py</span></code>): Numba record types for model records. Child and
+reference fields become typed pointer loads, <code class="docutils literal notranslate"><span class="pre">Ref</span> <span class="pre">|</span> <span class="pre">None</span></code> becomes an
+optional, and lists become (pointer, length) views with bounds checks.
+Dereferencing a missing reference abandons the trial instead of crashing.
+Assigning a <code class="docutils literal notranslate"><span class="pre">Ref</span></code> field stores the pointer; a subclass’s handle converts
+to its base’s, any other class is a lowering error.</p></li>
+<li><p><strong>Arrays</strong> (<code class="docutils literal notranslate"><span class="pre">arrays.py</span></code>): <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> fields as views of their record
+words, with checked <code class="docutils literal notranslate"><span class="pre">getitem</span></code>, <code class="docutils literal notranslate"><span class="pre">setitem</span></code>, <code class="docutils literal notranslate"><span class="pre">len</span></code> and iteration (see
+<a class="reference internal" href="native.html#arch-native-arrays"><span class="std std-ref">Array storage</span></a>).</p></li>
+<li><p><strong>Solvers</strong> (<code class="docutils literal notranslate"><span class="pre">solvers.py</span></code>): methods with <code class="docutils literal notranslate"><span class="pre">&#64;cb.solvers.highs</span></code>. They are
+virtual like a <code class="docutils literal notranslate"><span class="pre">&#64;function</span></code>. The entry point begins the call, runs the
+method and solves. Names are resolved against the problem while compiling and
+indices are checked at run time.</p></li>
+<li><p><strong>Handles.</strong> <code class="docutils literal notranslate"><span class="pre">handles.py</span></code> registers methods on records. The overloads
+live in <code class="docutils literal notranslate"><span class="pre">queues.py</span></code>, <code class="docutils literal notranslate"><span class="pre">resources.py</span></code>, <code class="docutils literal notranslate"><span class="pre">inputs.py</span></code>, <code class="docutils literal notranslate"><span class="pre">observations.py</span></code>
+and <code class="docutils literal notranslate"><span class="pre">processes.py</span></code>. Numba checks the model’s types before emitting a
+native call. Putting a <code class="docutils literal notranslate"><span class="pre">Ship</span></code> into a <code class="docutils literal notranslate"><span class="pre">Store[Part]</span></code> is a typing error.</p></li>
+<li><p><strong>Functions</strong> (<code class="docutils literal notranslate"><span class="pre">functions.py</span></code>): <code class="docutils literal notranslate"><span class="pre">&#64;function</span></code> support. It derives each
+function’s signature from its annotations (its entry point puts every
+class’s implementation behind the same C calling convention), and lowers <code class="docutils literal notranslate"><span class="pre">view.f(args)</span></code> to an indirect call through
+the record’s dispatch table. Calls are typed under a private key, so a
+function named like an entity method (<code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">level</span></code>) can’t shadow it.</p></li>
+<li><p><strong>Spawning</strong> (<code class="docutils literal notranslate"><span class="pre">spawning.py</span></code>): typing and lowering for
+<code class="docutils literal notranslate"><span class="pre">cb.spawn(ModelClass,</span> <span class="pre">...)</span></code>, which checks keyword fields against the
+schema at compile time.</p></li>
+<li><p><strong>Classes.</strong> <code class="docutils literal notranslate"><span class="pre">classes.py</span></code> caches complete classes by their Python model
+type. Each class owns its dispatch table and the libraries behind its
+entries. A helper that embeds a spawned class’s address retains that
+class through the helper’s Numba library.</p></li>
+<li><p><strong>Entries.</strong> <code class="docutils literal notranslate"><span class="pre">entries.py</span></code> emits the engine’s entry points alongside
+the nopython methods. They call the typed implementations directly.
+<code class="docutils literal notranslate"><span class="pre">numba_compat.py</span></code> manages code generation, environments and exception
+reporting. It is the only module that imports <code class="docutils literal notranslate"><span class="pre">numba.core</span></code>.</p></li>
+<li><p><strong>Shared code.</strong> <code class="docutils literal notranslate"><span class="pre">inheritance.py</span></code> checks inherited methods against
+the fields and dispatch slots that they actually use. Passing <code class="docutils literal notranslate"><span class="pre">self</span></code>
+to a helper or reading an array with a class-specific error message
+requires separate code. <code class="docutils literal notranslate"><span class="pre">closures.py</span></code> can lower a family of generated
+callbacks once when captured scalars are used only as checked indices
+or scalar arguments to known calls. Each entry supplies its own values.
+Literal-dependent operations and control flow keep separate specializations.</p></li>
+<li><p><strong>Native calls.</strong> <code class="docutils literal notranslate"><span class="pre">calls.py</span></code> checks public argument names, defaults and
+types before emitting a native call. <code class="docutils literal notranslate"><span class="pre">draws.py</span></code> registers the random
+functions, including overloads for sequence arguments.</p></li>
+</ul>
+</section>
+<section id="cimba-engine-the-native-boundary-python-side">
+<span id="arch-pkg-engine"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.engine</span></code>: the native boundary (Python side)</a><a class="headerlink" href="#cimba-engine-the-native-boundary-python-side" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">library.py</span></code> loads <code class="docutils literal notranslate"><span class="pre">libcimba_py</span></code> with <code class="docutils literal notranslate"><span class="pre">ctypes</span></code> and checks the ABI
+version and the sizes of the input slot and trial header.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">abi.py</span></code> holds NumPy dtypes and numeric tags mirroring <code class="docutils literal notranslate"><span class="pre">abi.h</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">signatures.py</span></code> gives the loader, Numba and LLVM a common set of
+function types. <code class="docutils literal notranslate"><span class="pre">symbols.py</span></code> registers the addresses with llvmlite.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">runtime.py</span></code> runs blocks with the GIL released, seeds input slots,
+owns pending captures and replays packed distributions in bulk.</p></li>
+</ul>
+</section>
+<section id="cimba-experiments-design-binding-running">
+<span id="arch-pkg-experiments"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.experiments</span></code>: design, binding, running</a><a class="headerlink" href="#cimba-experiments-design-binding-running" title="Link to this heading"></a></h2>
+<p>Ordinary runs, focused selections, structural sweeps and optimizer batches
+use a common execution path.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">run.py</span></code> defines <code class="docutils literal notranslate"><span class="pre">Experiment</span></code>, selects original trial coordinates,
+derives seeds and groups points by tree. <code class="docutils literal notranslate"><span class="pre">settings.py</span></code> holds <code class="docutils literal notranslate"><span class="pre">Window</span></code>
+and the shared exceptions.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">design.py</span></code> expands sweep axes or candidate decisions into columns and
+exposes read-only point bindings.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">snapshot.py</span></code> owns the assembly, plan, prepared code and row cache.
+<code class="docutils literal notranslate"><span class="pre">plan.py</span></code> builds the initial record image and relative references.
+<code class="docutils literal notranslate"><span class="pre">descriptors.py</span></code> validates observations and constructs native tables.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inputs.py</span></code> resolves sources, stream names and lengths. <code class="docutils literal notranslate"><span class="pre">rows.py</span></code>
+schedules chunks and caches rows by bytes across the experiment.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">execution.py</span></code> prepares ONNX sessions and HiGHS instances and coordinates native calls and timing.
+<code class="docutils literal notranslate"><span class="pre">bindings.py</span></code> initializes blocks at their final addresses, owns prediction
+logs and checks that replays used their whole recording.
+<code class="docutils literal notranslate"><span class="pre">retries.py</span></code> extends exhausted slots and reruns contiguous ranges.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">collect.py</span></code> writes outputs to their destination cells, detaches
+replay information and constructs immutable results.</p></li>
+</ul>
+</section>
+<section id="cimba-optimize-simulation-optimization">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.optimize</span></code>: simulation optimization</a><a class="headerlink" href="#cimba-optimize-simulation-optimization" title="Link to this heading"></a></h2>
+<p>This package searches parameter values using the experiment runner. It
+handles the search and its statistical stages without compiling model code
+or calling the native library directly:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">space.py</span></code> reads decision domains from field annotations, converts solver
+coordinates to parameter values, and creates explicit design points.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">study.py</span></code> evaluates candidates on common seeds and caches their objective
+samples. It applies failure policies, checks the budget, calls progress
+callbacks and builds batch reports. After search, it selects among finalists
+and estimates the choice on independent seeds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">de.py</span></code> validates DE settings, creates the initial population, and calls
+SciPy with a vectorized objective. Its internal <code class="docutils literal notranslate"><span class="pre">search</span></code> method sends a
+whole generation to the study’s evaluator.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outcome.py</span></code> defines the immutable estimates, candidate evaluations,
+finalist comparisons and report tables returned to the caller.</p></li>
+</ul>
+<p>The solver interface is internal. The public API currently exposes only
+differential evolution.</p>
+</section>
+<section id="cimba-results-immutable-outcomes">
+<span id="arch-pkg-results"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.results</span></code>: immutable outcomes</a><a class="headerlink" href="#cimba-results-immutable-outcomes" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Results</span></code> maps model objects to <code class="docutils literal notranslate"><span class="pre">Samples</span></code>, <code class="docutils literal notranslate"><span class="pre">InputRecord</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Signal</span></code>. Result arrays are read-only and the returned data hold no
+native trial pointers. <code class="docutils literal notranslate"><span class="pre">results.samples</span></code> reduces finite values over
+replications with NumPy. Both point estimates and paired changes use the
+same variance calculation. An interval request imports <code class="docutils literal notranslate"><span class="pre">scipy.special</span></code>
+to invert the Student’s t distribution. The optimizer uses these methods
+for batches and finalists.</p>
+</section>
+<section id="cimba-random-model-internal-draws">
+<span id="arch-pkg-random"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.random</span></code>: model-internal draws</a><a class="headerlink" href="#cimba-random-model-internal-draws" title="Link to this heading"></a></h2>
+<p>Distribution functions usable in compiled code, overloaded onto the engine’s
+per-trial default random stream. On the host they raise.</p>
+</section>
+<section id="cimba-diagrams-structure-diagrams">
+<span id="arch-pkg-diagrams"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">cimba.diagrams</span></code>: structure diagrams</a><a class="headerlink" href="#cimba-diagrams-structure-diagrams" title="Link to this heading"></a></h2>
+<p>Draws configured models without compiling them. It builds a non-strict
+<code class="docutils literal notranslate"><span class="pre">Assembly</span></code> (unbound sources are allowed), then:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">structure(model)</span></code> turns the instance tree into a graph of ownership and
+references;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">process_graph(model)</span></code> (<code class="docutils literal notranslate"><span class="pre">processes.py</span></code>) parses each process, event and
+hook with <code class="docutils literal notranslate"><span class="pre">ast</span></code> and resolves attribute chains against the configured
+objects. It follows children, references, list items, aliases, helper
+functions and the keyword arguments of <code class="docutils literal notranslate"><span class="pre">cb.spawn</span></code>, which bind a spawned
+class’s references and inputs.</p></li>
+</ul>
+<p>Both produce a renderer-neutral <code class="docutils literal notranslate"><span class="pre">Graph</span></code> (<code class="docutils literal notranslate"><span class="pre">graph.py</span></code>) that emits Mermaid
+or Graphviz DOT. The package depends only on <code class="docutils literal notranslate"><span class="pre">modeling</span></code> and <code class="docutils literal notranslate"><span class="pre">schema</span></code>.</p>
+</section>
+<section id="the-dependency-graph">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">The dependency graph</a><a class="headerlink" href="#the-dependency-graph" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>cimba (facade) ──► modeling, results, inputs, solvers, random
+               ··► experiments, optimize                   (lazy)
+
+optimize    ──► experiments, results, schema, modeling, inputs, scipy
+experiments ──► compiler, layout, schema, inputs, modeling, results, engine
+compiler    ──► layout, schema, modeling, engine          (never inputs/experiments/results)
+layout      ──► schema, modeling, engine.abi
+schema      ──► modeling, inputs
+inputs      ──► modeling, engine.onnx                      (field types and optional inference)
+solvers     ──► modeling, engine.abi, engine.highs         (pyomo on use)
+results     ──► inputs.sources, inputs.predictions, features
+diagrams    ──► schema, modeling
+random      ──► engine
+engine      ──► (nothing in cimba)
+</pre></div>
+</div>
+<p>Rules enforced by the test suite (<code class="docutils literal notranslate"><span class="pre">tests/test_architecture.py</span></code>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">modeling</span></code>, <code class="docutils literal notranslate"><span class="pre">schema</span></code>, <code class="docutils literal notranslate"><span class="pre">layout</span></code> and
+<code class="docutils literal notranslate"><span class="pre">results</span></code> import no <code class="docutils literal notranslate"><span class="pre">numba</span></code>, <code class="docutils literal notranslate"><span class="pre">llvmlite</span></code> or <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>. They are pure
+and fast to import and test.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compiler</span></code> imports nothing from <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, <code class="docutils literal notranslate"><span class="pre">experiments</span></code> or
+<code class="docutils literal notranslate"><span class="pre">results</span></code>, and never an <code class="docutils literal notranslate"><span class="pre">Assembly</span></code>. Compiled code is a function of the
+class alone.</p></li>
+<li><p>Only <code class="docutils literal notranslate"><span class="pre">compiler/numba_compat.py</span></code> imports <code class="docutils literal notranslate"><span class="pre">numba.core</span></code>.</p></li>
+<li><p>No module name starts with an underscore.</p></li>
+<li><p>Every name in the Windows export list exists in the native library.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code> imports no <code class="docutils literal notranslate"><span class="pre">numba</span></code>, <code class="docutils literal notranslate"><span class="pre">llvmlite</span></code>, <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code> or <code class="docutils literal notranslate"><span class="pre">subprocess</span></code>. Other packages do not import
+<code class="docutils literal notranslate"><span class="pre">optimize</span></code>, except for the facade that exposes its public names.</p></li>
+<li><p>Only <code class="docutils literal notranslate"><span class="pre">optimize</span></code> imports SciPy at module level. Intervals and diagnostics
+load optional dependencies inside the calling function.
+Core simulations and sample statistics run without either dependency.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Architecture" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pipeline.html" class="btn btn-neutral float-right" title="From classes to trials" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

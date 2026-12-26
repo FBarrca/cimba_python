@@ -1,0 +1,422 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiments &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Results and analysis" href="results.html" />
+    <link rel="prev" title="Predictions during a trial" href="predictions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html">Models and fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Experiments</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#trials-replications-and-design-points">Trials, replications and design points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sweeps">Sweeps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-measurement-window">The measurement window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#seeds-and-common-random-numbers">Seeds and common random numbers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#running">Running</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reproducing-a-single-trial">Reproducing a single trial</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#describing-an-experiment">Describing an experiment</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Experiments</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/experiments.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="experiments">
+<h1>Experiments<a class="headerlink" href="#experiments" title="Link to this heading"></a></h1>
+<p>An <a class="reference internal" href="../reference/experiments.html#cimba.Experiment" title="cimba.Experiment"><code class="xref py py-class docutils literal notranslate"><span class="pre">Experiment</span></code></a> turns a configured model into a set of
+independent <strong>trials</strong> and runs them in parallel.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">experiment</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">,</span>                       <span class="c1"># the configured root model</span>
+    <span class="n">replications</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>            <span class="c1"># trials per design point</span>
+    <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">365.0</span><span class="p">),</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span>                      <span class="c1"># the whole experiment is reproducible from this</span>
+    <span class="n">seeding</span><span class="o">=</span><span class="s2">&quot;common&quot;</span><span class="p">,</span>            <span class="c1"># or &quot;independent&quot;</span>
+<span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Creating an <code class="docutils literal notranslate"><span class="pre">Experiment</span></code> takes a <strong>snapshot</strong> of the tree, values, sources
+and sweeps. It checks for missing parameters or sources, dangling references
+and traces that are too short for the window. Errors name the instance path.</p>
+<p>On its first run, each selected tree compiles its classes and reads entity
+settings such as capacity and capture requests. Configure entities before
+running the experiment. To change those settings after the first run,
+create a new experiment.</p>
+<section id="trials-replications-and-design-points">
+<h2>Trials, replications and design points<a class="headerlink" href="#trials-replications-and-design-points" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                 replication 0   replication 1   …   replication R-1
+design point 0   trial           trial               trial
+design point 1   trial           trial               trial
+…
+design point P-1 trial           trial               trial
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A <strong>design point</strong> is one combination of sweep values. With no sweeps there
+is exactly one.</p></li>
+<li><p>A <strong>replication</strong> is one independent repetition with its own seed.</p></li>
+<li><p>A <strong>trial</strong> is one cell: a complete, independent simulation run. Trials
+share nothing mutable, so they can run on any core in any order.</p></li>
+</ul>
+<p>Everything in the results keeps this <code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code> shape.</p>
+</section>
+<section id="sweeps">
+<h2>Sweeps<a class="headerlink" href="#sweeps" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cb.sweep(*values)</span></code> creates a <strong>design axis</strong>. You can assign a sweep to:</p>
+<ul class="simple">
+<li><p>a <code class="docutils literal notranslate"><span class="pre">Param</span></code> field: <code class="docutils literal notranslate"><span class="pre">model.base_stock</span> <span class="pre">=</span> <span class="pre">cb.sweep(250.0,</span> <span class="pre">300.0,</span> <span class="pre">350.0)</span></code>;</p></li>
+<li><p>a distribution parameter:
+<code class="docutils literal notranslate"><span class="pre">inputs.dist.exponential(mean=cb.sweep(1.0,</span> <span class="pre">2.0))</span></code>;</p></li>
+<li><p>an <code class="docutils literal notranslate"><span class="pre">Input</span></code>, <code class="docutils literal notranslate"><span class="pre">Series</span></code> or <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> field, as a sweep of <strong>sources</strong>:
+<code class="docutils literal notranslate"><span class="pre">model.demand</span> <span class="pre">=</span> <span class="pre">cb.sweep(trace_source,</span> <span class="pre">generated_source)</span></code>;</p></li>
+<li><p>a <strong>child model</strong> field, as a sweep of model objects:
+<code class="docutils literal notranslate"><span class="pre">store.policy</span> <span class="pre">=</span> <span class="pre">cb.sweep(OrderUpTo(),</span> <span class="pre">MinMax())</span></code>. Each option gets its
+own model tree, and the trials of a design point contain only that point’s
+option. This is how you compare model classes, such as policies written as
+polymorphic <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> methods, in one experiment (see
+<a class="reference internal" href="../guides/policies.html"><span class="doc">Compare policies with polymorphic functions</span></a>).</p></li>
+<li><p>a <code class="docutils literal notranslate"><span class="pre">cb.Ref</span></code> field, as a sweep of models or entities of this tree:
+<code class="docutils literal notranslate"><span class="pre">flow.target</span> <span class="pre">=</span> <span class="pre">cb.sweep(review,</span> <span class="pre">approve)</span></code>;</p></li>
+<li><p>a <strong>list</strong> field, as a sweep of lists: <code class="docutils literal notranslate"><span class="pre">hub.outgoing</span> <span class="pre">=</span>
+<span class="pre">cb.sweep([a],</span> <span class="pre">[a,</span> <span class="pre">b])</span></code> for <code class="docutils literal notranslate"><span class="pre">list[cb.Ref[Node]]</span></code>, or <code class="docutils literal notranslate"><span class="pre">pool.servers</span> <span class="pre">=</span>
+<span class="pre">cb.sweep([s1],</span> <span class="pre">[s1,</span> <span class="pre">s2])</span></code> for an owned <code class="docutils literal notranslate"><span class="pre">list[Server]</span></code>. Options may share
+items. Pass the lists as separate arguments: <code class="docutils literal notranslate"><span class="pre">cb.sweep([a,</span> <span class="pre">b])</span></code> is a
+sweep of <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code>.</p></li>
+</ul>
+<p>Swept children, references and lists are <strong>structural</strong> axes. Each design
+point runs on a tree holding only its options, so they cross with each
+other and with parameter sweeps, under the same trial seeds. A reference
+from outside a swept child into one of its options would dangle in the
+other options’ trees: link it to the child, so it moves with the option it
+points into:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">graphs</span><span class="p">,</span> <span class="n">entries</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweeps</span><span class="p">([</span><span class="n">graph_a</span><span class="p">,</span> <span class="n">graph_b</span><span class="p">],</span>
+                            <span class="p">[</span><span class="n">graph_a</span><span class="o">.</span><span class="n">entry</span><span class="p">,</span> <span class="n">graph_b</span><span class="o">.</span><span class="n">entry</span><span class="p">])</span>
+<span class="n">root</span><span class="o">.</span><span class="n">graph</span> <span class="o">=</span> <span class="n">graphs</span>
+<span class="n">root</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">watch</span> <span class="o">=</span> <span class="n">entries</span>      <span class="c1"># 2 design points, each resolved</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.Experiment(...)</span></code> builds and checks every design point’s tree, so a
+dangling reference fails there and names its design point.</p>
+<p>Assigning a sweep anywhere else (plain fields, entity capacities) is a
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code> at that line. To compare variants that no sweep can express,
+build one model per variant and run each with the same seed (see
+<a class="reference internal" href="../guides/comparing.html"><span class="doc">Compare scenarios fairly</span></a>).</p>
+<p><strong>Crossing.</strong> Independent sweeps combine as a full factorial. Two sweeps of 3
+and 4 values give 12 design points. Points are ordered like nested loops, the
+first sweep found in the model tree being the outermost.</p>
+<p><strong>Deriving.</strong> <code class="docutils literal notranslate"><span class="pre">axis.map(f)</span></code> makes a new sweep on the <em>same</em> axis, with
+<code class="docutils literal notranslate"><span class="pre">f</span></code> applied to each value. It doesn’t add design points:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rho</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">interarrival</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">rho</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">r</span><span class="p">))</span>
+<span class="n">model</span><span class="o">.</span><span class="n">label_rho</span> <span class="o">=</span> <span class="n">rho</span>            <span class="c1"># a Param that records the level</span>
+</pre></div>
+</div>
+<p><strong>Linking.</strong> <code class="docutils literal notranslate"><span class="pre">cb.sweeps(*columns)</span></code> returns several sweeps that share one
+axis and move together, like columns of a table:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">stock</span><span class="p">,</span> <span class="n">reorder</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweeps</span><span class="p">([</span><span class="mf">2500.0</span><span class="p">,</span> <span class="mf">3000.0</span><span class="p">,</span> <span class="mf">3500.0</span><span class="p">],</span>
+                           <span class="p">[</span> <span class="mf">800.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">1200.0</span><span class="p">])</span>
+<span class="n">dc</span><span class="o">.</span><span class="n">base_stock</span> <span class="o">=</span> <span class="n">stock</span>            <span class="c1"># 3 design points, not 9</span>
+<span class="n">dc</span><span class="o">.</span><span class="n">reorder_point</span> <span class="o">=</span> <span class="n">reorder</span>
+</pre></div>
+</div>
+<p><strong>Reading the levels.</strong> <code class="docutils literal notranslate"><span class="pre">results.levels(sweep)</span></code> returns the sweep’s value at
+every design point, in order, for any axis you created. You never need to
+work out the point order by hand.</p>
+</section>
+<section id="the-measurement-window">
+<h2>The measurement window<a class="headerlink" href="#the-measurement-window" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../reference/experiments.html#cimba.Window" title="cimba.Window"><code class="xref py py-class docutils literal notranslate"><span class="pre">Window</span></code></a> sets how long each trial runs and when it measures:</p>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 210" role="img" aria-labelledby="t-timeline d-timeline">
+<title id="t-timeline">The measurement window of a trial</title><desc id="d-timeline">A trial runs a warm-up, a measurement window, a cool-down and a drain phase, then on_end hooks.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="band-label" x="40" y="24">One trial</text>
+<rect x="40" y="70" width="170" height="46" rx="4" ry="4" style="fill:#eef2f7;stroke:#9aa5b1;stroke-width:1.4"/>
+<text class="title plain" x="125.0" y="90" text-anchor="middle">warm-up</text>
+<text class="sub" x="125.0" y="134" text-anchor="middle">processes run</text>
+<text class="sub" x="125.0" y="148" text-anchor="middle">statistics not kept</text>
+<rect x="210" y="70" width="360" height="46" rx="4" ry="4" style="fill:#e3f0fb;stroke:#2980b9;stroke-width:1.4"/>
+<text class="title plain" x="390.0" y="90" text-anchor="middle">measurement (duration)</text>
+<text class="sub" x="390.0" y="134" text-anchor="middle">time-weighted statistics recorded · datasets cleared at start</text>
+<rect x="570" y="70" width="170" height="46" rx="4" ry="4" style="fill:#f5f7fa;stroke:#9aa5b1;stroke-width:1.4"/>
+<text class="title plain" x="655.0" y="90" text-anchor="middle">cool-down</text>
+<text class="sub" x="655.0" y="134" text-anchor="middle">work in flight finishes</text>
+<text class="sub" x="655.0" y="148" text-anchor="middle">datasets still record</text>
+<rect x="740" y="70" width="90" height="46" rx="4" ry="4" style="fill:#ffffff;stroke:#b8c2cc;stroke-width:1.4" stroke-dasharray="4 3"/>
+<text class="title plain" x="785.0" y="90" text-anchor="middle">drain</text>
+<text class="sub" x="785.0" y="134" text-anchor="middle">all processes stopped</text>
+<text class="sub" x="785.0" y="148" text-anchor="middle">events run out</text>
+<line x1="40" y1="58" x2="40" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="40" y="52" text-anchor="middle">t = 0</text>
+<line x1="210" y1="58" x2="210" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="210" y="52" text-anchor="middle">warmup</text>
+<line x1="570" y1="58" x2="570" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="570" y="52" text-anchor="middle">warmup + duration</text>
+<line x1="740" y1="58" x2="740" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<text class="edge-label" x="740" y="52" text-anchor="middle">+ cooldown</text>
+<line x1="830" y1="58" x2="830" y2="116" style="stroke:#52606d;stroke-width:1"/>
+<rect class="box " x="848" y="70" width="110" height="46" rx="6" ry="6"/>
+<text class="title" x="903.0" y="90.0" text-anchor="middle">on_end</text>
+<text class="sub" x="903.0" y="106.0" text-anchor="middle">hooks, bottom-up</text>
+<path class="edge " d="M 830 93.0 L 846 93.0" marker-end="url(#arrow)"/>
+<text class="sub" x="40" y="180">on_start hooks run and processes start at t = 0. Window.until_idle() has no warm-up or cool-down: it records from 0 until no events remain.</text>
+</svg></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">1_000.0</span><span class="p">,</span> <span class="n">cooldown</span><span class="o">=</span><span class="mf">50.0</span><span class="p">)</span>
+<span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="o">.</span><span class="n">until_idle</span><span class="p">()</span>           <span class="c1"># same as cb.Window(), the default</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Phase</p></th>
+<th class="head"><p>What happens</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>warmup</p></td>
+<td><p>Processes run, but entity statistics aren’t recorded. Use it to get
+past the empty-and-idle start of a steady-state system.</p></td>
+</tr>
+<tr class="row-odd"><td><p>duration</p></td>
+<td><p>The measurement window. Time-weighted statistics are recorded;
+datasets are cleared at its start.</p></td>
+</tr>
+<tr class="row-even"><td><p>cooldown</p></td>
+<td><p>Processes keep running and datasets keep recording, but time-weighted
+statistics are frozen. Use it to let in-flight work finish.</p></td>
+</tr>
+<tr class="row-odd"><td><p>after</p></td>
+<td><p>All processes, including those of spawned models, are stopped;
+remaining scheduled events drain,
+and the <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks run.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">until_idle()</span></code> runs until the event queue is empty, recording from time
+0. It suits finite workloads (a batch of jobs, one day’s orders). It can’t
+have a warmup or cooldown. A model that keeps scheduling events forever
+never goes idle, so use a finite duration for those.</p>
+</section>
+<section id="seeds-and-common-random-numbers">
+<h2>Seeds and common random numbers<a class="headerlink" href="#seeds-and-common-random-numbers" title="Link to this heading"></a></h2>
+<p>Every trial gets a 64-bit seed. Everything random in the trial is derived
+from it: each input’s own stream, the default <code class="docutils literal notranslate"><span class="pre">cimba.random</span></code> stream and
+the host-generated rows for resampled inputs.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">seeding=</span></code></p></th>
+<th class="head"><p>Trial seeds</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;common&quot;</span></code> (default)</p></td>
+<td><p>Derived from <code class="docutils literal notranslate"><span class="pre">(seed,</span> <span class="pre">replication)</span></code>. Replication <em>r</em> has the <strong>same</strong>
+seed at every design point.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;independent&quot;</span></code></p></td>
+<td><p>Derived from <code class="docutils literal notranslate"><span class="pre">(seed,</span> <span class="pre">replication,</span> <span class="pre">point)</span></code>. All trials differ.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">seeds=array</span></code></p></td>
+<td><p>Explicit seeds, shaped <code class="docutils literal notranslate"><span class="pre">(replications,)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why common is the default.</strong> With common random numbers (CRN), the 50th
+customer of replication 3 has the same arrival and service draws at every
+design point. A difference between points is then caused by the change
+between points, not by different luck. Paired statistics
+(<a class="reference internal" href="../reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cimba.Samples.compare()</span></code></a>) exploit this and typically give much
+narrower confidence intervals for differences than independent runs would.
+Because every input has its own stream, CRN keeps holding even when points
+consume different amounts of an input.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">&quot;independent&quot;</span></code> when you need design points to be statistically
+independent, for example to fit a metamodel with standard regression
+assumptions.</p>
+</section>
+<section id="running">
+<h2>Running<a class="headerlink" href="#running" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+    <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>           <span class="c1"># limit the number of workers with a positive integer</span>
+    <span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;record&quot;</span><span class="p">,</span>    <span class="c1"># or &quot;raise&quot;: raise TrialsFailed if any trial fails</span>
+    <span class="n">input_memory</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">30</span><span class="p">,</span>   <span class="c1"># bytes of host-generated input rows per chunk</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The experiment resolves seeds for the selected trials, groups points by
+model tree and splits replications into chunks that fit the input budget.
+It reuses compiled classes and generated rows where possible. Each trial
+gets its own block of initial values, references and input slots.</p>
+<p>The native runner releases the GIL and runs the trials in parallel.
+The default worker limit is the number of logical CPUs. A batch starts
+at most one worker per trial, so rerunning one trial uses one worker.
+Trials that exhaust an extendable input run again with longer
+rows and their original seeds. Completed outputs, input records and captures
+go directly to their positions in <a class="reference internal" href="../reference/experiments.html#cimba.Results" title="cimba.Results"><code class="xref py py-class docutils literal notranslate"><span class="pre">Results</span></code></a>. Worker count
+and chunk size leave simulation values unchanged.</p>
+<p>With <a class="reference internal" href="../reference/inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">sklearn()</span></code></a> each worker evaluates the fitted model
+directly. The workers can predict independently even when the next
+prediction depends on the previous one.</p>
+<p>The native engine has a process-wide worker limit. Experiments started
+from several threads take turns, and the trials of the active experiment
+run in parallel.</p>
+</section>
+<section id="reproducing-a-single-trial">
+<h2>Reproducing a single trial<a class="headerlink" href="#reproducing-a-single-trial" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">experiment.only()</span></code> reruns selected trials. Give each trial as a
+<code class="docutils literal notranslate"><span class="pre">(point,</span> <span class="pre">replication)</span></code> pair or use its flat index
+<code class="docutils literal notranslate"><span class="pre">point</span> <span class="pre">*</span> <span class="pre">replications</span> <span class="pre">+</span> <span class="pre">replication</span></code>. With three replications,
+<code class="docutils literal notranslate"><span class="pre">only(trials=[(1,</span> <span class="pre">2),</span> <span class="pre">0,</span> <span class="pre">5])</span></code> returns a <code class="docutils literal notranslate"><span class="pre">(3,</span> <span class="pre">1)</span></code> result for original
+coordinates <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">2)</span></code>, <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code> and <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">2)</span></code> in that order.
+<code class="docutils literal notranslate"><span class="pre">to_table()</span></code> and <code class="docutils literal notranslate"><span class="pre">failures()</span></code> report those coordinates.
+To <a class="reference internal" href="../guides/debugging.html"><span class="doc">debug failures</span></a>, pass the records directly.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">failures</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">failures</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">failures</span><span class="p">:</span>
+    <span class="n">again</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">only</span><span class="p">(</span><span class="n">trials</span><span class="o">=</span><span class="n">failures</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="describing-an-experiment">
+<h2>Describing an experiment<a class="headerlink" href="#describing-an-experiment" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">experiment.describe()</span></code> lists every field of every instance with its kind
+and, for inputs, the bound source’s description, sweeps included. It’s a
+quick check that you’ve bound what you think you’ve bound.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="predictions.html" class="btn btn-neutral float-left" title="Predictions during a trial" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="results.html" class="btn btn-neutral float-right" title="Results and analysis" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

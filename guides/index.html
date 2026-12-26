@@ -1,0 +1,198 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How-to guides &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Drive a model with recorded data" href="recorded_data.html" />
+    <link rel="prev" title="Glossary" href="../concepts/glossary.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">How-to guides</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">How-to guides</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="how-to-guides">
+<h1>How-to guides<a class="headerlink" href="#how-to-guides" title="Link to this heading"></a></h1>
+<p>Short, focused recipes. Each one assumes you know the basics from the
+<a class="reference internal" href="../tutorial/index.html"><span class="doc">Tutorial</span></a> and gets straight to the point.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 35.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="recorded_data.html"><span class="doc">Drive a model with recorded data</span></a></p></td>
+<td><p>Compare replaying a fixed log with resampling it for each replication.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="input_models.html"><span class="doc">Choose and check an input model</span></a></p></td>
+<td><p>Fit a distribution, resample related observations and check the
+assumptions behind each source.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="comparing.html"><span class="doc">Compare scenarios fairly</span></a></p></td>
+<td><p>Compare scenarios and input models with paired statistics.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="policies.html"><span class="doc">Compare policies with polymorphic functions</span></a></p></td>
+<td><p>Swap decision logic with polymorphic <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> methods and
+compare policies in one experiment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="optimizing.html"><span class="doc">Find the best parameters</span></a></p></td>
+<td><p>Tune parameter values, size the search batches, and read the chosen
+solution’s independent estimate.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="inventory_benchmark.html"><span class="doc">Compare four inventory policies in one store</span></a></p></td>
+<td><p>Compare four ordering policies on the same years and measure
+regret against the cheapest feasible orders in hindsight.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="inventory_frontier.html"><span class="doc">How much stock buys 98% service?</span></a></p></td>
+<td><p>Retune ordering policies at five lost-sale prices, plot stock
+against fill rate and measure the cost of a service target.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="diagrams.html"><span class="doc">Draw your model</span></a></p></td>
+<td><p>Draw a model’s structure and its process interactions.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="captures.html"><span class="doc">Capture and plot histories</span></a></p></td>
+<td><p>Keep raw histories and plot them.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="debugging.html"><span class="doc">Debug a failed trial</span></a></p></td>
+<td><p>Find out why a trial failed, and reproduce it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a></p></td>
+<td><p>Generate joint paths in Python or make predictions from the running
+trial with a fitted model.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="performance.html"><span class="doc">Run big experiments fast</span></a></p></td>
+<td><p>Tune large experiments and compare scikit-learn and LightGBM timings
+with SimPy.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../concepts/glossary.html" class="btn btn-neutral float-left" title="Glossary" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="recorded_data.html" class="btn btn-neutral float-right" title="Drive a model with recorded data" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

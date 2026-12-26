@@ -1,0 +1,491 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bring a forecast or simulator &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Run big experiments fast" href="performance.html" />
+    <link rel="prev" title="Debug a failed trial" href="debugging.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Bring a forecast or simulator</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#one-path-per-replication">One path per replication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#related-columns-and-batches">Related columns and batches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#recording-or-regenerating-paths">Recording or regenerating paths</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#extending-a-generated-row">Extending a generated row</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#predictions-during-a-trial">Predictions during a trial</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pass-a-fitted-scikit-learn-model">Pass a fitted scikit-learn model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#check-the-conversion">Check the conversion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#use-a-fitted-skforecast-estimator">Use a fitted skforecast estimator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#several-values-per-request">Several values per request</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#recording-a-prediction">Recording a prediction</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#performance-and-state">Performance and state</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#existing-row-sources">Existing row sources</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Bring a forecast or simulator</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/custom_sources.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bring-a-forecast-or-simulator">
+<h1>Bring a forecast or simulator<a class="headerlink" href="#bring-a-forecast-or-simulator" title="Link to this heading"></a></h1>
+<p>Choose a source by when you know the values. See
+<a class="reference internal" href="../concepts/inputs.html"><span class="doc">Inputs and sources</span></a> for all four sources.</p>
+<ul class="simple">
+<li><p><strong>A fixed forecast.</strong> Use <a class="reference internal" href="../reference/inputs.html#cimba.inputs.trace" title="cimba.inputs.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.trace()</span></code></a> when all
+replications should see the same point forecasts.</p></li>
+<li><p><strong>A path per replication.</strong> Use <a class="reference internal" href="../reference/inputs.html#cimba.inputs.generated" title="cimba.inputs.generated"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.generated()</span></code></a> for a path of
+orders, prices or other inputs that the simulated decisions can’t affect.
+PyCimba prepares these paths in Python before running the native trials.</p></li>
+<li><p><strong>During the trial.</strong> When a prediction needs current stock, departure
+time or other changing quantities, pass those numbers to <code class="docutils literal notranslate"><span class="pre">predict</span></code>,
+<code class="docutils literal notranslate"><span class="pre">predict_into</span></code> or <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code>. Use <a class="reference internal" href="../reference/inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.sklearn()</span></code></a>
+for both scikit-learn and LightGBM models.</p></li>
+</ul>
+<p>For a known distribution, select a <a class="reference internal" href="../reference/inputs.html#input-distributions"><span class="std std-ref">native sampler</span></a>.
+For a small formula you can also bind coefficients as parameters or an
+array and implement the calculation in a <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>.</p>
+<p>In <a class="reference internal" href="../tutorial/forecasting.html"><span class="doc">7. Simulate with a demand forecast</span></a>, a statsmodels forecast supplies 28 days
+of warehouse orders. In <a class="reference internal" href="../tutorial/inventory.html"><span class="doc">6. Drive a model with real data</span></a> we draw demand for
+several facilities together and give each facility its own column.
+In <a class="reference internal" href="../tutorial/dispatch_forecast.html"><span class="doc">8. Predict from the simulation state</span></a> each prediction uses the trip’s
+departure time. In <a class="reference internal" href="../tutorial/rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a> we train with
+skforecast and pass the last two observations to the fitted estimator.</p>
+<section id="one-path-per-replication">
+<h2>One path per replication<a class="headerlink" href="#one-path-per-replication" title="Link to this heading"></a></h2>
+<p>Suppose you have a point forecast and a sample of centered historical errors
+in the same units. The following example assumes the errors are exchangeable.
+Use block sampling or another error model when their order matters.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">inputs</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Forecast</span><span class="p">:</span>
+    <span class="n">baseline</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">residuals</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">length</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the requested horizon exceeds the forecast&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">[:</span><span class="n">length</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">residuals</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">baseline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">19</span><span class="p">])</span>
+<span class="n">forecast</span> <span class="o">=</span> <span class="n">Forecast</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>
+<span class="n">source</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span>
+    <span class="n">forecast</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;demand&quot;</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;model_version&quot;</span><span class="p">:</span> <span class="s2">&quot;week-8&quot;</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">generate</span><span class="p">([</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace_rng</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;demand&quot;</span><span class="p">)],</span> <span class="mi">7</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Bind this source to a demand field with <code class="docutils literal notranslate"><span class="pre">shop.demand</span> <span class="pre">=</span> <span class="pre">source</span></code>.
+For a daily <code class="docutils literal notranslate"><span class="pre">Series</span></code> this requests seven values. <code class="docutils literal notranslate"><span class="pre">IndexedInput(size=7)</span></code>
+also requests seven. Pass <code class="docutils literal notranslate"><span class="pre">length=</span></code> for a sequential <code class="docutils literal notranslate"><span class="pre">Input</span></code> or a series
+without a finite window, even if another field in the same group has a known
+size. A fixed sequence of predicted means shared by every replication can
+also be bound directly with <code class="docutils literal notranslate"><span class="pre">inputs.trace(baseline)</span></code>.</p>
+<p>Return exactly the requested shape, with finite real numeric or boolean
+values. PyCimba converts the rows to <code class="docutils literal notranslate"><span class="pre">float64</span></code> before binding. Make any
+domain-specific decisions such as rounding counts or dealing with negative
+demand explicitly.</p>
+</section>
+<section id="related-columns-and-batches">
+<span id="generated-columns"></span><h2>Related columns and batches<a class="headerlink" href="#related-columns-and-batches" title="Link to this heading"></a></h2>
+<p>A job’s work and due time often move together. Draw both from one historical
+row. Using one generator also keeps these two values paired when different
+policies process jobs in different orders.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">JobSampler</span><span class="p">:</span>
+    <span class="n">history</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rngs</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">)</span> <span class="k">for</span> <span class="n">rng</span> <span class="ow">in</span> <span class="n">rngs</span><span class="p">])</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span>  <span class="c1"># (replications, jobs, 2)</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">jobs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">12</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">24</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">14</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">JobSampler</span><span class="p">(</span><span class="n">jobs</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;work&quot;</span><span class="p">,</span> <span class="s2">&quot;due&quot;</span><span class="p">),</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;jobs&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>PyCimba calls <code class="docutils literal notranslate"><span class="pre">generate_batch(rngs,</span> <span class="pre">length)</span></code> when present, including on a
+batch of one. Next it tries the object’s <code class="docutils literal notranslate"><span class="pre">generate(rng,</span> <span class="pre">length)</span></code> method.
+Otherwise it calls the function itself once per missing seed. For
+<code class="docutils literal notranslate"><span class="pre">n</span></code> positions, <code class="docutils literal notranslate"><span class="pre">k</span></code> named columns and a batch of <code class="docutils literal notranslate"><span class="pre">b</span></code> seeds, return
+one of these shapes.</p>
+<table class="input-choices docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Generator</p></th>
+<th class="head"><p>One series</p></th>
+<th class="head"><p>Named columns</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Single path</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(n,)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Batch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(b,</span> <span class="pre">n)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(b,</span> <span class="pre">n,</span> <span class="pre">k)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Column order matches the supplied names. An explicit one-name sequence still
+requires a column dimension. Keep the returned replication axis in the order
+of <code class="docutils literal notranslate"><span class="pre">rngs</span></code>. Use each supplied generator independently so a row has the same
+values in a batch, in isolation, under a different <code class="docutils literal notranslate"><span class="pre">input_memory</span></code> budget
+and during replay. The order of <code class="docutils literal notranslate"><span class="pre">rngs</span></code> follows the requested seeds and may
+differ from result order. Never use global random state or batch position as
+an identifier.</p>
+<p>With common seeding, points that use the same generator binding, stream and
+length can share a row. A joint binding draws every column together, including
+when only some are used. The largest inferred field horizon sets the length
+for the group. Set a stable <code class="docutils literal notranslate"><span class="pre">tag</span></code> to retain the same stream when you rename
+the first bound field. Distinct groups should have distinct stream tags.</p>
+</section>
+<section id="recording-or-regenerating-paths">
+<h2>Recording or regenerating paths<a class="headerlink" href="#recording-or-regenerating-paths" title="Link to this heading"></a></h2>
+<p>By default, <code class="docutils literal notranslate"><span class="pre">record.prefix(p,</span> <span class="pre">r)</span></code> calls the generator again with the same
+seed, tag and <strong>original generation length</strong>. Keep the fitted object, its
+data and its behavior unchanged. For expensive or mutable external models
+pass <code class="docutils literal notranslate"><span class="pre">record=True</span></code>. Results retain the actual numeric rows for replay
+at an additional memory cost. This does not make a stateful or nondeterministic
+generator reproducible across separate runs. Use
+<code class="docutils literal notranslate"><span class="pre">record.realization(p,</span> <span class="pre">r)</span></code> to bind a particular path to a new study.</p>
+</section>
+<section id="extending-a-generated-row">
+<span id="generated-extension"></span><h2>Extending a generated row<a class="headerlink" href="#extending-a-generated-row" title="Link to this heading"></a></h2>
+<p>A finite forecast normally uses the default <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;fail&quot;</span></code>.
+For an open-ended sampler, extension is safe only when the first <em>n</em> values
+of a longer draw equal a draw of length <em>n</em> with the same seed. For example,
+centering a draw by its own mean breaks this property.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">counts</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+<span class="n">source</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">prefix_stable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                          <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;extend&quot;</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">8192</span><span class="p">)</span>
+<span class="n">short</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">generate</span><span class="p">([</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span> <span class="s2">&quot;check&quot;</span><span class="p">)],</span> <span class="mi">64</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">long</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">generate</span><span class="p">([</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span> <span class="s2">&quot;check&quot;</span><span class="p">)],</span> <span class="mi">128</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="n">long</span><span class="p">[:</span><span class="mi">64</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>PyCimba checks the entire old prefix during a retry and raises if the promise
+is broken. <code class="docutils literal notranslate"><span class="pre">max_length</span></code> limits the number of positions per column. See
+<a class="reference internal" href="../concepts/inputs.html"><span class="doc">Inputs and sources</span></a> for the default and other exhaustion policies.</p>
+</section>
+<section id="predictions-during-a-trial">
+<h2>Predictions during a trial<a class="headerlink" href="#predictions-during-a-trial" title="Link to this heading"></a></h2>
+<p>Each van in <a class="reference internal" href="../tutorial/dispatch_forecast.html"><span class="doc">8. Predict from the simulation state</span></a> makes two trips. The
+second departure depends on how long the first trip took. On its return
+the compiled process calls
+<code class="docutils literal notranslate"><span class="pre">self.duration.predict(distance,</span> <span class="pre">stops,</span> <span class="pre">cb.now())</span></code>.</p>
+<section id="pass-a-fitted-scikit-learn-model">
+<h3>Pass a fitted scikit-learn model<a class="headerlink" href="#pass-a-fitted-scikit-learn-model" title="Link to this heading"></a></h3>
+<p>Install <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code> to fit and run the model.</p>
+<p>The first three columns in <code class="docutils literal notranslate"><span class="pre">TRIPS</span></code> give distance, stops and departure
+time. The fourth gives the observed duration. We’ll fit a forest in
+Python and give it to <code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn</span></code>. PyCimba reads the number of
+features from the fitted forest and converts it once. The
+process supplies their values at each departure.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestRegressor</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.dispatch_forecast</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dispatch</span><span class="p">,</span> <span class="n">Rule</span><span class="p">,</span> <span class="n">TRIPS</span>
+
+<span class="n">x</span><span class="p">,</span> <span class="n">minutes</span> <span class="o">=</span> <span class="n">TRIPS</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">],</span> <span class="n">TRIPS</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">forest</span> <span class="o">=</span> <span class="n">RandomForestRegressor</span><span class="p">(</span><span class="n">min_samples_leaf</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">minutes</span><span class="p">)</span>
+
+<span class="n">dispatch</span> <span class="o">=</span> <span class="n">Dispatch</span><span class="p">()</span>
+<span class="n">dispatch</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">forest</span><span class="p">)</span>
+<span class="n">errors</span> <span class="o">=</span> <span class="n">minutes</span> <span class="o">-</span> <span class="n">forest</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">dispatch</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="k">lambda</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">errors</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">),</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;trip-error&quot;</span><span class="p">)</span>
+<span class="n">dispatch</span><span class="o">.</span><span class="n">rule</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">Rule</span><span class="o">.</span><span class="n">FIXED</span><span class="p">,</span> <span class="n">Rule</span><span class="o">.</span><span class="n">LONGEST_TRIP</span><span class="p">)</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">dispatch</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="n">dispatch</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">difference</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each van uses its return time to predict the duration of its next trip.
+Two rules, 10,000 replications and four trips give 80,000 predictions. Check
+the count with <code class="docutils literal notranslate"><span class="pre">result.meta.predictions.requests</span></code>.</p>
+</section>
+<section id="check-the-conversion">
+<span id="input-prediction-check"></span><h3>Check the conversion<a class="headerlink" href="#check-the-conversion" title="Link to this heading"></a></h3>
+<p>Keep the feature order used in training. If you fitted a pipeline,
+pass the entire pipeline so the worker applies the same transformations.
+Each step needs a converter. If a step is unsupported, compute the
+feature in compiled model code or refit on features the simulation can
+supply.</p>
+<p>For a quick check, record a few trials. Give the same rows to the
+fitted estimator and compare the predictions. This checks both rules,
+including the actual departure time of each second trip.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">dispatch</span><span class="o">.</span><span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">forest</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">check</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">dispatch</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+<span class="n">record</span> <span class="o">=</span> <span class="n">check</span><span class="p">[</span><span class="n">dispatch</span><span class="p">]</span><span class="o">.</span><span class="n">duration</span>
+<span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="n">call</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+         <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">record</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">r</span><span class="p">)]</span>
+<span class="n">expected</span> <span class="o">=</span> <span class="n">forest</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="n">call</span><span class="o">.</span><span class="n">features</span> <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">])</span>
+<span class="n">actual</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">call</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">actual</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)))</span>
+</pre></div>
+</div>
+<p>A small difference can change the rounded return time and the €40 late
+charge. Check predictions near decision thresholds, especially for trees.
+The numbers 16,777,216 and 16,777,217 have the same <code class="docutils literal notranslate"><span class="pre">float32</span></code> representation.
+If the difference matters, subtract a fixed reference value before
+training and apply the same subtraction in the process before calling
+<code class="docutils literal notranslate"><span class="pre">predict</span></code>. A scaler inside the pipeline sees the converted values.</p>
+<p>To check against held-out observations, see <a class="reference internal" href="../tutorial/rush_orders.html"><span class="doc">10. Decide with predicted probabilities</span></a>.</p>
+</section>
+<section id="use-a-fitted-skforecast-estimator">
+<h3>Use a fitted skforecast estimator<a class="headerlink" href="#use-a-fitted-skforecast-estimator" title="Link to this heading"></a></h3>
+<p>The warehouse in <a class="reference internal" href="../tutorial/rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a> uses a random
+forest to predict tomorrow’s orders. The tutorial’s <code class="docutils literal notranslate"><span class="pre">forecast_input</span></code>
+checks the order of the lags and passes <code class="docutils literal notranslate"><span class="pre">forecaster.estimator</span></code> to
+<code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn</span></code>. The warehouse supplies today’s
+orders and yesterday’s orders as <code class="docutils literal notranslate"><span class="pre">lag_1</span></code> and <code class="docutils literal notranslate"><span class="pre">lag_2</span></code>, in that order.
+Run the first month from the tutorial to inspect Tuesday’s prediction.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.rolling_forecast</span><span class="w"> </span><span class="kn">import</span> <span class="n">HISTORY</span><span class="p">,</span> <span class="n">RollingWarehouse</span><span class="p">,</span> <span class="n">fit</span><span class="p">,</span> <span class="n">forecast_input</span><span class="p">,</span> <span class="n">simulate</span>
+
+<span class="n">forecaster</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">HISTORY</span><span class="p">)</span>
+<span class="n">warehouse</span> <span class="o">=</span> <span class="n">RollingWarehouse</span><span class="p">()</span>
+<span class="n">warehouse</span><span class="o">.</span><span class="n">forecast</span> <span class="o">=</span> <span class="n">forecast_input</span><span class="p">(</span><span class="n">forecaster</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">orders</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">([</span>
+    <span class="mi">32</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span>
+    <span class="mi">35</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span>
+    <span class="mi">14</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span>
+    <span class="mi">29</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span>
+<span class="p">])</span>
+<span class="n">month</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">warehouse</span><span class="p">,</span> <span class="n">orders</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tuesday</span> <span class="o">=</span> <span class="n">month</span><span class="o">.</span><span class="n">forecast</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tuesday</span><span class="o">.</span><span class="n">features</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">tuesday</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>This prints <code class="docutils literal notranslate"><span class="pre">(30,</span> <span class="pre">32)</span> <span class="pre">28.5</span></code>. Compare the result with skforecast.
+Its <code class="docutils literal notranslate"><span class="pre">last_window</span></code> takes observations in time order, starting with
+Monday.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">window</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">32</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">forecaster</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">steps</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">last_window</span><span class="o">=</span><span class="n">window</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The source holds the fitted forest. Each warehouse holds its own recent
+counts. When starting from a different date, set
+<code class="docutils literal notranslate"><span class="pre">warehouse.lags</span></code> to the last two counts before the simulated period,
+most recent first.</p>
+</section>
+<section id="several-values-per-request">
+<h3>Several values per request<a class="headerlink" href="#several-values-per-request" title="Link to this heading"></a></h3>
+<p>Suppose a supplier reports the median and 95th percentile of lead time
+for several combinations of order size and backlog. Fit one regressor
+to both columns. At order time, <code class="docutils literal notranslate"><span class="pre">predict_into</span></code> writes both estimates to
+a reusable <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> in a single request.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">conditions</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">15</span><span class="p">],</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">15</span><span class="p">]]</span>  <span class="c1"># size, backlog</span>
+<span class="n">days</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">]]</span>             <span class="c1"># median, 95th percentile</span>
+<span class="n">fitted</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">conditions</span><span class="p">,</span> <span class="n">days</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Buyer</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">lead_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">estimates</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">size</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">50</span>
+    <span class="n">backlog</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">15</span>
+    <span class="n">reserve_days</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">order</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lead_time</span><span class="o">.</span><span class="n">predict_into</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">estimates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">backlog</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reserve_days</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimates</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">buyer</span> <span class="o">=</span> <span class="n">Buyer</span><span class="p">()</span>
+<span class="n">buyer</span><span class="o">.</span><span class="n">lead_time</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">buyer</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The same operation can return an entire seven-day forecast into
+<code class="docutils literal notranslate"><span class="pre">cb.Array(7)</span></code>. The array length must match the number of values the
+regressor returns. For a classifier, use <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> with one
+floating-point entry per class.</p>
+</section>
+<section id="recording-a-prediction">
+<h3>Recording a prediction<a class="headerlink" href="#recording-a-prediction" title="Link to this heading"></a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">record</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">buyer</span><span class="p">]</span><span class="o">.</span><span class="n">lead_time</span>
+<span class="n">call</span><span class="p">,</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">call</span><span class="o">.</span><span class="n">operation</span> <span class="o">==</span> <span class="s2">&quot;predict_into&quot;</span>
+<span class="k">assert</span> <span class="n">call</span><span class="o">.</span><span class="n">features</span> <span class="o">==</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+<span class="n">median</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">call</span><span class="o">.</span><span class="n">values</span>
+<span class="n">buyer</span><span class="o">.</span><span class="n">lead_time</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">realization</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">replay</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">buyer</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The replay answers each request directly from the recording.
+It checks that the trial makes the same requests, including their times
+and features. Changing <code class="docutils literal notranslate"><span class="pre">size</span></code> here would fail the replay. When
+comparing policies that can change the features, keep the estimator bound
+and reuse the trial seeds. A recorded response to one state needn’t be
+valid in a different state.</p>
+</section>
+<section id="performance-and-state">
+<h3>Performance and state<a class="headerlink" href="#performance-and-state" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Each worker evaluates one feature row per request. Use <code class="docutils literal notranslate"><span class="pre">predict_into</span></code> when
+one prediction returns several related values. For example, a model
+with seven outputs can supply a weekly forecast in one call.</p></li>
+<li><p>Use a deterministic predictor. Draw errors from a separate input so
+the trial seed controls the variation.</p></li>
+<li><p>Recording keeps every request’s features and values in memory until
+the results are released. Leave it off for large studies.</p></li>
+</ul>
+</section>
+</section>
+<section id="existing-row-sources">
+<h2>Existing row sources<a class="headerlink" href="#existing-row-sources" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../reference/inputs.html#cimba.inputs.row_source" title="cimba.inputs.row_source"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.row_source()</span></code></a> remains useful for a single array of observed
+data with a custom <code class="docutils literal notranslate"><span class="pre">draw(rng,</span> <span class="pre">length)</span></code> function. It copies and fingerprints
+the reference and records the supplied <code class="docutils literal notranslate"><span class="pre">method</span></code> and <code class="docutils literal notranslate"><span class="pre">parameters</span></code>.
+An object that implements the full <a class="reference internal" href="../reference/inputs.html#cimba.inputs.RowSource" title="cimba.inputs.RowSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.inputs.RowSource</span></code></a> protocol
+also binds directly. Its <code class="docutils literal notranslate"><span class="pre">generate</span></code> method accepts a <strong>sequence</strong> of RNGs.
+The simpler <code class="docutils literal notranslate"><span class="pre">inputs.generated</span></code> adapter handles the provenance and the
+single-versus-batch distinction for external generators.</p>
+<p>The sampling recipes live in
+<a class="reference external" href="https://github.com/FBarrca/cimba_python/blob/master/tutorial/input_models.py">tutorial/input_models.py</a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="debugging.html" class="btn btn-neutral float-left" title="Debug a failed trial" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="performance.html" class="btn btn-neutral float-right" title="Run big experiments fast" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

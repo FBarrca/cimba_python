@@ -1,0 +1,512 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13. See why plans based on averages fail &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="14. Turn a problem into a policy" href="framing.html" />
+    <link rel="prev" title="12. Think in sequential decisions" href="sequential_decisions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">13. See why plans based on averages fail</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-plant">The plant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-model">The model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-plan">The plan</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#add-the-variability-back">Add the variability back</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#when-do-you-need-a-simulation">When do you need a simulation?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Look ahead with a buffer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">13. See why plans based on averages fail</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/averages.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="see-why-plans-based-on-averages-fail">
+<h1>13. See why plans based on averages fail<a class="headerlink" href="#see-why-plans-based-on-averages-fail" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Why does a plan that looks perfect on paper fail in the plant?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>build a plan from averages, as a spreadsheet would</p></li>
+<li><p>add one source of variability at a time and see what it costs</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a> and <a class="reference internal" href="optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/c58cad45072a6fe14f8602dd7ea61660/plans.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">plans.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>In <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a> a warehouse lost €70 a month by following a plan. That is
+annoying, but you can live with it. Now we go to a place where a plan does real damage.</p>
+<p>A plant bottles five drinks on one line. It can only make one at a time, and
+switching takes five hours of cleaning. If a drink runs out, customers buy
+another brand. On paper the line is busy 83% of the time, so there is room to
+spare.</p>
+<p>In this chapter we plan production from the averages, as a spreadsheet would.
+The plan costs €6,179 a week on paper. Then we run it in a plant where orders
+arrive at random, the line stops now and then and demand moves from week to
+week. It costs <strong>€19,188</strong>, three times as much.</p>
+<p>The next chapters use this plant to make better decisions. The script is
+<a class="reference download internal" download="" href="../_downloads/bf9d9a85f6ad06c936f8e0becc462b70/bottling.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/bottling.py</span></code></a>, and the figures
+in it are made up for the example. It needs the <code class="docutils literal notranslate"><span class="pre">optimize</span></code> extra.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling
+</pre></div>
+</div>
+<section id="the-plant">
+<h2>The plant<a class="headerlink" href="#the-plant" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Drink</p></th>
+<th class="head"><p>Cola</p></th>
+<th class="head"><p>Lemon</p></th>
+<th class="head"><p>Orange</p></th>
+<th class="head"><p>Tonic</p></th>
+<th class="head"><p>Ginger</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pallets a day</p></td>
+<td><p>40</p></td>
+<td><p>25</p></td>
+<td><p>15</p></td>
+<td><p>8</p></td>
+<td><p>5</p></td>
+</tr>
+</tbody>
+</table>
+<p>The line fills 120 pallets a day and customers want 93. It works in tanks of
+20 pallets, and about every 40 running hours it stops for a three-hour repair.
+Three costs pull against each other:</p>
+<ul class="simple">
+<li><p><strong>Storage</strong> costs €1 per pallet per day, so we don’t want too much stock.</p></li>
+<li><p><strong>Lost sales</strong> cost €120 per pallet, so we don’t want too little.</p></li>
+<li><p><strong>Changeovers</strong> cost €800 each and take five hours, so we want long runs.
+But while the line makes Cola, the other four drinks only run down.</p></li>
+</ul>
+<p>That last point is why the plant is hard to plan by hand. The drinks share
+the line, so a long run or a repair on one drink causes a shortage of another
+a week later.</p>
+</section>
+<section id="the-model">
+<h2>The model<a class="headerlink" href="#the-model" title="Link to this heading"></a></h2>
+<p>The model has two kinds of parts, and each does one simple thing.</p>
+<ul class="simple">
+<li><p><strong>A drink</strong> waits for the next order. It ships what it can from stock. What it can’t ship
+is lost. Then it waits for the next order.</p></li>
+<li><p><strong>The line</strong> asks: <em>which drink now?</em> It cleans if the drink is another one, fills one tank,
+and asks again.</p></li>
+</ul>
+<p>The line is where the drinks get in each other’s way. The chapters that follow are all
+about a better answer to that one question.</p>
+<p>Here is a drink:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Drink</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">demand</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>                 <span class="c1"># mean pallets a day</span>
+    <span class="n">stock</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">FractionalContainer</span>
+    <span class="n">gap</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>                    <span class="c1"># time between orders, 1 is the mean</span>
+    <span class="n">size</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>                   <span class="c1"># pallets in an order</span>
+    <span class="n">trend</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mf">7.0</span><span class="p">)</span>   <span class="c1"># this week&#39;s demand, 1 is the mean</span>
+    <span class="n">ordered</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>                    <span class="c1"># pallets ordered so far, shipped or not</span>
+    <span class="n">outlook</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>                    <span class="c1"># expected demand, 1 is the mean (chapter 16)</span>
+    <span class="n">lost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span>
+    <span class="n">lost_share</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>            <span class="c1"># lost pallets over mean demand</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">demand</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">demand</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_start</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fill</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mf">6.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sell</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gap</span><span class="o">.</span><span class="n">next</span><span class="p">()</span> <span class="o">*</span> <span class="n">ORDER</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">demand</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">trend</span><span class="o">.</span><span class="n">now</span><span class="p">()))</span>
+            <span class="n">wanted</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ordered</span> <span class="o">+=</span> <span class="n">wanted</span>
+            <span class="n">shipped</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">wanted</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">level</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">shipped</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">shipped</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lost</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">wanted</span> <span class="o">-</span> <span class="n">shipped</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cover</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Days the stock lasts at mean demand.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">level</span><span class="p">()</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">lost</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lost</span><span class="o">.</span><span class="n">sample_mean</span><span class="p">()</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">lost</span><span class="o">.</span><span class="n">sample_count</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lost_share</span> <span class="o">=</span> <span class="n">lost</span> <span class="o">/</span> <span class="p">(</span><span class="mi">7</span> <span class="o">*</span> <span class="n">WEEKS</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">gap</span></code> and <code class="docutils literal notranslate"><span class="pre">trend</span></code> are relative to the mean: a trend of 1.2 means demand is
+20% above normal this week. If an order is larger than the stock, the plant
+ships what it has and loses the rest. <code class="docutils literal notranslate"><span class="pre">ordered</span></code> and <code class="docutils literal notranslate"><span class="pre">outlook</span></code> are for the
+forecasts in <a class="reference internal" href="forecast_policy.html"><span class="doc">16. Decide how far to trust a forecast</span></a>.</p>
+<p>The plant has one process, the line. Before every tank it asks its <code class="docutils literal notranslate"><span class="pre">policy</span></code>
+which drink to make. An answer of -1 leaves the line idle for an hour.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">bottle</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="n">until_stop</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">uptime</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">choice</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">policy</span><span class="o">.</span><span class="n">next_drink</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">choice</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">running</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">24</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">running</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">choice</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">setup</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">setup</span> <span class="o">=</span> <span class="n">choice</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">changes</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">changeover</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">TANK</span><span class="p">):</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">LINE_RATE</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">choice</span><span class="p">]</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">until_stop</span> <span class="o">-=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">LINE_RATE</span>
+            <span class="k">if</span> <span class="n">until_stop</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repair</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+                <span class="n">until_stop</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">uptime</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="the-plan">
+<h2>The plan<a class="headerlink" href="#the-plan" title="Link to this heading"></a></h2>
+<p>The plant works through the drinks in a fixed order, which is how many
+production schedules are written. Two numbers complete the plan. A run starts
+when the next drink has fewer than <code class="docutils literal notranslate"><span class="pre">start</span></code> days of stock left, and ends when
+it reaches <code class="docutils literal notranslate"><span class="pre">target</span></code> days.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">FixedSequence</span><span class="p">(</span><span class="n">Policy</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Cola, Lemon, Orange, Tonic, Ginger, then round again.&quot;&quot;&quot;</span>
+
+    <span class="n">start</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">2.5</span>            <span class="c1"># days of cover that trigger a run</span>
+    <span class="n">target</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">8.5</span>           <span class="c1"># days of cover that end it</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">next_drink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="n">plant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span>
+        <span class="k">if</span> <span class="n">plant</span><span class="o">.</span><span class="n">running</span> <span class="ow">and</span> <span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">plant</span><span class="o">.</span><span class="n">setup</span><span class="p">]</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">plant</span><span class="o">.</span><span class="n">setup</span>
+        <span class="n">following</span> <span class="o">=</span> <span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">setup</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">following</span> <span class="k">if</span> <span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">following</span><span class="p">]</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+</pre></div>
+</div>
+<p>To find the best two numbers on paper, we replace every random quantity with
+its mean and let <a class="reference internal" href="../concepts/optimization.html"><span class="doc">cb.Optimization</span></a> search.
+Orders of four pallets arrive like clockwork, and every repair takes exactly
+three hours.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tune</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">scenario</span><span class="o">=</span><span class="s2">&quot;+ demand shifts&quot;</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+         <span class="n">changeover</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find the start and target with the lowest cost, and write them into the policy.&quot;&quot;&quot;</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">start</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">target</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">plant</span> <span class="o">=</span> <span class="n">bind</span><span class="p">(</span><span class="n">Plant</span><span class="p">(</span><span class="n">policy</span><span class="p">),</span> <span class="o">*</span><span class="n">SCENARIOS</span><span class="p">[</span><span class="n">scenario</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">changeover</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">plant</span><span class="o">.</span><span class="n">changeover</span> <span class="o">=</span> <span class="n">changeover</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">results</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">plant</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="p">,</span>
+                           <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+                               <span class="n">evaluations</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span>
+    <span class="n">best</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">best</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Line busy bottling: 78%, with stops: 83%
+Plan tuned on averages: start at 2.5 days, stop at 8.5
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.decision</span></code> marks a parameter the search may change, and <code class="docutils literal notranslate"><span class="pre">best.apply()</span></code>
+writes the answer into the policy. Each candidate is scored by the plant’s
+weekly <code class="docutils literal notranslate"><span class="pre">cost</span></code>.</p>
+</section>
+<section id="add-the-variability-back">
+<h2>Add the variability back<a class="headerlink" href="#add-the-variability-back" title="Link to this heading"></a></h2>
+<p>Now we keep the plan and return the real plant one step at a time. Every
+scenario is a set of sources for the same inputs, so the model doesn’t change.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">LINE_AVERAGE</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">changeover</span><span class="o">=</span><span class="n">always</span><span class="p">(</span><span class="n">CHANGEOVER</span><span class="p">),</span>
+                    <span class="n">uptime</span><span class="o">=</span><span class="n">always</span><span class="p">(</span><span class="n">UPTIME</span><span class="p">),</span>
+                    <span class="n">repair</span><span class="o">=</span><span class="n">always</span><span class="p">(</span><span class="n">REPAIR</span><span class="p">))</span>
+<span class="n">LINE_VARIED</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">changeover</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">CHANGEOVER</span> <span class="o">/</span> <span class="mi">4</span><span class="p">),</span>
+                   <span class="n">uptime</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">UPTIME</span><span class="p">),</span>
+                   <span class="n">repair</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">REPAIR</span><span class="p">))</span>
+<span class="n">ORDERS_AVERAGE</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">gap</span><span class="o">=</span><span class="n">always</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="n">always</span><span class="p">(</span><span class="n">ORDER</span><span class="p">))</span>
+<span class="n">ORDERS_VARIED</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">gap</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span>
+                     <span class="n">size</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">dice</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ORDER</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">STEADY</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">trend</span><span class="o">=</span><span class="n">always</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>
+<span class="n">SHIFTING</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">trend</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">weekly_trend</span><span class="p">))</span>
+
+<span class="n">SCENARIOS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;Everything average&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">LINE_AVERAGE</span><span class="p">,</span> <span class="n">ORDERS_AVERAGE</span> <span class="o">|</span> <span class="n">STEADY</span><span class="p">),</span>
+    <span class="s2">&quot;+ line stops vary&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">LINE_VARIED</span><span class="p">,</span> <span class="n">ORDERS_AVERAGE</span> <span class="o">|</span> <span class="n">STEADY</span><span class="p">),</span>
+    <span class="s2">&quot;+ orders vary&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">LINE_VARIED</span><span class="p">,</span> <span class="n">ORDERS_VARIED</span> <span class="o">|</span> <span class="n">STEADY</span><span class="p">),</span>
+    <span class="s2">&quot;+ demand shifts&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">LINE_VARIED</span><span class="p">,</span> <span class="n">ORDERS_VARIED</span> <span class="o">|</span> <span class="n">SHIFTING</span><span class="p">),</span>
+<span class="p">}</span>
+
+
+</pre></div>
+</div>
+<p>We simulate 2,000 quarters of each scenario, after four weeks of warmup.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                        Stock Changeovers   Lost  Cost/week  95th pct
+Everything average        483         3.5    0.0      6,179     6,179
++ line stops vary         476         3.5    5.5      6,791     7,374
++ orders vary             433         3.1   52.1     11,721    16,143
++ demand shifts           397         2.6  119.7     19,188    29,238
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/cost_ladder.svg"><img alt="The same plan costs 6,179 euros a week when everything is average, 6,791 with varying line stops, 11,721 with varying orders and 19,188 with shifting demand." src="../_images/cost_ladder.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The plan never changes. Only the world around it does.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p><code class="docutils literal notranslate"><span class="pre">Lost</span></code> counts pallets per week. The plan expected none and loses 120, about
+18% of demand. In the worst 5% of quarters the cost passes €29,000 a week.</p>
+<p>Mean demand, line speed and repair time are the same in all four rows. What
+changes is <em>when</em> things happen. Good and bad weeks don’t cancel out: a quiet
+week leaves a few more pallets in storage at €1 a day, and a busy week loses
+sales at €120 each.</p>
+<p>A small example shows how strong this effect is. A drink sells 100 pallets a week on
+average, and we have 110. We count what is left over, stored for a week, and what is
+lost:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Demand</p></th>
+<th class="head"><p>Left over</p></th>
+<th class="head"><p>Lost</p></th>
+<th class="head"><p>Cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>100 (average week)</p></td>
+<td><p>10</p></td>
+<td><p>0</p></td>
+<td><p>€70</p></td>
+</tr>
+<tr class="row-odd"><td><p>70 (quiet week)</p></td>
+<td><p>40</p></td>
+<td><p>0</p></td>
+<td><p>€280</p></td>
+</tr>
+<tr class="row-even"><td><p>130 (busy week)</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>€2,400</p></td>
+</tr>
+</tbody>
+</table>
+<p>Quiet and busy weeks together still average 100 pallets. But they cost €1,340 a week
+on average, not €70. <strong>The cost at average demand isn’t the average cost.</strong></p>
+<figure class="forecast-plot align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/bottling_stock.svg"><img alt="In the plan Lemon stock moves between about 30 and 220 pallets and never runs out. In the simulated quarter it is empty for a fifth of the time." src="../_images/bottling_stock.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Lemon stock under the same plan. The lower panel shows the quarter with
+the median cost. Lemon is out of stock for a fifth of the time.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="when-do-you-need-a-simulation">
+<h2>When do you need a simulation?<a class="headerlink" href="#when-do-you-need-a-simulation" title="Link to this heading"></a></h2>
+<p>If averages gave the right answer, a spreadsheet would do. They fail here
+because the plant has three features that many supply chains share:</p>
+<ul class="simple">
+<li><p><strong>Shared capacity.</strong> Work on one product delays the others.</p></li>
+<li><p><strong>Uneven costs.</strong> Having too little is far worse than having too much.</p></li>
+<li><p><strong>Memory.</strong> Today’s shortage depends on what the line did last week.</p></li>
+</ul>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>A plan can be perfect for the average week and fail in the real ones, because
+good and bad weeks don’t cancel out.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Changeover</p></td>
+<td><p>Stopping the line to clean it for another drink. It costs time and
+money.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Days of stock</p></td>
+<td><p>How long the stock lasts at normal demand. 100 pallets of a drink that
+sells 25 a day are four days. Also called <em>cover</em>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Variability</p></td>
+<td><p>Things differ from day to day around their average: orders, repairs,
+demand.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Scenario</p></td>
+<td><p>The same plant with another choice of what varies.</p></td>
+</tr>
+<tr class="row-even"><td><p>95th percentile</p></td>
+<td><p>The value that 95% of the quarters stay below. It shows what a bad
+quarter looks like.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A plan can be optimal on averages and still fail in the real system.</p></li>
+<li><p>Bind means and random sources to the same inputs to see which variability
+causes the damage.</p></li>
+<li><p>Compare the planned cost with the simulated cost before trusting a plan.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>The plan was tuned for a plant that doesn’t exist. We could tune it again on
+the real one, but it would still follow the same fixed order whatever happens.
+<a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a> looks at the choice behind the plan: what should the line make
+next, given what we know now?</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="sequential_decisions.html" class="btn btn-neutral float-left" title="12. Think in sequential decisions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="framing.html" class="btn btn-neutral float-right" title="14. Turn a problem into a policy" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

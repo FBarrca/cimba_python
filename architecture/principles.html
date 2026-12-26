@@ -1,0 +1,395 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Principles and decisions &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Migration guide" href="../migration.html" />
+    <link rel="prev" title="The native runtime" href="native.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Architecture</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#the-system-in-layers">The system in layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-experiments-combine-code-and-data">How experiments combine code and data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-sources-feed-an-input">How sources feed an input</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#reading-order">Reading order</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="packages.html">Packages and dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pipeline.html">From classes to trials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html">The input-modeling pillar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="native.html">The native runtime</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Principles and decisions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#principles">Principles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#invariants">Invariants</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#key-decisions">Key decisions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#current-limitations">Current limitations</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Architecture</a></li>
+      <li class="breadcrumb-item active">Principles and decisions</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/principles.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="principles-and-decisions">
+<h1>Principles and decisions<a class="headerlink" href="#principles-and-decisions" title="Link to this heading"></a></h1>
+<p>This page records <em>why</em> PyCimba is shaped the way it is: the principles
+the design follows, the invariants every change must keep, and the main
+decisions with the alternatives that were rejected.</p>
+<section id="principles">
+<h2>Principles<a class="headerlink" href="#principles" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Model the domain, not the ABI.</strong> Every user-visible concept is a
+discrete-event or input-modeling concept: model, process, entity, input,
+source, sweep, trial. Nothing in the API exists only to satisfy the C
+layer.</p></li>
+<li><p><strong>Inputs are first-class and source-agnostic.</strong> Observed real-world
+variability is a declared input. Its source is configuration,
+interchangeable without touching model code, with its own random stream
+and recorded provenance.</p></li>
+<li><p><strong>The running system mirrors the object graph.</strong> One record per model
+instance; references are pointers; lists are pointer tables.</p></li>
+<li><p><strong>Compile classes, bind instances.</strong> Code depends only on class
+definitions. Structure, values and sources are data.</p></li>
+<li><p><strong>Let the compiler compile.</strong> The modeling language is implemented in the
+JIT’s type system (views, handles, overloads), not by rewriting source
+text.</p></li>
+<li><p><strong>Fixed machinery is native and precompiled.</strong> Only user methods are
+JIT-compiled. The trial lifecycle and the input runtime are C.</p></li>
+<li><p><strong>Configure objects; read results through objects.</strong> No string addressing.
+Experiments snapshot configuration, and results are immutable.</p></li>
+<li><p><strong>One way to do each thing; boundaries enforced by tests.</strong> Package
+rules live in the test suite, not in a style guide.</p></li>
+</ol>
+</section>
+<section id="invariants">
+<h2>Invariants<a class="headerlink" href="#invariants" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Invariant</p></th>
+<th class="head"><p>Statement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Trial independence</p></td>
+<td><p>A trial reads shared read-only data and writes only its own block and
+its own native objects.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reproducibility</p></td>
+<td><p>A trial’s outcome is a function of (model classes, configuration,
+design point, trial seed). It is independent of worker count,
+scheduling, memory chunking and input extension.</p></td>
+</tr>
+<tr class="row-even"><td><p>Structural immutability</p></td>
+<td><p>The instance tree, fields and input declarations are fixed for an
+experiment, except that swept children, references and lists give
+one tree per combination of options. Experiments vary values,
+sources and structural options.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Window semantics</p></td>
+<td><p>Time-weighted statistics cover the measurement window. Datasets are
+cleared when it opens.</p></td>
+</tr>
+<tr class="row-even"><td><p>Lifecycle pairing</p></td>
+<td><p>Every native object is created and destroyed exactly once per trial,
+including abandoned trials.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hook order</p></td>
+<td><p>Static <code class="docutils literal notranslate"><span class="pre">on_start</span></code> and <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks run bottom-up.</p></td>
+</tr>
+<tr class="row-even"><td><p>Objects are identity</p></td>
+<td><p>Users address everything through objects; canonical paths are labels.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Source independence</p></td>
+<td><p>Changing a source changes values only, never compiled code or other
+inputs’ streams.</p></td>
+</tr>
+<tr class="row-even"><td><p>Stream synchronization</p></td>
+<td><p>An input’s values in a trial depend only on the trial seed, the
+input’s identity and its source.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Prefix stability</p></td>
+<td><p>Regenerating a row source with more values reproduces the leading
+values, so extension can’t change results.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="key-decisions">
+<h2>Key decisions<a class="headerlink" href="#key-decisions" title="Link to this heading"></a></h2>
+<section id="how-inputs-reach-model-code">
+<h3>How inputs reach model code<a class="headerlink" href="#how-inputs-reach-model-code" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 19.0%" />
+<col style="width: 19.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p><strong>Source-agnostic input fields</strong> (chosen)</p></th>
+<th class="head"><p>Trace fields + inline random calls</p></th>
+<th class="head"><p>Resampling verbs inside the trial</p></th>
+<th class="head"><p>Python callback per value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Swap distribution ↔ trace ↔ generated path</p></td>
+<td><p>configuration only</p></td>
+<td><p>rewrite the model</p></td>
+<td><p>partly</p></td>
+<td><p>configuration</p></td>
+</tr>
+<tr class="row-odd"><td><p>Per-input streams (CRN)</p></td>
+<td><p>yes</p></td>
+<td><p>one shared stream</p></td>
+<td><p>shared stream</p></td>
+<td><p>up to the user</p></td>
+</tr>
+<tr class="row-even"><td><p>Block, joint, model-based structure</p></td>
+<td><p>yes (host rows)</p></td>
+<td><p>yes</p></td>
+<td><p>i.i.d. only, realistically</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Speed</p></td>
+<td><p>one C call for native draws and prepared rows</p></td>
+<td><p>one C call</p></td>
+<td><p>one C call</p></td>
+<td><p>a GIL round trip per value</p></td>
+</tr>
+<tr class="row-even"><td><p>Running out</p></td>
+<td><p>explicit policies, exact extension</p></td>
+<td><p>silent</p></td>
+<td><p>n/a</p></td>
+<td><p>n/a</p></td>
+</tr>
+</tbody>
+</table>
+<p>For a prediction that depends on the running model, a worker evaluates
+an ONNX graph directly. See <a class="reference internal" href="inputs.html"><span class="doc">The input-modeling pillar</span></a> for how requests are recorded
+and replayed.</p>
+</section>
+<section id="runtime-data-model">
+<h3>Runtime data model<a class="headerlink" href="#runtime-data-model" title="Link to this heading"></a></h3>
+<p><strong>Per-instance records, compiled per class</strong> (chosen) versus one flattened
+record per model. Flattening gives constant offsets, but it leaks flattened
+names into the API, needs slot and owner tables to rebuild the object graph,
+and forces recompilation whenever structure changes. Per-instance records
+cost one pointer load to cross between models and make structure pure data.</p>
+</section>
+<section id="compilation-strategy">
+<h3>Compilation strategy<a class="headerlink" href="#compilation-strategy" title="Link to this heading"></a></h3>
+<p><strong>Numba extension types</strong> (chosen) versus rewriting model source into
+flattened functions. With typed views and handles, real type inference sees
+your code as written. Misusing a handle is a compile error with a line
+number, not a runtime crash, and callbacks don’t need inspectable source.
+Generating C code was rejected as a second compiler to maintain.</p>
+</section>
+<section id="native-binding">
+<h3>Native binding<a class="headerlink" href="#native-binding" title="Link to this heading"></a></h3>
+<p><strong>ctypes plus direct symbol calls</strong> (chosen) versus Cython or cffi.
+The host runs batches via ctypes.
+The C library has no Python C API dependency, so a single wheel serves
+every supported CPython version on the platform. Model code calls the
+same library directly through registered symbols.</p>
+</section>
+<section id="isolation">
+<h3>Isolation<a class="headerlink" href="#isolation" title="Link to this heading"></a></h3>
+<p><strong>In-process trials with engine-level abandonment</strong> (chosen) versus a process
+per trial. Abandonment handles every engine-detected error without leaking.
+Typed handles and bounds checks prevent memory errors in model code.
+Process isolation would add a second execution path and serialization costs
+for the rare remaining crash.</p>
+</section>
+<section id="results-format">
+<h3>Results format<a class="headerlink" href="#results-format" title="Link to this heading"></a></h3>
+<p><strong>NumPy arrays in immutable containers</strong> (chosen) versus pandas or xarray.
+Arrays are the natural shape for <code class="docutils literal notranslate"><span class="pre">(points,</span> <span class="pre">replications)</span></code> data and add no
+dependency; <code class="docutils literal notranslate"><span class="pre">to_table()</span></code> feeds pandas when wanted.</p>
+</section>
+<section id="functions-dispatch-on-the-model-s-class">
+<h3>Functions dispatch on the model’s class<a class="headerlink" href="#functions-dispatch-on-the-model-s-class" title="Link to this heading"></a></h3>
+<p><strong>Per-class function tables</strong> (chosen) versus static calls by declared type.
+Models are built by composition <em>and</em> inheritance: a store holds a
+<code class="docutils literal notranslate"><span class="pre">Ref[Policy]</span></code>, a line holds <code class="docutils literal notranslate"><span class="pre">list[Station]</span></code>. For polymorphic behavior to
+work there, <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> calls go through the dispatch table the record
+already points to. Each class fills its slots with its own implementations,
+and subclasses keep their bases’ slot positions. The price is one indirect
+call and annotated signatures, since a call through a pointer needs a fixed
+machine signature. In return, the caller still depends only on the base
+class, and swapping a policy (even by sweeping it) never recompiles
+anything.</p>
+</section>
+<section id="sweeping-models-one-tree-per-option">
+<h3>Sweeping models: one tree per option<a class="headerlink" href="#sweeping-models-one-tree-per-option" title="Link to this heading"></a></h3>
+<p><strong>Separate trees</strong> (chosen) versus one tree with every option present. If all
+options lived in every trial and a pointer chose among them, the options that
+weren’t selected would still run their processes and hooks and silently
+distort the results. Instead, the experiment expands the full design, groups
+design points by the options they select, and runs each group on a tree that
+contains only those options, with the original seeds. Classes are compiled
+once, so the cost is only a separate memory layout per option.</p>
+</section>
+<section id="common-random-numbers-by-default">
+<h3>Common random numbers by default<a class="headerlink" href="#common-random-numbers-by-default" title="Link to this heading"></a></h3>
+<p>Sweeps exist to compare configurations and input models. Common seeds per
+replication, combined with per-input streams, make those comparisons paired
+and sharp. <code class="docutils literal notranslate"><span class="pre">seeding=&quot;independent&quot;</span></code> remains available.</p>
+</section>
+<section id="simulation-optimization">
+<h3>Simulation optimization<a class="headerlink" href="#simulation-optimization" title="Link to this heading"></a></h3>
+<p><strong>Decisions replace parameter values.</strong> A decision is assigned to an existing
+<code class="docutils literal notranslate"><span class="pre">Param</span></code> field, and its annotation determines the domain. This keeps the
+same object addressing and model validation used by experiments. Objectives
+return individual trial values so failure handling, paired comparisons and
+confidence intervals remain available after evaluation.</p>
+<p><strong>Reuse the experiment runner.</strong> The <code class="docutils literal notranslate"><span class="pre">optimize</span></code> package supplies candidate
+values and seeds to a reusable experiment snapshot. Compilation and native
+execution stay in their existing layers; experiments have no dependency on
+the search package. The optional SciPy dependency provides a DE solver that
+supports both real and integer domains. The public API therefore needs one
+settings object rather than a general optimizer plugin interface.</p>
+<p><strong>Evaluate generations together.</strong> SciPy’s vectorized objective and deferred
+updates deliver a full generation at once. PyCimba runs the new distinct
+candidates as a batch and parallelizes their trials with native threads.
+The workers reuse ONNX sessions across candidates.</p>
+<p><strong>Keep search samples fixed; estimate the choice independently.</strong> Common
+search seeds make comparisons paired and cached evaluations exact. Fresh
+selection seeds choose among finalists, then another seed stream estimates
+the chosen configuration. The reported estimate has influenced neither
+stage of the choice.</p>
+<p><strong>Use a fixed default population.</strong> The multiplier is 15 on every machine,
+so worker count does not change the default search. <code class="docutils literal notranslate"><span class="pre">popsize=&quot;fill&quot;</span></code> is an
+explicit choice to size the population from the available workers. Recording
+its resolved integer lets the caller reproduce that population elsewhere.</p>
+</section>
+</section>
+<section id="current-limitations">
+<h2>Current limitations<a class="headerlink" href="#current-limitations" title="Link to this heading"></a></h2>
+<p>Known gaps that the documentation works around:</p>
+<ul class="simple">
+<li><p>The compile cache lives in memory, so each new Python process compiles its
+classes once.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="native.html" class="btn btn-neutral float-left" title="The native runtime" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../migration.html" class="btn btn-neutral float-right" title="Migration guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

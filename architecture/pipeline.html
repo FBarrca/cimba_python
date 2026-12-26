@@ -1,0 +1,759 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From classes to trials &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The input-modeling pillar" href="inputs.html" />
+    <link rel="prev" title="Packages and dependencies" href="packages.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Architecture</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#the-system-in-layers">The system in layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-experiments-combine-code-and-data">How experiments combine code and data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-sources-feed-an-input">How sources feed an input</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#reading-order">Reading order</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="packages.html">Packages and dependencies</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">From classes to trials</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#compile-classes-bind-instances">Compile classes, bind instances</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-class-path">The class path</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-instance-path">The instance path</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#inside-run">Inside <code class="docutils literal notranslate"><span class="pre">run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#one-generation-one-batch">One generation, one batch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#back-to-python-results">Back to Python: results</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html">The input-modeling pillar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="native.html">The native runtime</a></li>
+<li class="toctree-l3"><a class="reference internal" href="principles.html">Principles and decisions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Architecture</a></li>
+      <li class="breadcrumb-item active">From classes to trials</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/pipeline.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="from-classes-to-trials">
+<h1>From classes to trials<a class="headerlink" href="#from-classes-to-trials" title="Link to this heading"></a></h1>
+<p>This page follows a model from its class definition to native trials and
+back to results.</p>
+<section id="compile-classes-bind-instances">
+<h2>Compile classes, bind instances<a class="headerlink" href="#compile-classes-bind-instances" title="Link to this heading"></a></h2>
+<p>The organizing rule of the implementation:</p>
+<blockquote>
+<div><p><strong>Compiled code is a function of a model class. Everything about a
+particular configured model (its structure, values and input sources) is
+data, bound into memory at run time.</strong></p>
+</div></blockquote>
+<p>That rule is why you can rewire a network, resize a list, sweep a parameter
+or swap a trace for a generated path without recompiling. It’s also why errors in
+model code are reported per class and method, and why the compiler has no
+access to instances or sources (a rule enforced by the test suite).</p>
+</section>
+<section id="the-class-path">
+<h2>The class path<a class="headerlink" href="#the-class-path" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p><strong>Schema.</strong> <code class="docutils literal notranslate"><span class="pre">ClassSchema.of(cls)</span></code> reads the class’s annotations and
+decorated methods through its whole hierarchy and produces a frozen
+description: fields with kinds and types, processes with copies and
+priorities, hooks, predicates and events. It is cached per class.</p></li>
+<li><p><strong>Record layout.</strong> <code class="docutils literal notranslate"><span class="pre">RecordLayout.of(schema)</span></code> turns the fields into a
+C-compatible record, a NumPy structured dtype:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Record for class StockingFacility
+┌───────────────────────────────────────────────┐
+│ class_descriptor*   → dispatch table (events, │  first member of every record
+│                        predicates, functions) │
+│ network*            Ref[&quot;MultiEchelon…&quot;]      │  pointer
+│ node                int64                     │  Param
+│ upstream*           Ref | None                │  pointer (may be 0)
+│ base_stock          float64                   │  Param
+│ …                                             │
+│ on_hand             float64                   │  plain field
+│ service_level       float64                   │  Output
+│ orders              → store handle            │  entity (filled by entities.c)
+│ demand              InputSlot (fixed size)    │  Series
+└───────────────────────────────────────────────┘
+</pre></div>
+</div>
+<p>A subclass’s record contains all of its base class’s fields, so code that
+sees a record through the base class reads the same field names.</p>
+</li>
+<li><p><strong>Views and handles.</strong> The compiler registers the record type with Numba
+as a <em>view</em>: attribute access compiles to a load or store at a fixed
+offset. Child and reference fields compile to typed pointer loads, with a
+null check that abandons the trial. Optional references become Numba
+optionals. Lists become bounds-checked (pointer, length) views. A NumPy
+dtype title tags each single-pointer entity handle without taking space
+in the record. Arrays and inputs both compile to pointers to their slots
+in the record. The Numba type determines the element type and which
+operations are available.
+This lets Numba resolve <code class="docutils literal notranslate"><span class="pre">put</span></code>, <code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">next</span></code> and <code class="docutils literal notranslate"><span class="pre">now</span></code> without
+claiming methods on models or arrays with similarly named fields.</p></li>
+<li><p><strong>Compile.</strong> <code class="docutils literal notranslate"><span class="pre">compiler.ensure(schema)</span></code> uses Numba’s nopython pipeline
+for processes, hooks, predicates, events and functions. It checks each
+method separately and emits the new code and its native entry points
+together in one LLVM library for the class. The engine calls only the
+entry points. LLVM can discard a method body after inlining it into
+those entries. Classes with no new code need no library.
+The compiler lock covers the cache lookup through
+publication of a complete <code class="docutils literal notranslate"><span class="pre">CompiledClass</span></code>. A <code class="docutils literal notranslate"><span class="pre">ModelCompileError</span></code>
+identifies the failing method, file and line.</p></li>
+<li><p><strong>Dispatch.</strong> A subclass keeps the inherited positions in
+<code class="docutils literal notranslate"><span class="pre">ClassSchema.slots</span></code> and appends any new slots. A call to <code class="docutils literal notranslate"><span class="pre">view.f(x)</span></code>
+loads the actual record’s table and calls the entry in the slot for
+<code class="docutils literal notranslate"><span class="pre">f</span></code>. This lets a caller typed against a base class use an override.
+The compiler can reuse an inherited caller across selected alternatives
+when it can prove that every access uses compatible types, offsets,
+slots and default arguments.</p></li>
+</ol>
+<p>Prepared experiments keep their compiled classes alive across
+<code class="docutils literal notranslate"><span class="pre">clear_cache()</span></code>. A callback that can spawn a model needs that model’s
+tables too. The compiler ties those dependencies to the Numba library
+that embeds each address and marks it as process-local. Numeric array
+defaults are constants in the compiled module.</p>
+</section>
+<section id="the-instance-path">
+<h2>The instance path<a class="headerlink" href="#the-instance-path" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p><strong>Assembly.</strong> When you create an <code class="docutils literal notranslate"><span class="pre">Experiment</span></code>, <code class="docutils literal notranslate"><span class="pre">Assembly.of(root)</span></code>
+walks the configured tree and takes a snapshot: every static instance
+with its canonical label (<code class="docutils literal notranslate"><span class="pre">network.facilities[2]</span></code>), its schema and its
+resolved field values. Entities are materialized, lists frozen, sweeps
+and sources recorded as values. This is where missing parameters or
+sources, dangling references and reused instances are reported.</p></li>
+<li><p><strong>Trial image layout.</strong> <code class="docutils literal notranslate"><span class="pre">TrialImageLayout.of(assembly)</span></code> places every
+instance’s record inside one contiguous <strong>trial block</strong>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>One block per trial (a run allocates an array of equal-size blocks)
+┌─────────────────────────────────────────────────────────────┐ +0
+│ TrialHeader: seed · trial index · window · status ·         │
+│              error[256] · capture* · descriptor*            │
+├─────────────────────────────────────────────────────────────┤
+│ record  network                  (root)                     │
+│ record  network.facilities[0]    SourceFacility             │
+│ record  network.facilities[1]    StockingFacility           │
+│ …                                                           │
+├─────────────────────────────────────────────────────────────┤
+│ elements of the static models&#39; cb.Array fields              │
+└─────────────────────────────────────────────────────────────┘
+Shared, read-only, per run:
+  trial descriptor → entity, process, hook and input tables
+  class dispatch tables · input row buffers · trace arrays
+Per trial, on the side:
+  spawned model records (freed when the trial ends) and their
+  arrays (freed on release or when the trial ends)
+</pre></div>
+</div>
+</li>
+<li><p><strong>Design.</strong> <code class="docutils literal notranslate"><span class="pre">Design.of(assembly)</span></code> finds every sweep, including sweeps
+inside distribution parameters, sweeps of sources and structural sweeps
+(of child models, references and lists), and expands them into design
+points. Fixed bindings live in one ordered mapping. A column per varied
+field supplies its value at each point. The read-only <code class="docutils literal notranslate"><span class="pre">point.bindings</span></code>
+view combines them. The optimizer uses the same representation.</p></li>
+<li><p><strong>Structural options.</strong> When a child model, a reference or a list is
+swept, the full assembly lists every option (labelled <code class="docutils literal notranslate"><span class="pre">store.policy#0</span></code>,
+<code class="docutils literal notranslate"><span class="pre">#1</span></code> …, and <code class="docutils literal notranslate"><span class="pre">pool.servers#i[j]</span></code> for owned list items) for design
+expansion, and checks each reference option against it. The experiment
+then groups design points by the options they select and, at
+construction, builds one assembly and layout per group with
+<code class="docutils literal notranslate"><span class="pre">Assembly.of(root,</span> <span class="pre">picks=...)</span></code>, where the option is simply
+<code class="docutils literal notranslate"><span class="pre">store.policy</span></code>. References are resolved against that tree, so a
+dangling one fails before any trial runs, naming its design point.
+Each group keeps its destination rows in the result. A focused selection
+like <code class="docutils literal notranslate"><span class="pre">only(trials=[5,</span> <span class="pre">0,</span> <span class="pre">5])</span></code> has three destinations, even when two
+rows come from the same trial.</p></li>
+<li><p><strong>Preparation.</strong> A <code class="docutils literal notranslate"><span class="pre">TrialPlan</span></code> holds the layout, input requirements,
+observations and locations of varying fields. On first use, the selected
+tree compiles its classes and takes entity settings, including the capture
+mask. The <code class="docutils literal notranslate"><span class="pre">PreparedTree</span></code> owns the compiled code, read-only descriptor
+tables and an initial image of the header and records. References to
+other records and array elements are still offsets within a block.</p></li>
+</ol>
+</section>
+<section id="inside-run">
+<h2>Inside <code class="docutils literal notranslate"><span class="pre">run()</span></code><a class="headerlink" href="#inside-run" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>main thread (Python)                                   worker threads (C)
+────────────────────                                   ──────────────────
+select original trial coordinates and resolve seeds
+allocate final result columns
+for each tree and replication chunk within input_memory
+  prepare the tree on first use
+  fetch initial rows by source, stream, seed and length
+  allocate blocks and broadcast the initial image
+  bind values, references, lists and inputs at final addresses
+  cpy_run(blocks, n, size, workers) via ctypes, GIL released ──►  per trial:
+                                                                   create entities
+                                                                   on_start hooks
+                                                                   start processes
+                                                                   window events
+                                                                   event loop ⇄ model code
+                                                                        ⇄ verbs / inputs.c
+                                                                   on_end hooks
+                                                                   transfer histories
+                                                                   tear down, status = OK
+                                                                 on engine error:
+                                                                   abandon, record reason,
+                                                                   reclaim everything
+  while any trials need longer rows
+    grow the requested row within its bound and verify its prefix
+    reset and rerun contiguous ranges of affected blocks
+  detach captures and write completed cells to final columns
+mask failures and freeze Results
+</pre></div>
+</div>
+<p>The same flow as a sequence diagram:</p>
+<pre  class="mermaid">
+        sequenceDiagram
+  participant U as your code
+  participant E as experiments
+  participant C as compiler
+  participant I as cimba.inputs
+  participant N as libcimba_py
+  U-&gt;&gt;E: Experiment(model, ...).run()
+  E-&gt;&gt;E: select seeds and allocate result columns
+  loop each selected tree and replication chunk
+    opt first preparation of this tree
+      E-&gt;&gt;C: ensure(ClassSchema) per class
+      C--&gt;&gt;E: CompiledClass (cached)
+    end
+    E-&gt;&gt;I: generate missing rows
+    I--&gt;&gt;E: rows for requested streams and seeds
+    E-&gt;&gt;E: allocate and bind trial blocks
+    E-&gt;&gt;N: cpy_run(blocks, workers), GIL released
+    N--&gt;&gt;E: statuses, outputs, cursors, captures
+    loop while trials need longer rows
+      E-&gt;&gt;I: generate(rngs, 2 × length)
+      E-&gt;&gt;N: reset and rerun affected ranges
+    end
+    E-&gt;&gt;E: detach captures and write destination cells
+  end
+  E--&gt;&gt;U: Results
+    </pre><p>A few properties fall out of this design:</p>
+<ul class="simple">
+<li><p><strong>Workers never touch Python.</strong> The block and shared tables contain
+native values and addresses. Workers evaluate ONNX graphs through the
+runtime’s C API.</p></li>
+<li><p><strong>Stable coordinates.</strong> Explicit seeds take precedence. Common seeding
+derives one <code class="docutils literal notranslate"><span class="pre">SeedSequence([seed,</span> <span class="pre">replication])</span></code> per replication.
+Independent seeding appends the original point index. Reordering the
+work leaves these seeds intact.</p></li>
+<li><p><strong>Retries preserve successful trials.</strong> Each chunk starts with one host
+call. A retry touches only exhausted blocks, restoring all previously
+extended slots. Each contiguous range adds one native call. A batch
+owner releases outstanding captures even if row generation or copying
+raises an exception.</p></li>
+</ul>
+</section>
+<section id="one-generation-one-batch">
+<h2>One generation, one batch<a class="headerlink" href="#one-generation-one-batch" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Optimization</span></code> creates a reusable snapshot of the configured model. The
+snapshot keeps its assembly, layout and prepared descriptors, so later
+generations only need new candidate bindings and trial blocks.
+<code class="docutils literal notranslate"><span class="pre">Optimization.experiment(values)</span></code> substitutes candidate scalars in the
+saved assembly. The caller’s model stays untouched. <code class="docutils literal notranslate"><span class="pre">Optimum.apply()</span></code>
+is the explicit operation that writes the chosen values to the model.</p>
+<p>SciPy receives a vectorized objective and uses deferred population updates:
+all proposals in a generation are evaluated together. The decision space
+converts their coordinates to parameter values, rounding integer and stepped
+dimensions before the study removes duplicates and cache hits. The snapshot
+then runs the new candidates and their common replication seeds as one batch.</p>
+<p>Scalar fields are assigned to each design point’s replication slice. Input
+slots are seeded in bulk, and generated rows are reused by source, tag, trial
+seed and length. Once results return, the user objective is called on the
+whole batch. The search cache keeps its per-trial objective values, failures
+and summaries; outputs and captured entity histories are not retained there.</p>
+<p>After search, the study reruns finalists together on fresh selection seeds.
+It chooses one and runs that candidate again on independent estimation seeds.
+Both stages retain requested captures. Memory chunking and input extension
+can require more than one native call for a logical batch; every call appears
+in the batch report.</p>
+</section>
+<section id="back-to-python-results">
+<h2>Back to Python: results<a class="headerlink" href="#back-to-python-results" title="Link to this heading"></a></h2>
+<p>The collector writes outputs, input cursors, extension counts, failure
+details and detached signals to their final positions. Failed or absent
+outputs read as <code class="docutils literal notranslate"><span class="pre">nan</span></code>. Absent models have empty signals, zero input counts
+and no source at that point. Calling <code class="docutils literal notranslate"><span class="pre">rows(p,</span> <span class="pre">r)</span></code> there raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Results</span></code> is keyed by the original model objects. An input record shares
+one frozen description across points that use the same binding. Replay
+retains the resolved source, seed, row length and consumption. For
+<code class="docutils literal notranslate"><span class="pre">record=True</span></code> it keeps the numeric rows and releases its reference to
+the provider. Dropping an experiment can release its compiled tree and
+row cache while the caller continues to replay inputs.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="packages.html" class="btn btn-neutral float-left" title="Packages and dependencies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="inputs.html" class="btn btn-neutral float-right" title="The input-modeling pillar" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

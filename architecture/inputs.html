@@ -1,0 +1,576 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The input-modeling pillar &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The native runtime" href="native.html" />
+    <link rel="prev" title="From classes to trials" href="pipeline.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Architecture</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#the-system-in-layers">The system in layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-experiments-combine-code-and-data">How experiments combine code and data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-sources-feed-an-input">How sources feed an input</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#reading-order">Reading order</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="packages.html">Packages and dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pipeline.html">From classes to trials</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The input-modeling pillar</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-design-goals">The design goals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-values-come-from">Where values come from</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-input-slot">The input slot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#native-predictions">Native predictions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#requests-and-replay">Requests and replay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#streams">Streams</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#time-buckets-and-case-indices">Time buckets and case indices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#exhaustion-and-extension">Exhaustion and extension</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#provenance">Provenance</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="native.html">The native runtime</a></li>
+<li class="toctree-l3"><a class="reference internal" href="principles.html">Principles and decisions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Architecture</a></li>
+      <li class="breadcrumb-item active">The input-modeling pillar</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/inputs.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="the-input-modeling-pillar">
+<h1>The input-modeling pillar<a class="headerlink" href="#the-input-modeling-pillar" title="Link to this heading"></a></h1>
+<p>The <a class="reference internal" href="../concepts/inputs.html"><span class="doc">four input sources</span></a> share one binding
+mechanism. Applications fit models and choose resampling rules.
+<code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code> describes the sources, the experiment manages streams
+and generated rows, and <code class="docutils literal notranslate"><span class="pre">inputs.c</span></code> serves values to running trials.</p>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 565" role="img" aria-labelledby="t-pillar d-pillar">
+<title id="t-pillar">The input-modeling pillar</title><desc id="d-pillar">Native draws and prepared rows feed a model directly. Workers evaluate fitted models locally on the features a running trial supplies.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="band-label" x="15" y="24">Native draws and prepared rows</text>
+<a href="../reference/inputs.html#distributions-inputs-dist" aria-label="inputs.dist.*"><title>inputs.dist.*</title>
+<rect class="box pillar-soft" x="15" y="40" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="68.0" text-anchor="middle">inputs.dist.*</text>
+<text class="sub" x="140.0" y="84.0" text-anchor="middle">C draws each value during the trial</text>
+<text class="sub" x="140.0" y="98.0" text-anchor="middle">on the input&#x27;s own stream</text>
+</a>
+<a href="../reference/inputs.html#recorded-data" aria-label="inputs.trace(data)"><title>inputs.trace(data)</title>
+<rect class="box pillar-soft" x="15" y="175" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="203.0" text-anchor="middle">inputs.trace(data)</text>
+<text class="sub" x="140.0" y="219.0" text-anchor="middle">Trials replay the recorded values</text>
+<text class="sub" x="140.0" y="233.0" text-anchor="middle">from one read-only array</text>
+</a>
+<a href="../reference/inputs.html#external-scenarios" aria-label="inputs.generated"><title>inputs.generated</title>
+<rect class="box pillar-soft" x="15" y="310" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="338.0" text-anchor="middle">inputs.generated</text>
+<text class="sub" x="140.0" y="354.0" text-anchor="middle">Python generates one or more</text>
+<text class="sub" x="140.0" y="368.0" text-anchor="middle">columns per replication seed</text>
+</a>
+<a href="inputs.html#where-values-come-from" aria-label="row buffers"><title>row buffers</title>
+<rect class="box " x="305" y="135" width="190" height="266" rx="6" ry="6"/>
+<text class="title" x="400.0" y="202.0" text-anchor="middle">row buffers</text>
+<text class="sub" x="400.0" y="218.0" text-anchor="middle">read-only memory</text>
+<text class="sub" x="400.0" y="232.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="246.0" text-anchor="middle">generated rows keyed by</text>
+<text class="sub" x="400.0" y="260.0" text-anchor="middle">source, stream, seed</text>
+<text class="sub" x="400.0" y="274.0" text-anchor="middle">and length</text>
+<text class="sub" x="400.0" y="288.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="302.0" text-anchor="middle">shared across trials</text>
+<text class="sub" x="400.0" y="316.0" text-anchor="middle">with matching keys</text>
+<text class="sub" x="400.0" y="330.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="344.0" text-anchor="middle">extend doubles the length</text>
+</a>
+<a href="native.html#arch-native-inputs" aria-label="inputs.c"><title>inputs.c</title>
+<rect class="box pillar" x="540" y="110" width="190" height="210" rx="6" ry="6"/>
+<text class="title pillar-text" x="635.0" y="156.0" text-anchor="middle">inputs.c</text>
+<text class="sub pillar-text" x="635.0" y="172.0" text-anchor="middle">one InputSlot per input field</text>
+<text class="sub pillar-text" x="635.0" y="186.0" text-anchor="middle">in the trial record</text>
+<text class="sub pillar-text" x="635.0" y="200.0" text-anchor="middle"></text>
+<text class="sub pillar-text" x="635.0" y="214.0" text-anchor="middle">kind · policy · parameters</text>
+<text class="sub pillar-text" x="635.0" y="228.0" text-anchor="middle">stream state · data · cursor</text>
+<text class="sub pillar-text" x="635.0" y="242.0" text-anchor="middle">series step · origin · history</text>
+<text class="sub pillar-text" x="635.0" y="256.0" text-anchor="middle"></text>
+<text class="sub pillar-text" x="635.0" y="270.0" text-anchor="middle">own random stream</text>
+<text class="sub pillar-text" x="635.0" y="284.0" text-anchor="middle">exhaustion policy</text>
+</a>
+<a href="../concepts/inputs.html#declaring-inputs" aria-label="model code"><title>model code</title>
+<rect class="box " x="770" y="150" width="118" height="130" rx="6" ry="6"/>
+<text class="title" x="829.0" y="191.0" text-anchor="middle">model code</text>
+<text class="sub" x="829.0" y="207.0" text-anchor="middle">x.next()</text>
+<text class="sub" x="829.0" y="221.0" text-anchor="middle">x.fill(a)</text>
+<text class="sub" x="829.0" y="235.0" text-anchor="middle">d.now()  d.at(t)</text>
+<text class="sub" x="829.0" y="249.0" text-anchor="middle">work[case_id]</text>
+</a>
+<path class="edge pillar" d="M 265 78.0 L 538 150" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="420" y="82" text-anchor="middle">parameters</text>
+<path class="edge pillar" d="M 265 213.0 L 303 213.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 265 348.0 L 303 348.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 495 250 L 538 250" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="517.5" y="242" text-anchor="middle">data*</text>
+<path class="edge " d="M 730 215 L 768 215" marker-end="url(#arrow)"/>
+<text class="edge-label" x="750.0" y="205" text-anchor="middle">1 C call</text>
+<a href="inputs.html#exhaustion-and-extension" aria-label="on exhaustion"><title>on exhaustion</title>
+<rect class="box " x="540" y="345" width="190" height="56" rx="6" ry="6"/>
+<text class="title plain" x="635.0" y="370.0" text-anchor="middle">on exhaustion</text>
+<text class="sub" x="635.0" y="386.0" text-anchor="middle">fail · wrap · end_trial · extend</text>
+</a>
+<path class="edge dashed" d="M 635.0 320 L 635.0 343" marker-end="url(#arrow)"/>
+<text class="band-label" x="15" y="437">Predictions during a trial</text>
+<a href="../reference/inputs.html#predictions-during-a-trial" aria-label="inputs.sklearn"><title>inputs.sklearn</title>
+<rect class="box pillar-soft" x="15" y="453" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="481.0" text-anchor="middle">inputs.sklearn</text>
+<text class="sub" x="140.0" y="497.0" text-anchor="middle">scikit-learn or LightGBM</text>
+<text class="sub" x="140.0" y="511.0" text-anchor="middle">one value or a vector</text>
+</a>
+<a href="inputs.html#native-predictions" aria-label="onnx.c · predictions.c"><title>onnx.c · predictions.c</title>
+<rect class="box pillar" x="305" y="453" width="361" height="76" rx="6" ry="6"/>
+<text class="title pillar-text" x="485.5" y="481.0" text-anchor="middle">onnx.c · predictions.c</text>
+<text class="sub pillar-text" x="485.5" y="497.0" text-anchor="middle">ONNX Runtime C API</text>
+<text class="sub pillar-text" x="485.5" y="511.0" text-anchor="middle">one feature row on the worker</text>
+</a>
+<a href="../concepts/predictions.html#asking-for-a-prediction" aria-label="model code"><title>model code</title>
+<rect class="box " x="706" y="453" width="182" height="76" rx="6" ry="6"/>
+<text class="title" x="797.0" y="474.0" text-anchor="middle">model code</text>
+<text class="sub" x="797.0" y="490.0" text-anchor="middle">x.predict(t)</text>
+<text class="sub" x="797.0" y="504.0" text-anchor="middle">x.predict_into(a, t)</text>
+<text class="sub" x="797.0" y="518.0" text-anchor="middle">x.predict_proba(a, t)</text>
+</a>
+<path class="edge " d="M 305 479 L 267 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 265 503 L 303 503" marker-end="url(#arrow-pillar)"/>
+<path class="edge " d="M 706 479 L 668 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 666 503 L 704 503" marker-end="url(#arrow-pillar)"/>
+<text class="band-note" x="888" y="555" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>
+</svg></div>
+<section id="the-design-goals">
+<h2>The design goals<a class="headerlink" href="#the-design-goals" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>Source-agnostic model code.</strong> Model code says <em>what</em> it consumes
+(<code class="docutils literal notranslate"><span class="pre">self.demand.now()</span></code>), never how the values are produced. Changing the
+source changes values only, never compiled code.</p></li>
+<li><p><strong>Provenance and replay.</strong> PyCimba fingerprints traces. For generated
+inputs it records the generator name, supplied metadata and stream.
+Recording the rows also allows replay without the generator.</p></li>
+<li><p><strong>Synchronized randomness.</strong> Distributions and generators derive streams
+from the trial seed and a path or tag. One input’s consumption never
+shifts another’s draws.</p></li>
+<li><p><strong>Explicit horizons.</strong> Finite windows and dense case IDs supply a
+horizon. An external generator serving a sequence or an unbounded
+series requires a length. Every finite source has an exhaustion policy.</p></li>
+<li><p><strong>Native workers.</strong> Compiled methods call C directly. ONNX inference
+and the replay of recorded predictions run on each worker.</p></li>
+</ol>
+</section>
+<section id="where-values-come-from">
+<h2>Where values come from<a class="headerlink" href="#where-values-come-from" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 23.0%" />
+<col style="width: 77.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Source</p></th>
+<th class="head"><p>How a worker gets a value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dist</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">distributions.c</span></code> draws once per new position, with no length limit.
+Each slot uses the trial seed XOR the hash of the tag or path.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trace</span></code></p></td>
+<td><p>All trials read the same finite array. Replay uses no random
+stream and supports <code class="docutils literal notranslate"><span class="pre">fail</span></code>, <code class="docutils literal notranslate"><span class="pre">wrap</span></code> and <code class="docutils literal notranslate"><span class="pre">end_trial</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generated</span></code></p></td>
+<td><p>The host generates a finite row with <code class="docutils literal notranslate"><span class="pre">trace_rng(seed,</span> <span class="pre">tag)</span></code>
+for each distinct request. Prefix-stable rows can grow on demand.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sklearn</span></code></p></td>
+<td><p>During the trial, <code class="docutils literal notranslate"><span class="pre">onnx.c</span></code> evaluates features through the
+ONNX Runtime C API. There is no random stream or path length.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For replay, <code class="docutils literal notranslate"><span class="pre">InputRecord.realization()</span></code> freezes the consumed prefix of
+a distribution, trace or generated path. For a recorded predictor,
+<code class="docutils literal notranslate"><span class="pre">predictions.c</span></code> serves the saved responses and checks each request
+against the log. Extra or missing requests fail the trial.</p>
+<p>Each generated row is identified by its source object, resolved stream tag,
+trial seed and length. Common seeding lets points share rows. Independent
+seeding usually needs one per trial. Repeated explicit seeds can share rows
+too. A row owns its array and the address used to bind it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">RowSchedule</span></code> groups consecutive replications into chunks, counting the
+distinct initial rows each selected point uses. A single replication must
+fit in <code class="docutils literal notranslate"><span class="pre">input_memory</span></code>. A least-recently-used cache shares the same byte
+limit across the experiment’s trees. An active chunk pins its rows even if
+the cache evicts them. Larger rows needed during retries, temporary
+generator matrices, trial blocks and result arrays also consume memory.</p>
+<p>When all requests use the same seed sequence and the full batch fits the
+budget, the cache also keeps the last assignment of rows to trials.
+It generates rows in sorted seed order, then builds an address vector
+in trial order, including duplicates. Each vector stays with its row owners.
+Common seeds need just one address per replication across all points.
+Reuse requires matching requests and the same seeds in the same order.
+Evictions and extensions invalidate the assignment. A retry can still
+read the original rows pinned by its active chunk.</p>
+<p>A joint external scenario is one request for all columns. It accepts a
+matrix per seed or a batch in (replication, position, column) order. After
+shape and finiteness checks, each cached row owns contiguous storage in
+(column, position) order. Native member slots point to column offsets in
+that storage. The budget counts each joint row once, including unused
+columns. The provider and its training data stay on the host.</p>
+<p>Block and joint resampling can prepare all the values in NumPy before
+execution. Native distributions draw values as they are consumed.
+Conditional predictions depend on trial state, so they cannot share
+cached rows even when the seeds match.</p>
+</section>
+<section id="the-input-slot">
+<h2>The input slot<a class="headerlink" href="#the-input-slot" title="Link to this heading"></a></h2>
+<p>Every <code class="docutils literal notranslate"><span class="pre">Input</span></code>, <code class="docutils literal notranslate"><span class="pre">Series</span></code> and <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> field occupies a fixed-size <code class="docutils literal notranslate"><span class="pre">InputSlot</span></code> in its
+model’s record:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">cpy_input_slot</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">kind</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">policy</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">distribution</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">parameters</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">stream_state</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="w">        </span><span class="n">cpy_prediction_state</span><span class="w"> </span><span class="n">prediction</span><span class="p">;</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">length</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">cursor</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">step</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">origin</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">available_after</span><span class="p">;</span><span class="w">     </span><span class="cm">/* Negative for unrestricted series */</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">binding</span><span class="p">;</span><span class="w">            </span><span class="cm">/* Original input column, preserved by spawn */</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">indexed_size</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">history</span><span class="p">;</span>
+<span class="w">    </span><span class="k">union</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">history_capacity</span><span class="p">;</span><span class="w"> </span><span class="cm">/* Distribution history */</span>
+<span class="w">        </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">required_length</span><span class="p">;</span><span class="w">  </span><span class="cm">/* Exhausted finite row */</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="p">}</span><span class="w"> </span><span class="n">cpy_input_slot</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>A distribution slot may own a history. A finite row can request extension.
+The history capacity and required row length share one word. A predicted
+input uses the four words reserved for a distribution’s random stream
+to hold its model handle, log pointer, spawned stream number and evaluation
+count. The input kind determines which fields are active.</p>
+<p>The compiler exposes a typed opaque handle whose access kind determines
+which operations are legal. <code class="docutils literal notranslate"><span class="pre">next()</span></code>, <code class="docutils literal notranslate"><span class="pre">now()</span></code>, <code class="docutils literal notranslate"><span class="pre">at(t)</span></code> and <code class="docutils literal notranslate"><span class="pre">x[i]</span></code>
+lower to <code class="docutils literal notranslate"><span class="pre">cpy_input_next</span></code>, <code class="docutils literal notranslate"><span class="pre">cpy_series_now</span></code>, <code class="docutils literal notranslate"><span class="pre">cpy_series_at</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cpy_indexed_get</span></code>. <code class="docutils literal notranslate"><span class="pre">remaining()</span></code> reads slot fields directly. The compiled code
+is identical for all sources. Ordinary reads report errors in the slot.
+The compiled caller then abandons the trial and the runner checks the slot
+to decide whether to retry or report a failure. Calls with features run a
+prediction and report any failure directly from native code.</p>
+</section>
+<section id="native-predictions">
+<h2>Native predictions<a class="headerlink" href="#native-predictions" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">inputs.sklearn</span></code> converts fitted estimators and pipelines with
+<code class="docutils literal notranslate"><span class="pre">skl2onnx</span></code> using one float32 row of the training width. LightGBM
+estimators use the <code class="docutils literal notranslate"><span class="pre">onnxmltools</span></code> converter. A native LightGBM
+<code class="docutils literal notranslate"><span class="pre">Booster</span></code> goes through <code class="docutils literal notranslate"><span class="pre">onnxmltools</span></code> directly. For a classifier,
+PyCimba requests dense probabilities and selects that output.
+The source keeps the serialized graph and its settings so the estimator
+can be released.</p>
+<p><code class="docutils literal notranslate"><span class="pre">engine.onnx</span></code> locates the shared library in the optional
+ONNX Runtime wheel and passes its versioned C API table to <code class="docutils literal notranslate"><span class="pre">onnx.c</span></code>.
+The PyCimba library has no link-time dependency on ONNX Runtime. Neither
+the exporter nor the runtime’s Python bindings are involved in a trial.</p>
+<p>The source owns the bytes and a native handle. The first session loads
+and checks the tensor signature at binding time. Before a native batch,
+the host prepares worker buffers and grows the session pool if needed.
+All sessions use one thread per operator. The workers parallelize trials.
+Small graphs can have a session per worker to reduce contention. By
+default the additional sessions together account for at most 16 MiB of
+serialized graph data. This estimate excludes the runtime’s internal
+representation. An explicit <code class="docutils literal notranslate"><span class="pre">sessions</span></code> setting overrides the limit.</p>
+<p>The worker converts each argument directly into its input tensor.
+The first request determines the output shape. Where the signature
+permits, the worker binds the output tensor for reuse. The caller can
+read a float64 result directly until the worker’s next prediction.
+Float32 results use a reusable conversion buffer. Inference from a process uses a
+separate guarded coroutine stack per worker because inference kernels
+can need more stack space than a simulation process. The scheduler
+resumes the same process at the same simulation time.</p>
+<p>Dropping the last reference to the graph releases its tensors and
+sessions. Input records retain the graph’s fingerprint.</p>
+</section>
+<section id="requests-and-replay">
+<h2>Requests and replay<a class="headerlink" href="#requests-and-replay" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>The compiler emits a constant signature describing each argument’s
+element type and whether it is an array. At run time it passes one
+word per argument, either the scalar value or the address of the
+array’s slot. The worker reads both as sequences of typed elements.
+A scalar has length one. A <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> lends its buffer for the call.
+<code class="docutils literal notranslate"><span class="pre">predict</span></code> calls <code class="docutils literal notranslate"><span class="pre">cpy_input_predict</span></code> for one value. <code class="docutils literal notranslate"><span class="pre">predict_into</span></code>
+and <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> call <code class="docutils literal notranslate"><span class="pre">cpy_input_fill</span></code> for one vector of the target
+array’s length. Ordinary <code class="docutils literal notranslate"><span class="pre">fill(array)</span></code> reads a sequence in C.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predictions.c</span></code> evaluates the graph through <code class="docutils literal notranslate"><span class="pre">onnx.c</span></code> or reads
+the next recorded request. It checks the entire result for size,
+finiteness and integer range before writing to the destination.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">record=True</span></code>, a successful request appends an entry to the
+trial’s log before writing any destination values. The header records the
+simulation time, spawned binding, operation and sizes. A probability
+flag distinguishes <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> from an equally wide <code class="docutils literal notranslate"><span class="pre">predict_into</span></code>. The
+output element type prevents a replay from changing storage types. The results
+come first so <code class="docutils literal notranslate"><span class="pre">prefix()</span></code> can skip the feature data. One type byte
+per feature and the original packed values follow. This preserves
+integers exactly even when the graph uses float32.</p></li>
+<li><p>A retry resets only the affected trials’ logs and reuses their
+allocated space. The host copies each final recording once and
+releases the native buffers when the chunk ends, including on failure.
+The original input counts values returned to all spawned copies.
+The run counts successful graph requests across all attempts.</p></li>
+<li><p>A replay borrows the recorded bytes. It calculates the expected
+entry size from the live arguments and checks the bounds, header
+and features before consuming the result. Unused entries fail an
+otherwise successful trial.</p></li>
+</ol>
+</section>
+<section id="streams">
+<h2>Streams<a class="headerlink" href="#streams" title="Link to this heading"></a></h2>
+<p>A distribution slot’s <code class="docutils literal notranslate"><span class="pre">stream_state</span></code> is seeded on the host, when the block
+is bound, from the trial seed XOR a hash of its tag. A tag of <code class="docutils literal notranslate"><span class="pre">None</span></code>
+selects the input’s canonical path. Empty tags are invalid. The
+generator is a 256-bit-state PRNG private to <code class="docutils literal notranslate"><span class="pre">distributions.c</span></code>, so
+input streams never interact with the engine’s default stream (used by
+<code class="docutils literal notranslate"><span class="pre">cimba.random</span></code>) or with each other.</p>
+<p>Row sources are seeded by <code class="docutils literal notranslate"><span class="pre">trace_rng(trial_seed,</span> <span class="pre">tag)</span></code>. A missing tag selects the input’s
+path or the first bound member’s path for an external scenario group. All columns
+of that group share one request per stream, seed and length. The
+application chooses how to generate their joint values.</p>
+<p>Spawned models receive a <em>copy</em> of their spawner’s slot.
+<code class="docutils literal notranslate"><span class="pre">cpy_model_input_bind</span></code> (in <code class="docutils literal notranslate"><span class="pre">spawn.c</span></code>) re-seeds it from the trial seed and a
+per-trial spawn counter, and resets its cursor and history. The destination
+field supplies its own time step, origin or case bound. A spawned
+distribution input gets its own deterministic stream, independent of worker
+scheduling. A spawned row input replays the same row from its start.</p>
+</section>
+<section id="time-buckets-and-case-indices">
+<span id="series-boundaries"></span><h2>Time buckets and case indices<a class="headerlink" href="#time-buckets-and-case-indices" title="Link to this heading"></a></h2>
+<p>A series maps time to bucket <code class="docutils literal notranslate"><span class="pre">floor((t</span> <span class="pre">-</span> <span class="pre">origin)</span> <span class="pre">/</span> <span class="pre">step)</span></code>. An indexed
+field validates an integer against its declared size. Both share the same
+native positional reader. With <code class="docutils literal notranslate"><span class="pre">available_after</span></code> set, a series first
+checks the release time against the simulation clock. An early read
+fails before drawing or extending a row.</p>
+<p>The native reader treats times within floating-point roundoff of a bucket
+start or release as having reached it. At bucket <em>k</em>, it allows
+<code class="docutils literal notranslate"><span class="pre">(8</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">/</span> <span class="pre">2)</span> <span class="pre">*</span> <span class="pre">epsilon</span> <span class="pre">*</span> <span class="pre">max(abs(origin),</span> <span class="pre">abs(boundary))</span></code>, where
+<code class="docutils literal notranslate"><span class="pre">epsilon</span></code> is double-precision machine epsilon. The term in <em>k</em> allows
+for accumulated rounding from repeated holds. The tolerance is capped
+at a millionth of the step and, for a positive delay, a millionth of
+that delay. The host applies the bucket boundary rule when counting
+rows before a finite window’s exclusive end. Use integer time units
+for long schedules where clock drift may exceed this cap.</p>
+<ul class="simple">
+<li><p>for <strong>rows</strong>, bucket <em>k</em> is <code class="docutils literal notranslate"><span class="pre">data[k]</span></code>, and the cursor records the
+highest bucket read plus one (reported as <code class="docutils literal notranslate"><span class="pre">consumed</span></code>);</p></li>
+<li><p>for <strong>distributions</strong>, buckets are drawn in order and remembered in the
+slot’s <code class="docutils literal notranslate"><span class="pre">history</span></code>. Reading bucket 10 first draws buckets 0–10, so bucket
+<em>k</em> has the same value however the model accesses it, and <code class="docutils literal notranslate"><span class="pre">at()</span></code> can look
+back.</p></li>
+</ul>
+<p>When the window is finite, the host computes the number of buckets it
+needs, <code class="docutils literal notranslate"><span class="pre">ceil((warmup</span> <span class="pre">+</span> <span class="pre">duration</span> <span class="pre">+</span> <span class="pre">cooldown</span> <span class="pre">−</span> <span class="pre">origin)</span> <span class="pre">/</span> <span class="pre">step)</span></code>, and
+uses at least one position when inferring the horizon. Indexed fields
+supply their declared size. An explicit scenario length wins, so a wrapping
+period or length-sensitive forecast is preserved. Ordinary <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> traces
+shorter than a finite series window are rejected at experiment construction.
+A realized prefix is checked at read time instead.</p>
+</section>
+<section id="exhaustion-and-extension">
+<h2>Exhaustion and extension<a class="headerlink" href="#exhaustion-and-extension" title="Link to this heading"></a></h2>
+<p>Each row slot has a policy for reads beyond its end.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 82.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Policy</p></th>
+<th class="head"><p>In <code class="docutils literal notranslate"><span class="pre">inputs.c</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wrap</span></code></p></td>
+<td><p>Continue from <code class="docutils literal notranslate"><span class="pre">data[cursor</span> <span class="pre">%</span> <span class="pre">length]</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fail</span></code></p></td>
+<td><p>Set status <em>failed</em>. The trial is abandoned and the reason names the
+input and the number of values consumed.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">end_trial</span></code></p></td>
+<td><p>Clear the event queue and leave the current process or dispatcher
+callback. A dispatcher stop returns to a protected callback boundary.
+The remaining <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks run and the trial succeeds.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extend</span></code></p></td>
+<td><p>Set status <em>exhausted</em>. The trial is abandoned with status
+<code class="docutils literal notranslate"><span class="pre">EXHAUSTED</span></code>, to be rerun.</p></td>
+</tr>
+</tbody>
+</table>
+<p>After a native call, <code class="docutils literal notranslate"><span class="pre">experiments.retries</span></code> handles trials that requested
+an extension.</p>
+<ol class="arabic simple">
+<li><p>The trial header identifies the original binding and required position.
+A spawned clone retains this ordinal when the native handle is copied.</p></li>
+<li><p>The runner grows only the failing binding, to twice its previous length
+or to the required position, whichever is larger. Its seed and stream are
+unchanged. The ceiling is <code class="docutils literal notranslate"><span class="pre">max_length</span></code> or the larger of the initial
+length and <code class="docutils literal notranslate"><span class="pre">inputs.DEFAULT_MAX_LENGTH</span></code>. A read above it fails.</p></li>
+<li><p>It checks that each new row starts with the entire old row and raises
+an exception if the source violates prefix stability.</p></li>
+<li><p>It resets the affected blocks at their existing addresses and restores
+their original seeds and all extended rows. Adjacent exhausted trials
+share one native call.</p></li>
+</ol>
+<p>Because the rerun sees exactly the same values up to the old end, the
+extended trial’s result is <strong>identical</strong> to the result it would have had
+with a long enough row from the start. Extension changes cost, never
+results.</p>
+</section>
+<section id="provenance">
+<h2>Provenance<a class="headerlink" href="#provenance" title="Link to this heading"></a></h2>
+<p>Every source has a versioned <code class="docutils literal notranslate"><span class="pre">describe()</span></code>: its method, its parameters and,
+for data-based sources, a SHA-256 fingerprint of the reference data (and of
+the whole panel for joint members). Reference arrays are copied and made
+read-only when a source is built, and row sources re-verify the fingerprint
+before generating.</p>
+<p>Results retain per-point descriptions and per-trial <code class="docutils literal notranslate"><span class="pre">consumed</span></code> and
+<code class="docutils literal notranslate"><span class="pre">extended</span></code> counts. A generated input replays with its original stream,
+seed and generation length, including any extension. A wrapping source
+repeats its original period. For distributions, <code class="docutils literal notranslate"><span class="pre">cpy_distribution_fill</span></code>
+uses the same packed sampler as the trial. With <code class="docutils literal notranslate"><span class="pre">record=True</span></code> replay
+uses retained numeric rows and makes no generator call.</p>
+<p><code class="docutils literal notranslate"><span class="pre">prefix(p,</span> <span class="pre">r)</span></code> always returns the positional prefix. <code class="docutils literal notranslate"><span class="pre">rows(p,</span> <span class="pre">r)</span></code>
+retains the full array for a trace. <code class="docutils literal notranslate"><span class="pre">realization(p,</span> <span class="pre">r)</span></code> returns a
+fingerprinted prefix as a trace for another experiment.</p>
+<p>For predicted sources a seed alone cannot reconstruct the features.
+With <code class="docutils literal notranslate"><span class="pre">record=True</span></code>, the input record keeps the time, operation,
+features, returned values and spawned binding for each successful
+prediction. Rebinding that realization replays a response only if the
+request matches, including its width. After the run the host also checks
+that each successful replay consumed the entire recording.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pipeline.html" class="btn btn-neutral float-left" title="From classes to trials" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="native.html" class="btn btn-neutral float-right" title="The native runtime" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

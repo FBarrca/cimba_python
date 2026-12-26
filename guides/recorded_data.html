@@ -1,0 +1,247 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drive a model with recorded data &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Choose and check an input model" href="input_models.html" />
+    <link rel="prev" title="How-to guides" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Drive a model with recorded data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#read-one-gap-per-arrival">Read one gap per arrival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#replay-the-observed-day">Replay the observed day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#decide-what-a-fifth-arrival-means">Decide what a fifth arrival means</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sample-new-days">Sample new days</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-what-was-used">Check what was used</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Drive a model with recorded data</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/recorded_data.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="drive-a-model-with-recorded-data">
+<h1>Drive a model with recorded data<a class="headerlink" href="#drive-a-model-with-recorded-data" title="Link to this heading"></a></h1>
+<p>Use <a class="reference internal" href="../reference/inputs.html#cimba.inputs.trace" title="cimba.inputs.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.trace()</span></code></a> to reproduce a particular day. Use
+<a class="reference internal" href="../reference/inputs.html#cimba.inputs.generated" title="cimba.inputs.generated"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.generated()</span></code></a> to sample new days from the observations.
+This example runs both with the core package. It asks when the fourth
+patient reaches a clinic.</p>
+<section id="read-one-gap-per-arrival">
+<span id="make-sure-the-variability-is-an-input"></span><h2>Read one gap per arrival<a class="headerlink" href="#read-one-gap-per-arrival" title="Link to this heading"></a></h2>
+<p>Suppose the log contains arrival times in minutes after opening. The
+process waits for a <strong>gap</strong> between patients. Convert timestamps to
+durations first, including the wait from opening to the first arrival.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Clinic</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">gap</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">fourth_arrival</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">patient</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gap</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fourth_arrival</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+
+
+<span class="n">timestamps</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">timestamps</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">gaps</span><span class="p">)</span>  <span class="c1"># [2 1 3 4]</span>
+</pre></div>
+</div>
+<p>For data indexed by time, such as a staffing level every hour, use
+<code class="docutils literal notranslate"><span class="pre">cb.Series</span></code>. For a service time that belongs to a patient even if the
+clinic changes the order, use <code class="docutils literal notranslate"><span class="pre">cb.IndexedInput</span></code> with a stable integer
+ID. See <a class="reference internal" href="../concepts/inputs.html#input-fields"><span class="std std-ref">field types</span></a>.</p>
+</section>
+<section id="replay-the-observed-day">
+<span id="bind-the-recording"></span><h2>Replay the observed day<a class="headerlink" href="#replay-the-observed-day" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clinic</span> <span class="o">=</span> <span class="n">Clinic</span><span class="p">()</span>
+<span class="n">clinic</span><span class="o">.</span><span class="n">gap</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">gaps</span><span class="p">)</span>
+<span class="n">fixed</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">clinic</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">clinic</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fixed</span><span class="o">.</span><span class="n">fourth_arrival</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># [10. 10. 10. 10.]</span>
+</pre></div>
+</div>
+<p>Every replication sees <code class="docutils literal notranslate"><span class="pre">2,</span> <span class="pre">1,</span> <span class="pre">3,</span> <span class="pre">4</span></code> in that order. Other random inputs
+in a larger model can still vary. PyCimba copies and fingerprints the
+trace, so changing <code class="docutils literal notranslate"><span class="pre">gaps</span></code> later leaves the recorded day intact.</p>
+</section>
+<section id="decide-what-a-fifth-arrival-means">
+<span id="decide-what-happens-at-the-end-of-the-data"></span><h2>Decide what a fifth arrival means<a class="headerlink" href="#decide-what-a-fifth-arrival-means" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Keep <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;fail&quot;</span></code> when running out of data invalidates the
+trial. PyCimba reports the input and how many values it used.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;wrap&quot;</span></code> for a repeating cycle. Here the next wait
+would be two minutes.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;end_trial&quot;</span></code> to stop successfully when the process
+asks for a fifth value. PyCimba runs the <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks at that point.</p></li>
+</ul>
+<p>For a finite <code class="docutils literal notranslate"><span class="pre">Series</span></code> window, PyCimba checks a <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> trace’s length
+when constructing the experiment. A daily series starting at zero needs
+365 values for a 365-day window.</p>
+</section>
+<section id="sample-new-days">
+<span id="replay-or-resample"></span><h2>Sample new days<a class="headerlink" href="#sample-new-days" title="Link to this heading"></a></h2>
+<p>If the gaps are independent and interchangeable, sample with replacement.
+PyCimba passes the function a seeded NumPy generator and the number of
+values required. The clinic still reads four gaps with <code class="docutils literal notranslate"><span class="pre">next()</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">gaps</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+
+<span class="n">clinic</span><span class="o">.</span><span class="n">gap</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">arrivals</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">sampled</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">clinic</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">clinic</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sampled</span><span class="o">.</span><span class="n">fourth_arrival</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Independent sampling loses the sequence of busy and quiet periods.
+See <a class="reference internal" href="input_models.html#bootstrap-recipes"><span class="std std-ref">Replay with trace or resample with generated</span></a> for resampling consecutive observations
+or related columns together. If the number of arrivals is unknown, see
+<a class="reference internal" href="custom_sources.html#generated-extension"><span class="std std-ref">Extending a generated row</span></a>.</p>
+</section>
+<section id="check-what-was-used">
+<h2>Check what was used<a class="headerlink" href="#check-what-was-used" title="Link to this heading"></a></h2>
+<p>Inspect the first replication, then repeat it with a different seed.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">record</span> <span class="o">=</span> <span class="n">sampled</span><span class="o">.</span><span class="n">gap</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">source</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">&quot;method&quot;</span><span class="p">])</span>  <span class="c1"># generated</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+<span class="n">clinic</span><span class="o">.</span><span class="n">gap</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">realization</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">replay</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">clinic</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">99</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">clinic</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">replay</span><span class="o">.</span><span class="n">fourth_arrival</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">sampled</span><span class="o">.</span><span class="n">fourth_arrival</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The realization freezes the four gaps. A fifth read would fail. PyCimba
+normally regenerates the values to recover the prefix. Keep <code class="docutils literal notranslate"><span class="pre">gaps</span></code> and
+the function unchanged, or set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> when binding <code class="docutils literal notranslate"><span class="pre">generated</span></code>
+to save the actual values.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="How-to guides" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="input_models.html" class="btn btn-neutral float-right" title="Choose and check an input model" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,305 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quickstart &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=1019fba8"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Installation" href="installation.html" />
+    <link rel="prev" title="PyCimba" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#install">1. Install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#describe-the-system">2. Describe the system</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-an-experiment">3. Run an experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ask-a-what-if-question">4. Ask a what-if question</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#swap-in-real-data">5. Swap in real data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Quickstart</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/quickstart.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="quickstart">
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h1>
+<p>This page takes you from <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> to a working model and a confidence
+interval in about five minutes. Each step points to the page that explains it
+properly, so you can skim now and dig in later.</p>
+<section id="install">
+<h2>1. Install<a class="headerlink" href="#install" title="Link to this heading"></a></h2>
+<p>PyCimba needs Python 3.10 or newer. Wheels for Linux x86_64 and aarch64, Windows
+AMD64 and macOS arm64 contain the native engine, so there is nothing else to
+compile.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;pycimba[stats]&quot;</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">stats</span></code> extra adds SciPy for the confidence intervals used below.
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">pycimba</span></code> alone covers the model, summaries and paired comparisons.</p>
+<p>Check that the engine loads:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cb</span><span class="o">.</span><span class="n">engine_version</span><span class="p">()</span>
+<span class="go">&#39;3.0.0&#39;</span>
+</pre></div>
+</div>
+<p>Building from source is covered in <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>.</p>
+</section>
+<section id="describe-the-system">
+<h2>2. Describe the system<a class="headerlink" href="#describe-the-system" title="Link to this heading"></a></h2>
+<p>We will simulate a single-server queue: customers arrive at random, wait in
+line, and are served one at a time. Save this as <code class="docutils literal notranslate"><span class="pre">queue.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="linenos"> 2</span><span class="kn">from</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="kn">import</span> <span class="n">inputs</span>
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="k">class</span><span class="w"> </span><span class="nc">Queue</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+<span class="linenos"> 6</span>    <span class="c1"># Inputs: the variability the model consumes, with default sources.</span>
+<span class="linenos"> 7</span>    <span class="n">interarrival</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mf">0.75</span><span class="p">)</span>
+<span class="linenos"> 8</span>    <span class="n">service_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="linenos"> 9</span>
+<span class="linenos">10</span>    <span class="c1"># An entity: a counted level with time-weighted statistics.</span>
+<span class="linenos">11</span>    <span class="n">line</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Container</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span>    <span class="c1"># An output: one number per trial, written at the end.</span>
+<span class="linenos">14</span>    <span class="n">mean_line</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="linenos">15</span>
+<span class="linenos">16</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="linenos">17</span>    <span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">18</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">19</span>            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interarrival</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>   <span class="c1"># wait for the next customer</span>
+<span class="linenos">20</span>            <span class="bp">self</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>                     <span class="c1"># they join the line</span>
+<span class="linenos">21</span>
+<span class="linenos">22</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+<span class="linenos">23</span>    <span class="k">def</span><span class="w"> </span><span class="nf">server</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">24</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">25</span>            <span class="bp">self</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>                     <span class="c1"># blocks while the line is empty</span>
+<span class="linenos">26</span>            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">service_time</span><span class="o">.</span><span class="n">next</span><span class="p">())</span>    <span class="c1"># serve them</span>
+<span class="linenos">27</span>
+<span class="linenos">28</span>    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+<span class="linenos">29</span>    <span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">30</span>        <span class="bp">self</span><span class="o">.</span><span class="n">mean_line</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">mean_level</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Read it top to bottom, the way you would describe the system to a colleague:
+<em>customers arrive every so often and join the line; the server takes one from
+the line and serves them for a while; at the end we look at the average line
+length.</em> That’s all the model contains.</p>
+<p>A few things to notice:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.hold()</span></code> and <code class="docutils literal notranslate"><span class="pre">self.line.get(1)</span></code> <strong>block</strong>. The process pauses there,
+simulated time moves on, and the process resumes on the next line. You never
+write <code class="docutils literal notranslate"><span class="pre">yield</span></code> or a callback.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self.interarrival.next()</span></code> asks the input for its next value. The model
+doesn’t know or care whether that value comes from a distribution or from a
+spreadsheet of real arrivals.</p></li>
+<li><p>The methods are compiled to native code with Numba. They use a subset of
+Python: numbers, NumPy, loops and the PyCimba verbs. See
+<a class="reference internal" href="concepts/compiled_code.html"><span class="doc">Writing compiled code</span></a>.</p></li>
+</ul>
+</section>
+<section id="run-an-experiment">
+<h2>3. Run an experiment<a class="headerlink" href="#run-an-experiment" title="Link to this heading"></a></h2>
+<p>Add this below the class:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">30</span><span class="n">model</span> <span class="o">=</span> <span class="n">Queue</span><span class="p">()</span>
+<span class="linenos">31</span><span class="n">experiment</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span>
+<span class="linenos">32</span>    <span class="n">model</span><span class="p">,</span>
+<span class="linenos">33</span>    <span class="n">replications</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>                                    <span class="c1"># 50 independent trials</span>
+<span class="linenos">34</span>    <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">10_000.0</span><span class="p">),</span>  <span class="c1"># measure after a warmup</span>
+<span class="linenos">35</span>    <span class="n">seed</span><span class="o">=</span><span class="mi">2026</span><span class="p">,</span>                                          <span class="c1"># reproducible</span>
+<span class="linenos">36</span><span class="p">)</span>
+<span class="linenos">37</span><span class="n">results</span> <span class="o">=</span> <span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>                              <span class="c1"># uses every core</span>
+<span class="linenos">38</span>
+<span class="linenos">39</span><span class="n">summary</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">mean_line</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="linenos">40</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+<span class="linenos">41</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;mean line length: </span><span class="si">{</span><span class="n">summary</span><span class="o">.</span><span class="n">mean</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> &quot;</span>
+<span class="linenos">42</span>      <span class="sa">f</span><span class="s2">&quot;(95% CI </span><span class="si">{</span><span class="n">lower</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> .. </span><span class="si">{</span><span class="n">upper</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>python<span class="w"> </span>queue.py
+<span class="go">mean line length: 2.321 (95% CI 2.256 .. 2.387)</span>
+</pre></div>
+</div>
+<p>Queueing theory predicts ρ²/(1−ρ) = 2.25 for ρ = 0.75. We’re close but not
+quite on it, and that’s instructive rather than alarming. At high
+utilization the queue has long, slow swings, so 10,000 time units per trial
+is still fairly short, and the warmup of 100 doesn’t fully remove the empty
+start. Lengthen the window or add replications and the interval tightens
+around 2.25. Tutorial chapter 1 does exactly that across a whole range of
+utilizations. The first run takes a second or two longer because the class
+is compiled; later runs in the same process reuse the compiled code.</p>
+<p><code class="docutils literal notranslate"><span class="pre">results[model].mean_line</span></code> is a <a class="reference internal" href="reference/experiments.html#cimba.Samples" title="cimba.Samples"><code class="xref py py-class docutils literal notranslate"><span class="pre">Samples</span></code></a> object: a read-only
+array shaped <code class="docutils literal notranslate"><span class="pre">(design</span> <span class="pre">points,</span> <span class="pre">replications)</span></code>, here <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">50)</span></code>. You read
+results through the <strong>same object</strong> you configured, so there are no string
+keys to get wrong.</p>
+</section>
+<section id="ask-a-what-if-question">
+<h2>4. Ask a what-if question<a class="headerlink" href="#ask-a-what-if-question" title="Link to this heading"></a></h2>
+<p>What happens as the server gets busier? Replace the default arrival source with
+a <strong>sweep</strong>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rho</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">interarrival</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="n">rho</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">r</span><span class="p">))</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+                        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">warmup</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">10_000.0</span><span class="p">),</span>
+                        <span class="n">seed</span><span class="o">=</span><span class="mi">2026</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">line</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">mean_line</span>
+<span class="k">for</span> <span class="n">level</span><span class="p">,</span> <span class="n">mean</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">rho</span><span class="p">),</span> <span class="n">line</span><span class="o">.</span><span class="n">mean</span><span class="p">()):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;rho=</span><span class="si">{</span><span class="n">level</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">  mean line=</span><span class="si">{</span><span class="n">mean</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">change</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Now there are three design points × 50 replications = 150 trials, run in
+parallel. Replication <em>r</em> uses the same random numbers at every design point
+(<em>common random numbers</em>). <a class="reference internal" href="reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cimba.Samples.compare()</span></code></a> computes the
+difference between points 2 and 0 within each shared replication.</p>
+</section>
+<section id="swap-in-real-data">
+<h2>5. Swap in real data<a class="headerlink" href="#swap-in-real-data" title="Link to this heading"></a></h2>
+<p>The queue draws inter-arrival gaps with <code class="docutils literal notranslate"><span class="pre">inputs.dist.exponential</span></code>.
+Suppose you now have four measured gaps. Compare a repeating cycle
+of those gaps with independent samples from the same observations.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gaps</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">arrivals</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">gaps</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+<span class="n">model</span><span class="o">.</span><span class="n">interarrival</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span>
+    <span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">gaps</span><span class="p">,</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;wrap&quot;</span><span class="p">),</span>
+    <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">arrivals</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">64</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+                      <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">50</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2026</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">()[</span><span class="n">model</span><span class="p">]</span><span class="o">.</span><span class="n">mean_line</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>The first mean uses the gaps in order. The second uses a path sampled
+for each replication. The shortest gap is one time unit, so 64 gaps
+cover the 50-unit window. Both sources use the same compiled
+<code class="docutils literal notranslate"><span class="pre">self.interarrival.next()</span></code> call.</p>
+<p>For a prediction that depends on the current queue, use
+<code class="docutils literal notranslate"><span class="pre">inputs.sklearn(fitted)</span></code> and supply features with <code class="docutils literal notranslate"><span class="pre">predict</span></code>.
+<a class="reference internal" href="concepts/inputs.html"><span class="doc">Inputs and sources</span></a> walks through all four choices.</p>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Follow the <a class="reference internal" href="tutorial/index.html"><span class="doc">Tutorial</span></a> for a guided tour of processes, resources,
+dynamic entities, conditions and data-driven inputs.</p></li>
+<li><p>Read <a class="reference internal" href="concepts/big_picture.html"><span class="doc">The big picture</span></a> for a one-page mental model.</p></li>
+<li><p>Keep the <a class="reference internal" href="reference/index.html"><span class="doc">Reference</span></a> open while you write your own models.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="PyCimba" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="installation.html" class="btn btn-neutral float-right" title="Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

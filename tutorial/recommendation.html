@@ -1,0 +1,439 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>21. Weigh the risks and choose a policy &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="22. Prove a policy and keep it working" href="proving.html" />
+    <link rel="prev" title="20. Stress-test a policy and guard it" href="stress_test.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">21. Weigh the risks and choose a policy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#who-pays-for-it">Who pays for it?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-about-the-bad-quarters">What about the bad quarters?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-if-the-prices-are-wrong">What if the prices are wrong?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-recommendation">The recommendation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#rehearse-the-handoff">Rehearse the handoff</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Look ahead with a buffer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">21. Weigh the risks and choose a policy</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/recommendation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="weigh-the-risks-and-choose-a-policy">
+<h1>21. Weigh the risks and choose a policy<a class="headerlink" href="#weigh-the-risks-and-choose-a-policy" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Everyone has seen the averages. What else should they know before they choose?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>find out who pays for a saving</p></li>
+<li><p>measure how bad the bad quarters are</p></li>
+<li><p>turn a recommendation into a fallback the shift lead can use</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/b0757f0cffde339c4aed01a9272c1be5/pilot.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">pilot.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>On average the network with a guard costs €1,313 a week less than the rule. It would be easy to
+stop here and put that number on a slide.</p>
+<p>But somebody in the meeting will ask: <em>which customers get less? What happens in a really bad
+quarter? And what if your €120 is wrong?</em> These are good questions, and a mean can’t answer them.
+In this chapter we answer all three. Then we write the recommendation.</p>
+<p>The numbers come from <a class="reference download internal" download="" href="../_downloads/cec4b165e07cc99a1612ed1efae15e45/bottling_stress.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/bottling_stress.py</span></code></a>,
+the script of the last chapter.</p>
+<section id="who-pays-for-it">
+<h2>Who pays for it?<a class="headerlink" href="#who-pays-for-it" title="Link to this heading"></a></h2>
+<p>The mean cost hides who runs out. Here is the share of demand that each drink
+loses when all is as expected.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Demand lost, %            Cola   Lemon  Orange   Tonic  Ginger
+Rule                       1.8     6.6    11.7    14.8    17.6
+Safety                     3.4     7.5    10.3    13.3    16.7
+Planner                    4.9     4.3     7.7    13.4    16.6
+Network                    4.3     4.0     8.2    14.1    17.2
+Guarded                    4.2     4.0     8.2    14.3    17.2
+</pre></div>
+</div>
+<p>The network loses more Cola than the rule and less of most other drinks. For
+the total that is a good trade. If Cola goes to your most important customer, it
+may not be. Show this table to sales before the policy goes live.</p>
+</section>
+<section id="what-about-the-bad-quarters">
+<h2>What about the bad quarters?<a class="headerlink" href="#what-about-the-bad-quarters" title="Link to this heading"></a></h2>
+<p>So far we compared average costs. But one terrible quarter can hurt a company
+more than a good average helps it. A common measure for this is the
+<strong>CVaR</strong> (conditional value at risk). Ours is the average cost of the worst 10% of
+quarters. The 95th percentile in earlier chapters only says where the bad quarters
+begin. CVaR also says how bad they are.</p>
+<p>For example, take 20 quarters. In 18 of them the cost is at most €21,000 a week, and
+the two worst cost €22,000 and €30,000. The worst 10% are those two quarters, so the
+CVaR is their average: €26,000.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tail_costs</span><span class="p">(</span><span class="n">costs</span><span class="p">,</span> <span class="n">worst</span><span class="o">=</span><span class="mf">0.10</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;One value per quarter. Their mean is the CVaR: the mean of the worst quarters.&quot;&quot;&quot;</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">costs</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">worst</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">limit</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">costs</span> <span class="o">-</span> <span class="n">limit</span><span class="p">)</span> <span class="o">/</span> <span class="n">worst</span>
+</pre></div>
+</div>
+<p>It returns one value for each quarter, and their mean is the CVaR. So we can
+compare two policies as before. The optimizer from <a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a> can use it too:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">results</span><span class="p">):</span>
+    <span class="n">costs</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">plant</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">values</span>
+    <span class="k">return</span> <span class="n">costs</span> <span class="o">+</span> <span class="n">weight</span> <span class="o">*</span> <span class="n">tail_costs</span><span class="p">(</span><span class="n">costs</span><span class="p">)</span>
+
+<span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="n">objective</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">weight</span></code> says how much you care about the bad quarters. For the rule there are
+only two settings, so we simulated 80 combinations once and picked the best for
+several weights.</p>
+<p>A tail needs many more runs than a mean, because only one quarter in ten counts.
+With 2,000 quarters we couldn’t tell whether the guarded network was better or
+worse than the rule. This table uses 10,000 new ones and takes about four
+minutes. It leaves out the planner, which would need much longer.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_stress<span class="w"> </span>--bad-quarters
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Cost per week               Mean    CVaR       CVaR vs rule, 95% CI
+Rule                      12,546  22,839
+Safety                    12,272  23,388    +549       +444 to +654
+Guarded                   11,161  22,788     -50        -167 to +66
+Rule 7/12, weight 0       12,564  22,991    +153        +98 to +208
+Rule 9/14, weight 1       12,725  22,665    -174       -245 to -103
+Rule 9/14, weight 4       12,725  22,665    -174       -245 to -103
+Rule, fast changes        11,928  21,407  -1,431   -1,496 to -1,367
+Guarded, fast changes     10,200  20,365  -2,473   -2,585 to -2,362
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Rule</span> <span class="pre">9/14</span></code> starts a drink at 9 days of stock and fills it to 14.</p>
+<p><strong>The savings come from ordinary quarters.</strong> The guarded network is €1,385 a week
+cheaper on average, but in the bad quarters it’s about as expensive as the rule.
+The safety stock plan is worse there.</p>
+<p><strong>Tuning for the tail buys little.</strong> With a weight of 1 the rule holds more stock.
+That saves €174 a week in the bad quarters, less than 1%, and costs €179 a week
+on average. A weight of 4 picks the same settings.</p>
+<p><strong>The bad quarters are the same for everyone.</strong> Of the rule’s worst quarters, 86%
+are also among the worst for the guarded network. The line can’t keep up in them:
+the rule loses 143 pallets a week, against 31 in the other quarters. Choosing the
+next drink more cleverly hardly changes that.</p>
+<p><strong>A faster line does help.</strong> The last two rows halve the changeover time. The bad
+quarters become €1,431 a week cheaper with the rule. With the guarded network they
+are €2,473 cheaper than with today’s rule. On average, faster changeovers save
+€618 a week with the rule and €961 with the network. Compare that with what they
+would cost.</p>
+<p><strong>You have to choose what matters more.</strong> The guarded network beats the safety stock plan
+on both the average and the bad quarters, so nobody should pick that plan. Between the
+network and <code class="docutils literal notranslate"><span class="pre">Rule</span> <span class="pre">9/14</span></code> it isn’t so simple. In our runs the network costs €1,564 a
+week less on average, and the rule costs €123 less in the bad quarters. Policies like
+these form a <strong>frontier</strong>: to improve one number you have to give up some of the other.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/frontier.svg"><img alt="Average cost against the cost of the worst quarters. The network with a guard and the rule 9/14 lie at the lower left edge. The safety stock plan and the tuned rule lie above it." src="../_images/frontier.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Further left is cheaper on average, and lower is cheaper in bad quarters. The two
+blue policies form the frontier. The safety stock plan loses on both counts.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The simulation finds the frontier. It can’t pick the point on it. How much risk the
+company can bear is a decision for its leaders, and it should be written down. Here the
+choice is easy, because the network gives up so little.</p>
+<p>If every policy fails in the same quarters, stop tuning the policy and look at the
+capacity. In other problems the tail does change the decision, so measure
+it before you decide that the average is enough.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Our first search for the safety stock plan seemed to show a bargain: €823 less
+CVaR for €108 more on average. But it had stopped too early. The settings
+from <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a> reach almost the same CVaR and cost €575 a week less on
+average. Before you pay for protection, check that the starting point was well
+tuned.</p>
+</div>
+</section>
+<section id="what-if-the-prices-are-wrong">
+<h2>What if the prices are wrong?<a class="headerlink" href="#what-if-the-prices-are-wrong" title="Link to this heading"></a></h2>
+<p>The €120 for a lost pallet and the €800 for a changeover are estimates. The
+simulations already recorded stock, lost sales and changeovers, so we can score
+them again with other prices without running anything.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">lost_sale</span><span class="p">,</span> <span class="n">changeover</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Mean weekly cost of finished simulations under other prices.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">7</span> <span class="o">*</span> <span class="n">days</span><span class="o">.</span><span class="n">stock</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">lost_sale</span> <span class="o">*</span> <span class="n">days</span><span class="o">.</span><span class="n">lost</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="o">+</span> <span class="n">changeover</span> <span class="o">*</span> <span class="n">days</span><span class="o">.</span><span class="n">changeovers</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Other prices              Rule  Safety Planner Network Guarded
+Lost sale €40            9,168   8,701   8,336   7,971   7,995
+Lost sale €300          20,438  20,860  19,472  18,811  18,808
+Changeover €200         10,989  11,177  10,102   9,868   9,888
+Changeover €2,000       15,928  14,973  15,083  14,184  14,190
+</pre></div>
+</div>
+<p>At all four prices the network beats the planner and the planner beats the rule,
+so there is no need to argue about the exact numbers first. The safety stock plan
+is less steady: when a lost sale costs €300, it is worse than the rule. The
+policies weren’t tuned for these prices, so each could do better than shown.</p>
+</section>
+<section id="the-recommendation">
+<h2>The recommendation<a class="headerlink" href="#the-recommendation" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Question</p></th>
+<th class="head"><p>Answer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>What do we recommend?</p></td>
+<td><p>The network with a guard. Keep the rule as the fallback.</p></td>
+</tr>
+<tr class="row-odd"><td><p>What is it worth?</p></td>
+<td><p>About €1,300 a week against the tuned rule (95% CI 1,118 to 1,508).</p></td>
+</tr>
+<tr class="row-even"><td><p>Does it protect us in a bad quarter?</p></td>
+<td><p>No. It does about as well as the rule there. Faster changeovers would help.</p></td>
+</tr>
+<tr class="row-odd"><td><p>How do we start?</p></td>
+<td><p>Run the plant with the rule. Let the network make its choices next to it for
+a few weeks. <a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a> shows the steps.</p></td>
+</tr>
+<tr class="row-even"><td><p>When do we go back to the rule?</p></td>
+<td><p>When the average changeover takes more than ten hours. Agree on the
+measurement window before the pilot.</p></td>
+</tr>
+<tr class="row-odd"><td><p>What do we watch?</p></td>
+<td><p>Changeover times, and how often the guard steps in. If it rejects the same
+forecast day after day, repair the data feed. The guarded network can keep
+running meanwhile.</p></td>
+</tr>
+<tr class="row-even"><td><p>When do we train again?</p></td>
+<td><p>When a drink is added, or the line speed or changeover time changes for good.</p></td>
+</tr>
+<tr class="row-odd"><td><p>What don’t we know?</p></td>
+<td><p>Why the network beats its teacher, and what happens in conditions we didn’t
+test.</p></td>
+</tr>
+</tbody>
+</table>
+<p>You may decide differently. The rule captures much of the value, needs no
+forecast and fits on a sticker. If nobody can look after a network, €1,300 a week
+may not be worth it.</p>
+<p>The plan with a safety stock looks like a good compromise, but we would choose the
+rule before it. It saves only about €200 a week, and does worse in bad quarters,
+when demand halves and when the forecast fails. A guard and a safety stock
+that follows demand might fix some of that. We haven’t tested them.</p>
+<p>The simulation doesn’t make that choice for you. It tells
+you what each choice costs.</p>
+</section>
+<section id="rehearse-the-handoff">
+<h2>Rehearse the handoff<a class="headerlink" href="#rehearse-the-handoff" title="Link to this heading"></a></h2>
+<p>A changeover was supposed to take five hours. Yesterday one took thirteen.
+Should the shift lead switch back to the rule?</p>
+<p>The stress test changed the <strong>mean</strong> duration. At ten hours the interval for
+the cost difference included zero. At fifteen the guarded network cost about
+€1,121 more per week than the rule. We didn’t test every point in between.
+Ten hours is a cautious trigger for this pilot, not a proven break-even point.</p>
+<p>Here is one way to put that choice into practice. For the exercise, review
+the last eight completed changeovers at each shift handoff. Try this on
+historical logs before adopting it. A short window can trigger false alarms.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">hours</span> <span class="o">=</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">13</span><span class="p">]</span>
+<span class="n">mean_hours</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">hours</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">hours</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean_hours</span><span class="p">,</span> <span class="s2">&quot;use rule&quot;</span> <span class="k">if</span> <span class="n">mean_hours</span> <span class="o">&gt;</span> <span class="mi">10</span> <span class="k">else</span> <span class="s2">&quot;keep guarded network&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The mean is 8.5 hours. Keep the network. Now replace the first two readings
+with 15 and 16. The mean rises to 10.625 hours. What happens next?</p>
+<ol class="arabic simple">
+<li><p><strong>At handoff</strong>, the shift lead switches to the tuned rule for the next
+decision. Log the eight durations, the policy version, the recommendation
+and the action taken. Keep the rule in place pending review.</p></li>
+<li><p><strong>After the shift</strong>, maintenance checks the cause of the delay. The analyst
+adds the actual changeover times and lost orders by drink to the record.
+Only the action taken has an observed outcome.</p></li>
+<li><p><strong>Before restarting</strong>, the analyst reruns both policies on the same demand
+scenarios with the revised changeover times. Sales checks the Cola losses
+and the plant manager decides whether to resume the network. Record that
+decision and its evidence alongside the original alert.</p></li>
+</ol>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>The simulation shows what each choice costs. People decide which price to pay.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CVaR</p></td>
+<td><p>The average cost of the worst cases, here the worst 10% of quarters.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Frontier</p></td>
+<td><p>The policies where you can’t lower one cost without raising another.</p></td>
+</tr>
+<tr class="row-even"><td><p>Fallback</p></td>
+<td><p>The simpler policy you return to when something is wrong.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Show who gets less, not only how much is saved.</p></li>
+<li><p>Look at the worst quarters as well as the average. If every policy fails in the
+same ones, the plant needs something other than a better policy.</p></li>
+<li><p>Try other prices before people argue about them. Often the choice stays the same.</p></li>
+<li><p>A recommendation says what to do, what it is worth and when to change your mind.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>The recommendation is only as good as the simulation behind it. <a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a> shows
+how to check it, how to prove the saving in the real plant, and how to keep the policy
+working afterwards.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="stress_test.html" class="btn btn-neutral float-left" title="20. Stress-test a policy and guard it" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="proving.html" class="btn btn-neutral float-right" title="22. Prove a policy and keep it working" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

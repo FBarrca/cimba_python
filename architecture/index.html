@@ -1,0 +1,549 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architecture &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Packages and dependencies" href="packages.html" />
+    <link rel="prev" title="Auto-generated API listing" href="../reference/api.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Architecture</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-system-in-layers">The system in layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-experiments-combine-code-and-data">How experiments combine code and data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-sources-feed-an-input">How sources feed an input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reading-order">Reading order</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="packages.html">Packages and dependencies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pipeline.html">From classes to trials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inputs.html">The input-modeling pillar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="native.html">The native runtime</a></li>
+<li class="toctree-l3"><a class="reference internal" href="principles.html">Principles and decisions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Architecture</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/architecture/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="architecture">
+<h1>Architecture<a class="headerlink" href="#architecture" title="Link to this heading"></a></h1>
+<p>This section explains how PyCimba is built: what each part is
+responsible for, how a model class becomes native code, how input data
+reaches a running trial, and which design decisions hold it all together. You
+don’t need any of this to <em>use</em> the library. It’s for contributors, for the
+curious, and for anyone who wants to know why the API looks the way it does.</p>
+<p>In one sentence: PyCimba is <strong>a compiler for model classes, an
+input-modeling layer, and a native trial runner, all in one library and one
+process</strong>. There are no services, no plugins and no background processes.</p>
+<section id="the-system-in-layers">
+<h2>The system in layers<a class="headerlink" href="#the-system-in-layers" title="Link to this heading"></a></h2>
+<p>The picture has too many parts to read at once, so we look at it three ways.
+First, the whole system as layers. Each layer uses the ones below it. The
+two orange boxes are the <strong>input-modeling pillar</strong>: <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code> on the
+Python side and <code class="docutils literal notranslate"><span class="pre">inputs.c</span></code> and <code class="docutils literal notranslate"><span class="pre">distributions.c</span></code> in the native runtime.</p>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 496" role="img" aria-labelledby="t-layers d-layers">
+<title id="t-layers">PyCimba system layers</title><desc id="d-layers">Five layers from user code to the native runtime. The input-modeling pillar, cimba.inputs and inputs.c, is highlighted in orange.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<rect class="band user" x="10" y="10" width="880" height="84" rx="8" ry="8"/>
+<text class="band-label" x="24" y="46">Your code</text>
+<text class="band-note" x="24" y="64">host Python</text>
+<a href="../concepts/models.html" aria-label="Model classes"><title>Model classes</title>
+<rect class="box user" x="180.0" y="23" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title plain" x="262.5" y="49.0" text-anchor="middle">Model classes</text>
+<text class="sub" x="262.5" y="65.0" text-anchor="middle">fields · processes · hooks</text>
+</a>
+<a href="../concepts/models.html#where-values-come-from" aria-label="Configured objects"><title>Configured objects</title>
+<rect class="box user" x="360.0" y="23" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title plain" x="442.5" y="49.0" text-anchor="middle">Configured objects</text>
+<text class="sub" x="442.5" y="65.0" text-anchor="middle">sweeps · sources · captures</text>
+</a>
+<a href="../concepts/experiments.html" aria-label="Experiment(...)"><title>Experiment(...)</title>
+<rect class="box user" x="540.0" y="23" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title plain" x="622.5" y="49.0" text-anchor="middle">Experiment(...)</text>
+<text class="sub" x="622.5" y="65.0" text-anchor="middle">replications · window · seed</text>
+</a>
+<a href="inputs.html" aria-label="Observed data"><title>Observed data</title>
+<rect class="box user" x="720.0" y="23" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title plain" x="802.5" y="49.0" text-anchor="middle">Observed data</text>
+<text class="sub" x="802.5" y="65.0" text-anchor="middle">logs · histories · panels</text>
+</a>
+<rect class="band " x="10" y="104" width="880" height="84" rx="8" ry="8"/>
+<text class="band-label" x="24" y="140">Public API</text>
+<text class="band-note" x="24" y="158">stable surface</text>
+<a href="packages.html#arch-pkg-cimba" aria-label="cimba"><title>cimba</title>
+<rect class="box " x="180.0" y="117" width="129.0" height="58" rx="6" ry="6"/>
+<text class="title" x="244.5" y="143.0" text-anchor="middle">cimba</text>
+<text class="sub" x="244.5" y="159.0" text-anchor="middle">the facade</text>
+</a>
+<a href="packages.html#arch-pkg-inputs" aria-label="cimba.inputs"><title>cimba.inputs</title>
+<rect class="box pillar" x="324.0" y="117" width="129.0" height="58" rx="6" ry="6"/>
+<text class="title pillar-text" x="388.5" y="143.0" text-anchor="middle">cimba.inputs</text>
+<text class="sub pillar-text" x="388.5" y="159.0" text-anchor="middle">sources · generators</text>
+</a>
+<a href="packages.html#arch-pkg-results" aria-label="Samples"><title>Samples</title>
+<rect class="box " x="468.0" y="117" width="129.0" height="58" rx="6" ry="6"/>
+<text class="title" x="532.5" y="143.0" text-anchor="middle">Samples</text>
+<text class="sub" x="532.5" y="159.0" text-anchor="middle">statistics · pairs</text>
+</a>
+<a href="packages.html#arch-pkg-random" aria-label="cimba.random"><title>cimba.random</title>
+<rect class="box " x="612.0" y="117" width="129.0" height="58" rx="6" ry="6"/>
+<text class="title" x="676.5" y="143.0" text-anchor="middle">cimba.random</text>
+<text class="sub" x="676.5" y="159.0" text-anchor="middle">in-model draws</text>
+</a>
+<a href="packages.html#arch-pkg-diagrams" aria-label="cimba.diagrams"><title>cimba.diagrams</title>
+<rect class="box " x="756.0" y="117" width="129.0" height="58" rx="6" ry="6"/>
+<text class="title" x="820.5" y="143.0" text-anchor="middle">cimba.diagrams</text>
+<text class="sub" x="820.5" y="159.0" text-anchor="middle">structure · processes</text>
+</a>
+<rect class="band " x="10" y="198" width="880" height="84" rx="8" ry="8"/>
+<text class="band-label" x="24" y="234">Model core</text>
+<text class="band-note" x="24" y="252">pure Python</text>
+<a href="packages.html#arch-pkg-modeling" aria-label="modeling"><title>modeling</title>
+<rect class="box " x="180.0" y="211" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="262.5" y="237.0" text-anchor="middle">modeling</text>
+<text class="sub" x="262.5" y="253.0" text-anchor="middle">the language</text>
+</a>
+<a href="packages.html#arch-pkg-schema" aria-label="schema"><title>schema</title>
+<rect class="box " x="360.0" y="211" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="442.5" y="237.0" text-anchor="middle">schema</text>
+<text class="sub" x="442.5" y="253.0" text-anchor="middle">ClassSchema · Assembly</text>
+</a>
+<a href="packages.html#arch-pkg-layout" aria-label="layout"><title>layout</title>
+<rect class="box " x="540.0" y="211" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="622.5" y="237.0" text-anchor="middle">layout</text>
+<text class="sub" x="622.5" y="253.0" text-anchor="middle">records · trial image</text>
+</a>
+<a href="packages.html#arch-pkg-results" aria-label="results"><title>results</title>
+<rect class="box " x="720.0" y="211" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="802.5" y="237.0" text-anchor="middle">results</text>
+<text class="sub" x="802.5" y="253.0" text-anchor="middle">immutable outcomes</text>
+</a>
+<rect class="band " x="10" y="292" width="880" height="84" rx="8" ry="8"/>
+<text class="band-label" x="24" y="328">Compile &amp; run</text>
+<text class="band-note" x="24" y="346">Numba · ctypes</text>
+<a href="packages.html#arch-pkg-compiler" aria-label="compiler"><title>compiler</title>
+<rect class="box " x="180.0" y="305" width="225.0" height="58" rx="6" ry="6"/>
+<text class="title" x="292.5" y="331.0" text-anchor="middle">compiler</text>
+<text class="sub" x="292.5" y="347.0" text-anchor="middle">views · lowering · LLVM</text>
+</a>
+<a href="packages.html#arch-pkg-experiments" aria-label="experiments"><title>experiments</title>
+<rect class="box " x="420.0" y="305" width="225.0" height="58" rx="6" ry="6"/>
+<text class="title" x="532.5" y="331.0" text-anchor="middle">experiments</text>
+<text class="sub" x="532.5" y="347.0" text-anchor="middle">design · rows · bind · run</text>
+</a>
+<a href="packages.html#arch-pkg-engine" aria-label="engine"><title>engine</title>
+<rect class="box " x="660.0" y="305" width="225.0" height="58" rx="6" ry="6"/>
+<text class="title" x="772.5" y="331.0" text-anchor="middle">engine</text>
+<text class="sub" x="772.5" y="347.0" text-anchor="middle">ctypes · ABI · symbols</text>
+</a>
+<rect class="band native" x="10" y="386" width="880" height="84" rx="8" ry="8"/>
+<text class="band-label" x="24" y="422">Native runtime</text>
+<text class="band-note" x="24" y="440">libcimba_py (C)</text>
+<a href="native.html#arch-native-trial" aria-label="trial.c"><title>trial.c</title>
+<rect class="box native" x="180.0" y="399" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="262.5" y="425.0" text-anchor="middle">trial.c</text>
+<text class="sub" x="262.5" y="441.0" text-anchor="middle">lifecycle · window · cleanup</text>
+</a>
+<a href="native.html#arch-native-inputs" aria-label="inputs.c"><title>inputs.c</title>
+<rect class="box pillar" x="360.0" y="399" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title pillar-text" x="442.5" y="425.0" text-anchor="middle">inputs.c</text>
+<text class="sub pillar-text" x="442.5" y="441.0" text-anchor="middle">streams · series · exhaustion</text>
+</a>
+<a href="native.html#arch-native-verbs" aria-label="verbs.c · nbshim.c"><title>verbs.c · nbshim.c</title>
+<rect class="box native" x="540.0" y="399" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="622.5" y="425.0" text-anchor="middle">verbs.c · nbshim.c</text>
+<text class="sub" x="622.5" y="441.0" text-anchor="middle">entity &amp; process verbs</text>
+</a>
+<a href="native.html#arch-native-engine" aria-label="Cimba C engine"><title>Cimba C engine</title>
+<rect class="box native" x="720.0" y="399" width="165.0" height="58" rx="6" ry="6"/>
+<text class="title" x="802.5" y="425.0" text-anchor="middle">Cimba C engine</text>
+<text class="sub" x="802.5" y="441.0" text-anchor="middle">coroutines · events · entities</text>
+</a>
+<text class="band-note" x="880" y="488" text-anchor="end">Each layer builds on the layers below it. Click a box for details.</text>
+</svg></div>
+<p class="cdiag-caption">Click any box to jump to its description. The dashed boxes are your code.</p>
+<p><strong>Your code</strong> declares model classes, configures objects (sweeps, sources,
+captures), defines experiments and supplies observed data.</p>
+<p><strong>The public API</strong> is small. <code class="docutils literal notranslate"><span class="pre">cimba</span></code> re-exports the modeling vocabulary and
+the experiment and results types. <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code> is the catalogue of
+sources. <code class="docutils literal notranslate"><span class="pre">Samples</span></code> handles statistics. <code class="docutils literal notranslate"><span class="pre">cimba.random</span></code> and <code class="docutils literal notranslate"><span class="pre">cimba.diagrams</span></code>
+cover in-model randomness and structure.</p>
+<p><strong>The model core</strong> is pure Python: <code class="docutils literal notranslate"><span class="pre">modeling</span></code> defines the
+language, <code class="docutils literal notranslate"><span class="pre">schema</span></code> describes classes and configured trees, <code class="docutils literal notranslate"><span class="pre">layout</span></code> turns
+them into C-compatible memory layouts, and <code class="docutils literal notranslate"><span class="pre">results</span></code> holds outcomes.</p>
+<p><strong>Compile &amp; run</strong> is where Python meets native code: <code class="docutils literal notranslate"><span class="pre">compiler</span></code>
+turns each class into native callbacks with Numba, <code class="docutils literal notranslate"><span class="pre">experiments</span></code> binds
+configured objects to trial memory and runs them, and <code class="docutils literal notranslate"><span class="pre">engine</span></code> is the single
+<code class="docutils literal notranslate"><span class="pre">ctypes</span></code> boundary.</p>
+<p><strong>The native runtime</strong> is one C library, <code class="docutils literal notranslate"><span class="pre">libcimba_py</span></code>. The trial runner
+in <code class="docutils literal notranslate"><span class="pre">trial.c</span></code> coordinates the Cimba engine, the input runtime and the
+modules that own entities, spawned models, subscriptions and captures.
+Compiled methods call the native operations listed in <code class="docutils literal notranslate"><span class="pre">engine.signatures</span></code>.</p>
+</section>
+<section id="how-experiments-combine-code-and-data">
+<span id="two-paths-that-meet-in-experiments"></span><h2>How experiments combine code and data<a class="headerlink" href="#how-experiments-combine-code-and-data" title="Link to this heading"></a></h2>
+<p>The compiler reads the schema of each <strong>model class</strong>. Each configured
+<strong>object</strong> has a place in the experiment’s trial layout. Input sources
+enter through <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code>. The experiment brings these three paths
+together when it prepares and binds the selected trials.</p>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 452" role="img" aria-labelledby="t-pipeline d-pipeline">
+<title id="t-pipeline">From classes and objects to trials</title><desc id="d-pipeline">The compiler emits code for model classes. The experiment binds instances and input rows to trial blocks. Native workers run the trials and the host collects outcomes.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="band-label" x="15" y="22">Class path — compiled once per class</text>
+<text class="band-label" x="15" y="172">Instance path — laid out per experiment</text>
+<text class="band-label" x="15" y="322">Input path — rows per source and stream</text>
+<a href="../concepts/models.html" aria-label="Model classes"><title>Model classes</title>
+<rect class="box user" x="15" y="40" width="165" height="66" rx="6" ry="6"/>
+<text class="title plain" x="97.5" y="70.0" text-anchor="middle">Model classes</text>
+<text class="sub" x="97.5" y="86.0" text-anchor="middle">class Shop(cb.Model)</text>
+</a>
+<a href="packages.html#arch-pkg-schema" aria-label="schema"><title>schema</title>
+<rect class="box " x="190" y="40" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="272.5" y="70.0" text-anchor="middle">schema</text>
+<text class="sub" x="272.5" y="86.0" text-anchor="middle">ClassSchema.of(cls)</text>
+</a>
+<a href="packages.html#arch-pkg-compiler" aria-label="compiler"><title>compiler</title>
+<rect class="box " x="365" y="40" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="447.5" y="70.0" text-anchor="middle">compiler</text>
+<text class="sub" x="447.5" y="86.0" text-anchor="middle">Numba · LLVM</text>
+</a>
+<a href="pipeline.html#compile-classes-bind-instances" aria-label="CompiledClass"><title>CompiledClass</title>
+<rect class="box " x="540" y="40" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="622.5" y="70.0" text-anchor="middle">CompiledClass</text>
+<text class="sub" x="622.5" y="86.0" text-anchor="middle">callbacks + dispatch table</text>
+</a>
+<a href="../concepts/models.html#where-values-come-from" aria-label="Configured objects"><title>Configured objects</title>
+<rect class="box user" x="15" y="190" width="165" height="66" rx="6" ry="6"/>
+<text class="title plain" x="97.5" y="220.0" text-anchor="middle">Configured objects</text>
+<text class="sub" x="97.5" y="236.0" text-anchor="middle">shop = Shop()</text>
+</a>
+<a href="packages.html#arch-pkg-schema" aria-label="schema"><title>schema</title>
+<rect class="box " x="190" y="190" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="272.5" y="220.0" text-anchor="middle">schema</text>
+<text class="sub" x="272.5" y="236.0" text-anchor="middle">Assembly.of(root)</text>
+</a>
+<a href="packages.html#arch-pkg-layout" aria-label="layout"><title>layout</title>
+<rect class="box " x="365" y="190" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="447.5" y="220.0" text-anchor="middle">layout</text>
+<text class="sub" x="447.5" y="236.0" text-anchor="middle">TrialImageLayout</text>
+</a>
+<a href="packages.html#arch-pkg-experiments" aria-label="experiments"><title>experiments</title>
+<rect class="box " x="540" y="190" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="622.5" y="220.0" text-anchor="middle">experiments</text>
+<text class="sub" x="622.5" y="236.0" text-anchor="middle">plan · bind · run · collect</text>
+</a>
+<a href="native.html" aria-label="libcimba_py"><title>libcimba_py</title>
+<rect class="box native" x="715" y="190" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="797.5" y="220.0" text-anchor="middle">libcimba_py</text>
+<text class="sub" x="797.5" y="236.0" text-anchor="middle">trial blocks · workers</text>
+</a>
+<a href="inputs.html" aria-label="Observed data"><title>Observed data</title>
+<rect class="box user" x="15" y="340" width="165" height="66" rx="6" ry="6"/>
+<text class="title plain" x="97.5" y="370.0" text-anchor="middle">Observed data</text>
+<text class="sub" x="97.5" y="386.0" text-anchor="middle">arrays · panels</text>
+</a>
+<a href="inputs.html" aria-label="cimba.inputs"><title>cimba.inputs</title>
+<rect class="box pillar" x="190" y="340" width="165" height="66" rx="6" ry="6"/>
+<text class="title pillar-text" x="272.5" y="370.0" text-anchor="middle">cimba.inputs</text>
+<text class="sub pillar-text" x="272.5" y="386.0" text-anchor="middle">distributions · traces · …</text>
+</a>
+<a href="inputs.html#where-values-come-from" aria-label="row generation"><title>row generation</title>
+<rect class="box pillar-soft" x="365" y="340" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="447.5" y="370.0" text-anchor="middle">row generation</text>
+<text class="sub" x="447.5" y="386.0" text-anchor="middle">cache by seed and stream</text>
+</a>
+<a href="../concepts/results.html" aria-label="results → analysis"><title>results → analysis</title>
+<rect class="box " x="715" y="340" width="165" height="66" rx="6" ry="6"/>
+<text class="title" x="797.5" y="370.0" text-anchor="middle">results → analysis</text>
+<text class="sub" x="797.5" y="386.0" text-anchor="middle">read through objects</text>
+</a>
+<path class="edge " d="M 180 73.0 L 188 73.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 355 73.0 L 363 73.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 530 73.0 L 538 73.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 180 223.0 L 188 223.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 355 223.0 L 363 223.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 530 223.0 L 538 223.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 705 223.0 L 713 223.0" marker-end="url(#arrow)"/>
+<path class="edge " d="M 622.5 106 L 622.5 188" marker-end="url(#arrow)"/>
+<text class="edge-label" x="630.5" y="152.0" text-anchor="start">callback addresses</text>
+<path class="edge dashed" d="M 272.5 106 L 395 188" marker-end="url(#arrow)"/>
+<text class="edge-label" x="355" y="148.0" text-anchor="start">RecordLayout</text>
+<path class="edge pillar" d="M 180 373.0 L 188 373.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 355 373.0 L 363 373.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 530 373.0 L 580 258" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="572" y="324" text-anchor="start">read-only rows</text>
+<path class="edge " d="M 797.5 256 L 797.5 338" marker-end="url(#arrow)"/>
+<text class="edge-label" x="791.5" y="302.0" text-anchor="end">outputs · captures · cursors</text>
+<text class="band-note" x="885" y="444" text-anchor="end">Experiments reuse compiled classes across instances, parameters and input sources.</text>
+</svg></div>
+<p><strong>Compiled code depends only on classes</strong>. The host binds structure,
+parameter values and input sources at run time. <a class="reference internal" href="pipeline.html"><span class="doc">From classes to trials</span></a> walks
+through each step.</p>
+</section>
+<section id="how-sources-feed-an-input">
+<span id="zooming-into-the-input-pillar"></span><h2>How sources feed an input<a class="headerlink" href="#how-sources-feed-an-input" title="Link to this heading"></a></h2>
+<p>Distributions and prepared rows can feed all three field kinds.</p>
+<div class="cdiag"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 565" role="img" aria-labelledby="t-pillar d-pillar">
+<title id="t-pillar">The input-modeling pillar</title><desc id="d-pillar">Native draws and prepared rows feed a model directly. Workers evaluate fitted models locally on the features a running trial supplies.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+<marker id="arrow-pillar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead pillar" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="band-label" x="15" y="24">Native draws and prepared rows</text>
+<a href="../reference/inputs.html#distributions-inputs-dist" aria-label="inputs.dist.*"><title>inputs.dist.*</title>
+<rect class="box pillar-soft" x="15" y="40" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="68.0" text-anchor="middle">inputs.dist.*</text>
+<text class="sub" x="140.0" y="84.0" text-anchor="middle">C draws each value during the trial</text>
+<text class="sub" x="140.0" y="98.0" text-anchor="middle">on the input&#x27;s own stream</text>
+</a>
+<a href="../reference/inputs.html#recorded-data" aria-label="inputs.trace(data)"><title>inputs.trace(data)</title>
+<rect class="box pillar-soft" x="15" y="175" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="203.0" text-anchor="middle">inputs.trace(data)</text>
+<text class="sub" x="140.0" y="219.0" text-anchor="middle">Trials replay the recorded values</text>
+<text class="sub" x="140.0" y="233.0" text-anchor="middle">from one read-only array</text>
+</a>
+<a href="../reference/inputs.html#external-scenarios" aria-label="inputs.generated"><title>inputs.generated</title>
+<rect class="box pillar-soft" x="15" y="310" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="338.0" text-anchor="middle">inputs.generated</text>
+<text class="sub" x="140.0" y="354.0" text-anchor="middle">Python generates one or more</text>
+<text class="sub" x="140.0" y="368.0" text-anchor="middle">columns per replication seed</text>
+</a>
+<a href="inputs.html#where-values-come-from" aria-label="row buffers"><title>row buffers</title>
+<rect class="box " x="305" y="135" width="190" height="266" rx="6" ry="6"/>
+<text class="title" x="400.0" y="202.0" text-anchor="middle">row buffers</text>
+<text class="sub" x="400.0" y="218.0" text-anchor="middle">read-only memory</text>
+<text class="sub" x="400.0" y="232.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="246.0" text-anchor="middle">generated rows keyed by</text>
+<text class="sub" x="400.0" y="260.0" text-anchor="middle">source, stream, seed</text>
+<text class="sub" x="400.0" y="274.0" text-anchor="middle">and length</text>
+<text class="sub" x="400.0" y="288.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="302.0" text-anchor="middle">shared across trials</text>
+<text class="sub" x="400.0" y="316.0" text-anchor="middle">with matching keys</text>
+<text class="sub" x="400.0" y="330.0" text-anchor="middle"></text>
+<text class="sub" x="400.0" y="344.0" text-anchor="middle">extend doubles the length</text>
+</a>
+<a href="native.html#arch-native-inputs" aria-label="inputs.c"><title>inputs.c</title>
+<rect class="box pillar" x="540" y="110" width="190" height="210" rx="6" ry="6"/>
+<text class="title pillar-text" x="635.0" y="156.0" text-anchor="middle">inputs.c</text>
+<text class="sub pillar-text" x="635.0" y="172.0" text-anchor="middle">one InputSlot per input field</text>
+<text class="sub pillar-text" x="635.0" y="186.0" text-anchor="middle">in the trial record</text>
+<text class="sub pillar-text" x="635.0" y="200.0" text-anchor="middle"></text>
+<text class="sub pillar-text" x="635.0" y="214.0" text-anchor="middle">kind · policy · parameters</text>
+<text class="sub pillar-text" x="635.0" y="228.0" text-anchor="middle">stream state · data · cursor</text>
+<text class="sub pillar-text" x="635.0" y="242.0" text-anchor="middle">series step · origin · history</text>
+<text class="sub pillar-text" x="635.0" y="256.0" text-anchor="middle"></text>
+<text class="sub pillar-text" x="635.0" y="270.0" text-anchor="middle">own random stream</text>
+<text class="sub pillar-text" x="635.0" y="284.0" text-anchor="middle">exhaustion policy</text>
+</a>
+<a href="../concepts/inputs.html#declaring-inputs" aria-label="model code"><title>model code</title>
+<rect class="box " x="770" y="150" width="118" height="130" rx="6" ry="6"/>
+<text class="title" x="829.0" y="191.0" text-anchor="middle">model code</text>
+<text class="sub" x="829.0" y="207.0" text-anchor="middle">x.next()</text>
+<text class="sub" x="829.0" y="221.0" text-anchor="middle">x.fill(a)</text>
+<text class="sub" x="829.0" y="235.0" text-anchor="middle">d.now()  d.at(t)</text>
+<text class="sub" x="829.0" y="249.0" text-anchor="middle">work[case_id]</text>
+</a>
+<path class="edge pillar" d="M 265 78.0 L 538 150" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="420" y="82" text-anchor="middle">parameters</text>
+<path class="edge pillar" d="M 265 213.0 L 303 213.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 265 348.0 L 303 348.0" marker-end="url(#arrow-pillar)"/>
+<path class="edge pillar" d="M 495 250 L 538 250" marker-end="url(#arrow-pillar)"/>
+<text class="edge-label pillar" x="517.5" y="242" text-anchor="middle">data*</text>
+<path class="edge " d="M 730 215 L 768 215" marker-end="url(#arrow)"/>
+<text class="edge-label" x="750.0" y="205" text-anchor="middle">1 C call</text>
+<a href="inputs.html#exhaustion-and-extension" aria-label="on exhaustion"><title>on exhaustion</title>
+<rect class="box " x="540" y="345" width="190" height="56" rx="6" ry="6"/>
+<text class="title plain" x="635.0" y="370.0" text-anchor="middle">on exhaustion</text>
+<text class="sub" x="635.0" y="386.0" text-anchor="middle">fail · wrap · end_trial · extend</text>
+</a>
+<path class="edge dashed" d="M 635.0 320 L 635.0 343" marker-end="url(#arrow)"/>
+<text class="band-label" x="15" y="437">Predictions during a trial</text>
+<a href="../reference/inputs.html#predictions-during-a-trial" aria-label="inputs.sklearn"><title>inputs.sklearn</title>
+<rect class="box pillar-soft" x="15" y="453" width="250" height="76" rx="6" ry="6"/>
+<text class="title" x="140.0" y="481.0" text-anchor="middle">inputs.sklearn</text>
+<text class="sub" x="140.0" y="497.0" text-anchor="middle">scikit-learn or LightGBM</text>
+<text class="sub" x="140.0" y="511.0" text-anchor="middle">one value or a vector</text>
+</a>
+<a href="inputs.html#native-predictions" aria-label="onnx.c · predictions.c"><title>onnx.c · predictions.c</title>
+<rect class="box pillar" x="305" y="453" width="361" height="76" rx="6" ry="6"/>
+<text class="title pillar-text" x="485.5" y="481.0" text-anchor="middle">onnx.c · predictions.c</text>
+<text class="sub pillar-text" x="485.5" y="497.0" text-anchor="middle">ONNX Runtime C API</text>
+<text class="sub pillar-text" x="485.5" y="511.0" text-anchor="middle">one feature row on the worker</text>
+</a>
+<a href="../concepts/predictions.html#asking-for-a-prediction" aria-label="model code"><title>model code</title>
+<rect class="box " x="706" y="453" width="182" height="76" rx="6" ry="6"/>
+<text class="title" x="797.0" y="474.0" text-anchor="middle">model code</text>
+<text class="sub" x="797.0" y="490.0" text-anchor="middle">x.predict(t)</text>
+<text class="sub" x="797.0" y="504.0" text-anchor="middle">x.predict_into(a, t)</text>
+<text class="sub" x="797.0" y="518.0" text-anchor="middle">x.predict_proba(a, t)</text>
+</a>
+<path class="edge " d="M 305 479 L 267 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 265 503 L 303 503" marker-end="url(#arrow-pillar)"/>
+<path class="edge " d="M 706 479 L 668 479" marker-end="url(#arrow)"/>
+<path class="edge pillar" d="M 666 503 L 704 503" marker-end="url(#arrow-pillar)"/>
+<text class="band-note" x="888" y="555" text-anchor="end">Features travel left. Predictions travel right. Click a box for details.</text>
+</svg></div>
+<p>The trial draws from distributions and replays recorded traces directly.
+Python prepares generated scenarios. Trials that request the
+same source, stream, seed and length share a row. The native runtime in
+<code class="docutils literal notranslate"><span class="pre">inputs.c</span></code> enforces bounds and exhaustion policies. Each distribution
+uses the native samplers in <code class="docutils literal notranslate"><span class="pre">distributions.c</span></code>. You can compare sources
+without changing or recompiling the model. <a class="reference internal" href="inputs.html"><span class="doc">The input-modeling pillar</span></a> has the details.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">Input</span></code> can also ask for a prediction based on the trial’s current
+state. The worker evaluates the fitted model converted by <code class="docutils literal notranslate"><span class="pre">inputs.sklearn</span></code>
+or answers from a recorded realization.</p>
+</section>
+<section id="reading-order">
+<h2>Reading order<a class="headerlink" href="#reading-order" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="packages.html"><span class="doc">Packages and dependencies</span></a></p></td>
+<td><p>Each package’s responsibility and the enforced dependency rules.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pipeline.html"><span class="doc">From classes to trials</span></a></p></td>
+<td><p>From class to native callbacks, from objects to trial memory, and
+what happens inside <code class="docutils literal notranslate"><span class="pre">run()</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="inputs.html"><span class="doc">The input-modeling pillar</span></a></p></td>
+<td><p>The input runtime: slots, streams, series buckets, row generation,
+exhaustion and extension, provenance.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="native.html"><span class="doc">The native runtime</span></a></p></td>
+<td><p>The C library: trial lifecycle, abandonment, spawned models,
+captures, the ABI and the <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>/Numba boundaries.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="principles.html"><span class="doc">Principles and decisions</span></a></p></td>
+<td><p>Principles, invariants and the decisions behind them, with the
+alternatives that were rejected.</p></td>
+</tr>
+</tbody>
+</table>
+<p>To read the source in dependency order, follow the packages bottom-up:
+<code class="docutils literal notranslate"><span class="pre">modeling</span> <span class="pre">→</span> <span class="pre">inputs</span> <span class="pre">→</span> <span class="pre">schema</span> <span class="pre">→</span> <span class="pre">layout</span> <span class="pre">→</span> <span class="pre">compiler</span> <span class="pre">→</span> <span class="pre">experiments</span> <span class="pre">→</span> <span class="pre">results</span> <span class="pre">→</span>
+<span class="pre">optimize</span></code>.</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../reference/api.html" class="btn btn-neutral float-left" title="Auto-generated API listing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="packages.html" class="btn btn-neutral float-right" title="Packages and dependencies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="362"
+     viewBox="0 0 640 362" role="img" aria-labelledby="title desc">
+<title id="title">A look-ahead with many futures</title>
+<desc id="desc">From the current state, each option is followed through several imagined futures. The option with the lowest average cost is chosen.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Imagine many futures for each option</text>
+<rect x="8" y="150" width="112" height="60" rx="8" fill="#e8f0fa" stroke="#174c94" stroke-width="1.5"/>
+<text x="64" y="170" dy=".34em" text-anchor="middle" fill="#18283d" class="name">The plant</text>
+<text x="64" y="191" dy=".34em" text-anchor="middle" fill="#506276" class="">right now</text>
+<line x1="120" y1="180" x2="162" y2="107.962" stroke="#506276" stroke-width="2"/>
+<polygon points="168.0,102.0 166.6,112.9 158.9,108.2" fill="#506276"/>
+<rect x="170" y="80" width="116" height="44" rx="8" fill="#e8f0fa" stroke="#174c94" stroke-width="1.5"/>
+<text x="228" y="102" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Make Lemon</text>
+<polyline points="296.0,102.0 308.0,97.1 320.0,95.8 332.0,108.3 344.0,113.2 356.0,100.9 368.0,100.9 380.0,96.2 392.0,97.3 404.0,85.3 416.0,87.1 428.0,88.8 440.0,100.6 452.0,103.0 464.0,106.9" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,90.8 320.0,107.7 332.0,93.3 344.0,101.6 356.0,99.1 368.0,92.5 380.0,87.6 392.0,82.6 404.0,85.4 416.0,84.6 428.0,95.7 440.0,82.0 452.0,82.0 464.0,75.3" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,107.8 320.0,91.9 332.0,89.4 344.0,90.9 356.0,79.8 368.0,87.2 380.0,88.5 392.0,96.1 404.0,103.3 416.0,95.9 428.0,89.9 440.0,88.4 452.0,94.0 464.0,100.4" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,96.7 320.0,92.1 332.0,86.1 344.0,81.8 356.0,80.0 368.0,79.0 380.0,94.4 392.0,90.6 404.0,88.5 416.0,91.9 428.0,84.7 440.0,82.0 452.0,82.1 464.0,87.9" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,92.1 320.0,102.4 332.0,99.8 344.0,101.0 356.0,107.4 368.0,112.4 380.0,120.3 392.0,121.6 404.0,121.4 416.0,123.8 428.0,116.4 440.0,125.5 452.0,119.6 464.0,110.2" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,117.4 320.0,116.4 332.0,107.6 344.0,121.4 356.0,119.0 368.0,126.9 380.0,120.7 392.0,118.9 404.0,106.2 416.0,91.9 428.0,84.5 440.0,84.0 452.0,89.9 464.0,108.1" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,94.3 320.0,101.8 332.0,97.3 344.0,96.2 356.0,85.0 368.0,74.0 380.0,68.1 392.0,59.2 404.0,59.1 416.0,53.9 428.0,63.2 440.0,64.4 452.0,65.6 464.0,74.2" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,105.9 320.0,105.6 332.0,104.9 344.0,104.0 356.0,112.1 368.0,118.0 380.0,120.7 392.0,126.7 404.0,122.6 416.0,126.5 428.0,115.9 440.0,126.0 452.0,126.6 464.0,128.0" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,102.0 308.0,106.5 320.0,106.4 332.0,104.5 344.0,113.4 356.0,114.3 368.0,107.4 380.0,110.7 392.0,97.9 404.0,110.4 416.0,109.1 428.0,109.4 440.0,126.4 452.0,142.5 464.0,143.4" fill="none" stroke="#174c94" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="478" y="92" dy=".34em" text-anchor="start" fill="#18283d" class="name">Average cost: low</text>
+<text x="478" y="114" dy=".34em" text-anchor="start" fill="#506276" class="">over all futures</text>
+<line x1="120" y1="180" x2="162" y2="252.038" stroke="#506276" stroke-width="2"/>
+<polygon points="168.0,258.0 158.9,251.8 166.6,247.1" fill="#506276"/>
+<rect x="170" y="236" width="116" height="44" rx="8" fill="#fbeae3" stroke="#bd4717" stroke-width="1.5"/>
+<text x="228" y="258" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Wait</text>
+<polyline points="296.0,258.0 308.0,262.7 320.0,270.9 332.0,283.5 344.0,282.5 356.0,283.5 368.0,292.7 380.0,294.7 392.0,300.4 404.0,304.9 416.0,296.4 428.0,290.0 440.0,270.2 452.0,268.2 464.0,278.3" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,249.7 320.0,258.9 332.0,266.4 344.0,266.0 356.0,266.0 368.0,266.6 380.0,260.1 392.0,258.0 404.0,257.7 416.0,262.2 428.0,268.2 440.0,262.6 452.0,268.8 464.0,263.0" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,256.7 320.0,259.5 332.0,259.3 344.0,258.4 356.0,260.4 368.0,256.3 380.0,251.4 392.0,249.8 404.0,257.0 416.0,256.3 428.0,270.6 440.0,272.2 452.0,249.9 464.0,246.6" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,270.5 320.0,270.5 332.0,267.3 344.0,260.7 356.0,270.6 368.0,278.1 380.0,283.2 392.0,286.4 404.0,297.2 416.0,303.4 428.0,294.1 440.0,299.9 452.0,301.2 464.0,300.4" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,263.7 320.0,263.9 332.0,241.9 344.0,253.6 356.0,261.4 368.0,260.5 380.0,257.7 392.0,259.4 404.0,249.8 416.0,252.1 428.0,250.3 440.0,247.7 452.0,240.8 464.0,235.7" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,266.3 320.0,276.3 332.0,280.1 344.0,279.7 356.0,273.2 368.0,278.5 380.0,290.6 392.0,278.5 404.0,287.3 416.0,271.1 428.0,268.5 440.0,271.4 452.0,261.2 464.0,249.8" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,259.4 320.0,266.0 332.0,262.4 344.0,272.5 356.0,266.6 368.0,279.8 380.0,280.7 392.0,282.5 404.0,287.1 416.0,289.5 428.0,303.3 440.0,316.0 452.0,316.0 464.0,316.0" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,249.2 320.0,243.5 332.0,243.6 344.0,242.8 356.0,242.5 368.0,242.5 380.0,246.3 392.0,236.1 404.0,228.4 416.0,236.9 428.0,243.1 440.0,239.1 452.0,248.8 464.0,243.8" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<polyline points="296.0,258.0 308.0,256.1 320.0,242.4 332.0,248.8 344.0,248.7 356.0,256.7 368.0,262.1 380.0,262.8 392.0,264.0 404.0,273.1 416.0,271.9 428.0,270.8 440.0,271.4 452.0,277.6 464.0,284.6" fill="none" stroke="#bd4717" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="478" y="248" dy=".34em" text-anchor="start" fill="#18283d" class="name">Average cost: high</text>
+<text x="478" y="270" dy=".34em" text-anchor="start" fill="#506276" class="">over all futures</text>
+<text x="382" y="342" dy=".34em" text-anchor="middle" fill="#506276" class="">the next three weeks</text>
+<text x="478" y="180" dy=".34em" text-anchor="start" fill="#174c94" class="name">Take the lower one</text>
+</svg>

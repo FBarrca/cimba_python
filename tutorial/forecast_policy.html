@@ -1,0 +1,628 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16. Decide how far to trust a forecast &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="17. Use an optimizer inside a policy (CFA)" href="wind_battery.html" />
+    <link rel="prev" title="15. Tune and compare policies" href="tuning.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">16. Decide how far to trust a forecast</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#train-the-forecast">Train the forecast</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#make-the-forecast-inside-the-simulation">Make the forecast inside the simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#put-it-in-the-rule">Put it in the rule</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-it-got-worse">Why it got worse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#accurate-isn-t-the-same-as-cheap">Accurate isn’t the same as cheap</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tune-the-trust">Tune the trust</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#would-you-pay-for-the-calendar">Would you pay for the calendar?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-if-we-knew-the-demand-trend">What if we knew the demand trend?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="learned_value.html">19. Train a neural network to decide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Look ahead with a buffer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">16. Decide how far to trust a forecast</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/forecast_policy.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="decide-how-far-to-trust-a-forecast">
+<h1>16. Decide how far to trust a forecast<a class="headerlink" href="#decide-how-far-to-trust-a-forecast" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> We can predict demand. Does that make the decisions better?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>put a forecast into a rule, and tune how far the rule trusts it</p></li>
+<li><p>see why the most accurate forecast isn’t always the best one</p></li>
+<li><p>price a forecast and compare it with knowing the demand trend</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/104cd3d3f70e3ee8b53d000b48c70c64/forecast_policy.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">forecast_policy.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>The bottling plant now runs promotions. In a promotion week customers want
+about twice as much of a drink, and the week after they want less. <code class="docutils literal notranslate"><span class="pre">MostUrgent</span></code>
+from <a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a> knows nothing about this. It sees the stock fall and reacts.</p>
+<p>A forecast sounds like the obvious improvement. We’ll train one, check that it
+is accurate, and put it in the rule. The plant then costs <strong>€514 a week more</strong>.</p>
+<p>In this chapter we find out why, fix the policy so the forecast pays, and
+ask how much more we might save if we knew next week’s demand trend.</p>
+<p>The script is <a class="reference download internal" download="" href="../_downloads/4e75e4c1e6b66661bbbce111dc47d028/bottling_forecast.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/bottling_forecast.py</span></code></a>.
+It runs in about a minute and needs the <code class="docutils literal notranslate"><span class="pre">sklearn</span></code> and <code class="docutils literal notranslate"><span class="pre">optimize</span></code> extras.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_forecast
+</pre></div>
+</div>
+<section id="train-the-forecast">
+<h2>Train the forecast<a class="headerlink" href="#train-the-forecast" title="Link to this heading"></a></h2>
+<p>We want each drink’s demand over the next seven days. The model gets four
+numbers that the plant really knows at midnight:</p>
+<ul class="simple">
+<li><p>orders over the last seven days, and over the seven days before that</p></li>
+<li><p>the share of promotion days in the next seven days, from the marketing
+calendar</p></li>
+<li><p>the share of promotion days in the last seven days</p></li>
+</ul>
+<p>Each drink gets its own linear regression, fitted on three years of past
+orders. We count what customers <strong>ordered</strong>, not what was shipped. Shipments
+would make a drink that was out of stock look unpopular.</p>
+<p>How much does that matter? <code class="docutils literal notranslate"><span class="pre">ShippedDrink</span></code> is the same plant with a data feed that only
+sees shipments. We trained the forecast on each feed and compared it with real orders:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_forecast<span class="w"> </span>--checks
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Trained on     Mean error  Promotion week: forecast   real
+Orders             -0.017                      1.94   1.93
+Shipments          -0.108                      1.76   1.93
+</pre></div>
+</div>
+<p>Trained on shipments, the forecast is about 11% of mean demand too low, and the gap is
+wider in promotion weeks, when the stock runs out most. A policy that trusts it makes too
+little, runs out again, and records low sales again.</p>
+<p>If you only have sales data, mark the days when you were out of stock. Real demand was
+<em>at least</em> what you sold. Don’t delete those days, because then the model never sees
+your busiest weeks. In <a class="reference internal" href="retail/history.html"><span class="doc">1. What did customers really want?</span></a> you can try fitting demand
+from those lower bounds and check the result against a shop’s ledger.</p>
+<p>To see what the calendar adds, we also fit a version that only sees past
+orders. Here is how far each forecast is off on orders it hasn’t seen, as a
+share of mean demand.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Mean absolute error of next week&#39;s demand
+  Always the mean     0.395
+  Recent orders       0.381
+  Orders and calendar 0.305
+</pre></div>
+</div>
+<p>With the calendar, the error is 23% lower than when we always assume the mean.</p>
+</section>
+<section id="make-the-forecast-inside-the-simulation">
+<h2>Make the forecast inside the simulation<a class="headerlink" href="#make-the-forecast-inside-the-simulation" title="Link to this heading"></a></h2>
+<p>The forecast depends on the orders of each simulated quarter, so it has to be
+made while the simulation runs. <code class="docutils literal notranslate"><span class="pre">ForecastDrink</span></code> adds a process that wakes up
+at midnight, asks the model and then records the orders of the next day.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ForecastDrink</span><span class="p">(</span><span class="n">Drink</span><span class="p">):</span>
+    <span class="n">promo</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mf">7.0</span><span class="p">)</span>   <span class="c1"># the calendar, known in advance</span>
+    <span class="n">forecast</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">days</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">WEEK</span><span class="p">)</span>      <span class="c1"># orders per day, newest first</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">priority</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>                         <span class="c1"># before the line decides</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">look_ahead</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">)):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span>
+        <span class="n">before</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">outlook</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">()</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recorded</span><span class="p">()</span> <span class="o">-</span> <span class="n">before</span>
+            <span class="n">before</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">recorded</span><span class="p">()</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">recorded</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Pallets ordered so far, shipped or not.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ordered</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Demand over the next seven days, relative to the mean.&quot;&quot;&quot;</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="n">previous</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">WEEK</span><span class="p">):</span>
+            <span class="n">last</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">WEEK</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="p">)</span>
+            <span class="n">previous</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">days</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">WEEK</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">WEEK</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">forecast</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span>
+            <span class="n">last</span><span class="p">,</span> <span class="n">previous</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">promotion</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">promotion</span><span class="p">(</span><span class="o">-</span><span class="n">WEEK</span><span class="p">)))</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">promotion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">first</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Share of promotion days in the week starting ``first`` days from now.&quot;&quot;&quot;</span>
+        <span class="n">share</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">WEEK</span><span class="p">):</span>
+            <span class="n">day</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">+</span> <span class="n">first</span> <span class="o">+</span> <span class="n">i</span> <span class="o">+</span> <span class="mf">0.5</span>
+            <span class="k">if</span> <span class="n">day</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">share</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">promo</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="n">WEEK</span>
+        <span class="k">return</span> <span class="n">share</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn</span></code> binds the fitted regression, and <code class="docutils literal notranslate"><span class="pre">predict</span></code> passes the
+four features in the order used for training. The calendar is a <code class="docutils literal notranslate"><span class="pre">Series</span></code> that
+the drink may read ahead, because promotions are planned weeks in advance. It
+never reads <code class="docutils literal notranslate"><span class="pre">trend</span></code>, the true demand level.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">forecasting_plant</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">models</span><span class="p">,</span> <span class="n">drink</span><span class="o">=</span><span class="n">ForecastDrink</span><span class="p">):</span>
+    <span class="n">plant</span> <span class="o">=</span> <span class="n">bind</span><span class="p">(</span><span class="n">Plant</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">drink</span><span class="p">),</span> <span class="n">orders</span><span class="o">=</span><span class="n">ORDERS_VARIED</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">,</span> <span class="n">models</span><span class="p">):</span>
+        <span class="n">weeks</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">promotion_weeks</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;trend&quot;</span><span class="p">,</span> <span class="s2">&quot;promo&quot;</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+        <span class="n">d</span><span class="o">.</span><span class="n">trend</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">promo</span> <span class="o">=</span> <span class="n">weeks</span><span class="p">[</span><span class="s2">&quot;trend&quot;</span><span class="p">],</span> <span class="n">weeks</span><span class="p">[</span><span class="s2">&quot;promo&quot;</span><span class="p">]</span>
+        <span class="n">d</span><span class="o">.</span><span class="n">forecast</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">plant</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">generated</span></code> returns the trend and the calendar as two columns of the same
+draw, so a promotion in the calendar always comes with its extra demand.
+See <a class="reference internal" href="../concepts/predictions.html"><span class="doc">Predictions during a trial</span></a> for more on fitted models as inputs.</p>
+</section>
+<section id="put-it-in-the-rule">
+<h2>Put it in the rule<a class="headerlink" href="#put-it-in-the-rule" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MostUrgent</span></code> asks two questions, and both depend on days of cover:</p>
+<ol class="arabic simple">
+<li><p>Which drink will run out first?</p></li>
+<li><p>Has the current run lasted long enough?</p></li>
+</ol>
+<p>A forecast changes how many days the stock will last. We could use it for both
+questions, for one, or only partly. So the new policy has two extra settings
+between 0 and 1. With a trust of 0 it assumes mean demand, exactly as before.
+With a trust of 1 it takes the forecast at face value.</p>
+<p>For example, there are 100 pallets of Lemon, which normally sells 25 a day. The
+forecast says 60% more than normal.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 50.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Trust</p></th>
+<th class="head"><p>Demand the policy expects</p></th>
+<th class="head"><p>Days of stock</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>25 a day</p></td>
+<td><p>4.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.25</p></td>
+<td><p>25 × (1 + 0.25 × 0.6) = 28.75 a day</p></td>
+<td><p>3.5</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>25 × 1.6 = 40 a day</p></td>
+<td><p>2.5</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">TrustForecast</span><span class="p">(</span><span class="n">Policy</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;``MostUrgent``, with a separate trust in the forecast for each question.&quot;&quot;&quot;</span>
+
+    <span class="n">start</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">4.5</span>
+    <span class="n">target</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">9.5</span>
+    <span class="n">trust_next</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>       <span class="c1"># which drink is next?</span>
+    <span class="n">trust_length</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>     <span class="c1"># how long is the run?</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cover</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">trust</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">drink</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">drink</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">trust</span> <span class="o">*</span> <span class="p">(</span><span class="n">drink</span><span class="o">.</span><span class="n">outlook</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">))</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">next_drink</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="n">plant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span>
+        <span class="k">if</span> <span class="n">plant</span><span class="o">.</span><span class="n">running</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">cover</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">setup</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trust_length</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">target</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">plant</span><span class="o">.</span><span class="n">setup</span>
+        <span class="n">urgent</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cover</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trust_next</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">cover</span><span class="p">(</span><span class="n">urgent</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trust_next</span><span class="p">):</span>
+                <span class="n">urgent</span> <span class="o">=</span> <span class="n">i</span>
+        <span class="k">return</span> <span class="n">urgent</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cover</span><span class="p">(</span><span class="n">urgent</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">trust_next</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+</pre></div>
+</div>
+<p>First we set both trusts to 1, and tune <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">target</span></code> again for each
+forecast.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                       Start Target       Trust  Lost  Cost/week  vs none          95% CI
+No forecast             7.25   12.5 0.00 / 0.00  42.7     12,553
+Orders, full trust       7.5  11.25 1.00 / 1.00  46.0     13,058     +505    +470 to +540
+Calendar, full trust    6.75   9.75 1.00 / 1.00  49.3     13,067     +514    +469 to +559
+</pre></div>
+</div>
+<p>Both forecasts make the plant worse, and the more accurate one is no better
+than the other. If we had stopped at the forecast error, we would have put it
+into use.</p>
+</section>
+<section id="why-it-got-worse">
+<h2>Why it got worse<a class="headerlink" href="#why-it-got-worse" title="Link to this heading"></a></h2>
+<p>We use the calendar forecast for one question at a time.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                     Start Target       Trust  Lost  Cost/week  vs none          95% CI
+next drink only          6  10.75 1.00 / 0.00  48.0     12,602      +49      +16 to +82
+run length only        6.5     11 0.00 / 1.00  49.5     13,213     +661    +613 to +708
+</pre></div>
+</div>
+<p>The damage comes from the <strong>run length</strong>. When Cola is expected to sell well,
+the rule makes a longer run of Cola. Meanwhile the other four drinks run down.
+A decision that is right for Cola is wrong for the plant, because they share
+one line.</p>
+<p>For choosing the next drink, the forecast makes little difference. When a drink
+sells fast, its stock falls fast, so the old rule already notices. <strong>The
+stock is information too</strong>, and much of the forecast repeats it.</p>
+</section>
+<section id="accurate-isn-t-the-same-as-cheap">
+<h2>Accurate isn’t the same as cheap<a class="headerlink" href="#accurate-isn-t-the-same-as-cheap" title="Link to this heading"></a></h2>
+<p>Error measures treat too high and too low alike. The business doesn’t. Take one drink
+and four weeks. We stock exactly what the forecast says. A pallet left over costs €7 for
+the week, and a pallet short costs €120.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 10.0%" />
+<col style="width: 10.0%" />
+<col style="width: 10.0%" />
+<col style="width: 10.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>Wk 1</p></th>
+<th class="head"><p>Wk 2</p></th>
+<th class="head"><p>Wk 3</p></th>
+<th class="head"><p>Wk 4</p></th>
+<th class="head"><p>Mean abs. error</p></th>
+<th class="head"><p>Cost</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Real demand</p></td>
+<td><p>100</p></td>
+<td><p>130</p></td>
+<td><p>80</p></td>
+<td><p>110</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Forecast A</p></td>
+<td><p>80</p></td>
+<td><p>110</p></td>
+<td><p>90</p></td>
+<td><p>120</p></td>
+<td><p>15</p></td>
+<td><p>€4,940</p></td>
+</tr>
+<tr class="row-even"><td><p>Forecast B</p></td>
+<td><p>120</p></td>
+<td><p>150</p></td>
+<td><p>70</p></td>
+<td><p>100</p></td>
+<td><p>15</p></td>
+<td><p>€2,680</p></td>
+</tr>
+<tr class="row-odd"><td><p>A plus 30 pallets</p></td>
+<td><p>110</p></td>
+<td><p>140</p></td>
+<td><p>120</p></td>
+<td><p>150</p></td>
+<td><p>25</p></td>
+<td><p><strong>€700</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>A and B are equally accurate, but A is too low when it hurts. The third forecast is the
+least accurate and by far the cheapest.</p>
+<p>For one drink and one week, there is even a formula for how much to stock. Cover demand
+with a chance of 120 / (120 + 7), or about 94%. So we don’t need the middle of the
+forecast, but a point near the top of its range. That is why a forecast should come
+with a <strong>range</strong>, not only one number.</p>
+<p>The plant has no such formula, because the drinks share a line. But we can simulate it.
+We make the calendar forecast too low or too high on purpose:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Forecast           Abs. error  Full trust  Tuned trust
+As fitted               0.305      12,991       12,358
+-20% of the mean        0.334      13,543       12,367
++20% of the mean        0.364      12,879       12,356
+</pre></div>
+</div>
+<p>At full trust, the forecast that is too low is <em>more accurate</em> than the one that is too
+high, and costs €664 a week more. In the last column all three cost about the same. That
+policy keeps its own safety stock and only partly trusts the forecast, so these errors
+hardly matter.</p>
+<p><strong>Choose between forecasts by the cost of the decisions they lead to.</strong> An error
+measure can’t show you that.</p>
+</section>
+<section id="tune-the-trust">
+<h2>Tune the trust<a class="headerlink" href="#tune-the-trust" title="Link to this heading"></a></h2>
+<p>Instead of guessing how far to trust a forecast, we let the search decide. The
+two trusts become decisions next to <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">target</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tune</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">trust</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span> <span class="n">evaluations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Tune start and target, and the two trusts unless they are given.&quot;&quot;&quot;</span>
+    <span class="n">policy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">policy</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">start</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">policy</span><span class="o">.</span><span class="n">target</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">trust</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">policy</span><span class="o">.</span><span class="n">trust_next</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+        <span class="n">policy</span><span class="o">.</span><span class="n">trust_length</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">decision</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">policy</span><span class="o">.</span><span class="n">trust_next</span><span class="p">,</span> <span class="n">policy</span><span class="o">.</span><span class="n">trust_length</span> <span class="o">=</span> <span class="n">trust</span>
+    <span class="n">cb</span><span class="o">.</span><span class="n">Optimization</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">minimize</span><span class="o">=</span><span class="k">lambda</span> <span class="n">results</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">plant</span><span class="p">]</span><span class="o">.</span><span class="n">cost</span><span class="p">,</span>
+                    <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+                        <span class="n">evaluations</span><span class="o">=</span><span class="n">evaluations</span> <span class="ow">or</span> <span class="p">(</span><span class="mi">300</span> <span class="k">if</span> <span class="n">trust</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">120</span><span class="p">),</span>
+                        <span class="n">workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">policy</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                       Start Target       Trust  Lost  Cost/week  vs none          95% CI
+Orders, tuned              7  12.75 0.40 / 0.10  43.9     12,631      +78     +49 to +108
+Calendar, tuned         6.75  11.25 0.25 / 0.20  43.8     12,441     -112     -142 to -82
+</pre></div>
+</div>
+<p>Now the calendar forecast saves <strong>€112 a week</strong>. The policy moves only a
+quarter of the way from mean demand towards the forecast.</p>
+<p>The forecast from recent orders still doesn’t pay. A trust of 0 was allowed
+and would have been €78 cheaper, but the search didn’t find it. Costs are
+nearly flat around the best settings, and a search with four settings and 250
+simulated quarters can miss by this much. Treat differences below about €100
+as a tie, even when the confidence interval excludes zero. The interval
+covers the luck in the final comparison, not the luck in the search.</p>
+<p>This kind of policy is a simple form of a <em>cost function approximation</em>: we
+adjust the numbers that go into a decision, and tune the adjustment on the real
+objective. In <a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a> the decision itself comes from an optimization
+problem.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The script stores the settings that the searches found, so it runs quickly.
+Add <code class="docutils literal notranslate"><span class="pre">--tune</span></code> to repeat the searches, which takes about five minutes.</p>
+</div>
+</section>
+<section id="would-you-pay-for-the-calendar">
+<h2>Would you pay for the calendar?<a class="headerlink" href="#would-you-pay-for-the-calendar" title="Link to this heading"></a></h2>
+<p>Suppose a supplier charges <strong>€100 a week</strong> for the calendar feed. The fee
+is fixed and the plant can keep its old rule for free. Before you sign,
+use the last row above to calculate the change in total weekly cost.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fee</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">change</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="o">-</span><span class="mi">112</span><span class="p">,</span> <span class="o">-</span><span class="mi">142</span><span class="p">,</span> <span class="o">-</span><span class="mi">82</span>  <span class="c1"># tuned calendar minus no forecast</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">change</span> <span class="o">+</span> <span class="n">fee</span><span class="p">,</span> <span class="p">(</span><span class="n">lower</span> <span class="o">+</span> <span class="n">fee</span><span class="p">,</span> <span class="n">upper</span> <span class="o">+</span> <span class="n">fee</span><span class="p">))</span>  <span class="c1"># -12 (-42, 18)</span>
+</pre></div>
+</div>
+<p>The estimated saving is €12 a week. The 95% interval for the mean change
+runs from saving €42 to <strong>spending €18 more</strong>. If the buyer requires the
+whole interval to show savings, ask for a fee below about €82 or hold off.
+That price uses the rounded results for these fixed policies. It leaves
+no allowance for integration costs or a change in customer behaviour.</p>
+</section>
+<section id="what-if-we-knew-the-demand-trend">
+<h2>What if we knew the demand trend?<a class="headerlink" href="#what-if-we-knew-the-demand-trend" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">KnownDemand</span></code> reads the true demand level for the next seven days and
+averages it. Even with this advantage the plant still faces random order
+times and sizes. The planner could never read tomorrow’s <code class="docutils literal notranslate"><span class="pre">trend</span></code> in
+production. We use it here to see what the rule can do with better information.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">KnownDemand</span><span class="p">(</span><span class="n">ForecastDrink</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A benchmark that reads the true demand level. No planner can do this.&quot;&quot;&quot;</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">WEEK</span><span class="p">):</span>
+            <span class="n">level</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trend</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">+</span> <span class="n">i</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">WEEK</span>
+        <span class="k">return</span> <span class="n">level</span>
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/bottling_forecast.svg"><img alt="At full trust both forecasts add about 500 euros a week. With tuned trust, recent orders add 78 euros, the calendar saves 112 and known demand saves 694." src="../_images/bottling_forecast.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Change in weekly cost against the rule without a forecast. Bars are 95%
+confidence intervals.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>With the true trend, the tuned rule saves <strong>€694 a week</strong> against the
+rule without a forecast. The calendar regression saves €112 against the
+same baseline. The gap is <strong>€582 a week</strong> before fees. It compares two
+tuned rules. Another policy might use the same information differently.</p>
+<p>In <a class="reference internal" href="tuning.html"><span class="doc">15. Tune and compare policies</span></a>, choosing the drinks by urgency saved €2,192 a week.
+That larger gain came from changing the rule itself.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Judge a forecast by the decisions it leads to, not by its error.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Forecast error</p></td>
+<td><p>How far the forecast is from what really happens.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Trust</p></td>
+<td><p>How much of the forecast the policy uses. 0 ignores it, 1 believes it
+completely.</p></td>
+</tr>
+<tr class="row-even"><td><p>Outlook</p></td>
+<td><p>The forecast for the next week compared with normal demand. 1.6 means
+60% more than normal.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lost demand</p></td>
+<td><p>Orders you couldn’t fill. Sales data don’t show them, so sales are lower than
+demand.</p></td>
+</tr>
+<tr class="row-even"><td><p>Known demand trend</p></td>
+<td><p>A simulation benchmark that reveals the next week’s demand level
+while individual orders remain uncertain.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A more accurate forecast can lead to worse decisions. Judge it by what it does
+to the objective.</p></li>
+<li><p>Two equally accurate forecasts can cost very different amounts, because too little and
+too much don’t cost the same.</p></li>
+<li><p>Train on what customers wanted, not on what you shipped.</p></li>
+<li><p>A forecast helps when it knows something the state doesn’t show yet, such as
+a planned promotion.</p></li>
+<li><p>Tune how far the policy trusts a forecast, separately for each question it
+answers.</p></li>
+<li><p>Include the cost of the data feed when deciding whether to buy it.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>Even with the true trend this policy only looks at days of cover, one drink
+at a time. It never asks what the line will be doing next week if it makes
+Cola now. The policy in <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a> does: it simulates the coming weeks before
+each choice.</p>
+<p>First, <a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a> leaves the plant for one chapter. There an optimizer
+makes the decision, and we tune how far it trusts a forecast of the wind.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> shows other ways to bring in a forecast.</p></li>
+<li><p><a class="reference internal" href="rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a> updates a random forest from the latest orders.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="tuning.html" class="btn btn-neutral float-left" title="15. Tune and compare policies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="wind_battery.html" class="btn btn-neutral float-right" title="17. Use an optimizer inside a policy (CFA)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

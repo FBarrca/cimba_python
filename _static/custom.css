@@ -1,0 +1,176 @@
+.rst-content tt.literal, .rst-content code.literal {
+    color: #2c3e50 !important;
+    background: #f3f6f6 !important;
+    border: 1px solid #e1e4e5 !important;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 90%;
+    padding: 2px 3px;
+    border-radius: 3px;
+    vertical-align: -45%;
+    display: inline-block;
+    line-height: 1.0;
+}
+
+.rst-content code-literal .xref {
+    color: #2980b9 !important;
+    font-weight: bold;
+}
+
+/* Keep the input tables readable without scrolling across the page. */
+.wy-table-responsive table.input-choices th,
+.wy-table-responsive table.input-choices td {
+    white-space: normal;
+    overflow-wrap: normal;
+}
+.rst-content table.input-choices code.literal,
+.rst-content table.input-choices code.literal .pre {
+    max-width: 100%;
+    white-space: normal;
+    vertical-align: baseline;
+    line-height: 1.3;
+}
+.wy-table-responsive table.input-names td:first-child {
+    white-space: nowrap;
+}
+.rst-content dt[id^="cimba.inputs."] .pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 560px), (min-width: 769px) and (max-width: 900px) {
+    .wy-table-responsive table.input-choices th,
+    .wy-table-responsive table.input-choices td {
+        padding: .55em;
+    }
+    .rst-content table.input-choices code.literal {
+        font-size: .75rem;
+    }
+}
+@media (max-width: 385px) {
+    .rst-content table.input-choices code.literal .pre {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ---- Architecture diagrams (inline SVG) ---- */
+.cdiag {
+    margin: 1.2em 0 1.6em;
+    overflow-x: auto;
+}
+.cdiag svg {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    display: block;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.cdiag .band { fill: #f7f9fb; stroke: #e3e8ee; }
+.cdiag .band.native { fill: #eef2f7; }
+.cdiag .band-label { font-size: 12px; font-weight: 700; fill: #52606d; letter-spacing: .04em; text-transform: uppercase; }
+.cdiag .band-note { font-size: 11px; fill: #7b8794; }
+.cdiag .box { fill: #ffffff; stroke: #9aa5b1; stroke-width: 1.2; rx: 6; }
+.cdiag .box.user { fill: #f1f5f9; stroke: #b8c2cc; stroke-dasharray: 4 3; }
+.cdiag .box.native { fill: #f8fafc; stroke: #7b8794; }
+.cdiag .box.pillar { fill: #fff1e0; stroke: #e8871e; stroke-width: 2; }
+.cdiag .box.pillar-soft { fill: #fff8ef; stroke: #f0b26a; stroke-width: 1.4; }
+.cdiag .title { font-size: 13.5px; font-weight: 700; fill: #1f2933; font-family: SFMono-Regular, Menlo, Consolas, monospace; }
+.cdiag .title.plain { font-family: inherit; }
+.cdiag .sub { font-size: 11px; fill: #52606d; }
+.cdiag .pillar-text { fill: #8a4b00; }
+.cdiag .edge { stroke: #7b8794; stroke-width: 1.5; fill: none; }
+.cdiag .edge.pillar { stroke: #e8871e; stroke-width: 2; }
+.cdiag .edge.dashed { stroke-dasharray: 5 4; }
+.cdiag .edge-label { font-size: 11px; fill: #52606d; font-style: italic; }
+.cdiag .edge-label.pillar { fill: #b35c00; }
+.cdiag .arrowhead { fill: #7b8794; }
+.cdiag .arrowhead.pillar { fill: #e8871e; }
+.cdiag a { cursor: pointer; }
+.cdiag a:hover .box { stroke: #2980b9; stroke-width: 2.2; }
+.cdiag a:hover .box.pillar { stroke: #b35c00; stroke-width: 2.6; }
+.cdiag a:focus { outline: none; }
+.cdiag a:focus .box { stroke: #2980b9; stroke-width: 2.6; }
+.cdiag-caption { font-size: 90%; color: #52606d; margin-top: -0.8em; margin-bottom: 1.5em; }
+.cdiag-legend { display: inline-block; width: 12px; height: 12px; border: 2px solid #e8871e; background: #fff1e0; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+
+/* ---- Mermaid diagrams: natural size, scroll when wide ---- */
+.mermaid-container > pre > svg, pre.mermaid > svg {
+    height: auto !important;
+    max-height: 1100px;
+}
+.mermaid-container { overflow-x: auto; }
+
+/* Keep the short forecast captions close to their plots. */
+.rst-content figure.forecast-plot {
+    margin: 1.5rem 0 1.75rem;
+}
+.rst-content figure.forecast-plot img {
+    display: block;
+}
+.rst-content figure.forecast-plot figcaption p {
+    margin: 0;
+    padding: .65rem 0 0;
+    border-top: 1px solid #dce3e9;
+    color: #43576a;
+    font-size: .925rem;
+    line-height: 1.5;
+}
+.rst-content figure.forecast-plot .caption-text {
+    font-style: normal;
+}
+
+/* The box that opens each tutorial chapter. */
+.rst-content .admonition.chapter-goals {
+    background: #f4f8fb;
+    border-left: 4px solid #2980b9;
+    padding: 14px 18px 6px;
+}
+.rst-content .admonition.chapter-goals .admonition-title {
+    background: none;
+    color: #1f618d;
+    margin: 0 0 8px;
+    padding: 0;
+}
+.rst-content .admonition.chapter-goals .admonition-title:before { content: none; }
+.rst-content .admonition.chapter-goals p { margin-bottom: 8px; }
+.rst-content .admonition.chapter-goals ul { margin-bottom: 10px; }
+
+/* Headings on the tutorial's overview pages that stay out of the sidebar. */
+.rst-content p.rubric.page-part {
+    font-family: "Roboto Slab", ff-tisa-web-pro, Georgia, Arial, sans-serif;
+    font-size: 150%;
+    font-weight: 700;
+    margin: 28px 0 16px;
+}
+
+/* One sentence to remember, near the end of each chapter. */
+.rst-content .admonition.idea-to-keep {
+    background: #fdf6ef;
+    border-left: 4px solid #bd4717;
+    padding: 14px 18px 4px;
+    font-size: 112%;
+}
+.rst-content .admonition.idea-to-keep .admonition-title {
+    background: none;
+    color: #a03c12;
+    font-size: 85%;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.rst-content .admonition.idea-to-keep .admonition-title:before { content: none; }
+
+/* Technical details that a first reading can skip. */
+.rst-content .admonition.under-the-hood {
+    background: #f7f8f9;
+    border-left: 4px solid #b8c2cc;
+    padding: 12px 18px 4px;
+    font-size: 92%;
+}
+.rst-content .admonition.under-the-hood .admonition-title {
+    background: none;
+    color: #52606d;
+    margin: 0 0 6px;
+    padding: 0;
+}
+.rst-content .admonition.under-the-hood .admonition-title:before { content: none; }
+
+/* A small diagram, which would otherwise be scaled up to the page width. */
+.rst-content .narrow-diagram { max-width: 420px; margin: 0 auto; }

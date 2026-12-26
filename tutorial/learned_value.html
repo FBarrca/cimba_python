@@ -1,0 +1,493 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>19. Train a neural network to decide &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="20. Stress-test a policy and guard it" href="stress_test.html" />
+    <link rel="prev" title="18. Plan ahead with simulated futures" href="lookahead.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sequential_decisions.html">12. Think in sequential decisions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="averages.html">13. See why plans based on averages fail</a></li>
+<li class="toctree-l3"><a class="reference internal" href="framing.html">14. Turn a problem into a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tuning.html">15. Tune and compare policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="forecast_policy.html">16. Decide how far to trust a forecast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wind_battery.html">17. Use an optimizer inside a policy (CFA)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lookahead.html">18. Plan ahead with simulated futures</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">19. Train a neural network to decide</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-the-network-learns">What the network learns</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ask-the-network">Ask the network</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#learn-from-the-right-states">Learn from the right states</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#compare-them">Compare them</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-is-it-better-than-its-teacher">Why is it better than its teacher?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#when-not-to-use-it">When not to use it</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-score-so-far">The score so far</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="stress_test.html">20. Stress-test a policy and guard it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="recommendation.html">21. Weigh the risks and choose a policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proving.html">22. Prove a policy and keep it working</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Look ahead with a buffer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+      <li class="breadcrumb-item active">19. Train a neural network to decide</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/learned_value.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="train-a-neural-network-to-decide">
+<h1>19. Train a neural network to decide<a class="headerlink" href="#train-a-neural-network-to-decide" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Can a model remember what good decisions look like?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>train a network on simulated costs</p></li>
+<li><p>collect the situations that really occur</p></li>
+<li><p>test an explanation before you believe it</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/3379674ad6c55bcb24ab9a33d1c3d442/lookahead.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">lookahead.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>The planner in <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a> runs 1,600 small simulations for every decision,
+then forgets them. The next time the plant is in a similar state, it starts
+from nothing.</p>
+<p>In this chapter we run those simulations beforehand, for thousands of plant
+states, and train a neural network on the answers. The policy then only asks
+the network. It decides about <strong>60 times faster</strong> and costs <strong>€385 a week less</strong>
+than the planner that taught it.</p>
+<p>We didn’t expect the second part. We’ll test one explanation and find that it’s
+wrong, which is a useful habit with any learned policy.</p>
+<p>The script is <a class="reference download internal" download="" href="../_downloads/4b226289028688dd515e65611b87efdc/bottling_value.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/bottling_value.py</span></code></a>.
+It runs in about three minutes and needs the <code class="docutils literal notranslate"><span class="pre">sklearn</span></code> and <code class="docutils literal notranslate"><span class="pre">optimize</span></code> extras.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_value
+</pre></div>
+</div>
+<section id="what-the-network-learns">
+<h2>What the network learns<a class="headerlink" href="#what-the-network-learns" title="Link to this heading"></a></h2>
+<p>The network sees what the planner sees:</p>
+<ul class="simple">
+<li><p>days of stock for each drink</p></li>
+<li><p>the forecast for each drink</p></li>
+<li><p>which drink the line is set up for</p></li>
+</ul>
+<p>It returns 16 numbers, one per option: how much worse is this option than the
+best one? In the terms of <a class="reference internal" href="sequential_decisions.html"><span class="doc">12. Think in sequential decisions</span></a> this is a <em>value function
+approximation</em>. We don’t store a plan or a rule. We store an estimate of what
+each choice will cost later.</p>
+<p>For example, for a plant with little Lemon the answers could look like this. The
+numbers are made up:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Extra cost over the next 21 days</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lemon, normal run</p></td>
+<td><p>€0 (the best option)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lemon, short run</p></td>
+<td><p>€300</p></td>
+</tr>
+<tr class="row-even"><td><p>Continue with Cola</p></td>
+<td><p>€1,900</p></td>
+</tr>
+<tr class="row-odd"><td><p>Wait</p></td>
+<td><p>€2,600</p></td>
+</tr>
+</tbody>
+</table>
+<p>The policy picks the option with the lowest number. That is all it does while the
+plant runs. The hard work of looking ahead was done during training.</p>
+<p><code class="docutils literal notranslate"><span class="pre">option_costs</span></code> computes the training answers with the <code class="docutils literal notranslate"><span class="pre">imagine</span></code> function of
+the last chapter. It needs no plant, so it can use all processor cores.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@njit</span><span class="p">(</span><span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">option_costs</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">surprises</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Mean imagined cost of every option in every state.&quot;&quot;&quot;</span>
+    <span class="n">demand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">DEMAND</span><span class="p">)</span>
+    <span class="n">costs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">),</span> <span class="n">OPTIONS</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)):</span>
+        <span class="n">cover</span><span class="p">,</span> <span class="n">outlook</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="p">:</span><span class="n">N</span><span class="p">],</span> <span class="n">states</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">N</span><span class="p">:</span><span class="mi">2</span> <span class="o">*</span> <span class="n">N</span><span class="p">]</span>
+        <span class="n">setup</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">states</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">N</span><span class="p">:]))</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">N</span> <span class="o">*</span> <span class="p">(</span><span class="n">AHEAD</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">FUTURES</span><span class="p">):</span>
+            <span class="n">surprise</span> <span class="o">=</span> <span class="n">surprises</span><span class="p">[(</span><span class="n">s</span> <span class="o">*</span> <span class="n">FUTURES</span> <span class="o">+</span> <span class="n">f</span><span class="p">)</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">surprises</span><span class="p">)]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+                <span class="n">level</span> <span class="o">=</span> <span class="mf">0.0</span>
+                <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">AHEAD</span><span class="p">):</span>
+                    <span class="n">memory</span> <span class="o">=</span> <span class="n">MEMORY</span> <span class="k">if</span> <span class="n">week</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+                    <span class="n">level</span> <span class="o">=</span> <span class="n">memory</span> <span class="o">*</span> <span class="n">level</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">memory</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">surprise</span><span class="p">[</span><span class="n">week</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span>
+                    <span class="n">future</span><span class="p">[</span><span class="n">N</span> <span class="o">*</span> <span class="n">week</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">SPREAD</span> <span class="o">*</span> <span class="n">level</span> <span class="o">-</span> <span class="n">SPREAD</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+                <span class="n">future</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*=</span> <span class="n">outlook</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">option</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">OPTIONS</span><span class="p">):</span>
+                <span class="n">drink</span><span class="p">,</span> <span class="n">size</span> <span class="o">=</span> <span class="n">decode</span><span class="p">(</span><span class="n">option</span><span class="p">)</span>
+                <span class="n">costs</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="n">option</span><span class="p">]</span> <span class="o">+=</span> <span class="n">imagine</span><span class="p">(</span>
+                    <span class="n">cover</span> <span class="o">*</span> <span class="n">demand</span><span class="p">,</span> <span class="n">demand</span><span class="p">,</span> <span class="n">future</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="n">drink</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span>
+                    <span class="n">START</span><span class="p">,</span> <span class="n">TARGET</span><span class="p">,</span> <span class="n">HORIZON</span><span class="p">)</span> <span class="o">/</span> <span class="n">FUTURES</span>
+    <span class="k">return</span> <span class="n">costs</span>
+</pre></div>
+</div>
+<p>The network is a standard one from scikit-learn, with two layers of 64 units.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">costs</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit how much worse each option is than the best one, in thousands of euros.&quot;&quot;&quot;</span>
+    <span class="n">regret</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">costs</span> <span class="o">-</span> <span class="n">costs</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">WORST</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span>
+    <span class="n">network</span> <span class="o">=</span> <span class="n">MLPRegressor</span><span class="p">(</span><span class="n">hidden_layer_sizes</span><span class="o">=</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">early_stopping</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                           <span class="n">batch_size</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
+                           <span class="n">learning_rate_init</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">network</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">regret</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>We subtract the best cost in each state, because the policy only needs the
+differences. We also cap them at €6,000. Whether a bad option costs €10,000 or
+€50,000 too much makes no difference, and without the cap the network would
+spend its effort on those numbers.</p>
+</section>
+<section id="ask-the-network">
+<h2>Ask the network<a class="headerlink" href="#ask-the-network" title="Link to this heading"></a></h2>
+<p>The policy replaces <code class="docutils literal notranslate"><span class="pre">PlanAhead</span></code> and changes only how the costs are found.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">LearnedValue</span><span class="p">(</span><span class="n">RunPolicy</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Look up what each option costs.&quot;&quot;&quot;</span>
+
+    <span class="n">value</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">state</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">N</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">score_options</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+            <span class="n">drink</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span><span class="o">.</span><span class="n">drinks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">drink</span><span class="o">.</span><span class="n">cover</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="n">N</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">drink</span><span class="o">.</span><span class="n">outlook</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">N</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">plant</span><span class="o">.</span><span class="n">setup</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">predict_into</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">predict_into</span></code> writes all 16 predictions into <code class="docutils literal notranslate"><span class="pre">score</span></code> with one request.</p>
+</section>
+<section id="learn-from-the-right-states">
+<h2>Learn from the right states<a class="headerlink" href="#learn-from-the-right-states" title="Link to this heading"></a></h2>
+<p>Which states should we train on? At first we don’t know which ones the plant
+will visit, so we make up 8,000 random ones. Many of them are unrealistic, such
+as four drinks being empty at once.</p>
+<p>After that we can do better. Someone who learns to drive on an empty car park still has
+to practise on the roads they will really use. So we run the plant with the first
+network and record every state in which it had to choose. With <code class="docutils literal notranslate"><span class="pre">record=True</span></code> the results keep the
+features of each request:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">visited_states</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;States in which the plant had to choose while it followed ``model``.&quot;&quot;&quot;</span>
+    <span class="n">plant</span> <span class="o">=</span> <span class="n">forecasting_plant</span><span class="p">(</span><span class="n">learned</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">fit</span><span class="p">())</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">WINDOW</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">plant</span><span class="o">.</span><span class="n">policy</span><span class="p">]</span><span class="o">.</span><span class="n">value</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">call</span><span class="o">.</span><span class="n">features</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">record</span><span class="o">.</span><span class="n">requests</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">r</span><span class="p">)])</span>
+    <span class="k">return</span> <span class="n">states</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">))[:</span><span class="n">n</span><span class="p">]]</span>
+</pre></div>
+</div>
+<p>We compute the true answers for those states, add them to the training data and
+train again. A better network leads the plant to different states, so we repeat
+this three times.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">learn</span><span class="p">(</span><span class="n">rounds</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">STATES</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">fit_model</span><span class="o">=</span><span class="n">train</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Yield a model trained on random states, then on the states each model led to.&quot;&quot;&quot;</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">surprises</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">200_000</span><span class="p">,</span> <span class="n">AHEAD</span><span class="p">,</span> <span class="n">N</span><span class="p">))</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">random_states</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">costs</span> <span class="o">=</span> <span class="n">option_costs</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">surprises</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">),</span> <span class="p">(</span><span class="n">model</span> <span class="o">:=</span> <span class="n">fit_model</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">costs</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rounds</span><span class="p">):</span>
+        <span class="n">visited</span> <span class="o">=</span> <span class="n">visited_states</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1000</span> <span class="o">+</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">states</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="n">states</span><span class="p">,</span> <span class="n">visited</span><span class="p">))</span>
+        <span class="n">costs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="n">costs</span><span class="p">,</span> <span class="n">option_costs</span><span class="p">(</span><span class="n">visited</span><span class="p">,</span> <span class="n">surprises</span><span class="p">)))</span>
+        <span class="k">yield</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">),</span> <span class="p">(</span><span class="n">model</span> <span class="o">:=</span> <span class="n">fit_model</span><span class="p">(</span><span class="n">states</span><span class="p">,</span> <span class="n">costs</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="compare-them">
+<h2>Compare them<a class="headerlink" href="#compare-them" title="Link to this heading"></a></h2>
+<p>Every policy runs on the same 500 quarters as in the last chapter. No training
+state comes from them. <code class="docutils literal notranslate"><span class="pre">Seconds</span></code> is the time to simulate all 500 on a machine
+with four cores.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                       Stock Changes  Lost Cost/week vs plan           95% CI Seconds
+Plan, 100 futures        645     2.7  38.9    11,370                             36.6
+  switch for €400        644     2.2  42.0    11,304     -66      -153 to +21    46.4
+Rule                     753     2.8  40.5    12,360    +990   +881 to +1,098     0.5
+Learned, 8,000 states    734     2.3  36.8    11,359     -12      -115 to +92     0.6
+Learned, 16,000 states   686     2.3  36.6    11,034    -336     -424 to -248     0.6
+Learned, 24,000 states   654     2.4  38.6    11,111    -260     -357 to -162     0.6
+Learned, 32,000 states   636     2.4  38.6    10,986    -385     -476 to -293     0.6
+</pre></div>
+</div>
+<p>The first network already matches the planner, without having seen the real
+plant. Learning from visited states makes it better, mostly in the first round.
+The later rounds differ by about as much as you get from training with another
+random seed, so don’t read much into their order.</p>
+<p>Training takes about a minute. After that, 500 quarters take less than a second
+instead of 37. That matters when you want to tune the plant around the policy,
+or test it under many conditions.</p>
+</section>
+<section id="why-is-it-better-than-its-teacher">
+<h2>Why is it better than its teacher?<a class="headerlink" href="#why-is-it-better-than-its-teacher" title="Link to this heading"></a></h2>
+<p>The network learned from the planner’s own estimates. How can it do better?</p>
+<p>An obvious answer is accuracy. Each estimate from 100 futures contains some
+luck, and a network trained on thousands of them averages it out. We can check
+that. We take 1,500 states, estimate each option again with 1,000 other futures
+and see how far each policy’s choice is from the best one.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                     Keeps the drink  Imagined mistake
+Plan, 100 futures                36%                72
+Learned                          66%               184
+</pre></div>
+</div>
+<p>The network’s choices are <em>less</em> accurate. Its average mistake is more than
+twice the planner’s. So that explanation is wrong.</p>
+<p>These mistakes are measured in the imagined plant, though, and that is not the
+real one. It has no single orders and no random line stops, and it assumes that
+the simple rule takes over after one run. Being closer to the best imagined
+option doesn’t have to be better in the real plant.</p>
+<p>The table shows another difference. The network continues with the same drink
+far more often. Maybe the planner changes over for gains that are too small to
+be real. We tested that too: <code class="docutils literal notranslate"><span class="pre">switch</span> <span class="pre">for</span> <span class="pre">€400</span></code> is a planner that changes drinks
+only when it expects to save at least €400. It saves €66 a week, and the interval
+includes zero. At best that explains a small part.</p>
+<p>This picture does show how the two differ.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/bottling_choices.svg"><img alt="Two maps of the next drink by days of Cola and Lemon in stock. The planner's map is speckled. The learned map has a few connected regions." src="../_images/bottling_choices.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The choice in 784 states that differ only in Cola and Lemon. The other three
+drinks have eight days of stock.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>In the upper right, where no drink is urgent, the planner’s choice changes
+between almost identical states. Several options cost nearly the same there, and
+luck picks one. The network gives similar states similar answers, so the plant
+follows a steadier course. That may be what helps, but we haven’t proved it.</p>
+<p>The map also shows a doubtful choice. With 13 days of Cola and only three of
+Lemon, the network waits, while the planner makes Lemon.</p>
+<p>We do know that the network is cheaper in the full simulation, on quarters
+it never saw. That is the test that counts. Without an explanation, though, be
+careful about using it anywhere else.</p>
+</section>
+<section id="when-not-to-use-it">
+<h2>When not to use it<a class="headerlink" href="#when-not-to-use-it" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The plant changes.</strong> The network remembers one plant. With faster
+changeovers or a sixth drink, its answers are out of date and it won’t tell
+you. The planner only needs the new numbers. <a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a> measures how
+much this matters.</p></li>
+<li><p><strong>The state is unusual.</strong> The network also answers for states unlike any in
+its training data, and the answer may be nonsense.</p></li>
+<li><p><strong>People have to trust it.</strong> “Make what runs out first” fits on a sticker. A
+map like the one above helps, but it shows only a small part of the policy.</p></li>
+</ul>
+</section>
+<section id="the-score-so-far">
+<h2>The score so far<a class="headerlink" href="#the-score-so-far" title="Link to this heading"></a></h2>
+<p>We have come a long way from the plan in <a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a>. Here is every policy on the same
+quarters. The plan costs more here than it did there, because the plant now runs promotions.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.bottling_value<span class="w"> </span>--scoreboard
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/bottling_scoreboard.svg"><img alt="Weekly cost on the same quarters. Plan tuned on averages 23,046 euros, plan tuned on real weeks 14,518, rule 12,360, rule and forecast 12,186, plan with safety stock 12,096, plan with 100 futures 11,370, learned 10,986." src="../_images/bottling_scoreboard.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Every way to run the line, on the 500 quarters with promotions that chapters 18 and
+19 use.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>From top to bottom the cost falls by €12,060 a week, more than half. But look at <em>where</em> it falls:</p>
+<ul class="simple">
+<li><p><strong>Tuning the plan on real weeks</strong> instead of averages saves €8,528.</p></li>
+<li><p><strong>Looking at the stock</strong> before each decision saves another €2,158.</p></li>
+<li><p><strong>Everything after that</strong>, with the forecast, the futures and the network, saves €1,374.</p></li>
+</ul>
+<p>Almost 90% of the gain came from the two simplest steps. The clever methods are worth having:
+€1,374 a week is about €70,000 a year. But they come last. If you start with a neural network
+and never fix the plan, you are working on the smallest bar.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>Do the hard thinking beforehand, and let the policy remember the answers.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Value</p></td>
+<td><p>What a choice will cost from now on, not only today.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Value function approximation (VFA)</p></td>
+<td><p>A model that estimates the value, so you don’t have to simulate it each
+time.</p></td>
+</tr>
+<tr class="row-even"><td><p>Training data</p></td>
+<td><p>Examples to learn from. Here: plant states with the simulated cost of
+each option.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Neural network</p></td>
+<td><p>A flexible model that learns the link between inputs and outputs from
+examples.</p></td>
+</tr>
+<tr class="row-even"><td><p>Visited states</p></td>
+<td><p>The situations that the plant really gets into when it follows the
+policy.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A value function moves the computing from the moment of the decision to
+training.</p></li>
+<li><p>Train on the states your policy visits, and collect them again as it improves.</p></li>
+<li><p>Judge a learned policy in the full simulation, not by its prediction error.</p></li>
+<li><p>When a result surprises you, test the explanation before you repeat it.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>We now have a rule, a plan with a safety stock, a planner and a network. Each is
+cheaper than the one before and harder to explain. <a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a> tests them under stress.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../concepts/predictions.html"><span class="doc">Predictions during a trial</span></a> covers fitted models as inputs, recording and
+replay.</p></li>
+<li><p><a class="reference internal" href="../guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> shows other kinds of models.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="lookahead.html" class="btn btn-neutral float-left" title="18. Plan ahead with simulated futures" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="stress_test.html" class="btn btn-neutral float-right" title="20. Stress-test a policy and guard it" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Run big experiments fast &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reference" href="../reference/index.html" />
+    <link rel="prev" title="Bring a forecast or simulator" href="custom_sources.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="comparing.html">Compare scenarios fairly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Run big experiments fast</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#use-all-cores-the-default">Use all cores (the default)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compile-once">Compile once</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#keep-the-hot-loop-lean">Keep the hot loop lean</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#size-replications-and-windows-deliberately">Size replications and windows deliberately</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#summarizing-a-large-design">Summarizing a large design</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#memory-for-data-driven-inputs">Memory for data-driven inputs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#many-structural-variants">Many structural variants</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scikit-learn-and-lightgbm-in-pycimba-and-simpy">Scikit-learn and LightGBM in PyCimba and SimPy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightgbm-regression-and-classification">LightGBM regression and classification</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-the-timings-include">What the timings include</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#reproduce-the-comparison">Reproduce the comparison</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#when-a-lookup-table-can-replace-repeated-predictions">When a lookup table can replace repeated predictions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Run big experiments fast</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/performance.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="run-big-experiments-fast">
+<h1>Run big experiments fast<a class="headerlink" href="#run-big-experiments-fast" title="Link to this heading"></a></h1>
+<p>PyCimba runs model code natively and trials in parallel, so most models
+are fast without tuning. When experiments get large, these are the levers.</p>
+<section id="use-all-cores-the-default">
+<h2>Use all cores (the default)<a class="headerlink" href="#use-all-cores-the-default" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">run()</span></code> uses every core. Limit it with <code class="docutils literal notranslate"><span class="pre">run(workers=n)</span></code> on a shared
+machine. Results don’t depend on <code class="docutils literal notranslate"><span class="pre">workers</span></code>, so pick whatever is convenient.</p>
+</section>
+<section id="compile-once">
+<h2>Compile once<a class="headerlink" href="#compile-once" title="Link to this heading"></a></h2>
+<p>The first <code class="docutils literal notranslate"><span class="pre">run()</span></code> compiles the model classes it needs. Keep your notebook
+kernel alive between experiments or run several experiments in one Python
+process. Define each class once. Creating a fresh class inside a loop gives
+every iteration a new compilation key. Use parameters or sweeps to vary
+values between instances.</p>
+<p>For a large model, time the first result and repeated runs separately.
+<code class="docutils literal notranslate"><span class="pre">results.meta.compile.wall_time</span></code> covers preparation of the selected trees,
+including compilation, in seconds. <code class="docutils literal notranslate"><span class="pre">results.meta.compile.misses</span></code> counts
+newly compiled classes. A class with many independent methods can take
+longer to compile than several classes that inherit the same methods.
+<code class="docutils literal notranslate"><span class="pre">only(trials=[…])</span></code> prepares just the trees those trials select.</p>
+</section>
+<section id="keep-the-hot-loop-lean">
+<h2>Keep the hot loop lean<a class="headerlink" href="#keep-the-hot-loop-lean" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>If a single process handles every step and nothing depends on the
+simulation clock, use a <a class="reference internal" href="../concepts/des_and_dts.html#fixed-step-loop"><span class="std std-ref">finite loop without a hold</span></a>
+to avoid scheduling a wakeup at every step.</p></li>
+<li><p>Prefer in-trial summaries (<code class="docutils literal notranslate"><span class="pre">mean_level()</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_mean()</span></code>) to
+captures. Capture only what you’re investigating.</p></li>
+<li><p>Leave <code class="docutils literal notranslate"><span class="pre">cb.log</span></code> calls in place but disabled; they are cheap when off.</p></li>
+<li><p>Bind recorded or resampled data as inputs rather than reading large
+module-level arrays by index. Rows are replayed from compact per-replication
+buffers.</p></li>
+</ul>
+</section>
+<section id="size-replications-and-windows-deliberately">
+<h2>Size replications and windows deliberately<a class="headerlink" href="#size-replications-and-windows-deliberately" title="Link to this heading"></a></h2>
+<p>The width of a confidence interval shrinks with the square root of the
+number of replications. Use a pilot run to estimate the standard deviation,
+then pick the replication count for the precision you need. For steady-state
+questions, a long window with fewer replications is often cheaper than many
+short ones, but you need a warmup long enough to forget the empty start.</p>
+<p>Common random numbers can improve precision when the paired outcomes are
+positively correlated. Compare designs within one experiment or across
+experiments with the same seed, and use <a class="reference internal" href="../reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compare()</span></code></a>.</p>
+<p>After a full run, the experiment keeps the derived seeds for reuse.
+Common seeding takes eight bytes per replication. Independent seeding
+takes eight bytes per trial. Each result owns its own seed grid.</p>
+</section>
+<section id="summarizing-a-large-design">
+<h2>Summarizing a large design<a class="headerlink" href="#summarizing-a-large-design" title="Link to this heading"></a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">cost.mean()</span></code> when you only need point means. If you also need counts,
+standard deviations or standard errors, compute <code class="docutils literal notranslate"><span class="pre">summary</span> <span class="pre">=</span> <span class="pre">cost.summary()</span></code>
+once and reuse it. Requesting <code class="docutils literal notranslate"><span class="pre">summary.confidence_interval(.95)</span></code> then uses
+the summary vectors without rereading the replication matrix. To obtain
+several percentiles together, use <code class="docutils literal notranslate"><span class="pre">cost.quantile([.05,</span> <span class="pre">.5,</span> <span class="pre">.95])</span></code> so each
+row is sorted once. <code class="docutils literal notranslate"><span class="pre">cost.compare(a=0,</span> <span class="pre">b=1)</span></code> only reads the selected rows.</p>
+</section>
+<section id="memory-for-data-driven-inputs">
+<h2>Memory for data-driven inputs<a class="headerlink" href="#memory-for-data-driven-inputs" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">input_memory</span></code> (1 GiB by default) limits the initial generated rows per
+chunk. For example, two independent points that each need one row of 32
+float64 values require <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">×</span> <span class="pre">32</span> <span class="pre">×</span> <span class="pre">8</span> <span class="pre">=</span> <span class="pre">512</span></code> bytes per replication. Points
+that share the same source, stream and seed can use the same row.
+Lowering the limit splits replications into smaller chunks.
+A generated joint panel counts once per distinct request and seed, at
+<code class="docutils literal notranslate"><span class="pre">length</span> <span class="pre">×</span> <span class="pre">columns</span> <span class="pre">×</span> <span class="pre">8</span></code> bytes, including any unused columns. A batch
+generator can share setup across all missing seeds in a chunk.</p>
+<p>Let a finite <code class="docutils literal notranslate"><span class="pre">Series</span></code> or <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> supply the horizon where possible.
+For example, 1,024 eight-day generated rows require 64 KiB. A sequential
+input requires an explicit initial length.
+<code class="docutils literal notranslate"><span class="pre">record=True</span></code> retains actual external rows for replay, increasing result
+memory independently of the cache.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">experiment</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">input_memory</span><span class="o">=</span><span class="mi">256</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="mi">20</span><span class="p">)</span>   <span class="c1"># 256 MiB of input rows at a time</span>
+</pre></div>
+</div>
+<p>The row cache shares one budget across all trees. Temporary arrays inside
+generators, longer rows during retries, trial blocks and results can raise
+peak memory above this limit. A single-tree run split into multiple chunks
+reports their count in <code class="docutils literal notranslate"><span class="pre">results.meta.chunks</span></code>. Structural sweeps report
+the number of trees in <code class="docutils literal notranslate"><span class="pre">results.meta.variants</span></code>.</p>
+<p>For repeated runs, reuse the same <code class="docutils literal notranslate"><span class="pre">Experiment</span></code>. Python calls your
+<code class="docutils literal notranslate"><span class="pre">inputs.generated</span></code> function to prepare missing rows before native
+execution. When all the inputs fit in one chunk and share a seed order,
+PyCimba can reuse both the rows and their assignment to trials. The native
+workers still make every prediction from the current state of each trial.</p>
+</section>
+<section id="many-structural-variants">
+<h2>Many structural variants<a class="headerlink" href="#many-structural-variants" title="Link to this heading"></a></h2>
+<p>Because compiled code depends only on classes, building 50 differently wired
+networks from the same classes compiles nothing new after the first. Loop
+over variants freely.</p>
+</section>
+<section id="scikit-learn-and-lightgbm-in-pycimba-and-simpy">
+<span id="sklearn-simpy-benchmark"></span><h2>Scikit-learn and LightGBM in PyCimba and SimPy<a class="headerlink" href="#scikit-learn-and-lightgbm-in-pycimba-and-simpy" title="Link to this heading"></a></h2>
+<p>How long does it take to simulate 30,000 routes with a prediction at
+each stop? The benchmark uses fixed 12-minute drives and 12 stops per route.
+With 16 workers, the full experiment
+took <strong>49.05 ms in PyCimba and 2.50 s in SimPy</strong>. Both implementations
+produced identical missed deliveries, overtime and cost for every route.</p>
+<p>Both experiments make <strong>360,000 predictions</strong>, with different amounts
+of simulation work per prediction.</p>
+<ul class="simple">
+<li><p>The one-day parcel benchmark compares three
+booking thresholds over 120,000 days each. It makes one linear regression
+prediction at noon and outsources everything left at closing.</p></li>
+<li><p>The van compares three departure times over 10,000 routes each.
+Each route makes 12 logistic regression predictions. Each delivery
+outcome changes the arrival time used for the next prediction.</p></li>
+</ul>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Median time for the full experiment over three warm runs</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 12.0%" />
+<col style="width: 23.0%" />
+<col style="width: 26.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head"><p>Workers</p></th>
+<th class="head"><p>PyCimba + ONNX</p></th>
+<th class="head"><p>SimPy + scikit-learn</p></th>
+<th class="head"><p>Speedup</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Parcel forecast</p></td>
+<td><p>1</p></td>
+<td><p>520.34 ms</p></td>
+<td><p>17361.89 ms</p></td>
+<td><p>33.4×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Parcel forecast</p></td>
+<td><p>8</p></td>
+<td><p>138.28 ms</p></td>
+<td><p>2975.98 ms</p></td>
+<td><p>21.5×</p></td>
+</tr>
+<tr class="row-even"><td><p>Parcel forecast</p></td>
+<td><p>16</p></td>
+<td><p>112.14 ms</p></td>
+<td><p>2230.97 ms</p></td>
+<td><p>19.9×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Delivery classifier</p></td>
+<td><p>1</p></td>
+<td><p>386.29 ms</p></td>
+<td><p>18460.78 ms</p></td>
+<td><p>47.8×</p></td>
+</tr>
+<tr class="row-even"><td><p>Delivery classifier</p></td>
+<td><p>8</p></td>
+<td><p>62.91 ms</p></td>
+<td><p>3159.77 ms</p></td>
+<td><p>50.2×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Delivery classifier</p></td>
+<td><p>16</p></td>
+<td><p>49.05 ms</p></td>
+<td><p>2498.35 ms</p></td>
+<td><p>50.9×</p></td>
+</tr>
+</tbody>
+</table>
+<p>Moving from 8 to 16 PyCimba workers saved about 26 ms for the depot and
+14 ms for the van. The depot starts 12 times as many trials and collects
+12 times as many sets of outputs. Equal prediction counts can still lead
+to different simulation times.</p>
+<section id="lightgbm-regression-and-classification">
+<h3>LightGBM regression and classification<a class="headerlink" href="#lightgbm-regression-and-classification" title="Link to this heading"></a></h3>
+<p>We repeated both experiments with 50 boosted trees per model and at most
+seven leaves per tree. The regressor uses the same morning counts as the
+linear model. We recompute its forecast errors on the same held-out days.
+The binary classifier estimates the probability of a missed delivery
+from the arrival time.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">LightGBM median time over three warm runs</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 12.0%" />
+<col style="width: 23.0%" />
+<col style="width: 26.0%" />
+<col style="width: 15.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head"><p>Workers</p></th>
+<th class="head"><p>PyCimba + ONNX</p></th>
+<th class="head"><p>SimPy + LightGBM</p></th>
+<th class="head"><p>Speedup</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Parcel forecast</p></td>
+<td><p>1</p></td>
+<td><p>556.23 ms</p></td>
+<td><p>11748.55 ms</p></td>
+<td><p>21.1×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Parcel forecast</p></td>
+<td><p>8</p></td>
+<td><p>139.45 ms</p></td>
+<td><p>2039.25 ms</p></td>
+<td><p>14.6×</p></td>
+</tr>
+<tr class="row-even"><td><p>Parcel forecast</p></td>
+<td><p>16</p></td>
+<td><p>114.67 ms</p></td>
+<td><p>1609.92 ms</p></td>
+<td><p>14.0×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Delivery classifier</p></td>
+<td><p>1</p></td>
+<td><p>621.91 ms</p></td>
+<td><p>8714.03 ms</p></td>
+<td><p>14.0×</p></td>
+</tr>
+<tr class="row-even"><td><p>Delivery classifier</p></td>
+<td><p>8</p></td>
+<td><p>103.26 ms</p></td>
+<td><p>1477.74 ms</p></td>
+<td><p>14.3×</p></td>
+</tr>
+<tr class="row-odd"><td><p>Delivery classifier</p></td>
+<td><p>16</p></td>
+<td><p>75.78 ms</p></td>
+<td><p>1196.46 ms</p></td>
+<td><p>15.8×</p></td>
+</tr>
+</tbody>
+</table>
+<p>SimPy calls LightGBM’s Python <code class="docutils literal notranslate"><span class="pre">Booster.predict</span></code> with one thread per
+worker. For PyCimba we pass the same booster to
+<a class="reference internal" href="../concepts/predictions.html#lightgbm-inputs"><span class="std std-ref">cb.inputs.sklearn</span></a>, which exports it with
+<code class="docutils literal notranslate"><span class="pre">onnxmltools</span></code>. Before timing, the benchmark
+checks predictions against LightGBM for every possible morning count
+and arrival minute. Small floating-point differences in predictions
+didn’t change any simulated outcome in these runs.</p>
+<p>These are small, single-feature models. The timings measure simulation
+speed with these models. Larger trees, additional features and other
+prediction APIs can change the comparison.</p>
+</section>
+<section id="what-the-timings-include">
+<h3>What the timings include<a class="headerlink" href="#what-the-timings-include" title="Link to this heading"></a></h3>
+<p>PyCimba workers evaluate the converted estimator through ONNX Runtime’s
+C API. SimPy runs one environment per trial and calls the same fitted
+estimator’s <code class="docutils literal notranslate"><span class="pre">predict</span></code> or <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> method in Python. Both make
+individual predictions without batching or caching. The speedup compares
+the two complete implementations, so it includes differences in both
+simulation and inference.</p>
+<p>PyCimba draws morning volumes and random numbers for delivery attempts
+during the run. The depot samples a forecast error for each day before
+timing. Warm runs reuse those errors across the three thresholds.
+SimPy receives the same draws in advance. The timer includes collecting
+results and, for parallel SimPy runs, sending work to and receiving
+results from a running process pool. Training, conversion, compilation,
+pool startup and result checks are outside the timer. All three outputs
+matched exactly for every trial in both examples.</p>
+</section>
+<section id="reproduce-the-comparison">
+<h3>Reproduce the comparison<a class="headerlink" href="#reproduce-the-comparison" title="Link to this heading"></a></h3>
+<p>Run the <a class="reference download internal" download="" href="../_downloads/c0fc3120c9f2283e09b1fdcf67d8011a/sklearn_tutorials.py"><code class="xref download docutils literal notranslate"><span class="pre">benchmark</span> <span class="pre">script</span></code></a>
+from the repository root with the following command.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>--with<span class="w"> </span><span class="nv">simpy</span><span class="o">==</span><span class="m">4</span>.1.2<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python<span class="w"> </span>-m<span class="w"> </span>benchmark.sklearn_tutorials<span class="w"> </span>--workers<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">16</span><span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span>
+</pre></div>
+</div>
+<p>These measurements used an AMD Ryzen 7 9700X (8 cores, 16 threads)
+on Linux with Python 3.11.13, PyCimba 0.12.0, scikit-learn 1.9.1,
+ONNX Runtime 1.32.0 and SimPy 4.1.2. Other estimators and hardware
+can give different results.</p>
+<p>To repeat the LightGBM comparison, include the training library
+and select <code class="docutils literal notranslate"><span class="pre">--lightgbm</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>sklearn<span class="w"> </span>--with<span class="w"> </span><span class="nv">simpy</span><span class="o">==</span><span class="m">4</span>.1.2<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--with<span class="w"> </span><span class="nv">lightgbm</span><span class="o">==</span><span class="m">4</span>.7.0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python<span class="w"> </span>-m<span class="w"> </span>benchmark.sklearn_tutorials<span class="w"> </span>--lightgbm<span class="w"> </span>--workers<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="m">16</span><span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="when-a-lookup-table-can-replace-repeated-predictions">
+<h2>When a lookup table can replace repeated predictions<a class="headerlink" href="#when-a-lookup-table-can-replace-repeated-predictions" title="Link to this heading"></a></h2>
+<p>In the van benchmark every arrival is an integer
+number of minutes after 14:00. Even with the latest departure and the
+longest possible service at every stop, the route ends before 20:00.
+The classifier uses just that minute, so we can evaluate the entire
+range once. For the fitted scikit-learn classifier, prepare the table
+before the experiment.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">minutes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">361</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">probabilities</span> <span class="o">=</span> <span class="n">classifier</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">minutes</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">van</span><span class="o">.</span><span class="n">table</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="n">probabilities</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Declare <code class="docutils literal notranslate"><span class="pre">table:</span> <span class="pre">cb.Array[float]</span> <span class="pre">=</span> <span class="pre">cb.Array(361)</span></code> on the model. In the
+process, read <code class="docutils literal notranslate"><span class="pre">self.table[minute]</span></code> at each arrival and compare it with
+a fresh uniform draw. The driver still reaches the next stop earlier
+after a missed delivery. Only the probabilities are precomputed.</p>
+<p>We tested this approach with the LightGBM classifier above. Its binary
+<code class="docutils literal notranslate"><span class="pre">Booster.predict(minutes)</span></code> returns the positive-class probabilities
+directly. The <a class="reference download internal" download="" href="../_downloads/1a6b653a0038f8c84f06f4d8a4d5c15e/long_routes.py"><code class="xref download docutils literal notranslate"><span class="pre">long-run</span> <span class="pre">benchmark</span></code></a>
+runs 1,024 replications of 168 days with 12 stops per day. The van
+leaves at 16:00 every day. Across 2,064,384 stops, total misses and
+overtime matched in every replication.</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Median time over three warm runs, excluding table preparation</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Workers</p></th>
+<th class="head"><p>Live ONNX</p></th>
+<th class="head"><p>Table lookup</p></th>
+<th class="head"><p>Speedup</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>3424.22 ms</p></td>
+<td><p>121.97 ms</p></td>
+<td><p>28.1×</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>447.86 ms</p></td>
+<td><p>11.88 ms</p></td>
+<td><p>37.7×</p></td>
+</tr>
+</tbody>
+</table>
+<p>Use this approach when the model stays fixed and the possible inputs
+form a small, known set. If arrival times are continuous, rounding to
+the nearest minute changes the model. If the classifier also uses
+other features, the table must cover every possible combination.
+Keep live inference when that would require too much memory or when
+you need to record prediction requests for replay.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="custom_sources.html" class="btn btn-neutral float-left" title="Bring a forecast or simulator" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../reference/index.html" class="btn btn-neutral float-right" title="Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

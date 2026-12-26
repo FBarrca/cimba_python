@@ -1,0 +1,1142 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modeling API &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Input sources in cimba.inputs" href="inputs.html" />
+    <link rel="prev" title="Reference" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Modeling API</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#model">Model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Model"><code class="docutils literal notranslate"><span class="pre">Model</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#field-types">Field types</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Param"><code class="docutils literal notranslate"><span class="pre">Param</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Output"><code class="docutils literal notranslate"><span class="pre">Output</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Ref"><code class="docutils literal notranslate"><span class="pre">Ref</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Array"><code class="docutils literal notranslate"><span class="pre">Array</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.solvers.highs"><code class="docutils literal notranslate"><span class="pre">solvers.highs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.solvers.Plan"><code class="docutils literal notranslate"><span class="pre">solvers.Plan</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.SolveStatus"><code class="docutils literal notranslate"><span class="pre">SolveStatus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Input"><code class="docutils literal notranslate"><span class="pre">Input</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Series"><code class="docutils literal notranslate"><span class="pre">Series</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.IndexedInput"><code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#entities">Entities</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Container"><code class="docutils literal notranslate"><span class="pre">Container</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.FractionalContainer"><code class="docutils literal notranslate"><span class="pre">FractionalContainer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Store"><code class="docutils literal notranslate"><span class="pre">Store</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.PriorityStore"><code class="docutils literal notranslate"><span class="pre">PriorityStore</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Resource"><code class="docutils literal notranslate"><span class="pre">Resource</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Condition"><code class="docutils literal notranslate"><span class="pre">Condition</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Dataset"><code class="docutils literal notranslate"><span class="pre">Dataset</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#decorators">Decorators</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.process"><code class="docutils literal notranslate"><span class="pre">process()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.on_start"><code class="docutils literal notranslate"><span class="pre">on_start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.on_end"><code class="docutils literal notranslate"><span class="pre">on_end()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.predicate"><code class="docutils literal notranslate"><span class="pre">predicate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.event"><code class="docutils literal notranslate"><span class="pre">event()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.function"><code class="docutils literal notranslate"><span class="pre">function()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#verbs">Verbs</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.hold"><code class="docutils literal notranslate"><span class="pre">hold()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.acquire_any"><code class="docutils literal notranslate"><span class="pre">acquire_any()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.now"><code class="docutils literal notranslate"><span class="pre">now()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.suspend"><code class="docutils literal notranslate"><span class="pre">suspend()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.spawn"><code class="docutils literal notranslate"><span class="pre">spawn()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.release"><code class="docutils literal notranslate"><span class="pre">release()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.is_dynamic"><code class="docutils literal notranslate"><span class="pre">is_dynamic()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.schedule"><code class="docutils literal notranslate"><span class="pre">schedule()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.this_process"><code class="docutils literal notranslate"><span class="pre">this_process()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.end_trial"><code class="docutils literal notranslate"><span class="pre">end_trial()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.log"><code class="docutils literal notranslate"><span class="pre">log()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#handles">Handles</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Process"><code class="docutils literal notranslate"><span class="pre">Process</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.Scheduled"><code class="docutils literal notranslate"><span class="pre">Scheduled</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#engine-utilities-host">Engine utilities (host)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.engine_version"><code class="docutils literal notranslate"><span class="pre">engine_version()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.set_engine_log_level"><code class="docutils literal notranslate"><span class="pre">set_engine_log_level()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.cache_info"><code class="docutils literal notranslate"><span class="pre">cache_info()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.clear_cache"><code class="docutils literal notranslate"><span class="pre">clear_cache()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.__version__"><code class="docutils literal notranslate"><span class="pre">__version__</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Input sources in <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments and results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html">Random and diagrams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimize.html">Optimization API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html">Auto-generated API listing</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Reference</a></li>
+      <li class="breadcrumb-item active">Modeling API</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/reference/modeling.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="modeling-api">
+<h1>Modeling API<a class="headerlink" href="#modeling-api" title="Link to this heading"></a></h1>
+<p>Everything on this page is imported from <code class="docutils literal notranslate"><span class="pre">cimba</span></code>, conventionally as
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cimba</span> <span class="pre">as</span> <span class="pre">cb</span></code>. Calls marked <em>compiled</em> work only inside compiled
+model methods; on the host they raise <code class="docutils literal notranslate"><span class="pre">cimba.modeling.NotInCompiledCode</span></code>.</p>
+<p id="integer-types">In compiled code every integer these calls return is a signed <code class="docutils literal notranslate"><span class="pre">int64</span></code>, as
+are <code class="docutils literal notranslate"><span class="pre">int</span></code> fields and <code class="docutils literal notranslate"><span class="pre">Input[int]</span></code> values. They mix without becoming
+floats: <code class="docutils literal notranslate"><span class="pre">min(wanted,</span> <span class="pre">self.stock.level())</span></code> is an amount that
+<code class="docutils literal notranslate"><span class="pre">self.stock.get()</span></code> accepts, and <code class="docutils literal notranslate"><span class="pre">self.stock.level()</span> <span class="pre">-</span> <span class="pre">wanted</span></code> can be
+negative. A count above <code class="docutils literal notranslate"><span class="pre">2**63</span> <span class="pre">-</span> <span class="pre">1</span></code>, such as the capacity of a
+<code class="docutils literal notranslate"><span class="pre">Resource(capacity=2**64</span> <span class="pre">-</span> <span class="pre">1)</span></code>, reads as <code class="docutils literal notranslate"><span class="pre">2**63</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+<section id="model">
+<h2>Model<a class="headerlink" href="#model" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Model">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Model</span></span><a class="headerlink" href="#cimba.Model" title="Link to this definition"></a></dt>
+<dd><p>Base class of every model. Subclass it and declare fields with
+annotations and behavior with decorated methods. Constructing an instance
+has no side effects: nothing is compiled or run until an experiment runs.</p>
+<p>Assigning attributes is validated: a <a class="reference internal" href="experiments.html#cimba.sweep" title="cimba.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">sweep()</span></code></a> is accepted only by
+<code class="docutils literal notranslate"><span class="pre">Param</span></code>, <code class="docutils literal notranslate"><span class="pre">Input</span></code>, <code class="docutils literal notranslate"><span class="pre">Series</span></code>, <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> and child-model fields. A field typed with
+an <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code> accepts members, or an <code class="docutils literal notranslate"><span class="pre">int</span></code> that is one of the
+enum’s values (stored as that member); anything else raises
+<code class="docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code>. <code class="docutils literal notranslate"><span class="pre">Input</span></code>/<code class="docutils literal notranslate"><span class="pre">Series</span></code>/<code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code>
+fields accept sources or sweeps of sources; optional inputs also accept
+<code class="docutils literal notranslate"><span class="pre">None</span></code>. A child sweep must contain models of the field’s type.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Model.describe">
+<span class="sig-name descname"><span class="pre">describe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Model.describe" title="Link to this definition"></a></dt>
+<dd><p>Return a tuple with one dict per model instance in the tree:
+<code class="docutils literal notranslate"><span class="pre">{&quot;label&quot;:</span> <span class="pre">path,</span> <span class="pre">&quot;class&quot;:</span> <span class="pre">name,</span> <span class="pre">&quot;fields&quot;:</span> <span class="pre">((name,</span> <span class="pre">kind),</span> <span class="pre">...)}</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Model.attached">
+<span class="sig-name descname"><span class="pre">attached</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">owner</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Model.attached" title="Link to this definition"></a></dt>
+<dd><p>Host-only hook, called after this model is assigned to an owned child
+field or list. Every child sweep option receives the hook. <code class="docutils literal notranslate"><span class="pre">owner</span></code>
+is the parent model, <code class="docutils literal notranslate"><span class="pre">field</span></code> its field name. The default does nothing;
+override it to bind a <code class="docutils literal notranslate"><span class="pre">Ref</span></code> to the owner. Reference assignments do
+not call it. Class-default children are copied and attached once per
+owner during assembly. Reassign a list to attach newly added children.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="field-types">
+<h2>Field types<a class="headerlink" href="#field-types" title="Link to this heading"></a></h2>
+<p>A plain annotated <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code> or <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code>
+(<code class="docutils literal notranslate"><span class="pre">on_hand:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.0</span></code>) is a per-trial value: it starts at its value in every trial and compiled code
+may change it. A static model needs a value, on the class or the instance.
+The wrappers below give a field a role on top of that.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Param">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Param</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">]</span><a class="headerlink" href="#cimba.Param" title="Link to this definition"></a></dt>
+<dd><p>A trial-constant value of type <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code> or an
+<code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code>. It can be set on the class, the instance, or as a sweep.
+An enum value is stored natively as the member’s integer value and reads
+as the member in compiled code and on the host. Decisions require
+<code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Output">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Output</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">]</span><a class="headerlink" href="#cimba.Output" title="Link to this definition"></a></dt>
+<dd><p>A per-trial value that is also a result: its value at the end of the
+trial is collected as <a class="reference internal" href="experiments.html#cimba.Samples" title="cimba.Samples"><code class="xref py py-class docutils literal notranslate"><span class="pre">Samples</span></code></a>. It starts each trial at its
+default, if it has one
+(<code class="docutils literal notranslate"><span class="pre">revenue:</span> <span class="pre">cb.Output[float]</span> <span class="pre">=</span> <span class="pre">0.0</span></code>), otherwise at <code class="docutils literal notranslate"><span class="pre">nan</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>) or
+<code class="docutils literal notranslate"><span class="pre">0</span></code> (<code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code>), so processes can count into
+it directly. An enum output is collected as its integer values.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Ref">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Ref</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">M</span></span></em><span class="sig-paren">]</span><a class="headerlink" href="#cimba.Ref" title="Link to this definition"></a></dt>
+<dd><p>A reference to another model instance of class <code class="docutils literal notranslate"><span class="pre">M</span></code> (or a subclass).
+Write <code class="docutils literal notranslate"><span class="pre">cb.Ref[M]</span> <span class="pre">|</span> <span class="pre">None</span></code> for an optional reference. Forward references
+by string are allowed: <code class="docutils literal notranslate"><span class="pre">cb.Ref[&quot;Harbor&quot;]</span></code>.</p>
+<p><em>Compiled:</em> <code class="docutils literal notranslate"><span class="pre">model.field</span> <span class="pre">=</span> <span class="pre">other</span></code> points it at another model of class
+<code class="docutils literal notranslate"><span class="pre">M</span></code> or a subclass, static or spawned; another class is a compile error.
+An optional reference may be assigned <code class="docutils literal notranslate"><span class="pre">None</span></code>. An optional value assigned
+to a required reference fails the trial if it is <code class="docutils literal notranslate"><span class="pre">None</span></code>, as does using a
+<code class="docutils literal notranslate"><span class="pre">None</span></code> reference as a model.</p>
+<p><code class="docutils literal notranslate"><span class="pre">M</span></code> may also be an entity class: <code class="docutils literal notranslate"><span class="pre">cb.Ref[cb.Resource]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cb.Ref[cb.Store[int]]</span></code> and so on for every entity kind, and
+<code class="docutils literal notranslate"><span class="pre">list[cb.Ref[cb.Resource]]</span></code> for a list. Assign it an entity that a model
+of the same tree holds (<code class="docutils literal notranslate"><span class="pre">pool.resources</span> <span class="pre">=</span> <span class="pre">[role.res</span> <span class="pre">for</span> <span class="pre">role</span> <span class="pre">in</span>
+<span class="pre">roles]</span></code>). When the experiment is built, a value that is not such an
+entity, an entity of another tree (or of a swept option the tree doesn’t
+contain), or one held by a field of another type (a <code class="docutils literal notranslate"><span class="pre">Store[float]</span></code> for a
+<code class="docutils literal notranslate"><span class="pre">cb.Ref[cb.Store[int]]</span></code>) raises <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> naming the
+field; the items of an entity list can’t be <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p><em>Compiled:</em> a referenced entity is the entity itself: all its methods,
+indexing and <code class="docutils literal notranslate"><span class="pre">len()</span></code> of a list, with bounds checks as for any list. It
+can be assigned another entity of its type, and passed to
+<a class="reference internal" href="#cimba.spawn" title="cimba.spawn"><code class="xref py py-func docutils literal notranslate"><span class="pre">spawn()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Array">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">contents</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Array" title="Link to this definition"></a></dt>
+<dd><p>A per-instance table of <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code>, declared as
+<code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Array[int]</span></code>. <code class="docutils literal notranslate"><span class="pre">contents</span></code> is a nonnegative length (that many
+zeros, or <code class="docutils literal notranslate"><span class="pre">False</span></code>) or a list of initial values. Assign it as a class
+default or on the host; it may be a <a class="reference internal" href="experiments.html#cimba.sweep" title="cimba.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">sweep()</span></code></a> of arrays. A spawned
+model takes an <code class="docutils literal notranslate"><span class="pre">int</span></code> length as its spawn argument, or uses the class
+default.</p>
+<p><em>Compiled:</em> <code class="docutils literal notranslate"><span class="pre">a[i]</span></code>, <code class="docutils literal notranslate"><span class="pre">a[i]</span> <span class="pre">=</span> <span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">a[i]</span> <span class="pre">+=</span> <span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">len(a)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">x</span> <span class="pre">in</span> <span class="pre">a</span></code>. An index outside <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">..</span> <span class="pre">len(a)</span> <span class="pre">-</span> <span class="pre">1</span></code> fails the trial. A
+released spawned model’s arrays are freed: their length is <code class="docutils literal notranslate"><span class="pre">0</span></code>. Arrays
+are not results.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.solvers.highs">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">solvers.</span></span><span class="sig-name descname"><span class="pre">highs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mip_gap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warm_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.solvers.highs" title="Link to this definition"></a></dt>
+<dd><p>Turn a method into one that solves a Pyomo <code class="docutils literal notranslate"><span class="pre">ConcreteModel</span></code>. Requires
+<code class="docutils literal notranslate"><span class="pre">pycimba[highs]</span></code>. See <a class="reference internal" href="../concepts/solvers.html"><span class="doc">Solving problems during a trial</span></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">solvers</span><span class="o">.</span><span class="n">highs</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">need</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="p">[</span><span class="n">day</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>The method receives the problem as its second parameter and sets each
+<code class="docutils literal notranslate"><span class="pre">Param</span></code> declared with <code class="docutils literal notranslate"><span class="pre">mutable=True</span></code> that it needs, by name and with
+integer indices. Further parameters are annotated as in
+<a class="reference internal" href="#cimba.function" title="cimba.function"><code class="xref py py-func docutils literal notranslate"><span class="pre">function()</span></code></a>. The method returns nothing. A subclass may override it
+with a problem that has the same names and numbers of dimensions.</p>
+<p><em>Compiled:</em> <code class="docutils literal notranslate"><span class="pre">self.plan(day)</span></code> resets the parameters to their Pyomo values,
+runs the method, solves the problem and returns a <a class="reference internal" href="#cimba.solvers.Plan" title="cimba.solvers.Plan"><code class="xref py py-class docutils literal notranslate"><span class="pre">Plan</span></code></a>. It
+takes no simulated time. A parameter that is <code class="docutils literal notranslate"><span class="pre">nan</span></code> or infinite fails the
+trial.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mip_gap</span></code> is the relative gap at which an integer problem counts as
+optimal. <code class="docutils literal notranslate"><span class="pre">node_limit</span></code> bounds the search of each solve.
+<code class="docutils literal notranslate"><span class="pre">warm_start=False</span></code> solves every problem from scratch. The model is
+converted once, when the class is defined. A model that can’t be solved
+this way raises <code class="docutils literal notranslate"><span class="pre">solvers.SolverError</span></code> (a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>) naming the
+component.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.solvers.Plan">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">solvers.</span></span><span class="sig-name descname"><span class="pre">Plan</span></span><a class="headerlink" href="#cimba.solvers.Plan" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> The result of a solver method. Read each variable and
+parameter by its Pyomo name: <code class="docutils literal notranslate"><span class="pre">plan.make[p,</span> <span class="pre">t]</span></code>, or <code class="docutils literal notranslate"><span class="pre">plan.rate</span></code> without an
+index. An index outside the Pyomo index set fails the trial, and so does
+reading a plan after a later call to the same method. Without a solution,
+reading a variable or the objective fails the trial. The status and the
+parameters can always be read.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cimba.solvers.Plan.status">
+<span class="sig-name descname"><span class="pre">status</span></span><a class="headerlink" href="#cimba.solvers.Plan.status" title="Link to this definition"></a></dt>
+<dd><p>A <a class="reference internal" href="#cimba.SolveStatus" title="cimba.SolveStatus"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolveStatus</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cimba.solvers.Plan.objective">
+<span class="sig-name descname"><span class="pre">objective</span></span><a class="headerlink" href="#cimba.solvers.Plan.objective" title="Link to this definition"></a></dt>
+<dd><p>The value of the objective.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.SolveStatus">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">SolveStatus</span></span><a class="headerlink" href="#cimba.SolveStatus" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">OPTIMAL</span></code>, <code class="docutils literal notranslate"><span class="pre">FEASIBLE</span></code> (stopped at <code class="docutils literal notranslate"><span class="pre">node_limit</span></code> with a solution),
+<code class="docutils literal notranslate"><span class="pre">INFEASIBLE</span></code>, <code class="docutils literal notranslate"><span class="pre">UNBOUNDED</span></code> or <code class="docutils literal notranslate"><span class="pre">NO_SOLUTION</span></code> (stopped at
+<code class="docutils literal notranslate"><span class="pre">node_limit</span></code> without one). An <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Input">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Input</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">]</span><a class="headerlink" href="#cimba.Input" title="Link to this definition"></a></dt>
+<dd><p>A sequence or prediction input of <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code>. Bind a source
+on the class or the instance. An unbound <code class="docutils literal notranslate"><span class="pre">Input[T]</span> <span class="pre">|</span> <span class="pre">None</span></code> has zero
+values remaining and a read fails the trial.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Input.next">
+<span class="sig-name descname"><span class="pre">next</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Input.next" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Return the next value of the sequence and advance its cursor.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Input.fill">
+<span class="sig-name descname"><span class="pre">fill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">destination</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Input.fill" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Draw <code class="docutils literal notranslate"><span class="pre">len(destination)</span></code> successive values into a
+<code class="docutils literal notranslate"><span class="pre">cb.Array[T]</span></code>. This follows the same order and exhaustion policy
+as repeated <code class="docutils literal notranslate"><span class="pre">next()</span></code> calls. Returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Input.remaining">
+<span class="sig-name descname"><span class="pre">remaining</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Input.remaining" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Values left in a finite source. Returns <code class="docutils literal notranslate"><span class="pre">-1</span></code> for a
+distribution or a prediction input.</p>
+</dd></dl>
+
+<p>Bind a fitted scikit-learn or LightGBM model with <a class="reference internal" href="inputs.html#cimba.inputs.sklearn" title="cimba.inputs.sklearn"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.inputs.sklearn()</span></code></a>
+for the three prediction methods below. Each call needs at least one feature.
+Pass positional <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code> values in training order.
+A <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> contributes its elements in order.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Input.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Input.predict" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Return a scalar prediction for the current state.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Input.predict_into">
+<span class="sig-name descname"><span class="pre">predict_into</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">destination</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Input.predict_into" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Write a single prediction vector to a <code class="docutils literal notranslate"><span class="pre">cb.Array[T]</span></code>.
+Its length must match the number of outputs. For example,
+<code class="docutils literal notranslate"><span class="pre">forecast.predict_into(week,</span> <span class="pre">orders,</span> <span class="pre">yesterday)</span></code> writes seven values
+in one request for a seven-output model. Returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Input.predict_proba">
+<span class="sig-name descname"><span class="pre">predict_proba</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">destination</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">features</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Input.predict_proba" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Write a classifier’s probabilities into a reusable
+<code class="docutils literal notranslate"><span class="pre">cb.Array[float]</span></code> with one slot per class, in <code class="docutils literal notranslate"><span class="pre">classes_</span></code> order.
+Requires <code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span></code>. The compiler checks both types.
+Returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Series">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Series</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">available_after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Series" title="Link to this definition"></a></dt>
+<dd><p>A time-indexed input. Declare it as
+<code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Series[float]</span> <span class="pre">=</span> <span class="pre">cb.Series(step=1.0,</span> <span class="pre">origin=0.0)</span></code>; <code class="docutils literal notranslate"><span class="pre">step</span></code> must be
+positive and finite. The origin must be finite. Time <em>t</em> maps to bucket <code class="docutils literal notranslate"><span class="pre">floor((t</span> <span class="pre">-</span> <span class="pre">origin)</span> <span class="pre">/</span> <span class="pre">step)</span></code>.</p>
+<p>By default, all buckets can be read at any simulation time. To model
+observations, set <code class="docutils literal notranslate"><span class="pre">available_after</span></code> to a finite nonnegative delay
+in simulation time units. Bucket <em>k</em> becomes readable at
+<code class="docutils literal notranslate"><span class="pre">origin</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">step</span> <span class="pre">+</span> <span class="pre">available_after</span></code>. Both methods fail the trial
+on an earlier read, before consuming a value.</p>
+<p>Bucket boundaries and release times allow for floating-point roundoff.
+For example, with <code class="docutils literal notranslate"><span class="pre">step=0.1</span></code> and <code class="docutils literal notranslate"><span class="pre">available_after=0.1</span></code>, <code class="docutils literal notranslate"><span class="pre">at(0.2)</span></code>
+becomes readable at time <code class="docutils literal notranslate"><span class="pre">0.3</span></code>. See <a class="reference internal" href="../architecture/inputs.html#series-boundaries"><span class="std std-ref">Time buckets and case indices</span></a> for the
+tolerance.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Series.now">
+<span class="sig-name descname"><span class="pre">now</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Series.now" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> The value of the bucket containing the current time.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Series.at">
+<span class="sig-name descname"><span class="pre">at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Series.at" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> The value of the bucket containing <code class="docutils literal notranslate"><span class="pre">time</span></code> (not before
+<code class="docutils literal notranslate"><span class="pre">origin</span></code>).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.IndexedInput">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">IndexedInput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.IndexedInput" title="Link to this definition"></a></dt>
+<dd><p>Declare <code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.IndexedInput[float]</span> <span class="pre">=</span> <span class="pre">cb.IndexedInput(size=100)</span></code>
+for stable zero-based case IDs. The size must be a positive integer.
+Bind the source on the instance. The element type may be <code class="docutils literal notranslate"><span class="pre">float</span></code>,
+<code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.IndexedInput.__getitem__">
+<span class="sig-name descname"><span class="pre">__getitem__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.IndexedInput.__getitem__" title="Link to this definition"></a></dt>
+<dd><p><em>Compiled.</em> Read <code class="docutils literal notranslate"><span class="pre">x[index]</span></code>. Repeated and out-of-order reads of a
+case give the same value. An invalid index fails the trial even when
+the source wraps. In range, the source’s exhaustion policy applies.
+Convert external IDs to dense integers before running.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p>Other annotations: a model class (child; it may be assigned a
+<a class="reference internal" href="experiments.html#cimba.sweep" title="cimba.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">sweep()</span></code></a> of model objects, giving one model tree per option),
+<code class="docutils literal notranslate"><span class="pre">list[M]</span></code> (owned children),
+and <code class="docutils literal notranslate"><span class="pre">list[cb.Ref[M]]</span></code> (references, items may be <code class="docutils literal notranslate"><span class="pre">None</span></code>; for an entity
+class <code class="docutils literal notranslate"><span class="pre">M</span></code>, entity references, items may not be <code class="docutils literal notranslate"><span class="pre">None</span></code>). Unannotated
+attributes are host-only.</p>
+<p><em>Compiled:</em> every list supports <code class="docutils literal notranslate"><span class="pre">items[i]</span></code>, <code class="docutils literal notranslate"><span class="pre">len(items)</span></code> and <code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">item</span> <span class="pre">in</span>
+<span class="pre">items</span></code>, also inside <code class="docutils literal notranslate"><span class="pre">enumerate()</span></code> and <code class="docutils literal notranslate"><span class="pre">zip()</span></code>. An item is the same
+whichever way it is read: calls dispatch on its actual class, and an entity
+reference is the entity. An index outside <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">..</span> <span class="pre">len(items)</span> <span class="pre">-</span> <span class="pre">1</span></code> fails the
+trial. Test an item of <code class="docutils literal notranslate"><span class="pre">list[cb.Ref[M]]</span></code> that may be <code class="docutils literal notranslate"><span class="pre">None</span></code> with <code class="docutils literal notranslate"><span class="pre">item</span> <span class="pre">is</span>
+<span class="pre">None</span></code> before using it: reading a <code class="docutils literal notranslate"><span class="pre">None</span></code> item’s fields is not checked.</p>
+</section>
+<section id="entities">
+<h2>Entities<a class="headerlink" href="#entities" title="Link to this heading"></a></h2>
+<p>Entity methods are <em>compiled</em>, except <code class="docutils literal notranslate"><span class="pre">capture()</span></code> and the constructors.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Container">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Container</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">initial</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container" title="Link to this definition"></a></dt>
+<dd><p>A counted level with integer amounts. Each trial starts with <code class="docutils literal notranslate"><span class="pre">initial</span></code>
+units (a nonnegative integer).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Container.put">
+<span class="sig-name descname"><span class="pre">put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container.put" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Container.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container.get" title="Link to this definition"></a></dt>
+<dd><p>Add or remove <code class="docutils literal notranslate"><span class="pre">amount</span></code> units. <code class="docutils literal notranslate"><span class="pre">get</span></code> takes what is present and blocks
+until the rest arrives. Waiting calls are served by process priority,
+then first come, first served, but a <code class="docutils literal notranslate"><span class="pre">get</span></code> that has taken part of its
+amount rejoins the line behind waiting calls of equal priority each
+time it waits again.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Container.level">
+<span class="sig-name descname"><span class="pre">level</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container.level" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Container.mean_level">
+<span class="sig-name descname"><span class="pre">mean_level</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container.mean_level" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Container.max_level">
+<span class="sig-name descname"><span class="pre">max_level</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container.max_level" title="Link to this definition"></a></dt>
+<dd><p>Current level; time-weighted mean and maximum over the measurement
+window.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Container.capture">
+<span class="sig-name descname"><span class="pre">capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Container.capture" title="Link to this definition"></a></dt>
+<dd><p><em>Host.</em> Keep the level history; read as a <a class="reference internal" href="experiments.html#cimba.Signal" title="cimba.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a>.</p>
+</dd></dl>
+
+<p>Amounts must be <code class="docutils literal notranslate"><span class="pre">int</span></code>; a <code class="docutils literal notranslate"><span class="pre">float</span></code> amount is a compile-time error.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.FractionalContainer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">FractionalContainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">initial</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">inf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decimals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.FractionalContainer" title="Link to this definition"></a></dt>
+<dd><p>A level with <code class="docutils literal notranslate"><span class="pre">float</span></code> amounts, kept in fixed point with <code class="docutils literal notranslate"><span class="pre">decimals</span></code>
+decimal places (an <code class="docutils literal notranslate"><span class="pre">int</span></code> from 0 to 12). Each trial starts with
+<code class="docutils literal notranslate"><span class="pre">initial</span></code>, a finite nonnegative number no greater than <code class="docutils literal notranslate"><span class="pre">capacity</span></code>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.put">
+<span class="sig-name descname"><span class="pre">put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#cimba.FractionalContainer.put" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#cimba.FractionalContainer.get" title="Link to this definition"></a></dt>
+<dd><p>Add or remove <code class="docutils literal notranslate"><span class="pre">amount</span></code>, rounded half away from zero to <code class="docutils literal notranslate"><span class="pre">decimals</span></code>
+places. <code class="docutils literal notranslate"><span class="pre">put</span></code> fills
+to <code class="docutils literal notranslate"><span class="pre">capacity</span></code> and blocks until there is room for the rest; <code class="docutils literal notranslate"><span class="pre">get</span></code>
+takes what is present and blocks until the rest arrives. Both return
+the amount moved: the rounded <code class="docutils literal notranslate"><span class="pre">amount</span></code>, or less if the wait was
+interrupted. Amounts must be finite and nonnegative, and an unlimited
+level must stay below 2<sup>64</sup> quanta.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.round">
+<span class="sig-name descname"><span class="pre">round</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#cimba.FractionalContainer.round" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">amount</span></code>, of either sign, rounded half away from zero to <code class="docutils literal notranslate"><span class="pre">decimals</span></code>
+places as <code class="docutils literal notranslate"><span class="pre">put</span></code> and <code class="docutils literal notranslate"><span class="pre">get</span></code> round it. Round an amount computed
+outside the level – a sum, a ratio, a share – so it compares exactly
+with <code class="docutils literal notranslate"><span class="pre">level()</span></code>: <code class="docutils literal notranslate"><span class="pre">round(0.1</span> <span class="pre">+</span> <span class="pre">0.2)</span> <span class="pre">==</span> <span class="pre">0.3</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.level">
+<span class="sig-name descname"><span class="pre">level</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.FractionalContainer.level" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.mean_level">
+<span class="sig-name descname"><span class="pre">mean_level</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.FractionalContainer.mean_level" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.max_level">
+<span class="sig-name descname"><span class="pre">max_level</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.FractionalContainer.max_level" title="Link to this definition"></a></dt>
+<dd><p>Current level; time-weighted mean and maximum over the measurement
+window.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.FractionalContainer.capture">
+<span class="sig-name descname"><span class="pre">capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.FractionalContainer.capture" title="Link to this definition"></a></dt>
+<dd><p><em>Host.</em> Keep the level history; read as a <a class="reference internal" href="experiments.html#cimba.Signal" title="cimba.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Store">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Store</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1_000_000_000</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Store" title="Link to this definition"></a></dt>
+<dd><p>A FIFO store of values, declared <code class="docutils literal notranslate"><span class="pre">Store[int]</span></code>, <code class="docutils literal notranslate"><span class="pre">Store[float]</span></code> or
+<code class="docutils literal notranslate"><span class="pre">Store[M]</span></code> for a model class <code class="docutils literal notranslate"><span class="pre">M</span></code>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Store.put">
+<span class="sig-name descname"><span class="pre">put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Store.put" title="Link to this definition"></a></dt>
+<dd><p>Append <code class="docutils literal notranslate"><span class="pre">value</span></code>; blocks while the store is full. For <code class="docutils literal notranslate"><span class="pre">Store[M]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">value</span></code> must be a model of class <code class="docutils literal notranslate"><span class="pre">M</span></code> (checked at compile time).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Store.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Store.get" title="Link to this definition"></a></dt>
+<dd><p>Remove and return the oldest item; blocks while empty.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Store.length">
+<span class="sig-name descname"><span class="pre">length</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Store.length" title="Link to this definition"></a></dt>
+<dd><p>Number of items (model-valued stores).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Store.capture">
+<span class="sig-name descname"><span class="pre">capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Store.capture" title="Link to this definition"></a></dt>
+<dd><p><em>Host.</em> Keep the length history.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.PriorityStore">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">PriorityStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1_000_000_000</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore" title="Link to this definition"></a></dt>
+<dd><p>A store ordered by integer priority, higher first, FIFO among equals.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.PriorityStore.put">
+<span class="sig-name descname"><span class="pre">put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore.put" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.PriorityStore.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore.get" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.PriorityStore.length">
+<span class="sig-name descname"><span class="pre">length</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore.length" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.PriorityStore.enqueue">
+<span class="sig-name descname"><span class="pre">enqueue</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore.enqueue" title="Link to this definition"></a></dt>
+<dd><p>Insert and return a ticket (model-valued stores).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.PriorityStore.position">
+<span class="sig-name descname"><span class="pre">position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ticket</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore.position" title="Link to this definition"></a></dt>
+<dd><p>Place of the ticketed item in line, counted from <code class="docutils literal notranslate"><span class="pre">1</span></code> for the next item
+out, or <code class="docutils literal notranslate"><span class="pre">0</span></code> if the item is no longer in the store.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.PriorityStore.cancel">
+<span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ticket</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.PriorityStore.cancel" title="Link to this definition"></a></dt>
+<dd><p>Remove the ticketed item; <code class="docutils literal notranslate"><span class="pre">False</span></code> if it was already taken.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Resource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Resource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource" title="Link to this definition"></a></dt>
+<dd><p>A pool of identical units. <code class="docutils literal notranslate"><span class="pre">capacity</span></code> is the number each trial starts
+with, a nonnegative <code class="docutils literal notranslate"><span class="pre">int</span></code> (zero is a closed pool). On the host it is the
+<code class="docutils literal notranslate"><span class="pre">initial_capacity</span></code> attribute; model code reads the current capacity with
+<a class="reference internal" href="#cimba.Resource.capacity" title="cimba.Resource.capacity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">capacity()</span></code></a> and changes it with <a class="reference internal" href="#cimba.Resource.set_capacity" title="cimba.Resource.set_capacity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_capacity()</span></code></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.acquire">
+<span class="sig-name descname"><span class="pre">acquire</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.acquire" title="Link to this definition"></a></dt>
+<dd><p>Take <code class="docutils literal notranslate"><span class="pre">amount</span></code> units, waiting for any that aren’t free. Returns a
+signal: <code class="docutils literal notranslate"><span class="pre">0</span></code> once all are held. If the wait is interrupted, the call
+returns the signal and the process holds what it held before the call.</p>
+<p>Waiting requests are served by <strong>request priority</strong>, higher first, and
+first come, first served among equal priorities. Only the request at
+the front is served: one that can’t be fully served yet keeps the units
+it has taken so far and blocks the requests behind it, even if they
+would fit. It keeps its place in line each time it waits again, so a
+later request of equal priority is never served first.</p>
+<p><code class="docutils literal notranslate"><span class="pre">priority=None</span></code> ranks the request at the process priority and follows
+it: <a class="reference internal" href="#cimba.Process.priority_set" title="cimba.Process.priority_set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Process.priority_set()</span></code></a> moves the waiting request and the
+units it holds. An <code class="docutils literal notranslate"><span class="pre">int</span></code> ranks the request at that value instead, and
+<code class="docutils literal notranslate"><span class="pre">priority_set</span></code> doesn’t move it. Either way, the process priority still
+orders the process’s events, including its wakeup when the request is
+granted, so a high request priority gets a process to the front of the
+queue without making it run before other processes at the same instant.</p>
+<p>A process’s units in one resource are one <strong>holding</strong>, ranked at the
+priority of its latest <code class="docutils literal notranslate"><span class="pre">acquire</span></code> or <code class="docutils literal notranslate"><span class="pre">preempt</span></code> call. A call that is
+interrupted gives the holding its previous priority back.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.preempt">
+<span class="sig-name descname"><span class="pre">preempt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.preempt" title="Link to this definition"></a></dt>
+<dd><p>As <a class="reference internal" href="#cimba.Resource.acquire" title="cimba.Resource.acquire"><code class="xref py py-meth docutils literal notranslate"><span class="pre">acquire()</span></code></a>, but first takes units from holders whose holding
+priority is <em>strictly</em> lower than the request priority: the lowest
+first and, among equals, the one whose holding started most recently.
+A preempted holder loses all its units in this resource and sees signal
+<code class="docutils literal notranslate"><span class="pre">-1</span></code>. If that is still not enough, the request waits in line for the
+rest. Returns a signal.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.release">
+<span class="sig-name descname"><span class="pre">release</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.release" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.held">
+<span class="sig-name descname"><span class="pre">held</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.held" title="Link to this definition"></a></dt>
+<dd><p>Units held by a <a class="reference internal" href="#cimba.Process" title="cimba.Process"><code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></a> handle.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.available">
+<span class="sig-name descname"><span class="pre">available</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.available" title="Link to this definition"></a></dt>
+<dd><p>Free units: the capacity minus the units in use, or <code class="docutils literal notranslate"><span class="pre">0</span></code> while the
+units in use are at or above the capacity.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.capacity">
+<span class="sig-name descname"><span class="pre">capacity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.capacity" title="Link to this definition"></a></dt>
+<dd><p>The current capacity.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.set_capacity">
+<span class="sig-name descname"><span class="pre">set_capacity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'finish'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.set_capacity" title="Link to this definition"></a></dt>
+<dd><p>Change the capacity to <code class="docutils literal notranslate"><span class="pre">n</span></code>, a nonnegative <code class="docutils literal notranslate"><span class="pre">int</span></code>; a negative <code class="docutils literal notranslate"><span class="pre">n</span></code>
+fails the trial. Setting the current capacity again does nothing. It
+never waits, so it works in processes, functions and hooks.</p>
+<p>Raising it grants waiting requests at once, in queue order. Lowering
+it depends on <code class="docutils literal notranslate"><span class="pre">mode</span></code>, a string literal resolved when the model
+compiles:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;finish&quot;</span></code>: holders keep their units, so the units in use may stay
+above <code class="docutils literal notranslate"><span class="pre">n</span></code> for a while. Nothing is granted until they drop below
+<code class="docutils literal notranslate"><span class="pre">n</span></code>, and <a class="reference internal" href="#cimba.Resource.available" title="cimba.Resource.available"><code class="xref py py-meth docutils literal notranslate"><span class="pre">available()</span></code></a> is <code class="docutils literal notranslate"><span class="pre">0</span></code> meanwhile.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;preempt&quot;</span></code>: holdings are taken in the <a class="reference internal" href="#cimba.Resource.preempt" title="cimba.Resource.preempt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">preempt()</span></code></a> victim
+order, lowest holding priority first, the most recent among equals,
+until the units in use are at most <code class="docutils literal notranslate"><span class="pre">n</span></code>. Each victim loses all its
+units in this resource and sees signal <code class="docutils literal notranslate"><span class="pre">-1</span></code>, waking at its own
+process priority. Room left below <code class="docutils literal notranslate"><span class="pre">n</span></code> goes to waiting requests. The
+calling process is never its own victim.</p></li>
+</ul>
+<p>A request larger than the current capacity waits until the capacity
+rises enough.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.mean_in_use">
+<span class="sig-name descname"><span class="pre">mean_in_use</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.mean_in_use" title="Link to this definition"></a></dt>
+<dd><p>Time-weighted mean units in use over the window.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.mean_capacity">
+<span class="sig-name descname"><span class="pre">mean_capacity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.mean_capacity" title="Link to this definition"></a></dt>
+<dd><p>Time-weighted mean capacity over the window, sampled with the in-use
+history.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.utilization">
+<span class="sig-name descname"><span class="pre">utilization</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.utilization" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">mean_in_use()</span> <span class="pre">/</span> <span class="pre">mean_capacity()</span></code>: the time-weighted units in use
+over the time-weighted capacity, both over the window. It can exceed
+<code class="docutils literal notranslate"><span class="pre">1</span></code> while <code class="docutils literal notranslate"><span class="pre">&quot;finish&quot;</span></code> lets holders run past a lowered capacity, and
+it is <code class="docutils literal notranslate"><span class="pre">nan</span></code> when the window offered no capacity.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Resource.capture">
+<span class="sig-name descname"><span class="pre">capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Resource.capture" title="Link to this definition"></a></dt>
+<dd><p><em>Host.</em> Keep the in-use history.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Condition">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Condition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">observe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Condition" title="Link to this definition"></a></dt>
+<dd><p>A wait for an arbitrary predicate over model state. <code class="docutils literal notranslate"><span class="pre">observe</span></code> is a
+<a class="reference internal" href="#cimba.Resource" title="cimba.Resource"><code class="xref py py-class docutils literal notranslate"><span class="pre">Resource</span></code></a>, <a class="reference internal" href="#cimba.Store" title="cimba.Store"><code class="xref py py-class docutils literal notranslate"><span class="pre">Store</span></code></a>, <a class="reference internal" href="#cimba.PriorityStore" title="cimba.PriorityStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">PriorityStore</span></code></a>,
+<a class="reference internal" href="#cimba.Container" title="cimba.Container"><code class="xref py py-class docutils literal notranslate"><span class="pre">Container</span></code></a> or <a class="reference internal" href="#cimba.FractionalContainer" title="cimba.FractionalContainer"><code class="xref py py-class docutils literal notranslate"><span class="pre">FractionalContainer</span></code></a>, or a tuple of them.
+Every change to an observed entity signals the condition, as if
+<a class="reference internal" href="#cimba.Condition.signal" title="cimba.Condition.signal"><code class="xref py py-meth docutils literal notranslate"><span class="pre">signal()</span></code></a> were called right after it: a release, grant or capacity
+change of a resource, a put or get of a store or container. Model code
+then needs no <code class="docutils literal notranslate"><span class="pre">signal()</span></code> of its own for those changes.</p>
+<p>Observation is structure, fixed for an experiment. Observed entities must
+belong to the same model tree; the experiment checks this when it is set
+up and raises <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> otherwise. A
+condition declared as a class default can observe entities declared
+before it in the same class body. Every model instance gets its own copy
+of the class-default entities, observing each other’s copies.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Condition.observe">
+<span class="sig-name descname"><span class="pre">observe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">entities</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#cimba.Condition" title="cimba.Condition"><span class="pre">Condition</span></a></span></span><a class="headerlink" href="#cimba.Condition.observe" title="Link to this definition"></a></dt>
+<dd><p><em>Host.</em> Also observe <code class="docutils literal notranslate"><span class="pre">entities</span></code>. Use it for entities that don’t exist
+when the condition is created, such as an owner’s in
+<a class="reference internal" href="#cimba.Model.attached" title="cimba.Model.attached"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Model.attached()</span></code></a>. Returns the condition.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Condition.wait_until">
+<span class="sig-name descname"><span class="pre">wait_until</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">predicate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">math.inf</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#cimba.Condition.wait_until" title="Link to this definition"></a></dt>
+<dd><p>Return immediately if <code class="docutils literal notranslate"><span class="pre">predicate</span></code> (a <code class="docutils literal notranslate"><span class="pre">&#64;predicate</span></code> method, passed
+uncalled) holds; otherwise wait until it holds after a signal, a timeout
+expires, or the process is interrupted. Return whether it holds when
+the wait ends. <code class="docutils literal notranslate"><span class="pre">timeout</span></code> is nonnegative simulation time: infinity
+means no deadline and zero polls without blocking. The wait cancels
+only its own timer before returning.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Condition.signal">
+<span class="sig-name descname"><span class="pre">signal</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Condition.signal" title="Link to this definition"></a></dt>
+<dd><p>Re-evaluate waiting processes’ predicates and wake those that hold.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Dataset">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Dataset</span></span><a class="headerlink" href="#cimba.Dataset" title="Link to this definition"></a></dt>
+<dd><dl class="py method">
+<dt class="sig sig-object py" id="cimba.Dataset.record">
+<span class="sig-name descname"><span class="pre">record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Dataset.record" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Dataset.sample_mean">
+<span class="sig-name descname"><span class="pre">sample_mean</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Dataset.sample_mean" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Dataset.sample_count">
+<span class="sig-name descname"><span class="pre">sample_count</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Dataset.sample_count" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Dataset.sample_max">
+<span class="sig-name descname"><span class="pre">sample_max</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Dataset.sample_max" title="Link to this definition"></a></dt>
+<dd><p>Samples recorded since the window opened (including the cooldown).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Dataset.capture">
+<span class="sig-name descname"><span class="pre">capture</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Dataset.capture" title="Link to this definition"></a></dt>
+<dd><p><em>Host.</em> Keep every sample.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="decorators">
+<h2>Decorators<a class="headerlink" href="#decorators" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.process">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">process</span></span><a class="headerlink" href="#cimba.process" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">copies</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Run the method as a process of every instance: <code class="docutils literal notranslate"><span class="pre">copies</span></code> independent
+coroutines, with scheduling <code class="docutils literal notranslate"><span class="pre">priority</span></code>. Static processes start at time
+0; processes of spawned models start at the spawn time.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.on_start">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">on_start</span></span><a class="headerlink" href="#cimba.on_start" title="Link to this definition"></a></dt>
+<dd><p>Run once per instance before processes start (static models: bottom-up;
+spawned models: at spawn).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.on_end">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">on_end</span></span><a class="headerlink" href="#cimba.on_end" title="Link to this definition"></a></dt>
+<dd><p>Run once per instance after the event loop (static models bottom-up, then
+live spawned models).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.predicate">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">predicate</span></span><a class="headerlink" href="#cimba.predicate" title="Link to this definition"></a></dt>
+<dd><p>A method returning <code class="docutils literal notranslate"><span class="pre">bool</span></code>, for <a class="reference internal" href="#cimba.Condition.wait_until" title="cimba.Condition.wait_until"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Condition.wait_until()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.event">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">event</span></span><a class="headerlink" href="#cimba.event" title="Link to this definition"></a></dt>
+<dd><p>A method run at a time set with <a class="reference internal" href="#cimba.schedule" title="cimba.schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">schedule()</span></code></a>. It must not block.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.function">
+<span class="sig-prename descclassname"><span class="pre">&#64;</span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">function</span></span><a class="headerlink" href="#cimba.function" title="Link to this definition"></a></dt>
+<dd><p>A method callable from compiled code as <code class="docutils literal notranslate"><span class="pre">model.name(args)</span></code>. Every
+parameter is annotated <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, an <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code>
+or a model class, and the return type is one of those or <code class="docutils literal notranslate"><span class="pre">None</span></code>. An
+enum parameter takes members of that enum only. Scalar parameters may have
+defaults; arguments are positional. Subclasses may override it with the
+same signature (and the decorator). Calls dispatch on the model’s actual
+class, so a base-typed reference or list item runs its subclass’s
+override. Functions may block. On the host it is an ordinary method. The
+name must not be a field name or a name reserved by <a class="reference internal" href="#cimba.Model" title="cimba.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">Model</span></code></a>.</p>
+</dd></dl>
+
+</section>
+<section id="verbs">
+<h2>Verbs<a class="headerlink" href="#verbs" title="Link to this heading"></a></h2>
+<p>All verbs are <em>compiled</em>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.hold">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">hold</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.hold" title="Link to this definition"></a></dt>
+<dd><p>Suspend the calling process for <code class="docutils literal notranslate"><span class="pre">duration</span></code> time units. Returns a signal.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.acquire_any">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">acquire_any</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#cimba.acquire_any" title="Link to this definition"></a></dt>
+<dd><p>Take one unit from whichever of <code class="docutils literal notranslate"><span class="pre">resources</span></code> grants first and return its
+index in <code class="docutils literal notranslate"><span class="pre">resources</span></code>. <code class="docutils literal notranslate"><span class="pre">resources</span></code> is either</p>
+<ul class="simple">
+<li><p>a nonempty tuple of <a class="reference internal" href="#cimba.Resource" title="cimba.Resource"><code class="xref py py-class docutils literal notranslate"><span class="pre">Resource</span></code></a> entities written in model code,
+such as <code class="docutils literal notranslate"><span class="pre">(self.clerks,</span> <span class="pre">self.seniors)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(self.desk.clerks,</span> <span class="pre">self.back.clerks)</span></code>, or</p></li>
+<li><p>a <code class="docutils literal notranslate"><span class="pre">list[cb.Ref[cb.Resource]]</span></code> field, such as <code class="docutils literal notranslate"><span class="pre">self.pool.resources</span></code>,
+whose members and length are configuration (see <a class="reference internal" href="#cimba.Ref" title="cimba.Ref"><code class="xref py py-class docutils literal notranslate"><span class="pre">Ref</span></code></a>). Its
+length is read when the call runs; an empty list fails the trial.</p></li>
+</ul>
+<p>Anything else is a compile error. Both forms behave the same way. Listing
+a resource twice is allowed and returns its first index.</p>
+<ul class="simple">
+<li><p>If any of them has a free unit, the call takes it at once from the first
+listed one that has.</p></li>
+<li><p>Otherwise the request waits in <strong>every</strong> resource’s queue at the place a
+<a class="reference internal" href="#cimba.Resource.acquire" title="cimba.Resource.acquire"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Resource.acquire()</span></code></a> made now would get there: same request
+priority, same arrival time. Each resource serves it in turn with its
+direct acquirers, by priority and then first come, first served.</p></li>
+<li><p>The first resource to grant serves it. The request leaves every other
+queue at that moment, so two resources never both grant it.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">priority</span></code> works as for <a class="reference internal" href="#cimba.Resource.acquire" title="cimba.Resource.acquire"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Resource.acquire()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">None</span></code> ranks the
+request at the process priority in every queue and follows
+<a class="reference internal" href="#cimba.Process.priority_set" title="cimba.Process.priority_set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Process.priority_set()</span></code></a>; an <code class="docutils literal notranslate"><span class="pre">int</span></code> fixes it. The unit is an
+ordinary holding of the resource that granted it: release it with that
+resource’s <a class="reference internal" href="#cimba.Resource.release" title="cimba.Resource.release"><code class="xref py py-meth docutils literal notranslate"><span class="pre">release()</span></code></a>, read it with
+<a class="reference internal" href="#cimba.Resource.held" title="cimba.Resource.held"><code class="xref py py-meth docutils literal notranslate"><span class="pre">held()</span></code></a>, and a <a class="reference internal" href="#cimba.Resource.preempt" title="cimba.Resource.preempt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">preempt()</span></code></a> can take it.</p>
+<p>If the wait ends otherwise, the call returns the negative signal and
+leaves no request behind in any queue: <code class="docutils literal notranslate"><span class="pre">-1</span></code> when the process is
+preempted from another resource, <code class="docutils literal notranslate"><span class="pre">-2</span></code> (or another code) when
+interrupted. A process timer set with <a class="reference internal" href="#cimba.Process.timer_set" title="cimba.Process.timer_set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Process.timer_set()</span></code></a> bounds the
+wait; the call then returns the timer’s signal. Raising a resource’s
+capacity with <a class="reference internal" href="#cimba.Resource.set_capacity" title="cimba.Resource.set_capacity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_capacity()</span></code></a> can grant a waiting
+<code class="docutils literal notranslate"><span class="pre">acquire_any</span></code>; a resource without room never does.</p>
+<p>It takes one unit, never more: grabbing parts of an amount from several
+pools has no single fair answer. For anything other than “one unit of any
+of these”, wait on a <a class="reference internal" href="#cimba.Condition" title="cimba.Condition"><code class="xref py py-class docutils literal notranslate"><span class="pre">Condition</span></code></a> that observes the resources.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.now">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">now</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.now" title="Link to this definition"></a></dt>
+<dd><p>Current simulated time.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.suspend">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">suspend</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.suspend" title="Link to this definition"></a></dt>
+<dd><p>Suspend until resumed, interrupted or woken by a timer. Returns the signal.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.spawn">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">spawn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ModelClass</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">fields</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.spawn" title="Link to this definition"></a></dt>
+<dd><p>Create a dynamic model instance, set its fields, run its <code class="docutils literal notranslate"><span class="pre">on_start</span></code>
+hooks, schedule its processes, and return a handle to it. Fields without
+a default must be supplied; input fields take an input of the caller.
+Enum fields take members of their enum. An array field takes an <code class="docutils literal notranslate"><span class="pre">int</span></code>
+length (a zeroed array; a negative length fails the trial) or uses the
+class default.
+Optional inputs may be omitted or passed as <code class="docutils literal notranslate"><span class="pre">None</span></code> to bind an empty source.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.release">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">release</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.release" title="Link to this definition"></a></dt>
+<dd><p>Stop this model’s processes, including copies and pending starts. Releasing
+the caller’s own model ends the calling process. Static tree models keep
+their record, entities, children and <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks; spawned models are
+retired and skip their <code class="docutils literal notranslate"><span class="pre">on_end</span></code> hooks, and their arrays are freed.
+Records are reclaimed at trial end, so references to them stay valid.
+Children continue independently. Releasing the same instance twice fails
+the trial.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.is_dynamic">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">is_dynamic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.is_dynamic" title="Link to this definition"></a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if this instance was created by <a class="reference internal" href="#cimba.spawn" title="cimba.spawn"><code class="xref py py-func docutils literal notranslate"><span class="pre">spawn()</span></code></a>, or
+<code class="docutils literal notranslate"><span class="pre">False</span></code> for a static model in the configured tree. Remains <code class="docutils literal notranslate"><span class="pre">True</span></code>
+after <a class="reference internal" href="#cimba.release" title="cimba.release"><code class="xref py py-func docutils literal notranslate"><span class="pre">release()</span></code></a>: this reports creation mode, not whether the model
+is still active. Accepts model instances only.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.schedule">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">schedule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.schedule" title="Link to this definition"></a></dt>
+<dd><p>Run the <code class="docutils literal notranslate"><span class="pre">&#64;event</span></code> method <code class="docutils literal notranslate"><span class="pre">event</span></code> after <code class="docutils literal notranslate"><span class="pre">delay</span></code> (≥ 0). Returns a
+<a class="reference internal" href="#cimba.Scheduled" title="cimba.Scheduled"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheduled</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.this_process">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">this_process</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.this_process" title="Link to this definition"></a></dt>
+<dd><p>A <a class="reference internal" href="#cimba.Process" title="cimba.Process"><code class="xref py py-class docutils literal notranslate"><span class="pre">Process</span></code></a> handle for the calling process.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.end_trial">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">end_trial</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.end_trial" title="Link to this definition"></a></dt>
+<dd><p>Stop the trial now: clear pending events and end the caller. <code class="docutils literal notranslate"><span class="pre">on_end</span></code>
+hooks run and the trial succeeds.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.log">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">log</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.log" title="Link to this definition"></a></dt>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">message</span></code> (a string literal) and an optional number to the engine
+log if a category in <code class="docutils literal notranslate"><span class="pre">flags</span></code> is enabled.</p>
+</dd></dl>
+
+</section>
+<section id="handles">
+<h2>Handles<a class="headerlink" href="#handles" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Process">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pointer</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process" title="Link to this definition"></a></dt>
+<dd><p>A handle to a process. <code class="docutils literal notranslate"><span class="pre">cb.Process(pointer)</span></code> rebuilds a handle from its
+integer <code class="docutils literal notranslate"><span class="pre">pointer</span></code> attribute.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="cimba.Process.pointer">
+<span class="sig-name descname"><span class="pre">pointer</span></span><a class="headerlink" href="#cimba.Process.pointer" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Process.status">
+<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process.status" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">0</span></code> initialized, <code class="docutils literal notranslate"><span class="pre">1</span></code> running, <code class="docutils literal notranslate"><span class="pre">2</span></code> finished.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Process.priority_set">
+<span class="sig-name descname"><span class="pre">priority_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">priority</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process.priority_set" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Process.interrupt">
+<span class="sig-name descname"><span class="pre">interrupt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process.interrupt" title="Link to this definition"></a></dt>
+<dd><p>Wake the process from its current blocking call, which returns
+<code class="docutils literal notranslate"><span class="pre">signal</span></code>. Use <code class="docutils literal notranslate"><span class="pre">-2</span></code> for “interrupted” or a positive custom code.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Process.resume">
+<span class="sig-name descname"><span class="pre">resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process.resume" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Process.timer_set">
+<span class="sig-name descname"><span class="pre">timer_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delay</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process.timer_set" title="Link to this definition"></a></dt>
+<dd><p>Wake the process with <code class="docutils literal notranslate"><span class="pre">signal</span></code> after <code class="docutils literal notranslate"><span class="pre">delay</span></code> unless it wakes first.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Process.timers_clear">
+<span class="sig-name descname"><span class="pre">timers_clear</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Process.timers_clear" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.Scheduled">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">Scheduled</span></span><a class="headerlink" href="#cimba.Scheduled" title="Link to this definition"></a></dt>
+<dd><p>Returned by <a class="reference internal" href="#cimba.schedule" title="cimba.schedule"><code class="xref py py-func docutils literal notranslate"><span class="pre">schedule()</span></code></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Scheduled.pending">
+<span class="sig-name descname"><span class="pre">pending</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Scheduled.pending" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cimba.Scheduled.cancel">
+<span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.Scheduled.cancel" title="Link to this definition"></a></dt>
+<dd><p>Cancel if pending; returns whether it was cancelled.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="engine-utilities-host">
+<h2>Engine utilities (host)<a class="headerlink" href="#engine-utilities-host" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.engine_version">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">engine_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.engine_version" title="Link to this definition"></a></dt>
+<dd><p>Version string of the bundled Cimba engine.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.set_engine_log_level">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">set_engine_log_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flags</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.set_engine_log_level" title="Link to this definition"></a></dt>
+<dd><p>Enable the log categories in the 32-bit mask <code class="docutils literal notranslate"><span class="pre">flags</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code> disables
+all) for subsequent runs.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.cache_info">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">cache_info</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.cache_info" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="cimba.clear_cache">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">clear_cache</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#cimba.clear_cache" title="Link to this definition"></a></dt>
+<dd><p>Inspect or clear the in-process cache of compiled classes.
+Prepared experiments and compiled helpers keep the callbacks they use.
+Clearing the cache leaves those experiments runnable.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cimba.__version__">
+<span class="sig-prename descclassname"><span class="pre">cimba.</span></span><span class="sig-name descname"><span class="pre">__version__</span></span><a class="headerlink" href="#cimba.__version__" title="Link to this definition"></a></dt>
+<dd><p>The PyCimba version.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="inputs.html" class="btn btn-neutral float-right" title="Input sources in cimba.inputs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,615 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Models and fields &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Time, processes and hooks" href="processes.html" />
+    <link rel="prev" title="The big picture" href="big_picture.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">PyCimba explained</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="big_picture.html">The big picture</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Models and fields</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-kinds-of-field">The kinds of field</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#enum-fields">Enum fields</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#array-fields">Array fields</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#plain-field-or-output">Plain field or output?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#where-values-come-from">Where values come from</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#composition-children-references-and-the-tree">Composition: children, references and the tree</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#references-to-entities">References to entities</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#inheritance">Inheritance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#functions-and-polymorphism">Functions and polymorphism</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#static-and-dynamic-instances">Static and dynamic instances</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inspecting-a-configured-model">Inspecting a configured model</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="processes.html">Time, processes and hooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="des_and_dts.html">Why we chose DES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entities.html">Entities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inputs.html">Inputs and sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="predictions.html">Predictions during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="results.html">Results and analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solvers.html">Solving problems during a trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiled_code.html">Writing compiled code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">PyCimba explained</a></li>
+      <li class="breadcrumb-item active">Models and fields</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/concepts/models.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="models-and-fields">
+<h1>Models and fields<a class="headerlink" href="#models-and-fields" title="Link to this heading"></a></h1>
+<p>A model is a subclass of <a class="reference internal" href="../reference/modeling.html#cimba.Model" title="cimba.Model"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Model</span></code></a>. Its <strong>annotated fields</strong>
+declare what every instance has; its <strong>decorated methods</strong> declare what it
+does. There is one concept for every “thing” in a simulation, whether it’s the
+whole system, a station in it, or a customer passing through.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Station</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">service_time</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Input</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>  <span class="c1"># input</span>
+    <span class="n">speed</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>                                        <span class="c1"># parameter</span>
+    <span class="n">busy_since</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>                                             <span class="c1"># plain field</span>
+    <span class="n">served</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>                                              <span class="c1"># output</span>
+    <span class="n">queue</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Store</span><span class="p">[</span><span class="n">Job</span><span class="p">]</span>                                                <span class="c1"># entity</span>
+    <span class="n">worker</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>                       <span class="c1"># configured entity</span>
+    <span class="n">plant</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Plant&quot;</span><span class="p">]</span>                                              <span class="c1"># reference</span>
+    <span class="n">next_station</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Station&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>                       <span class="c1"># optional reference</span>
+    <span class="n">arrivals</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>                               <span class="c1"># array</span>
+</pre></div>
+</div>
+<section id="the-kinds-of-field">
+<h2>The kinds of field<a class="headerlink" href="#the-kinds-of-field" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 16.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Declaration</p></th>
+<th class="head"><p>Kind</p></th>
+<th class="head"><p>What it is</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Param[T]</span></code></p></td>
+<td><p>parameter</p></td>
+<td><p>A value fixed for a whole trial. Set it on the class, in <code class="docutils literal notranslate"><span class="pre">__init__</span></code>
+or on the instance. It may be a <code class="docutils literal notranslate"><span class="pre">cb.sweep</span></code>. Readable (and, rarely,
+writable) in compiled code.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">T</span> <span class="pre">=</span> <span class="pre">v</span></code></p></td>
+<td><p>plain field</p></td>
+<td><p>A per-trial value. It starts at <code class="docutils literal notranslate"><span class="pre">v</span></code> in every trial and compiled code
+may change it. A static model needs a value, on the class or set in
+<code class="docutils literal notranslate"><span class="pre">__init__</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Output[T]</span></code></p></td>
+<td><p>output</p></td>
+<td><p>A per-trial value that is also a result: its value at the end of the
+trial is collected into <a class="reference internal" href="../reference/experiments.html#cimba.Samples" title="cimba.Samples"><code class="xref py py-class docutils literal notranslate"><span class="pre">Samples</span></code></a>. It starts at its
+default, if it has one; otherwise at <code class="docutils literal notranslate"><span class="pre">nan</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>) or <code class="docutils literal notranslate"><span class="pre">0</span></code>
+(<code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Input[T]</span></code></p></td>
+<td><p>input</p></td>
+<td><p>Draw successive values with <code class="docutils literal notranslate"><span class="pre">next()</span></code> or <code class="docutils literal notranslate"><span class="pre">fill(array)</span></code>, or request
+<a class="reference internal" href="predictions.html"><span class="doc">Predictions during a trial</span></a> using features from the trial. See <a class="reference internal" href="inputs.html"><span class="doc">Inputs and sources</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Series[T]</span> <span class="pre">=</span> <span class="pre">cb.Series(step=,</span> <span class="pre">origin=)</span></code></p></td>
+<td><p>series</p></td>
+<td><p>Time-indexed real-world values, read with <code class="docutils literal notranslate"><span class="pre">now()</span></code> or <code class="docutils literal notranslate"><span class="pre">at(t)</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.IndexedInput[T]</span> <span class="pre">=</span> <span class="pre">cb.IndexedInput(size=n)</span></code></p></td>
+<td><p>indexed input</p></td>
+<td><p>Read a case’s value with <code class="docutils literal notranslate"><span class="pre">x[case_id]</span></code>, regardless of service order.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Container</span></code> (etc.)</p></td>
+<td><p>entity</p></td>
+<td><p>A native queue, store, resource, condition or dataset. See
+<a class="reference internal" href="entities.html"><span class="doc">Entities</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">OtherModel</span></code></p></td>
+<td><p>child</p></td>
+<td><p>A model owned by this one: part of the tree. It can be swept over
+several models: one tree per option.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">list[OtherModel]</span></code></p></td>
+<td><p>collection</p></td>
+<td><p>A fixed-size list of owned child models; items may be subclasses.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Ref[OtherModel]</span></code></p></td>
+<td><p>reference</p></td>
+<td><p>A pointer to another model somewhere in the tree. Add <code class="docutils literal notranslate"><span class="pre">|</span> <span class="pre">None</span></code> to
+make it optional.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">list[cb.Ref[OtherModel]]</span></code></p></td>
+<td><p>collection of references</p></td>
+<td><p>A list of pointers, not ownership. Items may be <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Ref[cb.Resource]</span></code>, <code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">list[cb.Ref[cb.Resource]]</span></code></p></td>
+<td><p>entity reference</p></td>
+<td><p>A pointer to an entity a model of the tree holds, or a list of them.
+It works as the entity itself. See <a class="reference internal" href="#entity-references"><span class="std std-ref">References to entities</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Array[T]</span> <span class="pre">=</span> <span class="pre">cb.Array(n)</span></code></p></td>
+<td><p>array</p></td>
+<td><p>A fixed-length table of <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code> per instance,
+whose length is configuration. See <a class="reference internal" href="#array-fields"><span class="std std-ref">Array fields</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>(no annotation)</p></td>
+<td><p>host-only</p></td>
+<td><p>An ordinary Python attribute, such as a display name. Compiled code
+never sees it.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Scalar field types (<code class="docutils literal notranslate"><span class="pre">T</span></code>) are <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code> and
+<code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code> classes (see below). A table of numbers that model code
+changes is a <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> field. Strings and other Python objects can’t live
+in trial memory. Keep them as host-only attributes, or as module-level
+constants (NumPy arrays work well) that compiled code reads.</p>
+<section id="enum-fields">
+<h3>Enum fields<a class="headerlink" href="#enum-fields" title="Link to this heading"></a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">Param</span></code>, plain field or <code class="docutils literal notranslate"><span class="pre">Output</span></code> may be typed with an <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code>.
+Trial memory holds the member’s integer value; everywhere else the field
+holds members:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">NodeKind</span><span class="p">(</span><span class="n">enum</span><span class="o">.</span><span class="n">IntEnum</span><span class="p">):</span>
+    <span class="n">START</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">TASK</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">EXCLUSIVE</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Node</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">kind</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="n">NodeKind</span><span class="p">]</span> <span class="o">=</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">TASK</span>
+    <span class="n">state</span><span class="p">:</span> <span class="n">NodeKind</span> <span class="o">=</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">START</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fire</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">TASK</span><span class="p">:</span>
+            <span class="o">...</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">EXCLUSIVE</span>
+
+<span class="n">node</span> <span class="o">=</span> <span class="n">Node</span><span class="p">()</span>
+<span class="n">node</span><span class="o">.</span><span class="n">kind</span> <span class="o">=</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">EXCLUSIVE</span>                 <span class="c1"># reads back as the member</span>
+<span class="n">node</span><span class="o">.</span><span class="n">kind</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">NodeKind</span><span class="o">.</span><span class="n">TASK</span><span class="p">,</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">EXCLUSIVE</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>On the host, an assignment is checked against the enum when it is made.
+A member is stored as it is. An <code class="docutils literal notranslate"><span class="pre">int</span></code> that is one of the enum’s values
+becomes that member (<code class="docutils literal notranslate"><span class="pre">node.kind</span> <span class="pre">=</span> <span class="pre">3</span></code> stores <code class="docutils literal notranslate"><span class="pre">NodeKind.EXCLUSIVE</span></code>).
+Anything else, such as an invalid value, a float, or a member of another
+enum, raises <code class="docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> naming the field. Class defaults and
+the options of a sweep are checked the same way.</p></li>
+<li><p>In compiled code the field reads as a member, so it compares with members
+and converts with <code class="docutils literal notranslate"><span class="pre">int()</span></code> and <code class="docutils literal notranslate"><span class="pre">float()</span></code>. A write must be a member of
+the field’s enum. Compiled code can’t turn an <code class="docutils literal notranslate"><span class="pre">int</span></code> into a member, so
+writing <code class="docutils literal notranslate"><span class="pre">2</span></code> is a compile error.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">Output</span></code> typed with an enum is collected like <code class="docutils literal notranslate"><span class="pre">Output[int]</span></code>: its
+<a class="reference internal" href="../reference/experiments.html#cimba.Samples" title="cimba.Samples"><code class="xref py py-class docutils literal notranslate"><span class="pre">Samples</span></code></a> hold the integer values as floats (<code class="docutils literal notranslate"><span class="pre">nan</span></code> for a
+failed trial). Turn one back into a member with <code class="docutils literal notranslate"><span class="pre">NodeKind(int(value))</span></code>.
+Without a default it starts at <code class="docutils literal notranslate"><span class="pre">0</span></code>, even if no member has that value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.spawn(Node,</span> <span class="pre">kind=NodeKind.EXCLUSIVE)</span></code> takes members for enum fields.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">cb.decision</span></code> can’t be assigned to an enum <code class="docutils literal notranslate"><span class="pre">Param</span></code>. Sweep the
+members instead.</p></li>
+</ul>
+<p>Only <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code> is supported: a field typed with any other
+<code class="docutils literal notranslate"><span class="pre">enum.Enum</span></code> is a <code class="docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> that says to derive it from
+<code class="docutils literal notranslate"><span class="pre">IntEnum</span></code>.</p>
+</section>
+<section id="array-fields">
+<span id="id1"></span><h3>Array fields<a class="headerlink" href="#array-fields" title="Link to this heading"></a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">cb.Array[T]</span></code> field gives each instance its own table of <code class="docutils literal notranslate"><span class="pre">int</span></code>,
+<code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">bool</span></code> values. Its element type is part of the class; its
+length is configuration, so changing it never recompiles anything:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Case</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">case_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">joins</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>                    <span class="c1"># length given at spawn</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Gate</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">counts</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>     <span class="c1"># four zeros</span>
+    <span class="n">weights</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+    <span class="n">join_slots</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">8</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">case</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">Case</span><span class="p">,</span> <span class="n">case_id</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">joins</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">join_slots</span><span class="p">)</span>
+        <span class="k">case</span><span class="o">.</span><span class="n">joins</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">case</span><span class="o">.</span><span class="n">joins</span><span class="p">:</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">count</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">counts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">case</span><span class="o">.</span><span class="n">joins</span><span class="p">)</span>
+
+<span class="n">gate</span> <span class="o">=</span> <span class="n">Gate</span><span class="p">()</span>
+<span class="n">gate</span><span class="o">.</span><span class="n">counts</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>                         <span class="c1"># a static model&#39;s length</span>
+<span class="n">gate</span><span class="o">.</span><span class="n">counts</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="n">cb</span><span class="o">.</span><span class="n">Array</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>  <span class="c1"># or a sweep of lengths</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Configuring.</strong> <code class="docutils literal notranslate"><span class="pre">cb.Array(n)</span></code> is <code class="docutils literal notranslate"><span class="pre">n</span></code> zeros (<code class="docutils literal notranslate"><span class="pre">False</span></code> for <code class="docutils literal notranslate"><span class="pre">bool</span></code>);
+<code class="docutils literal notranslate"><span class="pre">cb.Array([1,</span> <span class="pre">2,</span> <span class="pre">3])</span></code> holds those initial values, checked against the
+element type. A static model’s array is a class default or a host
+assignment, and may be a <code class="docutils literal notranslate"><span class="pre">cb.sweep</span></code> of arrays. A static model with an
+array field and neither is an error when the <code class="docutils literal notranslate"><span class="pre">Experiment</span></code> is created.</p></li>
+<li><p><strong>Spawning.</strong> <code class="docutils literal notranslate"><span class="pre">cb.spawn(Case,</span> <span class="pre">joins=n)</span></code> takes an <code class="docutils literal notranslate"><span class="pre">int</span></code> <em>length</em> for an
+array field and gives a zeroed array of that length. Without the argument
+the class default is used (its length, and its values if it has any). A
+negative length fails the trial.</p></li>
+<li><p><strong>In compiled code</strong> an array supports <code class="docutils literal notranslate"><span class="pre">a[i]</span></code>, <code class="docutils literal notranslate"><span class="pre">a[i]</span> <span class="pre">=</span> <span class="pre">v</span></code>,
+<code class="docutils literal notranslate"><span class="pre">a[i]</span> <span class="pre">+=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">len(a)</span></code> and <code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">x</span> <span class="pre">in</span> <span class="pre">a</span></code>, on <code class="docutils literal notranslate"><span class="pre">self</span></code>, through a
+reference, a list item or a <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> parameter. Indices run from
+<code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">len(a)</span> <span class="pre">-</span> <span class="pre">1</span></code>. Any other index, including a negative one, fails
+the trial with a reason such as <code class="docutils literal notranslate"><span class="pre">Case.joins[8]:</span> <span class="pre">index</span> <span class="pre">out</span> <span class="pre">of</span> <span class="pre">range</span> <span class="pre">for</span>
+<span class="pre">length</span> <span class="pre">8</span></code>; it never reads or writes outside the array. A write must fit
+the element type: a <code class="docutils literal notranslate"><span class="pre">float</span></code> into an <code class="docutils literal notranslate"><span class="pre">int</span></code> array is a compile error
+(convert with <code class="docutils literal notranslate"><span class="pre">int()</span></code>). The field itself can’t be reassigned in model
+code.</p></li>
+<li><p><strong>Every trial starts fresh.</strong> A static array starts each trial from its
+configured contents, and each spawned model gets its own array. Arrays are
+per-trial state, not results: copy what you want to keep into an
+<code class="docutils literal notranslate"><span class="pre">Output</span></code>.</p></li>
+<li><p><strong>Released models.</strong> Releasing a spawned model frees its arrays at once.
+The model’s record stays valid until the trial ends, so references to it
+still read its other fields, but its arrays then have length <code class="docutils literal notranslate"><span class="pre">0</span></code> and
+indexing them fails the trial. A static model keeps its arrays when
+released.</p></li>
+</ul>
+</section>
+</section>
+<section id="plain-field-or-output">
+<h2>Plain field or output?<a class="headerlink" href="#plain-field-or-output" title="Link to this heading"></a></h2>
+<p>Make a value an <code class="docutils literal notranslate"><span class="pre">Output</span></code> if it is a result, and a plain field if only the
+logic needs it. A counter that is a result is an output that processes count
+into directly:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Checkout</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">served</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>                 <span class="c1"># starts at 0</span>
+    <span class="n">revenue</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>        <span class="c1"># starts at 0.0</span>
+    <span class="n">mean_wait</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>            <span class="c1"># nan unless something is recorded</span>
+    <span class="n">waits</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Dataset</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="o">...</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">served</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">revenue</span> <span class="o">+=</span> <span class="n">price</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">waits</span><span class="o">.</span><span class="n">sample_count</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">mean_wait</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">waits</span><span class="o">.</span><span class="n">sample_mean</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Keep <code class="docutils literal notranslate"><span class="pre">&#64;cb.on_end</span></code> for results computed at the end: entity statistics,
+averages and ratios. A plain field copied into an output there is a sign the
+field should have been the output.</p>
+</section>
+<section id="where-values-come-from">
+<h2>Where values come from<a class="headerlink" href="#where-values-come-from" title="Link to this heading"></a></h2>
+<p>A field’s value is resolved in this order:</p>
+<ol class="arabic simple">
+<li><p>an assignment on the instance (in <code class="docutils literal notranslate"><span class="pre">__init__</span></code> or later: <code class="docutils literal notranslate"><span class="pre">model.x</span> <span class="pre">=</span> <span class="pre">3</span></code>);</p></li>
+<li><p>the default on the class (<code class="docutils literal notranslate"><span class="pre">x:</span> <span class="pre">cb.Param[float]</span> <span class="pre">=</span> <span class="pre">1.0</span></code>).</p></li>
+</ol>
+<p>Class defaults for entities, child models and sources are templates. Each
+instance gets its own copy, so <code class="docutils literal notranslate"><span class="pre">worker:</span> <span class="pre">cb.Resource</span> <span class="pre">=</span> <span class="pre">cb.Resource(capacity=2)</span></code>
+gives every station its own two-unit resource. Entities with no value, such as
+<code class="docutils literal notranslate"><span class="pre">queue:</span> <span class="pre">cb.Store[Job]</span></code>, are created automatically when the experiment is
+defined. Create one yourself only when you need to configure it, for example
+to <code class="docutils literal notranslate"><span class="pre">capture()</span></code> it.</p>
+<p>Assignments are checked on the spot. Assigning a sweep to anything but a
+<code class="docutils literal notranslate"><span class="pre">Param</span></code>, an input or a child model is a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> at that line, and so is assigning
+something that isn’t a source to an <code class="docutils literal notranslate"><span class="pre">Input</span></code>. Missing values (a <code class="docutils literal notranslate"><span class="pre">Param</span></code> or
+plain field with no value, an input with no source, a required <code class="docutils literal notranslate"><span class="pre">Ref</span></code> that is <code class="docutils literal notranslate"><span class="pre">None</span></code>,
+a reference to a model outside the tree) are reported when you create the
+<code class="docutils literal notranslate"><span class="pre">Experiment</span></code>, with the instance’s path in the message.</p>
+</section>
+<section id="composition-children-references-and-the-tree">
+<h2>Composition: children, references and the tree<a class="headerlink" href="#composition-children-references-and-the-tree" title="Link to this heading"></a></h2>
+<p>Child fields and <code class="docutils literal notranslate"><span class="pre">list[Model]</span></code> fields form a <strong>tree</strong> rooted at the model
+you pass to <code class="docutils literal notranslate"><span class="pre">Experiment</span></code>. Every model in the tree is a <strong>static instance</strong>
+and has a canonical <strong>path</strong> built from field names:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>network                         the root (class name, lower-cased)
+network.facilities[0]           an item of a list field
+network.facilities[2].demand    a field of that item
+</pre></div>
+</div>
+<p>Paths label things in error messages, <code class="docutils literal notranslate"><span class="pre">describe()</span></code> output, native process
+names and input provenance. You never use them to <em>address</em> anything; you
+use the objects.</p>
+<p>References (<code class="docutils literal notranslate"><span class="pre">Ref</span></code>) are pointers into the same tree: to a parent, a sibling,
+a cousin, anything. Cycles are fine. Two rules apply:</p>
+<ul class="simple">
+<li><p>a model instance may appear in the tree only <strong>once</strong> (to share it, own it
+in one place and reference it elsewhere);</p></li>
+<li><p>a reference must point to a model that <strong>is</strong> in the tree.</p></li>
+</ul>
+<p>Build the tree in <code class="docutils literal notranslate"><span class="pre">__init__</span></code>. It runs only in Python, when you construct
+the model, and it’s the natural place to turn domain arguments into fields
+and children. Constructing a model never compiles or runs anything.</p>
+<p>Override <a class="reference internal" href="../reference/modeling.html#cimba.Model.attached" title="cimba.Model.attached"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cimba.Model.attached()</span></code></a> to bind a child back to its owner. The hook
+runs for each assigned child, including every option of a child sweep.</p>
+<p>In compiled code, following a child or reference is a pointer load:
+<code class="docutils literal notranslate"><span class="pre">self.plant.dispatcher.queue.put(job)</span></code>. A list supports <code class="docutils literal notranslate"><span class="pre">len()</span></code>,
+indexing and <code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">item</span> <span class="pre">in</span> <span class="pre">self.items</span></code>, with <code class="docutils literal notranslate"><span class="pre">enumerate()</span></code> and <code class="docutils literal notranslate"><span class="pre">zip()</span></code>
+too. Indices are
+bounds-checked: an index outside the list, including a negative one, abandons
+the trial with an error rather than reading stray memory. Following a
+required reference that is missing does the same, and using an optional
+reference that is <code class="docutils literal notranslate"><span class="pre">None</span></code> as a model fails the trial with <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">None</span>
+<span class="pre">reference</span> <span class="pre">was</span> <span class="pre">used</span> <span class="pre">as</span> <span class="pre">a</span> <span class="pre">Station</span> <span class="pre">model</span></code>. Check it first:
+<code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">self.next_station</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">None:</span></code>.</p>
+<section id="references-to-entities">
+<span id="entity-references"></span><h3>References to entities<a class="headerlink" href="#references-to-entities" title="Link to this heading"></a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">Ref</span></code> can also point at an <strong>entity</strong> another model of the tree holds:
+<code class="docutils literal notranslate"><span class="pre">cb.Ref[cb.Resource]</span></code> for one, <code class="docutils literal notranslate"><span class="pre">list[cb.Ref[cb.Resource]]</span></code> for a list.
+Configure it with the entity objects, as you configure a model reference,
+and the list’s length is configuration like the list’s members:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Role</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">res</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">(</span><span class="n">capacity</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Pool</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">resources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">]]</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Desk</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">clerks</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="n">cb</span><span class="o">.</span><span class="n">Resource</span><span class="p">]</span>
+
+<span class="n">pool</span><span class="o">.</span><span class="n">resources</span> <span class="o">=</span> <span class="p">[</span><span class="n">role</span><span class="o">.</span><span class="n">res</span> <span class="k">for</span> <span class="n">role</span> <span class="ow">in</span> <span class="n">roles</span><span class="p">]</span>
+<span class="n">desk</span><span class="o">.</span><span class="n">clerks</span> <span class="o">=</span> <span class="n">office</span><span class="o">.</span><span class="n">clerks</span>
+</pre></div>
+</div>
+<p>In compiled code a referenced entity <em>is</em> the entity:
+<code class="docutils literal notranslate"><span class="pre">self.clerks.acquire()</span></code>, <code class="docutils literal notranslate"><span class="pre">self.pool.resources[i].release()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">len(self.pool.resources)</span></code> and every method of its kind work as on the
+field that holds it, with the same statistics. A list of resource
+references is also what <a class="reference internal" href="entities.html#concepts-acquire-any"><span class="std std-ref">acquire_any</span></a> takes when the set
+of resources is configuration.</p>
+<p>Every entity kind can be referenced: <code class="docutils literal notranslate"><span class="pre">Resource</span></code>, <code class="docutils literal notranslate"><span class="pre">Container</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FractionalContainer</span></code>, <code class="docutils literal notranslate"><span class="pre">Store[T]</span></code>, <code class="docutils literal notranslate"><span class="pre">PriorityStore[T]</span></code>, <code class="docutils literal notranslate"><span class="pre">Condition</span></code>
+and <code class="docutils literal notranslate"><span class="pre">Dataset</span></code>. When the experiment is built, each referenced entity must
+be one that a model of the same tree holds, in a field of the referenced
+type (a <code class="docutils literal notranslate"><span class="pre">cb.Ref[cb.Store[int]]</span></code> can’t reference a <code class="docutils literal notranslate"><span class="pre">Store[float]</span></code>);
+otherwise <code class="xref py py-class docutils literal notranslate"><span class="pre">ModelDefinitionError</span></code> names the field. A required
+entity reference must be set, <code class="docutils literal notranslate"><span class="pre">|</span> <span class="pre">None</span></code> makes one optional, and the items
+of an entity list can’t be <code class="docutils literal notranslate"><span class="pre">None</span></code>. Like a model reference into a swept
+child, a reference to an entity of one option fails for the trees of the
+other options. Model code can assign an entity reference, and a spawned
+model takes one as a spawn argument: <code class="docutils literal notranslate"><span class="pre">cb.spawn(Visit,</span> <span class="pre">clerks=self.clerks)</span></code>.</p>
+<p>Model code may <strong>assign references</strong> at run time. Children and lists are
+structure and can’t be reassigned, but a <code class="docutils literal notranslate"><span class="pre">Ref</span></code> field can point anywhere,
+including at spawned models, which makes linked structures possible:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Link</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">slot</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="nb">next</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="s2">&quot;Link&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Case</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">head</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="n">Link</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">push</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">slot</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">link</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">Link</span><span class="p">,</span> <span class="n">slot</span><span class="o">=</span><span class="n">slot</span><span class="p">)</span>
+        <span class="n">head</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span>
+        <span class="k">if</span> <span class="n">head</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">link</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">head</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">link</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The value may be a model of the declared class or of a subclass (calls
+through the reference run the subclass’s <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code> implementations).
+Any other class is a compile error with the file and line of the
+assignment.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code> may be assigned to an optional reference only; assigning it to a
+required one is a compile error. An optional value (such as <code class="docutils literal notranslate"><span class="pre">head</span></code>
+above) may be assigned to a required reference: a <code class="docutils literal notranslate"><span class="pre">None</span></code> there fails the
+trial, so check it first.</p></li>
+<li><p>A reference may point at a released spawned model. Its record stays valid
+until the trial ends, so the reference never dangles: its fields remain
+readable and writable, its processes never run again, and its arrays are
+gone (see <a class="reference internal" href="#array-fields"><span class="std std-ref">Array fields</span></a>). Use a field such as <code class="docutils literal notranslate"><span class="pre">closed:</span> <span class="pre">bool</span></code> if
+model code must tell released models apart.</p></li>
+</ul>
+</section>
+</section>
+<section id="inheritance">
+<h2>Inheritance<a class="headerlink" href="#inheritance" title="Link to this heading"></a></h2>
+<p>A subclass inherits every field, process and hook, and may add fields or
+override methods, including redeclaring a process with different
+<code class="docutils literal notranslate"><span class="pre">copies</span></code>. A <code class="docutils literal notranslate"><span class="pre">list[Base]</span></code> (or <code class="docutils literal notranslate"><span class="pre">Ref[Base]</span></code>) accepts instances of any
+subclass. Through such a field, compiled code sees an item as <code class="docutils literal notranslate"><span class="pre">Base</span></code>: it
+can use every field <code class="docutils literal notranslate"><span class="pre">Base</span></code> declares, whatever the item’s real class.</p>
+<p>Each class is compiled once, no matter how many instances exist or how the
+tree is wired. Changing structure, parameter values or input sources never
+triggers recompilation.</p>
+</section>
+<section id="functions-and-polymorphism">
+<h2>Functions and polymorphism<a class="headerlink" href="#functions-and-polymorphism" title="Link to this heading"></a></h2>
+<p>Behavior that several processes share, or that should differ between
+subclasses, goes in a <code class="docutils literal notranslate"><span class="pre">&#64;cb.function</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Router</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lane</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SizeRouter</span><span class="p">(</span><span class="n">Router</span><span class="p">):</span>
+    <span class="n">threshold</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">5.0</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lane</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span> <span class="k">else</span> <span class="mi">0</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Dock</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">router</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Ref</span><span class="p">[</span><span class="n">Router</span><span class="p">]</span>          <span class="c1"># any subclass</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sort</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="o">...</span>
+        <span class="n">lane</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">router</span><span class="o">.</span><span class="n">lane</span><span class="p">(</span><span class="n">parcel_size</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Call it like a method, from processes, hooks, events, predicates or other
+functions: on <code class="docutils literal notranslate"><span class="pre">self</span></code>, through a reference, on a list item, or on a model
+taken from a store.</p></li>
+<li><p>The <strong>actual class of the model</strong> decides which implementation runs, even
+when the caller sees only the base class. That’s ordinary Python
+semantics, compiled to a per-class function table.</p></li>
+<li><p>Parameters and the return value are annotated with <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bool</span></code>, an <code class="docutils literal notranslate"><span class="pre">enum.IntEnum</span></code> or a model class (<code class="docutils literal notranslate"><span class="pre">None</span></code> for no return
+value). A parameter typed with an enum takes members of that enum only; an
+<code class="docutils literal notranslate"><span class="pre">int</span></code> or <code class="docutils literal notranslate"><span class="pre">float</span></code> parameter also takes a member, as its value. An override must
+keep the signature and also be decorated.</p></li>
+<li><p>On the host it stays a normal method, so policy logic is easy to
+unit-test.</p></li>
+</ul>
+<p>A child model can be <strong>swept</strong> over several objects,
+<code class="docutils literal notranslate"><span class="pre">dock.router</span> <span class="pre">=</span> <span class="pre">cb.sweep(SizeRouter(),</span> <span class="pre">RoundRobin())</span></code>. Each option then gets
+its own model tree, and each option’s trials contain only that option. See
+<a class="reference internal" href="../guides/policies.html"><span class="doc">Compare policies with polymorphic functions</span></a>.</p>
+</section>
+<section id="static-and-dynamic-instances">
+<h2>Static and dynamic instances<a class="headerlink" href="#static-and-dynamic-instances" title="Link to this heading"></a></h2>
+<p><strong>Static</strong> instances form the tree you build before the experiment. They
+exist for the whole trial.</p>
+<p><strong>Dynamic</strong> instances are created during a trial with
+<code class="docutils literal notranslate"><span class="pre">cb.spawn(ModelClass,</span> <span class="pre">field=value,</span> <span class="pre">...)</span></code>, like customers, orders, parts and
+ships, and removed with <code class="docutils literal notranslate"><span class="pre">cb.release(model)</span></code>. They use the same model classes
+with one restriction: a dynamic model holds values (plain fields,
+<code class="docutils literal notranslate"><span class="pre">Param</span></code> and <code class="docutils literal notranslate"><span class="pre">Output</span></code>), arrays, references, inputs, processes, hooks and
+functions, but no entities, children or lists. Give it a <code class="docutils literal notranslate"><span class="pre">Ref</span></code> to a static
+model that owns the shared queues and resources (or a <code class="docutils literal notranslate"><span class="pre">Ref</span></code> to one of those
+entities), <code class="docutils literal notranslate"><span class="pre">cb.Array</span></code> fields for
+per-instance tables sized at spawn, and <code class="docutils literal notranslate"><span class="pre">Ref</span></code> fields to link it to other
+spawned models. See <a class="reference internal" href="processes.html"><span class="doc">Time, processes and hooks</span></a> for the lifecycle.</p>
+</section>
+<section id="inspecting-a-configured-model">
+<h2>Inspecting a configured model<a class="headerlink" href="#inspecting-a-configured-model" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
+<span class="c1"># ({&#39;label&#39;: &#39;mm1&#39;, &#39;class&#39;: &#39;MM1&#39;,</span>
+<span class="c1">#   &#39;fields&#39;: ((&#39;interarrival&#39;, &#39;input&#39;), (&#39;queue&#39;, &#39;entity&#39;), ...)},)</span>
+
+<span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>     <span class="c1"># one row per field, with bound sources</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cimba.diagrams</span><span class="w"> </span><span class="kn">import</span> <span class="n">mermaid</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mermaid</span><span class="p">(</span><span class="n">model</span><span class="p">))</span>               <span class="c1"># the object graph as a Mermaid flowchart</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="big_picture.html" class="btn btn-neutral float-left" title="The big picture" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="processes.html" class="btn btn-neutral float-right" title="Time, processes and hooks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

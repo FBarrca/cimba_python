@@ -1,0 +1,288 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare scenarios fairly &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Compare policies with polymorphic functions" href="policies.html" />
+    <link rel="prev" title="Choose and check an input model" href="input_models.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">How-to guides</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="recorded_data.html">Drive a model with recorded data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input_models.html">Choose and check an input model</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Compare scenarios fairly</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-recipe">The recipe</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#would-you-change-the-target">Would you change the target?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#why-pairing-works">Why pairing works</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#comparing-things-you-can-t-sweep">Comparing things you can’t sweep</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#comparing-input-models">Comparing input models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#many-scenarios">Many scenarios</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="policies.html">Compare policies with polymorphic functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimizing.html">Find the best parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_benchmark.html">Compare four inventory policies in one store</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inventory_frontier.html">How much stock buys 98% service?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diagrams.html">Draw your model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="captures.html">Capture and plot histories</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debug a failed trial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom_sources.html">Bring a forecast or simulator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="performance.html">Run big experiments fast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">How-to guides</a></li>
+      <li class="breadcrumb-item active">Compare scenarios fairly</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guides/comparing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="compare-scenarios-fairly">
+<h1>Compare scenarios fairly<a class="headerlink" href="#compare-scenarios-fairly" title="Link to this heading"></a></h1>
+<p>Would raising the distribution centre’s stock target from 2,500 to 3,500
+improve service enough to justify the extra inventory? Suppose the buyer
+requires a gain of at least <strong>one percentage point</strong> in mean service at the
+centre. Agree on that threshold before running the experiment.</p>
+<section id="the-recipe">
+<h2>The recipe<a class="headerlink" href="#the-recipe" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Put the alternatives in <strong>one experiment</strong> as a sweep, if you can.</p></li>
+<li><p>Keep the default <code class="docutils literal notranslate"><span class="pre">seeding=&quot;common&quot;</span></code>.</p></li>
+<li><p>Use <a class="reference internal" href="../reference/experiments.html#cimba.Samples.compare" title="cimba.Samples.compare"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cimba.Samples.compare()</span></code></a> for a paired comparison. Install
+<code class="docutils literal notranslate"><span class="pre">pycimba[stats]</span></code> for the optional confidence interval.</p></li>
+</ol>
+<p>Run this from the repository root with the <a class="reference internal" href="../tutorial/inventory.html"><span class="doc">inventory example</span></a> and its bundled data. All three designs start with
+the same physical inventory. Only the replenishment target changes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.multi_echelon_inventory</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MultiEchelonInventory</span><span class="p">,</span> <span class="n">bind_history</span><span class="p">,</span> <span class="n">load_data</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">network</span> <span class="o">=</span> <span class="n">MultiEchelonInventory</span><span class="p">()</span>
+<span class="n">bind_history</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="o">*</span><span class="n">load_data</span><span class="p">())</span>
+<span class="n">dc</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">dc</span><span class="o">.</span><span class="n">base_stock</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="mf">2500.0</span><span class="p">,</span> <span class="mf">3000.0</span><span class="p">,</span> <span class="mf">3500.0</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+                        <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mf">360.0</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)</span>
+
+<span class="n">service</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">dc</span><span class="p">]</span><span class="o">.</span><span class="n">service_level</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">dc</span><span class="o">.</span><span class="n">base_stock</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">service</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="n">change</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">count</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">standard_error</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">.95</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">difference</span></code> is the average of point 2 minus point 0 over <code class="docutils literal notranslate"><span class="pre">count</span></code>
+replications with two finite observations. <code class="docutils literal notranslate"><span class="pre">standard_error</span></code> measures
+the uncertainty of that average. If fewer than 50 pairs remain, investigate
+the missing observations before using the result.</p>
+</section>
+<section id="would-you-change-the-target">
+<h2>Would you change the target?<a class="headerlink" href="#would-you-change-the-target" title="Link to this heading"></a></h2>
+<p>Service is a fraction, so one percentage point is 0.01. Compare the whole
+95% interval with the buyer’s threshold.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">.95</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">change</span><span class="o">.</span><span class="n">count</span> <span class="o">!=</span> <span class="mi">50</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Check missing pairs before deciding&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">lower</span> <span class="o">&gt;=</span> <span class="mf">0.01</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;The gain clears the buyer&#39;s threshold. Check storage capacity.&quot;</span><span class="p">)</span>
+<span class="k">elif</span> <span class="n">upper</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;The gain falls short. Keep the current target.&quot;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;The evidence is inconclusive. Keep the current target for now.&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Here the current target already fills about 99.95% of demand. Even
+perfect service would add only about 0.05 percentage points at that
+baseline. The paired interval for the gain runs from about −0.017 to
++0.033 percentage points. Keep the current target and ask the buyer
+whether the real problem is service at a particular store.</p>
+<p>For <strong>cost</strong>,
+the sign reverses. To justify a saving of at least €500 per year, the upper
+bound on candidate minus current annual cost must be at most −€500.</p>
+<p>If you used these runs to pick a target, freeze that choice. Compare it
+with the current target on a fresh set of paired replications using a new
+seed and a sample size chosen in advance. A new seed tests the choice
+under the same demand model. To check that model against later demand,
+reserve a period of observations before fitting it.</p>
+</section>
+<section id="why-pairing-works">
+<h2>Why pairing works<a class="headerlink" href="#why-pairing-works" title="Link to this heading"></a></h2>
+<p>In replication <em>r</em>, the three targets face the same daily demand path.
+A busy year can lower service for both designs. Subtracting within that
+year removes some of the shared variation when the outcomes are positively
+correlated. The shipment delays use the same stream too, but the fifth
+shipment can leave on different days under different policies.</p>
+</section>
+<section id="comparing-things-you-can-t-sweep">
+<h2>Comparing things you can’t sweep<a class="headerlink" href="#comparing-things-you-can-t-sweep" title="Link to this heading"></a></h2>
+<p>Structure, such as entity capacities, the number of stations or a different
+class, can’t be swept. Build one model per variant and run each with the
+<strong>same seed</strong>. As long as the inputs you want synchronized keep the same path
+in both models, they get the same streams. Stack the samples and compare:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">tugs</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
+    <span class="n">harbor</span> <span class="o">=</span> <span class="n">Harbor</span><span class="p">(</span><span class="n">num_tugs</span><span class="o">=</span><span class="n">tugs</span><span class="p">)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">harbor</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">window</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="n">harbor</span><span class="p">]</span><span class="o">.</span><span class="n">avg_time_small</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="n">change</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">.95</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="comparing-input-models">
+<h2>Comparing input models<a class="headerlink" href="#comparing-input-models" title="Link to this heading"></a></h2>
+<p>Compare an externally fitted AR(1) model with a stationary bootstrap
+using the generator in <a class="reference internal" href="input_models.html"><span class="doc">Choose and check an input model</span></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.input_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Autoregression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tutorial.multi_echelon_inventory</span><span class="w"> </span><span class="kn">import</span> <span class="n">stationary</span>
+
+<span class="n">forecast</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">Autoregression</span><span class="p">(</span><span class="n">history</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;demand&quot;</span><span class="p">)</span>
+<span class="n">shop</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="n">forecast</span><span class="p">,</span> <span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">stationary</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;demand&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>If policies change which customer is served first, pair their work with
+<code class="docutils literal notranslate"><span class="pre">self.work[case_id]</span></code> on an <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code>. With a sequential source
+the first draw belongs to the first service in each policy.</p>
+<p>When several inputs must switch together, for example every site’s demand
+switching from one model to another at once, use <strong>linked</strong> sweeps so you
+get 2 design points instead of 2<sup>n</sup>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">axes</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweeps</span><span class="p">(</span><span class="o">*</span><span class="p">[[</span><span class="n">joint</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)],</span> <span class="n">independent</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
+    <span class="n">network</span><span class="o">.</span><span class="n">facilities</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">axis</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../tutorial/inventory.html"><span class="doc">6. Drive a model with real data</span></a> works through this example.</p>
+</section>
+<section id="many-scenarios">
+<h2>Many scenarios<a class="headerlink" href="#many-scenarios" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">compare</span></code> handles one pair at a time. For a grid, use <code class="docutils literal notranslate"><span class="pre">summary</span></code> for the
+overview and <code class="docutils literal notranslate"><span class="pre">compare</span></code> against a baseline:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">baseline</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">dc</span><span class="o">.</span><span class="n">base_stock</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">point</span> <span class="o">==</span> <span class="n">baseline</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="n">baseline</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">point</span><span class="p">)</span>
+    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mf">.05</span> <span class="o">/</span> <span class="n">k</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="p">(</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The Bonferroni correction divides the error budget among the <code class="docutils literal notranslate"><span class="pre">k</span></code> comparisons
+against the baseline. The optimizer uses the same adjustment for finalists.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="input_models.html" class="btn btn-neutral float-left" title="Choose and check an input model" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="policies.html" class="btn btn-neutral float-right" title="Compare policies with polymorphic functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

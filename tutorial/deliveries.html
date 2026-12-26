@@ -1,0 +1,534 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Look ahead with a buffer &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="PyCimba explained" href="../concepts/index.html" />
+    <link rel="prev" title="3. How much should we trust the answer?" href="retail/decision.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Look ahead with a buffer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-do-we-decide-every-five-minutes">What do we decide every five minutes?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-an-early-trip-worth">What is an early trip worth?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#which-kind-of-policy-is-this">Which kind of policy is this?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#trust-the-average-day">Trust the average day</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#add-a-buffer">Add a buffer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#use-the-odds">Use the odds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tune-the-buffer">Tune the buffer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#test-it-on-new-weeks">Test it on new weeks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#is-this-the-best-place-for-slack">Is this the best place for slack?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#before-you-believe-it">Before you believe it</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+      <li class="breadcrumb-item active">Look ahead with a buffer</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/deliveries.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="look-ahead-with-a-buffer">
+<h1>Look ahead with a buffer<a class="headerlink" href="#look-ahead-with-a-buffer" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> An idle truck could leave before a store calls. How sure should you be before
+you send it?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>score an early trip in euros</p></li>
+<li><p>see what a lookahead misses when it trusts the average day</p></li>
+<li><p>add a buffer to the forecast, and find the size that pays</p></li>
+<li><p>compare a buffer with odds, and with slack in other places</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a>, <a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a> and <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a>.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/d6b9e91028abefee492e39b8f645b61b/deliveries.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">deliveries.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>Ten trucks restock fifty stores in a city of 10 by 10 blocks, each a kilometer long. A store calls
+when it is down to three cases, and a truck brings it ten. Customers who find an empty shelf leave.</p>
+<p>At 16:00 one truck stands idle in block 66. Nobody has called. Two stores might call soon:</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 24.0%" />
+<col style="width: 24.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Store</p></th>
+<th class="head"><p>Distance</p></th>
+<th class="head"><p>On the shelf</p></th>
+<th class="head"><p>Calls after selling</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Block 67</p></td>
+<td><p>1 km</p></td>
+<td><p>6 cases</p></td>
+<td><p>3 more cases</p></td>
+</tr>
+<tr class="row-odd"><td><p>Block 74</p></td>
+<td><p>3 km</p></td>
+<td><p>5 cases</p></td>
+<td><p>2 more cases</p></td>
+</tr>
+</tbody>
+</table>
+<p>Should the truck go to one of them, or stay where it is?</p>
+<section id="what-do-we-decide-every-five-minutes">
+<h2>What do we decide every five minutes?<a class="headerlink" href="#what-do-we-decide-every-five-minutes" title="Link to this heading"></a></h2>
+<p>Use the five parts from <a class="reference internal" href="framing.html"><span class="doc">14. Turn a problem into a policy</span></a> to follow the truck through one decision.</p>
+<ul class="simple">
+<li><p><strong>State.</strong> We know the time, stock, open calls, trucks already on the way, and
+the positions and loads of available trucks.</p></li>
+<li><p><strong>Decision.</strong> Commit a truck to a real call, move it one block toward a possible
+call, or leave it in place.</p></li>
+<li><p><strong>New information.</strong> Demand arrives and traffic affects delivery times.</p></li>
+<li><p><strong>Transition.</strong> Suppose we head for 74. At 16:05 we are in block 76, two blocks
+from 74. We can turn back if 67 calls, but now it is two blocks away instead of one.</p></li>
+<li><p><strong>Objective.</strong> Minimize expected cost over five trading days. We report it per day.</p></li>
+</ul>
+<p>That extra block on the way back is why this is a sequential decision. Today’s move
+changes the cost of the next one.</p>
+</section>
+<section id="what-is-an-early-trip-worth">
+<h2>What is an early trip worth?<a class="headerlink" href="#what-is-an-early-trip-worth" title="Link to this heading"></a></h2>
+<p>An open call costs €0.50 for every five minutes that the store waits. Driving a block takes at least
+five minutes and costs €0.85. Staying put scores zero. For an early trip we use two
+rough estimates.</p>
+<ul class="simple">
+<li><p><strong>Call within the horizon.</strong> Score €0.50 × (20 − kilometers − steps until the call).
+We count one step per block and discount later calls because we can reconsider.
+The 20 is a reference distance beyond the longest trip in the city.</p></li>
+<li><p><strong>No call within the horizon.</strong> Score −€0.85 per kilometer for a wasted trip.</p></li>
+</ul>
+<p>These scores rank moves. For instance, the score charges the whole distance for a
+wasted trip even though the truck can turn after one block. The simulator charges
+the distance actually driven and counts lost sales too.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">worth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">km</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Euros for heading to a store that may call. Without a call the trip is wasted.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">chance</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">*</span> <span class="n">PER_WAIT</span> <span class="o">*</span> <span class="p">(</span><span class="n">FAR</span> <span class="o">-</span> <span class="n">km</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">[</span><span class="n">s</span><span class="p">])</span>
+            <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">chance</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">*</span> <span class="n">PER_KM</span> <span class="o">*</span> <span class="n">km</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>HiGHS then assigns the idle trucks to stores so that the total is as high as possible. Real calls get 100
+extra points, so they always go first. A truck that heads for an expected call drives one block and
+then decides again.</p>
+</section>
+<section id="which-kind-of-policy-is-this">
+<h2>Which kind of policy is this?<a class="headerlink" href="#which-kind-of-policy-is-this" title="Link to this heading"></a></h2>
+<p>This is a <strong>cost function approximation (CFA)</strong> like <a class="reference internal" href="wind_battery.html"><span class="doc">17. Use an optimizer inside a policy (CFA)</span></a>. The
+optimizer chooses today’s assignment using a score that stands in for its future
+consequences. The forecast looks ahead to the next call. The optimizer makes
+no assignments for 16:05 or later.</p>
+<p>A <strong>direct lookahead</strong> like <a class="reference internal" href="lookahead.html"><span class="doc">18. Plan ahead with simulated futures</span></a> would try staying, moving to 67 and
+moving to 76. For each choice it would carry the resulting truck position into
+future dispatches and compare the accumulated costs. You can use a buffer in
+either design. What distinguishes them is what happens to each candidate action
+inside the policy.</p>
+<p><strong>Try one step of direct lookahead by hand.</strong> Suppose exactly one store will
+call at 16:05, each equally likely. Ignore traffic and count only kilometers
+through the delivery. From 66, waiting costs (1 + 3) / 2 = 2 km on average.
+Moving to 76 costs 1 + (2 + 2) / 2 = 3 km. Moving to 67 costs
+1 + (0 + 4) / 2 = 3 km. Waiting wins because it keeps both options open.
+What changes if you also charge for the time the caller waits?</p>
+<p>This little calculation uses invented probabilities to show the method.
+The dispatcher below uses historical demand and the simpler trip score.</p>
+</section>
+<section id="trust-the-average-day">
+<h2>Trust the average day<a class="headerlink" href="#trust-the-average-day" title="Link to this heading"></a></h2>
+<p>When will a store call? The simplest lookahead takes the average of 60 past days and treats it as
+certain. On the average day, the store in block 74 sells two more cases in 20 minutes. That is
+four steps, so the trip is worth 0.50 × (20 − 3 − 4) = €6.50.</p>
+<p>The store in block 67 sells 2.8 cases in the next half hour. That is just short of three, so a truck
+that looks 30 minutes ahead gives it no value at all. Yet it would have called on 31 of the 60 past
+days.</p>
+<p>This is the weak spot. In the <a class="reference external" href="https://bitbros.consulting/insights/sequential-decision-toolbelt/">Sequential Decision Toolbelt</a> Adam DeJans Jr. says it plainly: a
+deterministic lookahead “treats forecasts as certain and does not hedge”.</p>
+</section>
+<section id="add-a-buffer">
+<h2>Add a buffer<a class="headerlink" href="#add-a-buffer" title="Link to this heading"></a></h2>
+<p>His first repair is to keep the simple model and tune a buffer. We add some cases to the forecast
+once to cumulative demand. For each step up to horizon <strong>H</strong>, ask whether</p>
+<div class="math notranslate nohighlight">
+\[\text{forecast sales by that step} + b \;\ge\;
+\text{stock now} - \text{reorder point}.\]</div>
+<p>The first crossing gives the predicted call time. The <strong>buffer</strong> <em>b</em> changes when
+the dispatcher acts. The store still calls at three cases, and the simulator
+still draws the same demand. Half a case is a decision threshold. Nobody ships
+half a case.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">steps_to_call</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;When would the store call if today went like this day? 0 means not in time.&quot;&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ahead</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">sold</span> <span class="o">=</span> <span class="n">SO_FAR</span><span class="p">[</span><span class="n">day</span><span class="p">,</span> <span class="n">now</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">]</span> <span class="o">-</span> <span class="n">SO_FAR</span><span class="p">[</span><span class="n">day</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">s</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">sold</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">buffer</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">trigger</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">k</span>
+    <span class="k">return</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<p>With half a case of buffer, block 67 reaches three cases after six steps and is worth €6.50. The truck
+still goes to block 74, now worth €7.00. But if block 74 were taken care of, it would no longer stand
+still.</p>
+<p>What would three cases of buffer do? Think about it before you look at the table.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Lookahead, 30 minutes</p></th>
+<th class="head"><p>Block 67</p></th>
+<th class="head"><p>Block 74</p></th>
+<th class="head"><p>The truck goes to</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Average day</p></td>
+<td><p>skipped</p></td>
+<td><p>€6.50</p></td>
+<td><p>74</p></td>
+</tr>
+<tr class="row-odd"><td><p>Half a case of buffer</p></td>
+<td><p>€6.50</p></td>
+<td><p>€7.00</p></td>
+<td><p>74</p></td>
+</tr>
+<tr class="row-even"><td><p>Three cases of buffer</p></td>
+<td><p>€9.00</p></td>
+<td><p>€8.00</p></td>
+<td><p>67</p></td>
+</tr>
+<tr class="row-odd"><td><p>Odds</p></td>
+<td><p>€3.38</p></td>
+<td><p>€5.73</p></td>
+<td><p>74</p></td>
+</tr>
+</tbody>
+</table>
+<p>With three cases of buffer, both stores seem about to call in the next five minutes. Then only the
+distance counts, and the truck goes to the store that is less likely to need it. The buffer has erased the timing difference.</p>
+</section>
+<section id="use-the-odds">
+<h2>Use the odds<a class="headerlink" href="#use-the-odds" title="Link to this heading"></a></h2>
+<p>The last row uses all 60 days instead of their average. On 87% of them block 74 would have called within
+half an hour. On those 52 days the mean wait until the call was three steps.
+On the eight remaining days the trip scores −€2.55. The average score is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\\frac{52}{60} \\times 0.50 \\times (20 - 3 - 3) -
+\\frac{8}{60} \\times 0.85 \\times 3 \\approx 5.73.\end{split}\]</div>
+<p>Here <strong>odds</strong> is the code’s label for an empirical probability. The time in the
+formula is the mean time <strong>among days with a call</strong>. For 67 the probability is
+31/60. The mean path predicts no call despite those 31 days.
+Testing each day first keeps them in the score.</p>
+<p>That is the case for <a class="reference external" href="https://www.lokad.com/probabilistic-forecasting-definition/">probabilistic forecasts</a> that Lokad makes. Costs pile up in the
+unusual cases, and an average hides them. In code the difference is small. The average day is one more row in the
+table of past days, and the lookahead reads either that row or all the others:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">look_ahead</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">MEAN</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">odds</span> <span class="k">else</span> <span class="p">(</span><span class="n">MEAN</span><span class="p">,</span> <span class="n">MEAN</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">calls</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">last</span><span class="p">):</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps_to_call</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+        <span class="n">calls</span> <span class="o">+=</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">k</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">chance</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="n">calls</span> <span class="o">/</span> <span class="p">(</span><span class="n">last</span> <span class="o">-</span> <span class="n">first</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="n">total</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">calls</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="tune-the-buffer">
+<h2>Tune the buffer<a class="headerlink" href="#tune-the-buffer" title="Link to this heading"></a></h2>
+<p>There are two optimization problems here. <strong>Inside</strong> each decision, choose truck
+moves with the highest total score for fixed <em>H</em> and <em>b</em>. <strong>Outside</strong> the policy,
+choose <em>H</em> and <em>b</em> with the lowest average simulated bill. A bigger buffer can
+raise both trip scores and still send the truck the wrong way.</p>
+<p>This separation is central to Powell and Ghadimi’s
+<a class="reference external" href="https://arxiv.org/abs/2201.00258">parametric cost function approximation</a>.
+How large should the buffer be? DeJans’ advice is to <a class="reference external" href="https://bitbros.consulting/insights/cost-functions-are-policy-knobs/">let a simulator decide</a>. We simulate five trading days with sales,
+traffic, reloading and two loading bays. The bill adds up €0.85 per kilometer, €0.50 for every five minutes that
+a call stays open, €12 per lost case, €0.12 a day per case on the shelf and €315 a day per
+truck with its driver. The city and its prices are made up.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tune</span></code> tries every buffer with every horizon on the same 60 weeks:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>highs<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.deliveries<span class="w"> </span>tune
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Saving in €/day against waiting for calls
+Look ahead    buffer 0.0   buffer 0.5   buffer 1.0   buffer 2.0   buffer 3.0   odds
+20 minutes    +277 ± 17    +348 ± 18    +294 ± 20    +175 ± 19     +98 ± 18    +369 ± 18
+30 minutes    +339 ± 17    +382 ± 19    +305 ± 20    +172 ± 19     +70 ± 17    +398 ± 18
+45 minutes    +364 ± 16    +414 ± 13    +303 ± 21    +147 ± 19    +103 ± 17    +400 ± 18
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/delivery_buffers.svg"><img alt="Saving by buffer size for three horizons. All three lines peak at half a case and lose most of the saving at three cases." src="../_images/delivery_buffers.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The same peak at every horizon.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ul class="simple">
+<li><p><strong>Half a case is enough.</strong> It adds €43 to €71 a day, whichever horizon you choose.</p></li>
+<li><p><strong>More is worse.</strong> With three cases, most of the saving is gone. The trucks no longer know which store
+comes first.</p></li>
+<li><p><strong>Horizon and buffer do different jobs.</strong> At block 67, average cumulative
+sales reach 2.78 cases at step six and 3.40 at step seven. Extending the horizon
+from 30 to 45 minutes admits a call at step seven. Adding half a case instead
+admits it at step six. Extending the horizon leaves the time of an already
+visible call unchanged. A buffer can move it earlier. Tune them together.</p></li>
+</ul>
+</section>
+<section id="test-it-on-new-weeks">
+<h2>Test it on new weeks<a class="headerlink" href="#test-it-on-new-weeks" title="Link to this heading"></a></h2>
+<p>We picked 45 minutes and half a case because they did best in those 60 weeks, so they were partly lucky.
+<code class="docutils literal notranslate"><span class="pre">compare</span></code> tests them on 200 new ones. “Bad weeks” is the mean cost of the most expensive tenth.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                    Fill  Wait min  Early km    Km  Cost €/day   Saving ± SE  Bad weeks €/day
+Wait for calls     95.0%      38.4         0   584       4,912                          5,284
+Mean forecast      97.1%      28.8       207   647       4,546      +366 ± 9            4,918
+Forecast + buffer  97.2%      27.3       220   638       4,501      +411 ± 9            4,883
+Odds               97.2%      27.8       212   636       4,502      +410 ± 9            4,882
+</pre></div>
+</div>
+<p>Using the mean forecast saves €366 a day against waiting. To isolate the
+buffer’s contribution, subtract costs <strong>within each week</strong>, then average
+those paired differences. Each ± in the table gives one standard error
+against waiting. For the other comparisons, use the corresponding pair.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tutorial</span><span class="w"> </span><span class="kn">import</span> <span class="n">deliveries</span> <span class="k">as</span> <span class="n">d</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">compare</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>  <span class="c1"># mean forecast, then empirical probabilities</span>
+    <span class="n">saving</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="n">other</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">saving</span><span class="o">.</span><span class="n">difference</span><span class="p">,</span> <span class="n">saving</span><span class="o">.</span><span class="n">standard_error</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The buffer saves <strong>€44.60 ± €8.38</strong> per day against the mean forecast.
+Against empirical probabilities the estimate is <strong>€1.01 ± €8.17</strong>. These
+weeks give us little reason to prefer either on cost. They do not establish
+that the policies are equivalent.</p>
+<p>The buffered rule uses one adjustable number. The probability rule avoids
+choosing that number, but still needs a horizon and a scoring rule. Both use the
+same 60 historical days. Even the probability rule estimates calls store by store.
+It never simulates two stores competing for the same truck at 16:05.</p>
+</section>
+<section id="is-this-the-best-place-for-slack">
+<h2>Is this the best place for slack?<a class="headerlink" href="#is-this-the-best-place-for-slack" title="Link to this heading"></a></h2>
+<p>Joannes Vermorel of Lokad has a sharper question for anyone who adds a buffer. What else could you do
+with the same resources? He asks <a class="reference external" href="https://www.lokad.com/tv/2025/11/6/safety-stocks-arent-safe/">“What is the rate of return?”</a> <code class="docutils literal notranslate"><span class="pre">slack</span></code> compares each option
+with the plain forecast, on 100 new weeks.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>                    Fill  Wait min  Early km    Km  Cost €/day   Saving ± SE  Bad weeks €/day
+Mean forecast      97.4%      28.2       214   644       4,485                          4,811
+Forecast + buffer  97.5%      26.6       226   631       4,443     +42 ± 11             4,772
+Odds               97.5%      27.4       215   632       4,451     +33 ± 11             4,805
+Call at 5 cases    98.8%      31.2       184   663       4,342    +143 ± 11             4,632
+11 trucks          98.5%      22.4       277   635       4,556     -72 ± 12             4,809
+
+Extra spending on driving, stock and trucks, and what it saves on service
+Forecast + buffer  spend   -11   save   +31   spends less and saves
+Odds               spend   -10   save   +23   spends less and saves
+Call at 5 cases    spend   +27   save  +169   €6.35 per euro
+11 trucks          spend  +309   save  +237   €0.77 per euro
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Forecast buffer.</strong> Only the dispatcher changes. Here it drives fewer total
+kilometers despite moving more often before calls.</p></li>
+<li><p><strong>Earlier reorder point.</strong> Stores now place real calls at five cases. This
+changes the stock carried and the work waiting for trucks. Each extra euro
+spent saves €6.35 in waiting and lost sales.</p></li>
+<li><p><strong>Extra capacity.</strong> An eleventh truck expands the set of feasible assignments.
+Each extra euro spent saves €0.77 in waiting and lost sales.</p></li>
+</ul>
+<p>These are separate changes to the same baseline. To find the return on earlier
+orders <strong>after</strong> adding a forecast buffer, run those two policies head to head.</p>
+<p>If you chose by waiting time alone, you would buy the truck. That is why Vermorel calls a service level <a class="reference external" href="https://www.lokad.com/tv/2026/2/19/the-hidden-cost-of-service-levels/">a
+proxy</a>: it can point the right
+way, but it doesn’t know what things cost.</p>
+</section>
+<section id="before-you-believe-it">
+<h2>Before you believe it<a class="headerlink" href="#before-you-believe-it" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The past looks like the future here.</strong> The 60 days come from the same demand as the test weeks. With
+real data, tune the buffer again when demand changes.</p></li>
+<li><p><strong>The history saw every request.</strong> Sales records hide customers who found an empty shelf.
+<a class="reference internal" href="retail/history.html"><span class="doc">1. What did customers really want?</span></a> shows what to do about that.</p></li>
+<li><p><strong>We simplified.</strong> Nights are skipped, and drivers take no breaks.</p></li>
+<li><p><strong>The grid is coarse.</strong> We tried half a case and one case, and nothing in between.</p></li>
+</ul>
+<p><strong>Try it.</strong> Make a lost sale cost €30 instead of €12 by changing <code class="docutils literal notranslate"><span class="pre">PER_LOST</span></code>, and run <code class="docutils literal notranslate"><span class="pre">tune</span></code> again. Does the
+best buffer move? What if a kilometer costs €4?</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>A buffer is a policy parameter. Keep zero in the experiment. Choose the
+setting by what happens after repeated decisions, even if a different
+setting predicts demand more accurately.</p>
+</div>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Word</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lookahead</p></td>
+<td><p>Here we project calls. A direct lookahead also projects the consequences of candidate actions.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Horizon</p></td>
+<td><p>How far the lookahead sees. Here 20 to 45 minutes.</p></td>
+</tr>
+<tr class="row-even"><td><p>Buffer</p></td>
+<td><p>Here a margin added once to cumulative forecast sales when predicting a call.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Odds</p></td>
+<td><p>The share of past days on which something would have happened.</p></td>
+</tr>
+<tr class="row-even"><td><p>Return on slack</p></td>
+<td><p>What a buffer saves for each extra euro it costs.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Moving idle trucks before stores call saved €366 a day. A small buffer added €45.</p></li>
+<li><p>A large buffer makes everything look urgent and throws the saving away.</p></li>
+<li><p>The tuned buffer and empirical probabilities gave similar average bills in this test.</p></li>
+<li><p>Compare a buffer with other uses of the same money before you buy it.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="stress_test.html"><span class="doc">20. Stress-test a policy and guard it</span></a> breaks a policy on purpose. <a class="reference internal" href="proving.html"><span class="doc">22. Prove a policy and keep it working</span></a> plans a trial in the real
+network. <a class="reference internal" href="../guides/inventory_frontier.html"><span class="doc">How much stock buys 98% service?</span></a> puts a price on a service level.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="retail/decision.html" class="btn btn-neutral float-left" title="3. How much should we trust the answer?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../concepts/index.html" class="btn btn-neutral float-right" title="PyCimba explained" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

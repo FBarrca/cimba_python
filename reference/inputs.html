@@ -1,0 +1,626 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input sources in cimba.inputs &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Experiments and results" href="experiments.html" />
+    <link rel="prev" title="Modeling API" href="modeling.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="modeling.html">Modeling API</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Input sources in <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#dist-for-native-distributions"><code class="docutils literal notranslate"><span class="pre">dist</span></code> for native distributions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#trace-for-a-fixed-path"><code class="docutils literal notranslate"><span class="pre">trace</span></code> for a fixed path</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.inputs.trace"><code class="docutils literal notranslate"><span class="pre">trace()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#generated-for-paths-prepared-in-python"><code class="docutils literal notranslate"><span class="pre">generated</span></code> for paths prepared in Python</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.inputs.generated"><code class="docutils literal notranslate"><span class="pre">generated()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#sklearn-for-predictions-during-a-trial"><code class="docutils literal notranslate"><span class="pre">sklearn</span></code> for predictions during a trial</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.inputs.sklearn"><code class="docutils literal notranslate"><span class="pre">sklearn()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cimba.inputs.InputRequest"><code class="docutils literal notranslate"><span class="pre">InputRequest</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#advanced-interfaces">Advanced interfaces</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#generator-protocols">Generator protocols</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#low-level-row-sources">Low-level row sources</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#source-objects-and-errors">Source objects and errors</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="experiments.html">Experiments and results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html">Random and diagrams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimize.html">Optimization API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html">Auto-generated API listing</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Reference</a></li>
+      <li class="breadcrumb-item active">Input sources in <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code></li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/reference/inputs.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-cimba.inputs">
+<span id="input-sources-in-cimba-inputs"></span><span id="input-sources-cimba-inputs"></span><h1>Input sources in <code class="docutils literal notranslate"><span class="pre">cimba.inputs</span></code><a class="headerlink" href="#module-cimba.inputs" title="Link to this heading"></a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">cimba</span> <span class="pre">as</span> <span class="pre">cb</span></code>. A source specifies where an input gets its
+values. See <a class="reference internal" href="../concepts/inputs.html"><span class="doc">Inputs and sources</span></a> for a worked example using all four
+sources.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 38.0%" />
+<col style="width: 62.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>What you need</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#input-distributions"><span class="std std-ref">A native draw</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.inputs.dist.normal()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#recorded-data"><span class="std std-ref">A fixed path</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.inputs.trace([6,</span> <span class="pre">8,</span> <span class="pre">10])</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#external-scenarios"><span class="std std-ref">A path per replication</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.inputs.generated(draw,</span> <span class="pre">length=3)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#predictions-during-a-trial"><span class="std std-ref">A live prediction</span></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cb.inputs.sklearn(fitted)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Bind <code class="docutils literal notranslate"><span class="pre">dist</span></code>, <code class="docutils literal notranslate"><span class="pre">trace</span></code> or <code class="docutils literal notranslate"><span class="pre">generated</span></code> to <a class="reference internal" href="modeling.html#cimba.Input" title="cimba.Input"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Input</span></code></a>,
+<a class="reference internal" href="modeling.html#cimba.Series" title="cimba.Series"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Series</span></code></a> or <a class="reference internal" href="modeling.html#cimba.IndexedInput" title="cimba.IndexedInput"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.IndexedInput</span></code></a>. Bind <code class="docutils literal notranslate"><span class="pre">sklearn</span></code> to
+<a class="reference internal" href="modeling.html#cimba.Input" title="cimba.Input"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Input</span></code></a> and supply features with a prediction call. Assign a
+source on the model instance before constructing the experiment. You can
+sweep compatible sources without recompiling the model.</p>
+<section id="dist-for-native-distributions">
+<span id="input-distributions"></span><span id="distributions-inputs-dist"></span><h2><code class="docutils literal notranslate"><span class="pre">dist</span></code> for native distributions<a class="headerlink" href="#dist-for-native-distributions" title="Link to this heading"></a></h2>
+<p>Each constructor in <code class="docutils literal notranslate"><span class="pre">cb.inputs.dist</span></code> returns a <a class="reference internal" href="#cimba.inputs.DistributionSource" title="cimba.inputs.DistributionSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributionSource</span></code></a>.
+The native worker draws on demand from the field’s random stream. The
+source has no length limit.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+<span class="n">gaps</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">gamma</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="s2">&quot;service&quot;</span><span class="p">)</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">categorical</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Pass parameters after <code class="docutils literal notranslate"><span class="pre">*</span></code> by name. Every constructor also accepts the
+keyword <code class="docutils literal notranslate"><span class="pre">tag=None</span></code>, omitted below. A nonblank tag replaces the field
+path when deriving the stream. Equal tags and identical distributions
+give the same draws for the same trial seed.</p>
+<p>Scalar parameters accept <a class="reference internal" href="experiments.html#cimba.sweep" title="cimba.sweep"><code class="xref py py-func docutils literal notranslate"><span class="pre">cimba.sweep()</span></code></a> and <code class="docutils literal notranslate"><span class="pre">axis.map(f)</span></code>.
+PyCimba checks fixed values at construction and swept values when it
+creates the experiment. The three constructors with array arguments
+accept fixed sequences.</p>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 55.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Constructor in <code class="docutils literal notranslate"><span class="pre">cb.inputs.dist</span></code></p></th>
+<th class="head"><p>Interpretation</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exponential(*,</span> <span class="pre">mean)</span></code></p></td>
+<td><p>Mean time between events. For rate λ use <code class="docutils literal notranslate"><span class="pre">mean=1</span> <span class="pre">/</span> <span class="pre">λ</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">erlang(*,</span> <span class="pre">k,</span> <span class="pre">mean)</span></code></p></td>
+<td><p>Sum of <code class="docutils literal notranslate"><span class="pre">k</span></code> exponentials with total mean <code class="docutils literal notranslate"><span class="pre">mean</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hypoexponential(means)</span></code></p></td>
+<td><p>Sum of exponentials with the given means.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hyperexponential(means,</span> <span class="pre">probabilities)</span></code></p></td>
+<td><p>Mixture of exponentials with the given weights.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gamma(*,</span> <span class="pre">shape,</span> <span class="pre">scale=1.0)</span></code></p></td>
+<td><p>Mean <code class="docutils literal notranslate"><span class="pre">shape</span> <span class="pre">*</span> <span class="pre">scale</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">weibull(*,</span> <span class="pre">shape,</span> <span class="pre">scale=1.0)</span></code></p></td>
+<td><p>Weibull shape and scale.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lognormal(*,</span> <span class="pre">mean=0.0,</span> <span class="pre">sigma=1.0)</span></code></p></td>
+<td><p>Mean and standard deviation of the underlying normal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">normal(*,</span> <span class="pre">mean=0.0,</span> <span class="pre">sd=1.0)</span></code></p></td>
+<td><p>Mean and standard deviation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logistic(*,</span> <span class="pre">mean=0.0,</span> <span class="pre">scale=1.0)</span></code></p></td>
+<td><p>Logistic location and scale.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cauchy(*,</span> <span class="pre">mode=0.0,</span> <span class="pre">scale=1.0)</span></code></p></td>
+<td><p>Cauchy location and scale.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">student_t(*,</span> <span class="pre">df,</span> <span class="pre">mean=0.0,</span> <span class="pre">scale=1.0)</span></code></p></td>
+<td><p>Student’s <em>t</em> with location and scale.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chi_squared(*,</span> <span class="pre">df)</span></code></p></td>
+<td><p>Chi-squared with <code class="docutils literal notranslate"><span class="pre">df</span></code> degrees of freedom.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">f_dist(*,</span> <span class="pre">df1,</span> <span class="pre">df2)</span></code></p></td>
+<td><p>F with numerator and denominator degrees of freedom.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rayleigh(*,</span> <span class="pre">scale)</span></code></p></td>
+<td><p>Rayleigh scale.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pareto(*,</span> <span class="pre">shape,</span> <span class="pre">mode=1.0)</span></code></p></td>
+<td><p>Pareto with minimum <code class="docutils literal notranslate"><span class="pre">mode</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">uniform(*,</span> <span class="pre">low=0.0,</span> <span class="pre">high=1.0)</span></code></p></td>
+<td><p>Continuous uniform.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">triangular(*,</span> <span class="pre">low,</span> <span class="pre">mode,</span> <span class="pre">high)</span></code></p></td>
+<td><p>Lower limit, most likely value and upper limit.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pert(*,</span> <span class="pre">low,</span> <span class="pre">mode,</span> <span class="pre">high)</span></code></p></td>
+<td><p>PERT with weight 4.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pert_mod(*,</span> <span class="pre">low,</span> <span class="pre">mode,</span> <span class="pre">high,</span> <span class="pre">weight)</span></code></p></td>
+<td><p>PERT with a custom weight.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">beta(*,</span> <span class="pre">a,</span> <span class="pre">b,</span> <span class="pre">low=0.0,</span> <span class="pre">high=1.0)</span></code></p></td>
+<td><p>Beta scaled to <code class="docutils literal notranslate"><span class="pre">[low,</span> <span class="pre">high]</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bernoulli(*,</span> <span class="pre">p)</span></code></p></td>
+<td><p>1 with probability <code class="docutils literal notranslate"><span class="pre">p</span></code>, otherwise 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">binomial(*,</span> <span class="pre">n,</span> <span class="pre">p)</span></code></p></td>
+<td><p>Successes in <code class="docutils literal notranslate"><span class="pre">n</span></code> trials.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geometric(*,</span> <span class="pre">p)</span></code></p></td>
+<td><p>Trials up to and including the first success.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">negative_binomial(*,</span> <span class="pre">successes,</span> <span class="pre">p)</span></code></p></td>
+<td><p>Failures before the requested number of successes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">poisson(*,</span> <span class="pre">mean)</span></code></p></td>
+<td><p>Count with the given mean.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dice(*,</span> <span class="pre">low,</span> <span class="pre">high)</span></code></p></td>
+<td><p>Uniform integer from <code class="docutils literal notranslate"><span class="pre">low</span></code> through <code class="docutils literal notranslate"><span class="pre">high</span></code> inclusive.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">categorical(values,</span> <span class="pre">probabilities)</span></code></p></td>
+<td><p>Draw <code class="docutils literal notranslate"><span class="pre">values[i]</span></code> with probability <code class="docutils literal notranslate"><span class="pre">probabilities[i]</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For <code class="docutils literal notranslate"><span class="pre">categorical</span></code> and <code class="docutils literal notranslate"><span class="pre">hyperexponential</span></code>, supply a nonnegative probability
+for each entry. The probabilities must sum to one. For integer counts use
+a field such as <code class="docutils literal notranslate"><span class="pre">cb.Input[int]</span></code>.</p>
+</section>
+<section id="trace-for-a-fixed-path">
+<span id="recorded-data"></span><h2><code class="docutils literal notranslate"><span class="pre">trace</span></code> for a fixed path<a class="headerlink" href="#trace-for-a-fixed-path" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.inputs.trace">
+<span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">trace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_exhausted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fail'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.trace" title="Link to this definition"></a></dt>
+<dd><p>Return a <a class="reference internal" href="#cimba.inputs.TraceSource" title="cimba.inputs.TraceSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">TraceSource</span></code></a>. Every replication sees the same sequence
+of values from the beginning. Pass a nonempty one-dimensional array
+or list of finite real numbers or booleans. PyCimba copies the data
+into a read-only <code class="docutils literal notranslate"><span class="pre">float64</span></code> array and fingerprints it with SHA-256.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+<span class="n">trip_log</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">([</span><span class="mi">12</span><span class="p">,</span> <span class="mi">18</span><span class="p">])</span>
+<span class="n">weekly</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">on_exhausted</span><span class="o">=</span><span class="s2">&quot;wrap&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>On exhaustion, <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> fails the trial, <code class="docutils literal notranslate"><span class="pre">&quot;wrap&quot;</span></code> repeats the path and
+<code class="docutils literal notranslate"><span class="pre">&quot;end_trial&quot;</span></code> ends the trial successfully. A finite <code class="docutils literal notranslate"><span class="pre">Series</span></code> window
+requires enough values up front for <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code>. See
+<a class="reference internal" href="../concepts/inputs.html#when-a-finite-source-runs-out"><span class="std std-ref">exhaustion policies</span></a>.</p>
+<p>To draw a new sample of observations per replication, use
+<a class="reference internal" href="#cimba.inputs.generated" title="cimba.inputs.generated"><code class="xref py py-func docutils literal notranslate"><span class="pre">generated()</span></code></a>. See <a class="reference internal" href="../guides/recorded_data.html"><span class="doc">Drive a model with recorded data</span></a> for a comparison.</p>
+</dd></dl>
+
+</section>
+<section id="generated-for-paths-prepared-in-python">
+<span id="external-scenarios"></span><h2><code class="docutils literal notranslate"><span class="pre">generated</span></code> for paths prepared in Python<a class="headerlink" href="#generated-for-paths-prepared-in-python" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.inputs.generated">
+<span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">generated</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">generator</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix_stable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_exhausted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fail'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.generated" title="Link to this definition"></a></dt>
+<dd><p>Pass a function <code class="docutils literal notranslate"><span class="pre">generator(rng,</span> <span class="pre">n)</span></code> that returns exactly <code class="docutils literal notranslate"><span class="pre">n</span></code> values.
+PyCimba supplies a seeded NumPy <code class="docutils literal notranslate"><span class="pre">Generator</span></code> and runs the function in
+Python before the trial. Use the supplied <code class="docutils literal notranslate"><span class="pre">rng</span></code> for all draws.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+<span class="n">history</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">11</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">trips</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+
+<span class="n">durations</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">trips</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Length</strong></p>
+<ul class="simple">
+<li><p>For <code class="docutils literal notranslate"><span class="pre">cb.Input</span></code> and a <code class="docutils literal notranslate"><span class="pre">Series</span></code> without a finite window, pass a
+positive integer <code class="docutils literal notranslate"><span class="pre">length</span></code>. This also applies to a column in a group.</p></li>
+<li><p>For a finite <code class="docutils literal notranslate"><span class="pre">Series</span></code>, the default length covers all buckets in the
+window, including warm-up and cool-down. For <code class="docutils literal notranslate"><span class="pre">IndexedInput</span></code> it is
+the field’s <code class="docutils literal notranslate"><span class="pre">size</span></code>. A group uses the largest inferred length.</p></li>
+<li><p>An explicit <code class="docutils literal notranslate"><span class="pre">length</span></code> sets the initial number of values per column.
+With <code class="docutils literal notranslate"><span class="pre">on_exhausted=&quot;wrap&quot;</span></code>, this is the period.</p></li>
+</ul>
+<p><strong>Return values</strong></p>
+<p>Return finite real numbers or booleans. PyCimba stores them as
+<code class="docutils literal notranslate"><span class="pre">float64</span></code>. Without <code class="docutils literal notranslate"><span class="pre">columns</span></code>, return shape <code class="docutils literal notranslate"><span class="pre">(n,)</span></code> and bind the
+resulting <a class="reference internal" href="#cimba.inputs.ScenarioSource" title="cimba.inputs.ScenarioSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScenarioSource</span></code></a> directly.</p>
+<p>For related series, pass unique, nonblank names in <code class="docutils literal notranslate"><span class="pre">columns</span></code> and
+return shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">len(columns))</span></code> in that order. Even a single named
+column requires shape <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">1)</span></code>. The result is a <a class="reference internal" href="#cimba.inputs.ScenarioColumns" title="cimba.inputs.ScenarioColumns"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScenarioColumns</span></code></a>
+mapping. Bind its members by name.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+<span class="n">jobs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">12</span><span class="p">],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">24</span><span class="p">]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_jobs</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">jobs</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">jobs</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)]</span>
+
+<span class="n">paths</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">sample_jobs</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;work&quot;</span><span class="p">,</span> <span class="s2">&quot;due&quot;</span><span class="p">),</span> <span class="n">length</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+<span class="n">work</span> <span class="o">=</span> <span class="n">paths</span><span class="p">[</span><span class="s2">&quot;work&quot;</span><span class="p">]</span>
+<span class="n">due</span> <span class="o">=</span> <span class="n">paths</span><span class="p">[</span><span class="s2">&quot;due&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Each sampled row keeps one job’s work and deadline together. See
+<a class="reference internal" href="../guides/custom_sources.html#generated-columns"><span class="std std-ref">Related columns and batches</span></a> for a complete model and the batch interface.</p>
+<p><strong>Streams, recording and exhaustion</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tag</span></code> overrides the stream name. For a group, the default is the
+first bound field’s path. Use a stable tag to preserve draws when
+renaming that field.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code> is copied into the source description. Include a dataset
+or model version to identify the inputs to your function.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">record=True</span></code> retains the generated rows. By default, replay calls
+the generator again with the original seed, stream and length. Keep
+the function and its data unchanged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">on_exhausted</span></code> accepts the same policies as <a class="reference internal" href="#cimba.inputs.trace" title="cimba.inputs.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">trace()</span></code></a>. To allow
+<code class="docutils literal notranslate"><span class="pre">&quot;extend&quot;</span></code>, set <code class="docutils literal notranslate"><span class="pre">prefix_stable=True</span></code>. A longer draw with the same
+seed must reproduce every earlier value. PyCimba checks this during
+retries. See <a class="reference internal" href="../guides/custom_sources.html#generated-extension"><span class="std std-ref">Extending a generated row</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_length</span></code> limits the number of values per column. The initial
+length must fit within this limit. See <a class="reference internal" href="#cimba.inputs.DEFAULT_MAX_LENGTH" title="cimba.inputs.DEFAULT_MAX_LENGTH"><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_MAX_LENGTH</span></code></a>.</p></li>
+</ul>
+<p>An object can provide <code class="docutils literal notranslate"><span class="pre">generate_batch(rngs,</span> <span class="pre">n)</span></code> or <code class="docutils literal notranslate"><span class="pre">generate(rng,</span> <span class="pre">n)</span></code>.
+PyCimba tries those methods in that order before calling the object
+itself. See <a class="reference internal" href="#generator-protocols"><span class="std std-ref">Generator protocols</span></a> for the expected shapes.</p>
+</dd></dl>
+
+</section>
+<section id="sklearn-for-predictions-during-a-trial">
+<span id="predictions-during-a-trial"></span><h2><code class="docutils literal notranslate"><span class="pre">sklearn</span></code> for predictions during a trial<a class="headerlink" href="#sklearn-for-predictions-during-a-trial" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.inputs.sklearn">
+<span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">sklearn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sessions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.sklearn" title="Link to this definition"></a></dt>
+<dd><div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.12.</span></p>
+</div>
+<p>Bind a fitted <strong>scikit-learn or LightGBM</strong> model to a <a class="reference internal" href="modeling.html#cimba.Input" title="cimba.Input"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Input</span></code></a>.
+Use the same function for a regressor, classifier, pipeline or LightGBM
+<code class="docutils literal notranslate"><span class="pre">Booster</span></code>. Install <code class="docutils literal notranslate"><span class="pre">pycimba[sklearn]</span></code> and, for LightGBM, also install
+<code class="docutils literal notranslate"><span class="pre">lightgbm</span></code>. See <a class="reference internal" href="../concepts/predictions.html#lightgbm-inputs"><span class="std std-ref">LightGBM models and pipelines</span></a> for examples.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+
+<span class="n">fitted</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">([[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">12</span><span class="p">],</span> <span class="p">[</span><span class="mi">24</span><span class="p">]],</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">24</span><span class="p">])</span>
+<span class="n">duration</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">sklearn</span><span class="p">(</span><span class="n">fitted</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Bind the source to a field such as <code class="docutils literal notranslate"><span class="pre">duration:</span> <span class="pre">cb.Input[float]</span></code>.
+PyCimba converts the fitted model once. Each worker evaluates one feature
+row at a time without calling Python. Reuse the source across trials and
+runs. Create a new source after refitting.</p>
+<p><strong>Calling the model</strong></p>
+<ul class="simple">
+<li><p>For one regression target, use <code class="docutils literal notranslate"><span class="pre">predict(*features)</span></code>.</p></li>
+<li><p>For several targets, use <code class="docutils literal notranslate"><span class="pre">predict_into(array,</span> <span class="pre">*features)</span></code> with one
+slot per target. If the destination is also a feature, as in
+<code class="docutils literal notranslate"><span class="pre">forecast.predict_into(row,</span> <span class="pre">row)</span></code>, the prediction and
+recording both use the original row.</p></li>
+<li><p>For classification, call <code class="docutils literal notranslate"><span class="pre">predict_proba(array,</span> <span class="pre">*features)</span></code> on a
+<code class="docutils literal notranslate"><span class="pre">cb.Input[float]</span></code>. Pass a <code class="docutils literal notranslate"><span class="pre">cb.Array[float]</span></code> with one slot per class
+in training order (<code class="docutils literal notranslate"><span class="pre">estimator.classes_</span></code> when available). Choose the
+decision threshold in the simulation.</p></li>
+</ul>
+<p>Pass finite numbers or booleans in training order. A <a class="reference internal" href="modeling.html#cimba.Array" title="cimba.Array"><code class="xref py py-class docutils literal notranslate"><span class="pre">cimba.Array</span></code></a>
+contributes its elements in order, so for a two-element array,
+<code class="docutils literal notranslate"><span class="pre">predict(self.lags,</span> <span class="pre">orders)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">predict(self.lags[0],</span> <span class="pre">self.lags[1],</span> <span class="pre">orders)</span></code> make the same request.
+PyCimba checks the feature count. It cannot detect swapped columns.</p>
+<p><strong>Options</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">method</span></code> is inferred. Pass <code class="docutils literal notranslate"><span class="pre">&quot;predict&quot;</span></code> to require a regressor or
+<code class="docutils literal notranslate"><span class="pre">&quot;predict_proba&quot;</span></code> to require a classifier when binding the source.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">metadata</span></code> adds information to the source description. PyCimba copies
+available feature names and class labels into <code class="docutils literal notranslate"><span class="pre">metadata[&quot;features&quot;]</span></code>
+and <code class="docutils literal notranslate"><span class="pre">metadata[&quot;classes&quot;]</span></code>. Explicit labels take precedence and leave
+the order unchanged. Inspect them with
+<code class="docutils literal notranslate"><span class="pre">results[shop].risk.source[0][&quot;metadata&quot;]</span></code> even when recording is off.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">record=True</span></code> to inspect each request with
+<a class="reference internal" href="experiments.html#cimba.results.InputRecord.requests" title="cimba.results.InputRecord.requests"><code class="xref py py-meth docutils literal notranslate"><span class="pre">requests()</span></code></a> and replay it with
+<a class="reference internal" href="experiments.html#cimba.results.InputRecord.realization" title="cimba.results.InputRecord.realization"><code class="xref py py-meth docutils literal notranslate"><span class="pre">realization()</span></code></a>. Replay checks the time,
+spawned copy, operation, feature types and values, output count and
+output element type. Missing, extra or changed requests fail the trial.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sessions</span></code> limits the number of copies of the converted model.
+The default is at most one session per worker with a budget of 16 MiB
+of serialized model data for additional copies. Actual memory use can
+be higher. Pass a positive integer to override the limit, for example
+<code class="docutils literal notranslate"><span class="pre">sessions=1</span></code> to share one session. Workers always have separate input
+and output buffers.</p></li>
+</ul>
+<p>The source description includes <code class="docutils literal notranslate"><span class="pre">method=&quot;sklearn&quot;</span></code> for both libraries,
+the feature count, session limit, recording setting, a SHA-256 fingerprint
+of the converted model and a copy of the metadata.</p>
+<p><strong>Conversion and precision</strong></p>
+<p>Pass the complete preprocessing pipeline. Each step needs a converter.
+In skforecast, <code class="docutils literal notranslate"><span class="pre">forecaster.estimator</span></code> excludes transformations such as
+differentiation and window features. Supply those features yourself or
+keep them out of the forecaster. See <a class="reference internal" href="../tutorial/rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a>.</p>
+<p>Workers receive <code class="docutils literal notranslate"><span class="pre">float32</span></code> features. Check representative predictions
+near decision thresholds, especially for trees. Use deterministic
+predictors and draw residuals from a separate input as in
+<a class="reference internal" href="../tutorial/dispatch_forecast.html"><span class="doc">8. Predict from the simulation state</span></a>. See <a class="reference internal" href="../guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a>
+for a comparison with scikit-learn.</p>
+<p>An unsupported estimator or conversion raises <a class="reference internal" href="#cimba.inputs.InputError" title="cimba.inputs.InputError"><code class="xref py py-class docutils literal notranslate"><span class="pre">InputError</span></code></a> when
+creating the source. A wrong feature count, non-finite result, output
+size mismatch or runtime error fails the affected trial.</p>
+<p>PyCimba loads the ONNX Runtime C library from the <code class="docutils literal notranslate"><span class="pre">onnxruntime</span></code> wheel.
+Set <code class="docutils literal notranslate"><span class="pre">CIMBA_ONNXRUNTIME_LIBRARY</span></code> before the first call to <code class="docutils literal notranslate"><span class="pre">inputs.sklearn</span></code>
+to select another compatible <code class="docutils literal notranslate"><span class="pre">libonnxruntime</span></code> build, version 1.20 or newer.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.InputRequest">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">InputRequest</span></span><a class="headerlink" href="#cimba.inputs.InputRequest" title="Link to this definition"></a></dt>
+<dd><p>A recorded prediction with fields <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">operation</span></code>, <code class="docutils literal notranslate"><span class="pre">features</span></code>,
+<code class="docutils literal notranslate"><span class="pre">values</span></code> and <code class="docutils literal notranslate"><span class="pre">spawn</span></code>. The operation is <code class="docutils literal notranslate"><span class="pre">&quot;predict&quot;</span></code> for one value,
+<code class="docutils literal notranslate"><span class="pre">&quot;predict_into&quot;</span></code> for a vector or <code class="docutils literal notranslate"><span class="pre">&quot;predict_proba&quot;</span></code> for class probabilities.
+Features and values are tuples, even for one prediction.
+<code class="docutils literal notranslate"><span class="pre">spawn</span></code> is zero on the original binding and a positive stream number
+on a spawned copy.</p>
+</dd></dl>
+
+</section>
+<section id="advanced-interfaces">
+<span id="custom-sources"></span><h2>Advanced interfaces<a class="headerlink" href="#advanced-interfaces" title="Link to this heading"></a></h2>
+<section id="generator-protocols">
+<span id="id1"></span><h3>Generator protocols<a class="headerlink" href="#generator-protocols" title="Link to this heading"></a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.ScenarioGenerator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">ScenarioGenerator</span></span><a class="headerlink" href="#cimba.inputs.ScenarioGenerator" title="Link to this definition"></a></dt>
+<dd><dl class="py method">
+<dt class="sig sig-object py" id="cimba.inputs.ScenarioGenerator.generate">
+<span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rng</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.ScenarioGenerator.generate" title="Link to this definition"></a></dt>
+<dd><p>Return a finite real numeric or boolean array of shape <code class="docutils literal notranslate"><span class="pre">(length,)</span></code>
+or <code class="docutils literal notranslate"><span class="pre">(length,</span> <span class="pre">len(columns))</span></code>. Use the supplied NumPy <code class="docutils literal notranslate"><span class="pre">Generator</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.BatchScenarioGenerator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">BatchScenarioGenerator</span></span><a class="headerlink" href="#cimba.inputs.BatchScenarioGenerator" title="Link to this definition"></a></dt>
+<dd><dl class="py method">
+<dt class="sig sig-object py" id="cimba.inputs.BatchScenarioGenerator.generate_batch">
+<span class="sig-name descname"><span class="pre">generate_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rngs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.BatchScenarioGenerator.generate_batch" title="Link to this definition"></a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">(len(rngs),</span> <span class="pre">length)</span></code> or <code class="docutils literal notranslate"><span class="pre">(len(rngs),</span> <span class="pre">length,</span> <span class="pre">len(columns))</span></code>.
+One independent row per supplied RNG, in argument order. The size of
+the batch can change with the memory budget, point selection or cache.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.ScenarioSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">ScenarioSource</span></span><a class="headerlink" href="#cimba.inputs.ScenarioSource" title="Link to this definition"></a></dt>
+<dd><p>A bindable generated series. Its low-level <code class="docutils literal notranslate"><span class="pre">generate(rngs,</span> <span class="pre">length)</span></code>
+returns <code class="docutils literal notranslate"><span class="pre">(len(rngs),</span> <span class="pre">length)</span></code> for this member.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.ScenarioColumns">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">ScenarioColumns</span></span><a class="headerlink" href="#cimba.inputs.ScenarioColumns" title="Link to this definition"></a></dt>
+<dd><p>A read-only mapping from column names to <a class="reference internal" href="#cimba.inputs.ScenarioSource" title="cimba.inputs.ScenarioSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScenarioSource</span></code></a> objects.
+All members share one generation request per stream, seed and length.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="cimba.inputs.DEFAULT_MAX_LENGTH">
+<span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_MAX_LENGTH</span></span><a class="headerlink" href="#cimba.inputs.DEFAULT_MAX_LENGTH" title="Link to this definition"></a></dt>
+<dd><p>Default extension ceiling of 1,048,576 positions per column. An initial
+row longer than this remains valid and cannot grow further unless you
+supply a higher <code class="docutils literal notranslate"><span class="pre">max_length</span></code>. The experiment’s <code class="docutils literal notranslate"><span class="pre">input_memory</span></code> governs
+initial rows and cache space separately.</p>
+</dd></dl>
+
+</section>
+<section id="low-level-row-sources">
+<h3>Low-level row sources<a class="headerlink" href="#low-level-row-sources" title="Link to this heading"></a></h3>
+<p>For most generators, pass a function to <a class="reference internal" href="#cimba.inputs.generated" title="cimba.inputs.generated"><code class="xref py py-func docutils literal notranslate"><span class="pre">generated()</span></code></a>. The
+<a class="reference internal" href="#cimba.inputs.row_source" title="cimba.inputs.row_source"><code class="xref py py-func docutils literal notranslate"><span class="pre">row_source()</span></code></a> adapter also fingerprints a one-dimensional reference
+dataset and supports custom sampling methods.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.inputs.row_source">
+<span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">row_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draw</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix_stable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length_hint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_exhausted</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'extend'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.row_source" title="Link to this definition"></a></dt>
+<dd><p>Build a row source from <code class="docutils literal notranslate"><span class="pre">draw(rng,</span> <span class="pre">length)</span> <span class="pre">-&gt;</span> <span class="pre">array</span></code>. See
+<a class="reference internal" href="../guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> for the contract.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cimba.inputs.trace_rng">
+<span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">trace_rng</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#cimba.inputs.trace_rng" title="Link to this definition"></a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">numpy.random.Generator</span></code> PyCimba would pass to a row source with
+<code class="docutils literal notranslate"><span class="pre">tag</span></code> for a trial seed. Useful for testing prefix stability.</p>
+</dd></dl>
+
+</section>
+<section id="source-objects-and-errors">
+<span id="source-objects"></span><h3>Source objects and errors<a class="headerlink" href="#source-objects-and-errors" title="Link to this heading"></a></h3>
+<p>All sources have <code class="docutils literal notranslate"><span class="pre">describe()</span> <span class="pre">-&gt;</span> <span class="pre">dict</span></code> (versioned provenance) and an
+<code class="docutils literal notranslate"><span class="pre">on_exhausted</span></code> attribute.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.DistributionSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">DistributionSource</span></span><a class="headerlink" href="#cimba.inputs.DistributionSource" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">method</span></code>, <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and optional <code class="docutils literal notranslate"><span class="pre">tag</span></code>. Built by <code class="docutils literal notranslate"><span class="pre">inputs.dist.*</span></code>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.TraceSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">TraceSource</span></span><a class="headerlink" href="#cimba.inputs.TraceSource" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">values</span></code> (read-only), <code class="docutils literal notranslate"><span class="pre">fingerprint</span></code> and <code class="docutils literal notranslate"><span class="pre">on_exhausted</span></code>. Built by
+<a class="reference internal" href="#cimba.inputs.trace" title="cimba.inputs.trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">trace()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.GeneratedRows">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">GeneratedRows</span></span><a class="headerlink" href="#cimba.inputs.GeneratedRows" title="Link to this definition"></a></dt>
+<dd><p>A row source. <code class="docutils literal notranslate"><span class="pre">generate(rngs,</span> <span class="pre">length)</span></code> returns a
+<code class="docutils literal notranslate"><span class="pre">(len(rngs),</span> <span class="pre">length)</span></code> array. It also has <code class="docutils literal notranslate"><span class="pre">prefix_stable</span></code>,
+<code class="docutils literal notranslate"><span class="pre">max_length</span></code>, <code class="docutils literal notranslate"><span class="pre">length_hint</span></code> and <code class="docutils literal notranslate"><span class="pre">tag</span></code>. Built by <a class="reference internal" href="#cimba.inputs.row_source" title="cimba.inputs.row_source"><code class="xref py py-func docutils literal notranslate"><span class="pre">row_source()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.RowSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">RowSource</span></span><a class="headerlink" href="#cimba.inputs.RowSource" title="Link to this definition"></a></dt>
+<dd><p>Structural protocol accepted directly at binding. Implement <code class="docutils literal notranslate"><span class="pre">describe()</span></code>
+and <code class="docutils literal notranslate"><span class="pre">generate(rngs,</span> <span class="pre">length)</span></code> and provide <code class="docutils literal notranslate"><span class="pre">prefix_stable</span></code>, <code class="docutils literal notranslate"><span class="pre">max_length</span></code>,
+<code class="docutils literal notranslate"><span class="pre">length_hint</span></code>, <code class="docutils literal notranslate"><span class="pre">tag</span></code> and <code class="docutils literal notranslate"><span class="pre">on_exhausted</span></code>. Rows must be finite numeric
+arrays of shape <code class="docutils literal notranslate"><span class="pre">(len(rngs),</span> <span class="pre">length)</span></code>. For a simpler single-RNG interface,
+see <a class="reference internal" href="#cimba.inputs.generated" title="cimba.inputs.generated"><code class="xref py py-func docutils literal notranslate"><span class="pre">generated()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cimba.inputs.Source">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">Source</span></span><a class="headerlink" href="#cimba.inputs.Source" title="Link to this definition"></a></dt>
+<dd><p>The protocol every source implements.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="cimba.inputs.InputError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cimba.inputs.</span></span><span class="sig-name descname"><span class="pre">InputError</span></span><a class="headerlink" href="#cimba.inputs.InputError" title="Link to this definition"></a></dt>
+<dd><p>Raised for invalid source parameters or data, and for generators that
+return malformed rows.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="modeling.html" class="btn btn-neutral float-left" title="Modeling API" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="experiments.html" class="btn btn-neutral float-right" title="Experiments and results" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

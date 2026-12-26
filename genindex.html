@@ -1,0 +1,1278 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Index &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=1019fba8"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "neutral", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "neutral", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "neutral" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="#" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Index</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+
+<h1 id="index">Index</h1>
+
+<div class="genindex-jumpbox">
+ <a href="#_"><strong>_</strong></a>
+ | <a href="#A"><strong>A</strong></a>
+ | <a href="#B"><strong>B</strong></a>
+ | <a href="#C"><strong>C</strong></a>
+ | <a href="#D"><strong>D</strong></a>
+ | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
+ | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
+ | <a href="#I"><strong>I</strong></a>
+ | <a href="#L"><strong>L</strong></a>
+ | <a href="#M"><strong>M</strong></a>
+ | <a href="#N"><strong>N</strong></a>
+ | <a href="#O"><strong>O</strong></a>
+ | <a href="#P"><strong>P</strong></a>
+ | <a href="#Q"><strong>Q</strong></a>
+ | <a href="#R"><strong>R</strong></a>
+ | <a href="#S"><strong>S</strong></a>
+ | <a href="#T"><strong>T</strong></a>
+ | <a href="#U"><strong>U</strong></a>
+ | <a href="#V"><strong>V</strong></a>
+ | <a href="#W"><strong>W</strong></a>
+ 
+</div>
+<h2 id="_">_</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.IndexedInput.__getitem__">__getitem__() (cimba.IndexedInput method)</a>
+
+      <ul>
+        <li><a href="reference/experiments.html#cimba.Results.__getitem__">(cimba.Results method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.__version__">__version__ (in module cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="A">A</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Resource.acquire">acquire() (cimba.Resource method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.acquire_any">acquire_any() (in module cimba)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.apply">apply() (cimba.optimize.Optimum method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Array">Array (class in cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Series.at">at() (cimba.Series method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Model.attached">attached() (cimba.Model method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Resource.available">available() (cimba.Resource method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="B">B</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Batch"><strong>Batch</strong></a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.batches">batches (cimba.optimize.Optimum attribute)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.BatchScenarioGenerator">BatchScenarioGenerator (class in cimba.inputs)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="C">C</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.cache_info">cache_info() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.PriorityStore.cancel">cancel() (cimba.PriorityStore method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Scheduled.cancel">(cimba.Scheduled method)</a>
+</li>
+      </ul></li>
+      <li><a href="concepts/glossary.html#term-Canonical-path"><strong>Canonical path</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Resource.capacity">capacity() (cimba.Resource method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Capture"><strong>Capture</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Container.capture">capture() (cimba.Container method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Dataset.capture">(cimba.Dataset method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.FractionalContainer.capture">(cimba.FractionalContainer method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.Resource.capture">(cimba.Resource method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.Store.capture">(cimba.Store method)</a>
+</li>
+      </ul></li>
+      <li>
+    cimba.diagrams
+
+      <ul>
+        <li><a href="reference/analysis.html#module-cimba.diagrams">module</a>
+</li>
+      </ul></li>
+      <li>
+    cimba.inputs
+
+      <ul>
+        <li><a href="reference/inputs.html#module-cimba.inputs">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    cimba.optimize
+
+      <ul>
+        <li><a href="reference/optimize.html#module-cimba.optimize">module</a>
+</li>
+      </ul></li>
+      <li>
+    cimba.random
+
+      <ul>
+        <li><a href="reference/analysis.html#module-cimba.random">module</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.clear_cache">clear_cache() (in module cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Collection"><strong>Collection</strong></a>
+</li>
+      <li><a href="concepts/glossary.html#term-Common-random-numbers"><strong>Common random numbers</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Samples.compare">compare() (cimba.Samples method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Condition">Condition (class in cimba)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.PairedComparison.confidence_interval">confidence_interval() (cimba.PairedComparison method)</a>
+
+      <ul>
+        <li><a href="reference/experiments.html#cimba.SampleSummary.confidence_interval">(cimba.SampleSummary method)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.consumed">consumed (cimba.results.InputRecord attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Container">Container (class in cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="D">D</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Dataset">Dataset (class in cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Decision"><strong>Decision</strong></a>
+
+      <ul>
+        <li><a href="reference/optimize.html#cimba.Decision">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/optimize.html#cimba.decision">decision() (in module cimba)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.DEFAULT_MAX_LENGTH">DEFAULT_MAX_LENGTH (in module cimba.inputs)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Experiment.describe">describe() (cimba.Experiment method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Model.describe">(cimba.Model method)</a>
+</li>
+        <li><a href="reference/optimize.html#cimba.Optimization.describe">(cimba.Optimization method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Design-point"><strong>Design point</strong></a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.DifferentialEvolution">DifferentialEvolution (class in cimba.optimize)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.DistributionSource">DistributionSource (class in cimba.inputs)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Dynamic-instance"><strong>Dynamic instance</strong></a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="E">E</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/analysis.html#cimba.diagrams.Edge">Edge (class in cimba.diagrams)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.edges">edges (cimba.diagrams.Graph attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.end_trial">end_trial() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.engine_version">engine_version() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.PriorityStore.enqueue">enqueue() (cimba.PriorityStore method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Entity"><strong>Entity</strong></a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.estimate">estimate (cimba.optimize.Optimum attribute)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Estimate">Estimate (class in cimba.optimize)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Estimation-seeds"><strong>Estimation seeds</strong></a>
+</li>
+      <li><a href="reference/optimize.html#cimba.Optimization.evaluate">evaluate() (cimba.Optimization method)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Evaluation">Evaluation (class in cimba.optimize)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Event"><strong>Event</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.event">event() (in module cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Exhaustion-policy"><strong>Exhaustion policy</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Experiment">Experiment (class in cimba)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.Optimization.experiment">experiment() (cimba.Optimization method)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.extended">extended (cimba.results.InputRecord attribute)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.Results.failed">failed (cimba.Results attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Results.failure_reasons">failure_reasons (cimba.Results attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Results.failures">failures() (cimba.Results method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Field"><strong>Field</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Input.fill">fill() (cimba.Input method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Finalist"><strong>Finalist</strong></a>
+
+      <ul>
+        <li><a href="reference/optimize.html#cimba.optimize.Finalist">(class in cimba.optimize)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.finalists">finalists (cimba.optimize.Optimum attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.FractionalContainer">FractionalContainer (class in cimba)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Estimate.from_summary">from_summary() (cimba.optimize.Estimate class method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Function"><strong>Function</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.function">function() (in module cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="G">G</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/inputs.html#cimba.inputs.ScenarioGenerator.generate">generate() (cimba.inputs.ScenarioGenerator method)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.BatchScenarioGenerator.generate_batch">generate_batch() (cimba.inputs.BatchScenarioGenerator method)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.generated">generated() (in module cimba.inputs)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.GeneratedRows">GeneratedRows (class in cimba.inputs)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Generation"><strong>Generation</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Container.get">get() (cimba.Container method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.FractionalContainer.get">(cimba.FractionalContainer method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.PriorityStore.get">(cimba.PriorityStore method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.Store.get">(cimba.Store method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph">Graph (class in cimba.diagrams)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Group">Group (class in cimba.diagrams)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.groups">groups (cimba.diagrams.Graph attribute)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Resource.held">held() (cimba.Resource method)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.history">history (cimba.optimize.Optimum attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.hold">hold() (in module cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Hook"><strong>Hook</strong></a>
+</li>
+      <li><a href="concepts/glossary.html#term-Host"><strong>Host</strong></a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="I">I</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-IndexedInput"><strong>IndexedInput</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.IndexedInput">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="concepts/glossary.html#term-Input"><strong>Input</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Input">(class in cimba)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Input-stream"><strong>Input stream</strong></a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.InputError">InputError</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.InputRequest">InputRequest (class in cimba.inputs)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.interrupt">interrupt() (cimba.Process method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.is_dynamic">is_dynamic() (in module cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.PriorityStore.length">length() (cimba.PriorityStore method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Store.length">(cimba.Store method)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.Container.level">level() (cimba.Container method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.FractionalContainer.level">(cimba.FractionalContainer method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.Results.levels">levels() (cimba.Results method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.log">log() (in module cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="M">M</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/optimize.html#cimba.Decision.map">map() (cimba.Decision method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Container.max_level">max_level() (cimba.Container method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.FractionalContainer.max_level">(cimba.FractionalContainer method)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/experiments.html#cimba.Samples.mean">mean() (cimba.Samples method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Resource.mean_capacity">mean_capacity() (cimba.Resource method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Resource.mean_in_use">mean_in_use() (cimba.Resource method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Container.mean_level">mean_level() (cimba.Container method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.FractionalContainer.mean_level">(cimba.FractionalContainer method)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/analysis.html#cimba.diagrams.mermaid">mermaid() (in module cimba.diagrams)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.meta">meta (cimba.optimize.Optimum attribute)</a>
+
+      <ul>
+        <li><a href="reference/experiments.html#cimba.Results.meta">(cimba.Results attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="concepts/glossary.html#term-Model"><strong>Model</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Model">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="concepts/glossary.html#term-Model-sweep"><strong>Model sweep</strong></a>
+</li>
+      <li>
+    module
+
+      <ul>
+        <li><a href="reference/analysis.html#module-cimba.diagrams">cimba.diagrams</a>
+</li>
+        <li><a href="reference/inputs.html#module-cimba.inputs">cimba.inputs</a>
+</li>
+        <li><a href="reference/optimize.html#module-cimba.optimize">cimba.optimize</a>
+</li>
+        <li><a href="reference/analysis.html#module-cimba.random">cimba.random</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="N">N</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Input.next">next() (cimba.Input method)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Node">Node (class in cimba.diagrams)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.node">node() (cimba.diagrams.Graph method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.nodes">nodes (cimba.diagrams.Graph attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Series.now">now() (cimba.Series method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.now">(in module cimba)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="O">O</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Objective"><strong>Objective</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.solvers.Plan.objective">objective (cimba.solvers.Plan attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Condition.observe">observe() (cimba.Condition method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.on_end">on_end() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.on_start">on_start() (in module cimba)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.Experiment.only">only() (cimba.Experiment method)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.Optimization">Optimization (class in cimba)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum">Optimum (class in cimba.optimize)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.options">options() (in module cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Output"><strong>Output</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Output">(class in cimba)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="P">P</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.PairedComparison">PairedComparison (class in cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Param"><strong>Param</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Param">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.Scheduled.pending">pending() (cimba.Scheduled method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.pointer">pointer (cimba.Process attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.PriorityStore.position">position() (cimba.PriorityStore method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Predicate"><strong>Predicate</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.predicate">predicate() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Input.predict">predict() (cimba.Input method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Input.predict_into">predict_into() (cimba.Input method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Input.predict_proba">predict_proba() (cimba.Input method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Prediction"><strong>Prediction</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Resource.preempt">preempt() (cimba.Resource method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Prefix-stability"><strong>Prefix stability</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.prefix">prefix() (cimba.results.InputRecord method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.priority_set">priority_set() (cimba.Process method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.PriorityStore">PriorityStore (class in cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Process"><strong>Process</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Process">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.process">process() (in module cimba)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.process_graph">process_graph() (in module cimba.diagrams)</a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Progress">Progress (class in cimba.optimize)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Provenance"><strong>Provenance</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Container.put">put() (cimba.Container method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.FractionalContainer.put">(cimba.FractionalContainer method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.PriorityStore.put">(cimba.PriorityStore method)</a>
+</li>
+        <li><a href="reference/modeling.html#cimba.Store.put">(cimba.Store method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="Q">Q</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.Samples.quantile">quantile() (cimba.Samples method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="R">R</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Realization"><strong>Realization</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.realization">realization() (cimba.results.InputRecord method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Dataset.record">record() (cimba.Dataset method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Ref"><strong>Ref</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Ref">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.Resource.release">release() (cimba.Resource method)</a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.release">(in module cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.Input.remaining">remaining() (cimba.Input method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Replication"><strong>Replication</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Experiment.replications">replications (cimba.Experiment attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.requests">requests() (cimba.results.InputRecord method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Resource">Resource (class in cimba)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="concepts/glossary.html#term-Results"><strong>Results</strong></a>
+</li>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.results">results (cimba.optimize.Optimum attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Results">Results (class in cimba)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord">results.InputRecord (class in cimba)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.TrialFailure">results.TrialFailure (class in cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.resume">resume() (cimba.Process method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.FractionalContainer.round">round() (cimba.FractionalContainer method)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.row_source">row_source() (in module cimba.inputs)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.rows">rows() (cimba.results.InputRecord method)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.RowSource">RowSource (class in cimba.inputs)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Experiment.run">run() (cimba.Experiment method)</a>
+
+      <ul>
+        <li><a href="reference/optimize.html#cimba.Optimization.run">(cimba.Optimization method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="S">S</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Dataset.sample_count">sample_count() (cimba.Dataset method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Dataset.sample_max">sample_max() (cimba.Dataset method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Dataset.sample_mean">sample_mean() (cimba.Dataset method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Samples"><strong>Samples</strong></a>
+
+      <ul>
+        <li><a href="reference/experiments.html#cimba.Samples">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/experiments.html#cimba.SampleSummary">SampleSummary (class in cimba)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.ScenarioColumns">ScenarioColumns (class in cimba.inputs)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.ScenarioGenerator">ScenarioGenerator (class in cimba.inputs)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.ScenarioSource">ScenarioSource (class in cimba.inputs)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.schedule">schedule() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Scheduled">Scheduled (class in cimba)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Experiment.seed">seed (cimba.Experiment attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Experiment.seeding">seeding (cimba.Experiment attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Results.seeds">seeds (cimba.Results attribute)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Series"><strong>Series</strong></a>
+
+      <ul>
+        <li><a href="reference/modeling.html#cimba.Series">(class in cimba)</a>
+</li>
+      </ul></li>
+      <li><a href="reference/modeling.html#cimba.Resource.set_capacity">set_capacity() (cimba.Resource method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.set_engine_log_level">set_engine_log_level() (in module cimba)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Samples.shape">shape (cimba.Samples attribute)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Signal"><strong>Signal</strong></a>
+
+      <ul>
+        <li><a href="reference/experiments.html#cimba.Signal">(class in cimba)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Condition.signal">signal() (cimba.Condition method)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.sklearn">sklearn() (in module cimba.inputs)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.solvers.highs">solvers.highs() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.solvers.Plan">solvers.Plan (class in cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.SolveStatus">SolveStatus (class in cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Source"><strong>Source</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.results.InputRecord.source">source (cimba.results.InputRecord attribute)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.Source">Source (class in cimba.inputs)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.spawn">spawn() (in module cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Static-instance"><strong>Static instance</strong></a>
+</li>
+      <li><a href="reference/modeling.html#cimba.solvers.Plan.status">status (cimba.solvers.Plan attribute)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.status">status() (cimba.Process method)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Samples.std">std() (cimba.Samples method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Store">Store (class in cimba)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.structure">structure() (in module cimba.diagrams)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Samples.summary">summary() (cimba.Samples method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.suspend">suspend() (in module cimba)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Sweep"><strong>Sweep</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.sweep">sweep() (in module cimba)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.sweeps">sweeps() (in module cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="T">T</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.this_process">this_process() (in module cimba)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.timer_set">timer_set() (cimba.Process method)</a>
+</li>
+      <li><a href="reference/modeling.html#cimba.Process.timers_clear">timers_clear() (cimba.Process method)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.to_dot">to_dot() (cimba.diagrams.Graph method)</a>
+</li>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.to_mermaid">to_mermaid() (cimba.diagrams.Graph method)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Results.to_table">to_table() (cimba.Results method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/analysis.html#cimba.diagrams.Graph.topological_order">topological_order() (cimba.diagrams.Graph method)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.trace">trace() (in module cimba.inputs)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.trace_rng">trace_rng() (in module cimba.inputs)</a>
+</li>
+      <li><a href="reference/inputs.html#cimba.inputs.TraceSource">TraceSource (class in cimba.inputs)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Trial"><strong>Trial</strong></a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Signal.trial">trial() (cimba.Signal method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="U">U</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.Window.until_idle">until_idle() (cimba.Window class method)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Resource.utilization">utilization() (cimba.Resource method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="V">V</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/optimize.html#cimba.optimize.Optimum.values">values (cimba.optimize.Optimum attribute)</a>
+
+      <ul>
+        <li><a href="reference/experiments.html#cimba.Samples.values">(cimba.Samples attribute)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="W">W</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/modeling.html#cimba.Condition.wait_until">wait_until() (cimba.Condition method)</a>
+</li>
+      <li><a href="concepts/glossary.html#term-Window"><strong>Window</strong></a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="reference/experiments.html#cimba.Experiment.window">window (cimba.Experiment attribute)</a>
+</li>
+      <li><a href="reference/experiments.html#cimba.Window">Window (class in cimba)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

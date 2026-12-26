@@ -1,0 +1,656 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Simulate with a demand forecast &mdash; PyCimba 0.13.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7cb0f44f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1019fba8"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="8. Predict from the simulation state" href="dispatch_forecast.html" />
+    <link rel="prev" title="6. Drive a model with real data" href="inventory.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            PyCimba
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Learn</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Tutorial</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="notebooks.html">Run the notebooks</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="cimba_concepts.html">Cimba concepts</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mm1.html">1. Build and run your first model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cheese.html">2. Share resources and interrupt processes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="park.html">3. Model customers who queue, wait and leave</a></li>
+<li class="toctree-l3"><a class="reference internal" href="harbor.html">4. Combine models and wait for conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="assembly.html">5. Find a bottleneck</a></li>
+<li class="toctree-l3"><a class="reference internal" href="inventory.html">6. Drive a model with real data</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">7. Simulate with a demand forecast</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-inventory-model">The inventory model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-1-fit-the-demand-forecast">Step 1. Fit the demand forecast</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-2-bind-the-forecast-to-a-series">Step 2. Bind the forecast to a Series</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-3-sample-a-path-per-replication">Step 3. Sample a path per replication</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#step-4-estimate-cost-and-stockout-risk">Step 4. Estimate cost and stockout risk</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#words-to-remember">Words to remember</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-you-learned">What you learned</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#where-next">Where next</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dispatch_forecast.html">8. Predict from the simulation state</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rolling_forecast.html">9. Update a forecast as new data arrive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rush_orders.html">10. Decide with predicted probabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">11. Find the best settings with cb.Optimization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sequential_decision_analytics.html">Sequential decision analytics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="retail/index.html">From sales records to better orders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deliveries.html">Look ahead with a buffer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/index.html">PyCimba explained</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Use</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">How-to guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/index.html">Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Understand the internals</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../architecture/index.html">Architecture</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migration guide</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyCimba</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Tutorial</a></li>
+          <li class="breadcrumb-item"><a href="cimba_concepts.html">Cimba concepts</a></li>
+      <li class="breadcrumb-item active">7. Simulate with a demand forecast</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/tutorial/forecasting.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="simulate-with-a-demand-forecast">
+<span id="tut-8"></span><h1>7. Simulate with a demand forecast<a class="headerlink" href="#simulate-with-a-demand-forecast" title="Link to this heading"></a></h1>
+<div class="chapter-goals admonition">
+<p class="admonition-title">In this chapter</p>
+<p><strong>The question.</strong> Is it worth paying to bring a delivery forward?</p>
+<p><strong>You will learn to</strong></p>
+<ul class="simple">
+<li><p>turn a forecast into many possible months</p></li>
+<li><p>compare rules on the same months</p></li>
+<li><p>tell the uncertainty of demand from the uncertainty of your estimate</p></li>
+</ul>
+<p><strong>Builds on</strong> <a class="reference internal" href="inventory.html"><span class="doc">6. Drive a model with real data</span></a>, for daily <code class="docutils literal notranslate"><span class="pre">Series</span></code> inputs.</p>
+<p><strong>Try it.</strong> <a class="reference download internal" download="" href="../_downloads/8047e5719900422deed299725f166862/forecasts.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">forecasts.ipynb</span></code></a> · <a class="reference internal" href="notebooks.html"><span class="doc">Setup</span></a></p>
+</div>
+<p>In <a class="reference internal" href="inventory.html"><span class="doc">6. Drive a model with real data</span></a> we replayed and resampled the past. That works if next month looks like
+the months you recorded. Often it doesn’t. Sales grow, and the decision you have to make is
+about the weeks ahead. Then you need a <strong>forecast</strong>.</p>
+<p>Here is such a decision. A warehouse has 100 cases in stock on Monday morning, and its next
+delivery is due on Thursday. The forecast says 32 cases a day, so four cases should be left
+on Wednesday evening. For €60 we can bring one pallet forward. Should we?</p>
+<p>With one number per day, a <strong>point forecast</strong>, you would say no: the stock just lasts. But
+some days bring 40 orders. What matters is how <em>often</em> orders exceed those 100 cases, and by
+how much. One number can’t tell you that.</p>
+<p>So we don’t use one forecast of the month, but many. We fit a forecast with <strong>statsmodels</strong>
+and draw <strong>sample paths</strong> from it. Each path is one possible sequence of daily orders over
+the next four weeks.</p>
+<figure class="forecast-plot align-default" id="id1">
+<a class="reference internal image-reference" href="../_images/tut_8_forecast.svg"><img alt="Observed demand up to day zero, followed by six 28-day paths. The point forecast stays at 32 cases per day. The 90% prediction interval widens from 21–43 cases to 15–48." src="../_images/tut_8_forecast.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The forecast starts after day zero. The dashed line gives the
+point forecast. The band spans the 5th to 95th percentiles for
+each day. Paths 0 and 3 are highlighted. The grey lines show
+four more draws from the same forecast.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>We’ll run three replenishment policies on each path and average the
+costs across paths. This <strong>Monte Carlo simulation</strong> gives an estimate
+of the monthly cost and stockout probability for each policy.</p>
+<p>The script is <a class="reference download internal" download="" href="../_downloads/054bd8dd38689aa99b6124d146390f3a/forecasting.py"><code class="xref download docutils literal notranslate"><span class="pre">tutorial/forecasting.py</span></code></a>.
+The development environment includes statsmodels and SciPy.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tutorial.forecasting
+</pre></div>
+</div>
+<section id="the-inventory-model">
+<h2>The inventory model<a class="headerlink" href="#the-inventory-model" title="Link to this heading"></a></h2>
+<p>We use a four-week planning month. Each Thursday morning the warehouse
+receives eight pallets of 30 cases each. Stock carries over from one
+week to the next.</p>
+<p>After filling orders on Monday or Tuesday, the warehouse can <strong>expedite</strong>
+one of that week’s pallets for €60. It then arrives the next morning.
+The other seven pallets still arrive on Thursday.</p>
+<p>The policy has one parameter, <code class="docutils literal notranslate"><span class="pre">threshold</span></code>. We expedite if the stock
+remaining after shipments falls below this value. We’ll try thresholds
+of 0, 40 and 60 cases. Stock can’t go negative, so a threshold of 0
+keeps every delivery on its original schedule.</p>
+<p>In words, one day in the simulation goes like this:</p>
+<ol class="arabic simple">
+<li><p><strong>Midday.</strong> The day’s orders are in. Ship what we can. What we can’t ship is lost.</p></li>
+<li><p><strong>Is it Monday or Tuesday, and is the stock below the threshold?</strong> Then pay €60, and
+one pallet comes tomorrow morning instead of on Thursday.</p></li>
+<li><p><strong>Evening.</strong> Pay for storing what is left.</p></li>
+</ol>
+<p>Read the code with these three steps in mind. <code class="docutils literal notranslate"><span class="pre">ship_orders</span></code> is the part that matters.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">cimba</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cb</span>
+
+
+<span class="n">WEEKS</span> <span class="o">=</span> <span class="mi">4</span>
+
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Warehouse</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">demand</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">available_after</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">threshold</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Param</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">stock</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span>
+    <span class="n">expedited</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">lost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">cost</span><span class="p">:</span> <span class="n">cb</span><span class="o">.</span><span class="n">Output</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">event</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive_pallet</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stock</span> <span class="o">+=</span> <span class="mi">30</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">event</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive_truck</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stock</span> <span class="o">+=</span> <span class="mi">7</span> <span class="o">*</span> <span class="mi">30</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">function</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reorder_point</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">orders</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">)</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">process</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ship_orders</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">WEEKS</span><span class="p">):</span>
+            <span class="c1"># Seven pallets stay on Thursday&#39;s truck. One can come early.</span>
+            <span class="n">cb</span><span class="o">.</span><span class="n">schedule</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">receive_truck</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+            <span class="n">pallet</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">schedule</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">receive_pallet</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+            <span class="n">early</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">):</span>
+                <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># order cut-off</span>
+                <span class="n">orders</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">demand</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+                <span class="n">shipped</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stock</span><span class="p">,</span> <span class="n">orders</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">stock</span> <span class="o">-=</span> <span class="n">shipped</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">lost</span> <span class="o">+=</span> <span class="n">orders</span> <span class="o">-</span> <span class="n">shipped</span>
+
+                <span class="n">threshold</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reorder_point</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">orders</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">day</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">early</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">stock</span> <span class="o">&lt;</span> <span class="n">threshold</span><span class="p">:</span>
+                    <span class="n">pallet</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+                    <span class="n">cb</span><span class="o">.</span><span class="n">schedule</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">receive_pallet</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+                    <span class="n">early</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">expedited</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">+=</span> <span class="mf">0.10</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">stock</span>  <span class="c1"># overnight storage</span>
+                <span class="n">cb</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># next morning</span>
+
+    <span class="nd">@cb</span><span class="o">.</span><span class="n">on_end</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">price_month</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">+=</span> <span class="mi">60</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">expedited</span> <span class="o">+</span> <span class="mi">20</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">lost</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Demand</strong> is a <code class="docutils literal notranslate"><span class="pre">Series</span></code> with one value per day. Time 0 is Monday
+morning and 0.5 is Monday’s order cut-off. The process reads
+<code class="docutils literal notranslate"><span class="pre">self.demand.now()</span></code> at each cut-off. <code class="docutils literal notranslate"><span class="pre">available_after=0.5</span></code>
+keeps the day’s orders unavailable until then.</p></li>
+<li><p><strong>Replenishment</strong> uses the same fixed threshold every day. In
+<a class="reference internal" href="rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a> we’ll change <code class="docutils literal notranslate"><span class="pre">reorder_point</span></code>
+to use an updated estimate of tomorrow’s orders.</p></li>
+<li><p><strong>Deliveries</strong> are scheduled events. Expediting cancels the event
+for one pallet and reschedules it half a day after the cut-off.
+Every policy receives the same 240 cases a week.</p></li>
+<li><p><strong>Cost</strong> includes freight, €0.10 per case held overnight and €20
+in lost profit per case the warehouse can’t ship. Unfilled orders
+are lost.</p></li>
+</ul>
+</section>
+<section id="step-1-fit-the-demand-forecast">
+<h2>Step 1. Fit the demand forecast<a class="headerlink" href="#step-1-fit-the-demand-forecast" title="Link to this heading"></a></h2>
+<p>The example data cover six weeks of daily orders, oldest first. Each
+observation includes all the cases customers ordered. Using shipments
+would understate demand on days when the warehouse ran out.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">HISTORY</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+    <span class="mi">14</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span>
+    <span class="mi">25</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span>
+    <span class="mi">20</span><span class="p">,</span> <span class="mi">33</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">34</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span>
+    <span class="mi">29</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span>
+    <span class="mi">41</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span>
+    <span class="mi">28</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">33</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span>
+<span class="p">])</span>
+
+
+</pre></div>
+</div>
+<p>Demand averaged 21.6 cases a day in the first two weeks and 32.4 in
+the last two. Sampling days uniformly from all six weeks would give
+the earlier, quieter weeks just as much weight as the recent ones.</p>
+<p><a class="reference external" href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.SimpleExpSmoothing.html">Simple exponential smoothing</a> gives more weight to recent observations.
+It adjusts the estimated level of demand by a fraction of each day’s
+forecast error. The initial level is 14 cases, the first observation.
+Statsmodels estimates the fraction at about 0.20. If demand exceeds
+the forecast by ten cases, the next forecast rises by about two.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">DemandForecast</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Fit once, then let statsmodels simulate a path from each draw of errors.&quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">history</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.holtwinters</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleExpSmoothing</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">fitted</span> <span class="o">=</span> <span class="n">SimpleExpSmoothing</span><span class="p">(</span>
+            <span class="n">history</span><span class="p">,</span> <span class="n">initialization_method</span><span class="o">=</span><span class="s2">&quot;known&quot;</span><span class="p">,</span> <span class="n">initial_level</span><span class="o">=</span><span class="n">history</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">errors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitted</span><span class="o">.</span><span class="n">resid</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitted</span><span class="o">.</span><span class="n">resid</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">errors</span><span class="p">):</span>
+        <span class="c1"># PyCimba uses one row per path. Statsmodels uses one column.</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>
+        <span class="n">count</span><span class="p">,</span> <span class="n">length</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">shape</span>
+        <span class="n">orders</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitted</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">repetitions</span><span class="o">=</span><span class="n">count</span><span class="p">,</span> <span class="n">random_errors</span><span class="o">=</span><span class="n">rows</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">orders</span><span class="o">.</span><span class="n">T</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">errors</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">errors</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rngs</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+        <span class="n">errors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">errors</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">length</span><span class="p">)</span> <span class="k">for</span> <span class="n">rng</span> <span class="ow">in</span> <span class="n">rngs</span><span class="p">])</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">__init__</span></code> fits the model once and saves the forecast errors, or
+<em>residuals</em>, centred on zero. To draw a path, we sample one error per
+day with replacement. Statsmodels then <a class="reference external" href="https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.HoltWintersResults.simulate.html">simulates the path</a>, updating
+the demand estimate after each simulated day. The result is rounded
+to whole cases and clipped at zero.</p>
+</section>
+<section id="step-2-bind-the-forecast-to-a-series">
+<h2>Step 2. Bind the forecast to a Series<a class="headerlink" href="#step-2-bind-the-forecast-to-a-series" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Warehouse</span></code> already declares <code class="docutils literal notranslate"><span class="pre">demand</span></code> as a daily <code class="docutils literal notranslate"><span class="pre">Series</span></code>.
+Pass the fitted Python object to <code class="docutils literal notranslate"><span class="pre">cb.inputs.generated</span></code> and assign
+the resulting input source to that field.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">forecast</span> <span class="o">=</span> <span class="n">DemandForecast</span><span class="p">(</span><span class="n">HISTORY</span><span class="p">)</span>
+<span class="n">warehouse</span> <span class="o">=</span> <span class="n">Warehouse</span><span class="p">()</span>
+<span class="n">warehouse</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">forecast</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first line fits the forecast. The last line tells PyCimba where to
+get the orders when the experiment runs. The forecast is an ordinary
+Python object. To supply one path at a time, all it needs is a
+<code class="docutils literal notranslate"><span class="pre">generate(rng,</span> <span class="pre">length)</span></code> method.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">rng</span></code> is the NumPy random generator PyCimba supplies for this
+replication. Use it for all random draws so the experiment seed
+also controls the forecast.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code> is the number of values the series needs. A 28-day
+window and <code class="docutils literal notranslate"><span class="pre">step=1</span></code> give <code class="docutils literal notranslate"><span class="pre">length=28</span></code>.</p></li>
+</ul>
+<p>Return a one-dimensional array of shape <code class="docutils literal notranslate"><span class="pre">(28,)</span></code> in time order.
+For example, path 3 starts with <code class="docutils literal notranslate"><span class="pre">[32,</span> <span class="pre">41,</span> <span class="pre">34,</span> <span class="pre">24]</span></code>. The call to
+<code class="docutils literal notranslate"><span class="pre">self.demand.now()</span></code> returns 32 on Monday, 41 on Tuesday, 34 on
+Wednesday and 24 on Thursday. If your forecasting library already
+samples complete paths, <code class="docutils literal notranslate"><span class="pre">generate</span></code> can return one directly.</p>
+<p>You can also pass a plain function with the same arguments. For example,
+<code class="docutils literal notranslate"><span class="pre">cb.inputs.generated(forecast.generate)</span></code> draws one path at a time.
+The example passes the fitted object so it can prepare several paths
+together. See <a class="reference internal" href="../guides/custom_sources.html"><span class="doc">Bring a forecast or simulator</span></a> for the batch protocol.</p>
+<section id="running-a-fixed-forecast">
+<h3>Running a fixed forecast<a class="headerlink" href="#running-a-fixed-forecast" title="Link to this heading"></a></h3>
+<p>The script puts the setup in <code class="docutils literal notranslate"><span class="pre">simulate</span></code>. Its <code class="docutils literal notranslate"><span class="pre">demand</span></code> argument
+accepts any source suitable for this series. First we’ll pass a fixed
+trace to calculate the cost at the point forecast.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replications</span><span class="o">=</span><span class="mi">100_000</span><span class="p">):</span>
+    <span class="n">warehouse</span> <span class="o">=</span> <span class="n">Warehouse</span><span class="p">()</span>
+<span class="hll">    <span class="n">warehouse</span><span class="o">.</span><span class="n">demand</span> <span class="o">=</span> <span class="n">demand</span>
+</span>    <span class="n">warehouse</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">sweep</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportAttributeAccessIssue]</span>
+    <span class="n">study</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Experiment</span><span class="p">(</span><span class="n">warehouse</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">cb</span><span class="o">.</span><span class="n">Window</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">7</span> <span class="o">*</span> <span class="n">WEEKS</span><span class="p">),</span>
+                          <span class="n">replications</span><span class="o">=</span><span class="n">replications</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">study</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">on_failure</span><span class="o">=</span><span class="s2">&quot;raise&quot;</span><span class="p">)[</span><span class="n">warehouse</span><span class="p">]</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">point</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">forecast</span><span class="o">.</span><span class="n">fitted</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="mi">7</span> <span class="o">*</span> <span class="n">WEEKS</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">point</span><span class="p">),</span> <span class="n">replications</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The fitted level is 31.7 cases a day, rounded to 32. <code class="docutils literal notranslate"><span class="pre">cb.inputs.trace</span></code>
+replays those 28 values. Demand is the only random input, so one
+replication per policy is sufficient here.</p>
+<p>Without expediting, closing stock is 68, 36 and 4 cases on the first
+three days. Each week the warehouse receives 240 cases and ships 224.
+The 40-case rule brings a pallet forward in week 1 and the 60-case
+rule does so in weeks 1 and 2. Each trip adds €60 in freight and €3
+for storing 30 cases for one extra night. <strong>Keeping the original
+schedule costs least</strong> at the point forecast.</p>
+</section>
+</section>
+<section id="step-3-sample-a-path-per-replication">
+<h2>Step 3. Sample a path per replication<a class="headerlink" href="#step-3-sample-a-path-per-replication" title="Link to this heading"></a></h2>
+<p>Pass the forecast object to <code class="docutils literal notranslate"><span class="pre">cb.inputs.generated</span></code>. Calling
+<code class="docutils literal notranslate"><span class="pre">generate</span></code> yourself and passing its result to <code class="docutils literal notranslate"><span class="pre">cb.inputs.trace</span></code>
+would repeat a single sampled month in every replication.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">months</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">cb</span><span class="o">.</span><span class="n">inputs</span><span class="o">.</span><span class="n">generated</span><span class="p">(</span><span class="n">forecast</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+</pre></div>
+</div>
+<p>We assume that expediting a pallet has no effect on incoming orders.
+This lets us try all three thresholds on the <strong>same path</strong> in each
+replication, using common random numbers as in <a class="reference internal" href="harbor.html"><span class="doc">4. Combine models and wait for conditions</span></a>.
+There are 100,000 independent demand paths and 300,000 trials.</p>
+<section id="prediction-intervals-and-sample-paths">
+<h3>Prediction intervals and sample paths<a class="headerlink" href="#prediction-intervals-and-sample-paths" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">record=True</span></code> keeps the generated orders for inspection. By default
+PyCimba can regenerate a path from its seed. <code class="docutils literal notranslate"><span class="pre">months.demand.prefix(0,</span> <span class="pre">r)</span></code>
+returns the orders read by design point 0 in replication <code class="docutils literal notranslate"><span class="pre">r</span></code>.</p>
+<p>Stack the paths into an array with one row per replication and one
+column per day. The 5th and 95th percentiles down each column give
+the <strong>90% prediction interval</strong> in the opening figure.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">replications</span> <span class="o">=</span> <span class="n">months</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">paths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">months</span><span class="o">.</span><span class="n">demand</span><span class="o">.</span><span class="n">prefix</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replications</span><span class="p">)])</span>
+<span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">27</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Day </span><span class="si">{</span><span class="n">day</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">lower</span><span class="p">[</span><span class="n">day</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">upper</span><span class="p">[</span><span class="n">day</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> cases&quot;</span><span class="p">)</span>
+<span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">lower</span> <span class="o">&lt;=</span> <span class="n">paths</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">paths</span> <span class="o">&lt;=</span> <span class="n">upper</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">inside</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Day  1   21 to 43 cases
+Day 28   15 to 48 cases
+22232
+</pre></div>
+</div>
+<p>The interval applies to each day separately. In this experiment,
+22,232 of the 100,000 paths stay inside the band on <strong>all 28 days</strong>.</p>
+</section>
+<section id="one-path-three-policies">
+<h3>One path, three policies<a class="headerlink" href="#one-path-three-policies" title="Link to this heading"></a></h3>
+<p>Read across a row to see the sequence the warehouse received. Here
+are the first seven days, the month’s total demand and the three
+monthly costs for the two highlighted paths.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">orders</span> <span class="o">=</span> <span class="n">paths</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">orders</span><span class="p">[:</span><span class="mi">7</span><span class="p">],</span> <span class="n">orders</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">months</span><span class="o">.</span><span class="n">cost</span><span class="p">[:,</span> <span class="n">r</span><span class="p">])</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0 [32 30 18 19 27 22 26] 718 [613.6 676.6 676.6]
+3 [32 41 34 24 37 42 30] 1034 [1274.3  837.8  899.4]
+</pre></div>
+</div>
+<p>On path 0 the warehouse can fill every order without expediting.
+On path 3 the first two days leave 27 cases in stock. Wednesday’s
+orders total 34 cases.</p>
+<figure class="forecast-plot align-default" id="id2">
+<a class="reference internal image-reference" href="../_images/tut_8_binding.svg"><img alt="Path 3 leaves 68 cases on Monday and 27 on Tuesday. The 40-case rule brings in 30 cases on Wednesday, leaving 23 after shipments. Without the pallet seven cases go unfilled." src="../_images/tut_8_binding.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Daily orders appear below each day. Both the 40-case and the
+60-case rules expedite on Tuesday. The upward step marks the
+pallet’s arrival on Wednesday morning.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The 40-case rule costs €63 more than waiting on path 0 and €436.50
+less on path 3. To decide which rule to use, we need to average the
+costs over all the sampled months.</p>
+</section>
+</section>
+<section id="step-4-estimate-cost-and-stockout-risk">
+<h2>Step 4. Estimate cost and stockout risk<a class="headerlink" href="#step-4-estimate-cost-and-stockout-risk" title="Link to this heading"></a></h2>
+<p>The <strong>Monte Carlo estimate</strong> of expected monthly cost is the mean
+of the costs computed separately for each path. The order of these
+operations matters. A shortage of seven cases costs €140. A surplus
+of seven on another path doesn’t recover those sales.</p>
+<p><code class="docutils literal notranslate"><span class="pre">summary()</span></code> computes statistics across replications for each policy.
+<code class="docutils literal notranslate"><span class="pre">confidence_interval(0.95)</span></code> returns lower and upper limits for each
+mean using Student’s t distribution. This calculation uses the optional
+SciPy dependency. For the probability of a stockout we average
+<code class="docutils literal notranslate"><span class="pre">months.lost</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>, which contributes one for each month with lost sales.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cost</span> <span class="o">=</span> <span class="n">months</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+<span class="n">fixed</span> <span class="o">=</span> <span class="n">baseline</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">expedited</span> <span class="o">=</span> <span class="n">months</span><span class="o">.</span><span class="n">expedited</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">stockout</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">lost</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Rule         Point    Mean            95% CI   Expedited   Stockout&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="s2">&quot;Never&quot;</span><span class="p">,</span> <span class="s2">&quot;Below 40&quot;</span><span class="p">,</span> <span class="s2">&quot;Below 60&quot;</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rule</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">fixed</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">7.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">cost</span><span class="o">.</span><span class="n">mean</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">7.2f</span><span class="si">}</span><span class="s2">&quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;  [</span><span class="si">{</span><span class="n">lower</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">upper</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">7.2f</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">expedited</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">11.2f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stockout</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">10.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Rule         Point    Mean            95% CI   Expedited   Stockout
+Never       372.80  983.96  [978.08,  989.84]        0.00      51.0%
+Below 40    435.80  855.66  [850.53,  860.79]        1.59      27.2%
+Below 60    498.80  903.97  [898.92,  909.01]        2.36      25.7%
+</pre></div>
+</div>
+<p>Costs are in euros per month. <strong>Below 40</strong> has the lowest mean cost,
+€855.66, and expedites 1.59 pallets per month on average. Raising the
+threshold to 60 reduces stockout risk by 1.5 percentage points and
+adds about €48 to the monthly cost.</p>
+<p>Compare the first two columns. <strong>The cost of the average month isn’t the average
+cost.</strong> At the point forecast, never expediting costs €372.80 and is the best rule.
+Over all the possible months it costs €983.96 and is the worst. The point forecast
+has no busy weeks, so it can’t show what waiting may cost. <a class="reference internal" href="averages.html"><span class="doc">13. See why plans based on averages fail</span></a> shows the
+same effect in a whole plant.</p>
+<section id="how-many-replications">
+<h3>How many replications?<a class="headerlink" href="#how-many-replications" title="Link to this heading"></a></h3>
+<p>We can see how the estimate changes by taking the first 1,000 columns
+of <code class="docutils literal notranslate"><span class="pre">months.cost</span></code>, then the first 10,000, then all 100,000. Each column
+is one simulated month. The following code prints the mean and the
+half-width of its 95% confidence interval for the 40-case rule.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">):</span>
+    <span class="n">estimate</span> <span class="o">=</span> <span class="n">cb</span><span class="o">.</span><span class="n">Samples</span><span class="p">(</span><span class="n">months</span><span class="o">.</span><span class="n">cost</span><span class="p">[:,</span> <span class="p">:</span><span class="n">n</span><span class="p">])</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">estimate</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+    <span class="n">margin</span> <span class="o">=</span> <span class="p">(</span><span class="n">hi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">lo</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">7,</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">estimate</span><span class="o">.</span><span class="n">mean</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">margin</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  1,000  819.04 ± 46.54
+ 10,000  852.58 ± 16.30
+100,000  855.66 ± 5.13
+</pre></div>
+</div>
+<figure class="forecast-plot align-default" id="id3">
+<a class="reference internal image-reference" href="../_images/tut_8_paths.svg"><img alt="Running mean monthly costs from 1,000 to 100,000 replications. The three 95% confidence bands narrow. Final means are €983.96 for never, €903.97 for below 60 and €855.66 for below 40." src="../_images/tut_8_paths.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Each line gives the mean cost up to that replication. The shaded
+bands give 95% confidence intervals at each sample size. The
+horizontal axis uses a logarithmic scale.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The <strong>confidence interval</strong> measures the precision of the estimated
+mean for the fitted forecast. Its width typically decreases in
+proportion to the inverse square root of the replication count.
+The <strong>prediction interval</strong> in the opening figure describes how
+much future orders can vary. Running more replications improves our
+estimate of that range without making demand any more predictable.</p>
+</section>
+<section id="paired-comparisons">
+<h3>Paired comparisons<a class="headerlink" href="#paired-comparisons" title="Link to this heading"></a></h3>
+<p>To estimate the saving, compare the two costs <strong>within each month</strong>.
+As in <a class="reference internal" href="harbor.html"><span class="doc">4. Combine models and wait for conditions</span></a>, <code class="docutils literal notranslate"><span class="pre">compare</span></code> subtracts point 0
+from point 1 and summarises the paired differences.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">change</span> <span class="o">=</span> <span class="n">months</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">change</span><span class="o">.</span><span class="n">confidence_interval</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Below 40 minus never  </span><span class="si">{</span><span class="n">change</span><span class="o">.</span><span class="n">difference</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> euros &quot;</span>
+      <span class="sa">f</span><span class="s2">&quot;(95% CI [</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">])&quot;</span><span class="p">)</span>
+
+
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Below 40 minus never  -128.30 euros (95% CI [-129.54, -127.06])
+</pre></div>
+</div>
+<p>The 40-case rule saves an estimated <strong>€128.30 per month</strong>, with a
+95% confidence interval of €127.06 to €129.54. Both rules tend to
+be expensive in the same months. Pairing removes much of that common
+variation from the estimate of the saving.</p>
+<p>The 40-case rule expedites 1.59 pallets per month on average. Each
+extra euro per trip adds about €1.59 to its mean monthly cost. The
+policy depends only on stock, so changing the price leaves the
+shipment dates unchanged. We can calculate the <strong>break-even rate</strong>
+directly.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">break_even</span> <span class="o">=</span> <span class="mi">60</span> <span class="o">-</span> <span class="n">change</span><span class="o">.</span><span class="n">difference</span> <span class="o">/</span> <span class="n">expedited</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;€</span><span class="si">{</span><span class="n">break_even</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> per trip&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>€140.49 per trip
+</pre></div>
+</div>
+</section>
+<section id="checking-the-forecast">
+<h3>Checking the forecast<a class="headerlink" href="#checking-the-forecast" title="Link to this heading"></a></h3>
+<p>To check the forecast itself, reserve some months of actual orders.
+Compare how often demand before each Thursday delivery exceeds the
+stock available and by how much. Check runs of high demand as well.
+If large forecast errors tend to occur on successive days, drawing
+the errors independently can understate the cost of waiting.</p>
+<div class="idea-to-keep admonition">
+<p class="admonition-title">The idea to keep</p>
+<p>The cost of the average month isn’t the average cost.</p>
+</div>
+</section>
+</section>
+<section id="words-to-remember">
+<h2>Words to remember<a class="headerlink" href="#words-to-remember" title="Link to this heading"></a></h2>
+<table class="input-choices docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 74.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Term</p></th>
+<th class="head"><p>In plain words</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Point forecast</p></td>
+<td><p>One number per day: the best single guess.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sample path</p></td>
+<td><p>One possible future: a whole month of daily orders, drawn from the
+forecast.</p></td>
+</tr>
+<tr class="row-even"><td><p>Prediction interval</p></td>
+<td><p>The range in which most future orders should fall. It describes the
+<em>demand</em>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Confidence interval</p></td>
+<td><p>The range in which the true average cost probably lies. It describes
+<em>our estimate</em>, and gets narrower with more replications.</p></td>
+</tr>
+<tr class="row-even"><td><p>Residual</p></td>
+<td><p>A past forecast error: what really happened minus what the forecast
+said.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Stockout</p></td>
+<td><p>Running out of stock while customers still want to buy.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-you-learned">
+<h2>What you learned<a class="headerlink" href="#what-you-learned" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cb.inputs.trace</span></code> replays a point forecast. <code class="docutils literal notranslate"><span class="pre">cb.inputs.generated</span></code>
+draws a sample path for each replication from an external model.</p></li>
+<li><p>A prediction interval describes future orders. A confidence interval
+measures the precision of an estimated mean or paired difference.</p></li>
+<li><p>Run the policies on the same demand paths to estimate the savings
+from changing the replenishment rule.</p></li>
+</ul>
+</section>
+<section id="where-next">
+<h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading"></a></h2>
+<p>In <a class="reference internal" href="dispatch_forecast.html"><span class="doc">8. Predict from the simulation state</span></a> the departure time of the next trip depends on
+which van returns first. The model has to make its prediction during the run.</p>
+<p>We tried three thresholds by hand. We’ll come back to this warehouse twice: in
+<a class="reference internal" href="rolling_forecast.html"><span class="doc">9. Update a forecast as new data arrive</span></a>, to look at the newest orders before we pay, and in
+<a class="reference internal" href="optimization.html"><span class="doc">11. Find the best settings with cb.Optimization</span></a>, to find the best threshold.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="inventory.html" class="btn btn-neutral float-left" title="6. Drive a model with real data" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dispatch_forecast.html" class="btn btn-neutral float-right" title="8. Predict from the simulation state" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Francisco Barragán Castro 2025-26.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"
+     viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+<title id="title">Mean weekly cost by start level for both policies</title>
+<desc id="desc">The most urgent rule costs least when runs start at about 4.5 days of cover. The fixed sequence needs about 10 days and still costs more.</desc>
+<style>
+text { font: 14px Inter, 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums }
+.name { font-weight: 700 }
+.heading { font-size: 19px; font-weight: 650; letter-spacing: -.025em }
+@media (max-width: 555px) {
+  text { font-size: 18px }
+  .heading { font-size: 22px }
+}
+@media (max-width: 410px) {
+  text { font-size: 22px }
+  .heading { font-size: 25px }
+}
+@media (max-width: 326px) {
+  text { font-size: 27px }
+  .heading { font-size: 28px }
+}
+</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="8" y="24" dy=".34em" text-anchor="start" fill="#18283d" class="heading">Mean cost per week (euros)</text>
+<line x1="62" y1="350" x2="612" y2="350" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="350" dy=".34em" text-anchor="end" fill="#506276" class="">8,000</text>
+<line x1="62" y1="303.6" x2="612" y2="303.6" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="303.6" dy=".34em" text-anchor="end" fill="#506276" class="">10,000</text>
+<line x1="62" y1="257.2" x2="612" y2="257.2" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="257.2" dy=".34em" text-anchor="end" fill="#506276" class="">12,000</text>
+<line x1="62" y1="210.8" x2="612" y2="210.8" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="210.8" dy=".34em" text-anchor="end" fill="#506276" class="">14,000</text>
+<line x1="62" y1="164.4" x2="612" y2="164.4" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="164.4" dy=".34em" text-anchor="end" fill="#506276" class="">16,000</text>
+<line x1="62" y1="118" x2="612" y2="118" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="118" dy=".34em" text-anchor="end" fill="#506276" class="">18,000</text>
+<line x1="62" y1="71.6" x2="612" y2="71.6" stroke="#dce3e9" stroke-width="1"/>
+<text x="52" y="71.6" dy=".34em" text-anchor="end" fill="#506276" class="">20,000</text>
+<text x="84" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">2</text>
+<text x="172" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">4</text>
+<text x="260" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">6</text>
+<text x="348" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">8</text>
+<text x="436" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">10</text>
+<text x="524" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">12</text>
+<text x="612" y="375" dy=".34em" text-anchor="middle" fill="#506276" class="">14</text>
+<text x="337" y="402" dy=".34em" text-anchor="middle" fill="#506276" class="">Start a run below this many days of cover</text>
+<polygon points="84.0,79.4 106.0,98.4 128.0,116.0 150.0,132.2 172.0,145.9 194.0,164.8 216.0,182.5 238.0,199.3 260.0,210.5 282.0,222.3 304.0,228.1 326.0,235.9 348.0,238.7 370.0,249.0 392.0,251.1 414.0,255.8 436.0,256.3 458.0,255.3 480.0,254.7 502.0,252.7 524.0,251.3 546.0,249.5 568.0,248.6 590.0,246.9 612.0,246.5 612.0,253.4 590.0,253.8 568.0,255.6 546.0,256.6 524.0,258.6 502.0,260.0 480.0,262.4 458.0,263.2 436.0,264.4 414.0,264.4 392.0,260.4 370.0,258.4 348.0,249.0 326.0,246.2 304.0,239.0 282.0,233.2 260.0,221.6 238.0,211.0 216.0,194.9 194.0,178.4 172.0,160.3 150.0,146.6 128.0,130.4 106.0,113.2 84.0,94.4" fill="#f6dccf" opacity="1"/>
+<polyline points="84.0,86.9 106.0,105.8 128.0,123.2 150.0,139.4 172.0,153.1 194.0,171.6 216.0,188.7 238.0,205.2 260.0,216.0 282.0,227.7 304.0,233.5 326.0,241.1 348.0,243.8 370.0,253.7 392.0,255.8 414.0,260.1 436.0,260.3 458.0,259.3 480.0,258.6 502.0,256.4 524.0,254.9 546.0,253.1 568.0,252.1 590.0,250.3 612.0,250.0" fill="none" stroke="#bd4717" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="436" cy="260.348" r="6" fill="#bd4717" stroke="white" stroke-width="1.8"/>
+<text x="436" y="284.348" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Fixed sequence</text>
+<polygon points="62.0,250.2 84.0,267.2 106.0,281.9 128.0,291.2 150.0,297.9 172.0,303.0 194.0,305.3 216.0,304.5 238.0,302.2 260.0,298.6 282.0,293.0 304.0,286.9 326.0,278.9 348.0,271.4 370.0,262.8 392.0,256.0 414.0,250.9 436.0,249.8 458.0,249.6 480.0,249.6 502.0,249.6 524.0,249.6 546.0,249.6 568.0,249.6 590.0,249.6 612.0,249.6 612.0,257.2 590.0,257.2 568.0,257.2 546.0,257.2 524.0,257.2 502.0,257.2 480.0,257.2 458.0,257.2 436.0,257.4 414.0,258.4 392.0,263.2 370.0,269.9 348.0,278.5 326.0,286.2 304.0,294.4 282.0,300.8 260.0,306.7 238.0,310.6 216.0,313.2 194.0,314.1 172.0,312.1 150.0,307.2 128.0,300.8 106.0,291.6 84.0,277.1 62.0,260.4" fill="#d5e5f8" opacity="1"/>
+<polyline points="62.0,255.3 84.0,272.1 106.0,286.8 128.0,296.0 150.0,302.6 172.0,307.6 194.0,309.7 216.0,308.8 238.0,306.4 260.0,302.6 282.0,296.9 304.0,290.7 326.0,282.5 348.0,274.9 370.0,266.4 392.0,259.6 414.0,254.7 436.0,253.6 458.0,253.4 480.0,253.4 502.0,253.4 524.0,253.4 546.0,253.4 568.0,253.4 590.0,253.4 612.0,253.4" fill="none" stroke="#2a78d6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="194" cy="309.67" r="6" fill="#2a78d6" stroke="white" stroke-width="1.8"/>
+<text x="194" y="333.67" dy=".34em" text-anchor="middle" fill="#18283d" class="name">Most urgent</text>
+</svg>
