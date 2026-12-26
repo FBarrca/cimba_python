@@ -59,9 +59,6 @@ the answer against requests hidden by stockouts.
 The logistics capstone, :doc:`deliveries`, tests two ways to flag shortages
 in retail records. A separate simulation values earlier orders and extra capacity.
 
-In :doc:`/case_studies/renault/index`, use published automotive packaging plans to forecast
-supplier requirements, choose routes and test daily loading policies.
-
 .. rubric:: How a chapter works
    :class: page-part
 
