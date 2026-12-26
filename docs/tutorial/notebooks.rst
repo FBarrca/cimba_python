@@ -82,5 +82,5 @@ More inventory decisions
      - :download:`What price would you pay for better service? <../../tutorial/inventory.ipynb>`
    * - Retail capstone
      - :download:`From sales records to better orders <../../tutorial/retail.ipynb>`
-   * - Deliveries capstone
-     - :download:`Should the truck leave before the store calls? <../../tutorial/deliveries.ipynb>`
+   * - Logistics capstone
+     - :download:`Retail logistics: When should a truck leave? <../../tutorial/deliveries.ipynb>`

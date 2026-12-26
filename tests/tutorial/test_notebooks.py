@@ -46,5 +46,7 @@ def test_notebook_cells_and_local_links(book):
             assert all(out["output_type"] != "error" for out in cell["outputs"])
         elif cell["cell_type"] == "markdown":
             for href in re.findall(r"\]\(([^)]+)\)", source):
-                if not href.startswith(("https://", "http://", "#")):
+                if href.startswith("attachment:"):
+                    assert cell["attachments"][href.split(":", 1)[1]]
+                elif not href.startswith(("https://", "http://", "#")):
                     assert (book.parent / href.split("#")[0]).is_file(), href

@@ -36,7 +36,7 @@ the full experiments.
 | 20–22 | [pilot.ipynb](pilot.ipynb) | Would you put this policy in charge? |
 | Inventory guides | [inventory.ipynb](inventory.ipynb) | What price would you pay for better service? |
 | Retail capstone | [retail.ipynb](retail.ipynb) | From sales records to better orders |
-| Deliveries capstone | [deliveries.ipynb](deliveries.ipynb) | Should the truck leave before the store calls? |
+| Logistics capstone | [deliveries.ipynb](deliveries.ipynb) | Retail logistics: When should a truck leave? |
 
 ## Optional capstone · From sales records to better orders
 
@@ -61,7 +61,7 @@ On the full run or the last chapter, add `--searches` to vary the
 optimizer seed or `--hindsight` to measure regret on 64 years with
 the [inventory benchmark](../docs/guides/inventory_benchmark.rst).
 
-## Optional capstone · Look ahead with a buffer
+## Optional capstone · Retail logistics
 
 Ten trucks restock fifty stores. Should an idle truck leave before a store
 calls? The [chapter](../docs/tutorial/deliveries.rst) works out one truck's

@@ -1,38 +1,38 @@
-Should we send the truck before the store calls?
-================================================
+Retail logistics: When should a truck leave?
+============================================
 
-In this case study, a retailer runs ten trucks across fifty stores. Stores call for a delivery
-when they have three cases left. A truck brings ten cases. If the shelf
-empties first, customers leave and the retailer loses the sale.
+You dispatch ten trucks from one depot to keep fifty stores supplied.
+The busiest part of the city changes during the day. Sales peak in the
+north at 10:00 and in the south at 16:00. A truck that finished a delivery
+in the north could spend much of the afternoon driving back south.
 
-The dispatcher waits for calls before sending a truck. In our simulation,
-stores wait **38 minutes** on average and customers leave without **5% of
-the cases** they wanted. Each lost case costs €12. Could we get closer to
-the stores that will need us next, without spending the savings on driving?
+How the delivery network works
+-------------------------------
 
-We'll keep the fleet and ordering rule fixed at first. Every five minutes,
-we'll let idle trucks move one block toward a likely call. We'll work out
-one move by hand, then test the rule across the whole city. The city,
-demand and prices are fictional.
+1. **Load at the depot.** Each truck starts at block 44 with six totes.
+   Each tote holds ten cases. A truck can serve six stores before reloading.
+2. **Take a call.** A store requests one tote when stock falls to three
+   cases or fewer. Customers keep buying while the truck is on the road.
+   Anyone who finds an empty shelf leaves without buying.
+3. **Deliver.** Drivers travel north, south, east or west. Each block is
+   one kilometer and takes five to seven and a half minutes in traffic.
+   Unloading takes five minutes. A driver with totes left can take the
+   next call from that store's location.
+4. **Reload.** An empty truck returns to the depot. Two trucks can load
+   at once. Loading takes ten minutes, and a third truck must wait.
 
-.. admonition:: Run the case
-   :class: chapter-goals
+.. figure:: ../static/delivery_map.svg
+   :alt: Fifty stores and a depot at 44. From 66, drive east to 67 or south to 76 and west two blocks to 74.
+   :width: 100%
 
-   Open :download:`deliveries.ipynb <../../tutorial/deliveries.ipynb>`
-   (:doc:`setup <notebooks>`) or download the
-   :download:`simulation and experiments <../../tutorial/deliveries.py>`.
+   Dots mark stores. The colored lines show two possible routes for one
+   idle truck at the afternoon peak. Each gap between intersections is 1 km.
 
-   This case applies the approach in Bit Bros'
-   `The Sequential Decision Toolbelt
-   <https://bitbros.consulting/insights/sequential-decision-toolbelt/>`_.
-   Start with the decision, design a policy and test what happens when
-   people use it repeatedly.
+The problem with waiting for a call
+-----------------------------------
 
-One truck, two stores
----------------------
-
-The city is a ten-by-ten grid. Each block is one kilometer long.
-At 16:00 one truck stands idle in block 66. Nobody has called. Two stores might call soon:
+At 16:00 a loaded truck is idle in block 66. Neither of the two stores
+highlighted on the map has called. Which one is at greater risk?
 
 .. list-table::
    :header-rows: 1
@@ -52,12 +52,26 @@ At 16:00 one truck stands idle in block 66. Nobody has called. Two stores might 
      - 5 cases
      - 2 more cases
 
-Should the truck go to one of them, or stay where it is?
+If 67 calls while the truck is still in 66, the driver can get there and unload in as little as
+ten minutes. For 74 the same job takes at least twenty minutes. Both
+stores would have at most three cases left when they call. The farther
+store has to make those cases last twice as long in light traffic.
 
-What do we decide every five minutes?
--------------------------------------
+Waiting for calls gives us a baseline. Across 200 simulated weeks,
+stores waited **38.4 minutes** on average and **5% of demand went unfilled**.
+A lost sale costs €12 per case. Getting a head start might save sales, but
+every kilometer costs €0.85 and a truck heading south could be needed east.
 
-Use the five parts from :doc:`framing` to follow the truck through one decision.
+**Can we reduce the total daily cost by moving idle trucks before a call?**
+We'll keep the ten trucks and the three-case reorder point fixed while we
+test this idea. The city, demand and prices are fictional.
+
+Frame the problem with sequential decision analytics (SDA)
+----------------------------------------------------------
+
+Every five minutes we face the same choice with different information.
+Use the five parts from :doc:`framing` to describe the problem before
+choosing a dispatch rule.
 
 * **State.** We know the time, stock, open calls, trucks already on the way, and
   the positions and loads of available trucks.
@@ -68,8 +82,36 @@ Use the five parts from :doc:`framing` to follow the truck through one decision.
   from 74. We can turn back if 67 calls, but now it is two blocks away instead of one.
 * **Objective.** Minimize expected cost over five trading days. We report it per day.
 
-That extra block on the way back is why this is a sequential decision. Today's move
-changes the cost of the next one.
+The forecast for 74 could be right and the move could still be costly
+if 67 calls first. We need to judge a sequence of decisions over the week.
+
+Which dispatch policies should we test?
+---------------------------------------
+
+A **policy** tells the dispatcher what to do in each state. Following
+Bit Bros' `The Sequential Decision Toolbelt
+<https://bitbros.consulting/insights/sequential-decision-toolbelt/>`_,
+we'll compare four policies in the same simulated network.
+
+1. **Wait for calls.** Assign trucks to open requests. Leave other drivers
+   where they are. At 16:00 our truck stays in 66.
+2. **Use the mean forecast.** Estimate when each store will reach three
+   cases using average sales for this time of day.
+3. **Add a forecast buffer.** Allow for demand arriving sooner by adding
+   a margin to predicted sales. Tune that margin in simulation.
+4. **Use call probabilities.** Check each historical day separately and
+   weigh the benefit of moving against the risk of a wasted trip.
+
+The last three policies use the same assignment method. They differ in
+how they predict a call. We'll first work through a **30-minute horizon**,
+then test whether a shorter or longer horizon costs less.
+
+.. admonition:: Run the case
+   :class: chapter-goals
+
+   Open :download:`deliveries.ipynb <../../tutorial/deliveries.ipynb>`
+   (:doc:`setup <notebooks>`) or download the
+   :download:`simulation and experiments <../../tutorial/deliveries.py>`.
 
 What is an early trip worth?
 ----------------------------
@@ -104,7 +146,7 @@ Which kind of policy is this?
 -----------------------------
 
 This is a **cost function approximation (CFA)** like :doc:`wind_battery`. The
-optimizer chooses today's assignment using a score that stands in for its future
+optimizer chooses the current assignment using a score that stands in for its future
 consequences. The forecast looks ahead to the next call. The optimizer makes
 no assignments for 16:05 or later.
 
